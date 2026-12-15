@@ -1,0 +1,575 @@
+import { useState, useRef, useEffect } from 'react'
+import {
+  Clock3,
+  Star,
+  Search,
+  Grid2X2,
+  LayoutGrid,
+  List,
+  ShieldCheck,
+  ChevronDown,
+  Plus,
+  FileSpreadsheet,
+  Table2,
+  Tags,
+  FileDiff,
+  FileOutput,
+  Calculator as Calc,
+  Percent,
+  Tag,
+  Columns2,
+  CircleHelp,
+  PanelLeft,
+  X,
+  ArrowRight,
+  type LucideIcon,
+} from 'lucide-react'
+import { tools, categories, tagline, toolAt, type Category, type Tool, type Slug } from './catalog'
+import Splitter from './Splitter'
+import { FileTools } from './FileTools'
+import { Calculator } from './Calculator'
+
+const icons: Record<Slug, LucideIcon> = {
+  'split-csv-by-column': Columns2,
+  'compare-excel-files': FileDiff,
+  'merge-csv-files': FileOutput,
+  'margin-calculator': Percent,
+  'unit-price-calculator': Calc,
+  'discount-calculator': Tag,
+}
+const sections = Object.keys(categories) as Category[]
+function Logo() {
+  return (
+    <a className="logo" href="/">
+      <img src="/mark.svg" alt="" width={34} height={34} />
+      YepMix
+    </a>
+  )
+}
+function Privacy() {
+  return (
+    <a className="privacy" href="/privacy">
+      <ShieldCheck size={18} />
+      Processed locally
+    </a>
+  )
+}
+function getList(key: string): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '[]')
+    return Array.isArray(value) ? value.filter((v) => tools.some((t) => v === t.slug)) : []
+  } catch {
+    return []
+  }
+}
+function saveList(key: string, items: string[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(items))
+  } catch {
+    /* usable without persistent storage */
+  }
+}
+const tabs = { all: 'All tools', favorites: 'Favorites', recent: 'Recent', ...categories }
+type Tab = keyof typeof tabs
+const tabIcons: Record<Tab, LucideIcon> = {
+  all: LayoutGrid,
+  favorites: Star,
+  recent: Clock3,
+  data: Table2,
+  pricing: Tags,
+}
+
+function Directory() {
+  const [tab, setTab] = useState<Tab>('all')
+  const [list, setList] = useState(false)
+  const [search, setSearch] = useState('')
+  const [favorites, setFavorites] = useState<string[]>([])
+  const [recent, setRecent] = useState<string[]>([])
+  const [open, setOpen] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    function sync() {
+      const hash = location.hash.slice(1)
+      setTab(Object.hasOwn(tabs, hash) ? (hash as Tab) : 'all')
+      setFavorites(getList('favorites'))
+      setRecent(getList('recent'))
+      setSearch('')
+      setOpen(false)
+    }
+    function shortcut(e: KeyboardEvent) {
+      if (e.key === '/' && e.target !== input.current && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault()
+        input.current?.focus()
+      }
+      if (e.key === 'Escape') {
+        setOpen(false)
+        setSearch('')
+        input.current?.blur()
+      }
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    window.addEventListener('pageshow', sync)
+    window.addEventListener('keydown', shortcut)
+    return () => {
+      window.removeEventListener('hashchange', sync)
+      window.removeEventListener('pageshow', sync)
+      window.removeEventListener('keydown', shortcut)
+    }
+  }, [])
+  function toggle(slug: string) {
+    const next = favorites.includes(slug)
+      ? favorites.filter((f) => f !== slug)
+      : [slug, ...favorites]
+    setFavorites(next)
+    saveList('favorites', next)
+  }
+  function nav(id: Tab) {
+    const Icon = tabIcons[id]
+    return (
+      <a
+        key={id}
+        href={'#' + id}
+        aria-current={!search && tab === id ? 'page' : undefined}
+        onClick={() => {
+          setTab(id)
+          setSearch('')
+          setOpen(false)
+        }}
+      >
+        <Icon />
+        {tabs[id]}
+      </a>
+    )
+  }
+  const visible = tools.filter((t) =>
+    search
+      ? search
+          .toLowerCase()
+          .trim()
+          .split(/\s+/)
+          .every((q) =>
+            [t.name, t.short, t.keywords, categories[t.category]]
+              .join(' ')
+              .toLowerCase()
+              .includes(q),
+          )
+      : tab === 'all' ||
+        tab === t.category ||
+        (tab === 'favorites' ? favorites : recent).includes(t.slug),
+  )
+  function card(t: Tool) {
+    const Icon = icons[t.slug],
+      saved = favorites.includes(t.slug)
+    return (
+      <article className={'card ' + t.category} key={t.slug}>
+        <a href={'/' + t.slug}>
+          <Icon className="toolIcon" strokeWidth={1.7} />
+          <div>
+            <h3>{t.name}</h3>
+            <p>{t.short}</p>
+          </div>
+        </a>
+        <button
+          className="star"
+          aria-label={'Favorite ' + t.name}
+          title={saved ? 'Remove from favorites' : 'Add to favorites'}
+          aria-pressed={saved}
+          onClick={() => toggle(t.slug)}
+        >
+          <Star size={19} fill={saved ? 'currentColor' : 'none'} />
+        </button>
+      </article>
+    )
+  }
+  return (
+    <div className={'directory' + (open ? ' showNav' : '')}>
+      {open && (
+        <button className="scrim" aria-label="Close tools menu" onClick={() => setOpen(false)} />
+      )}
+      <aside>
+        <div className="brand">
+          <Logo />
+          <button className="mobile" aria-label="Close sidebar" onClick={() => setOpen(false)}>
+            <X />
+          </button>
+        </div>
+        <nav aria-label="Browse tools">
+          {nav('all')}
+          {nav('favorites')}
+          {nav('recent')}
+          <h2>Categories</h2>
+          {sections.map(nav)}
+        </nav>
+        <div className="bottom">
+          <a href="/help">
+            <CircleHelp />
+            Help
+          </a>
+          <a href="/privacy">
+            <ShieldCheck />
+            Privacy
+          </a>
+        </div>
+      </aside>
+      <div className="directoryBody">
+        <header>
+          <button
+            className="mobile"
+            aria-label="Open tools menu"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
+            <PanelLeft />
+          </button>
+          <div className="mobile">
+            <Logo />
+          </div>
+          <label className="toolSearch">
+            <Search size={19} />
+            <input
+              ref={input}
+              type="search"
+              aria-label="Search tools"
+              placeholder="Search tools by name or task"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <kbd>/</kbd>
+          </label>
+          <Privacy />
+        </header>
+        <main>
+          <div className="rowTop">
+            <h1>{search ? 'Search results' : tabs[tab]}</h1>
+            <div className="mode">
+              {[false, true].map((v) => (
+                <button
+                  key={String(v)}
+                  aria-label={v ? 'List view' : 'Grid view'}
+                  aria-pressed={list === v}
+                  onClick={() => setList(v)}
+                >
+                  {v ? <List /> : <Grid2X2 />}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p>
+            {search
+              ? visible.length + ' matching tools'
+              : tab === 'favorites'
+                ? 'Star tools to keep them here on this device.'
+                : tab === 'recent'
+                  ? 'Recently opened tools on this device.'
+                  : tagline}
+          </p>
+          {!visible.length && (
+            <div className="empty">
+              <p>
+                {search
+                  ? 'No results. Try “CSV” or “price”.'
+                  : tab === 'favorites'
+                    ? 'No favorites yet.'
+                    : 'No recent tools yet.'}
+              </p>
+              <a href="#all" onClick={() => setSearch('')}>
+                Browse all tools
+              </a>
+            </div>
+          )}
+          <div className={list ? 'list' : ''}>
+            {!search && (tab === 'recent' || tab === 'favorites') ? (
+              <div className="cards">
+                {[...visible]
+                  .sort((a, b) => {
+                    const order = tab === 'recent' ? recent : favorites
+                    return order.indexOf(a.slug) - order.indexOf(b.slug)
+                  })
+                  .map(card)}
+              </div>
+            ) : (
+              sections.map((c) => {
+                const group = visible.filter((t) => t.category === c)
+                return group.length ? (
+                  <section key={c}>
+                    <h2 className="categoryName">{categories[c]}</h2>
+                    <div className="cards">{group.map(card)}</div>
+                  </section>
+                ) : null
+              })
+            )}
+          </div>
+          {tab === 'recent' && recent.length > 0 && !search && (
+            <button
+              className="link add"
+              onClick={() => {
+                setRecent([])
+                saveList('recent', [])
+              }}
+            >
+              Clear recent tools
+            </button>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function Top() {
+  const dropdown = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    function close(e: Event) {
+      if (dropdown.current && !dropdown.current.contains(e.target as Node))
+        dropdown.current.open = false
+    }
+    document.addEventListener('click', close)
+    return () => document.removeEventListener('click', close)
+  }, [])
+  return (
+    <header className="toolTop">
+      <div>
+        <Logo />
+        <details
+          ref={dropdown}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') e.currentTarget.open = false
+          }}
+        >
+          <summary>
+            All tools <ChevronDown size={15} />
+          </summary>
+          <nav aria-label="All tools">
+            <a href="/">
+              All tools <ArrowRight size={16} />
+            </a>
+            {tools.map((t) => (
+              <a key={t.slug} href={'/' + t.slug}>
+                {t.name}
+              </a>
+            ))}
+          </nav>
+        </details>
+        <a href="/help#pricing">Pricing</a>
+        <a href="/help">Help</a>
+        <Privacy />
+      </div>
+    </header>
+  )
+}
+function Example({ id }: { id: Slug }) {
+  const split = id === 'split-csv-by-column',
+    excel = id === 'compare-excel-files'
+  const rows = excel
+    ? [
+        ['SKU', 'Original', 'Updated'],
+        ['A01', '12', '15'],
+        ['A02', '16', '16'],
+        ['A03', '8', '—'],
+        ['A04', '—', '9'],
+      ]
+    : split
+      ? [
+          ['Order ID', 'Store', 'Total'],
+          ['00001', 'East', '$24.00'],
+          ['00002', 'West', '$36.00'],
+          ['00003', 'East', '$18.00'],
+          ['00004', 'West', '$12.00'],
+        ]
+      : [
+          ['File', 'Rows', 'Headers'],
+          ['January.csv', '240', 'Order ID, Total'],
+          ['February.csv', '186', 'Total, Order ID'],
+        ]
+  const output = excel
+    ? [['yepmix-differences.csv', '3 differences']]
+    : split
+      ? [
+          ['001-East.csv', '2 rows'],
+          ['002-West.csv', '2 rows'],
+        ]
+      : [['yepmix-merged.csv', '426 rows']]
+  return (
+    <div className="example">
+      <h2>
+        Example{' '}
+        <span>
+          {excel ? 'Match by SKU' : split ? 'Split orders by Store' : 'Combine sales by month'}
+        </span>
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            {rows[0].map((h) => (
+              <th key={h}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.slice(1).map((row) => (
+            <tr key={row[0]}>
+              {row.map((cell, i) => (
+                <td key={i}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>Output</h3>
+      {output.map(([file, n]) => (
+        <div className="sampleFile" key={file}>
+          <FileSpreadsheet size={18} />
+          {file}
+          <span>{n}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+function Product({ tool }: { tool: Tool }) {
+  const [active, setActive] = useState(false)
+  useEffect(() => {
+    saveList('recent', [tool.slug, ...getList('recent').filter((t) => t !== tool.slug)])
+  }, [tool.slug])
+  const split = tool.slug === 'split-csv-by-column'
+  return (
+    <main className="product">
+      <div className="crumb">
+        <a href="/">All tools</a>
+        <span>/</span>
+        <a href={'/#' + tool.category}>{categories[tool.category]}</a>
+      </div>
+      <h1>{tool.name}</h1>
+      <p className="intro">{tool.intro}</p>
+      {tool.category === 'data' ? (
+        <div className={active ? 'working' : 'task'}>
+          {split ? (
+            <Splitter onActive={setActive} />
+          ) : (
+            <FileTools excel={tool.slug === 'compare-excel-files'} onActive={setActive} />
+          )}
+          {!active && <Example id={tool.slug} />}
+        </div>
+      ) : (
+        <Calculator id={tool.slug} />
+      )}
+      <div className="rate" id="pricing">
+        {split ? (
+          <>
+            <strong>Up to 3 groups free.</strong> 4–200 groups · $3.99 per batch (coming soon)
+          </>
+        ) : (
+          <>
+            <strong>Free to use.</strong> No sign-up or subscription.
+          </>
+        )}
+      </div>
+      <section className="faq">
+        <h2>Frequently asked questions</h2>
+        {tool.questions.map(([q, a]) => (
+          <details key={q}>
+            <summary>
+              {q}
+              <Plus size={18} />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </section>
+      <section>
+        <h2 className="categoryName">Related tools</h2>
+        <div className="related">
+          {tools
+            .filter((t) => t.category === tool.category && t.slug !== tool.slug)
+            .map((t) => (
+              <a key={t.slug} href={'/' + t.slug}>
+                {t.name}
+                <ArrowRight size={16} />
+              </a>
+            ))}
+        </div>
+      </section>
+    </main>
+  )
+}
+function Info({ path }: { path: string }) {
+  return (
+    <main className="product info">
+      {path === '/privacy' ? (
+        <>
+          <h1>Privacy</h1>
+          <h2>Files and calculations</h2>
+          <p>
+            YepMix reads spreadsheets and creates downloads in your browser. Your file contents,
+            file names, values and calculations are not sent to our servers. Close the tab or start
+            over to release the working copy. Downloaded files stay on your device.
+          </p>
+          <h2>Browser settings</h2>
+          <p>
+            Favorites and recent tools store only tool identifiers in local storage on this device.
+            Remove stars or clear recent tools from the directory. Clearing site data removes both
+            lists.
+          </p>
+          <h2>Hosting</h2>
+          <p>
+            Cloudflare serves these pages and may process technical information such as your IP
+            address, requested URL and browser information to deliver and protect the site. YepMix
+            has no analytics scripts, accounts or payment tracking.
+          </p>
+        </>
+      ) : path === '/help' ? (
+        <>
+          <h1>Help</h1>
+          <h2 id="pricing">Pricing</h2>
+          <p>
+            All six tools are free to try. Split CSV by Column includes free ZIP downloads for up to
+            three groups and the built-in sample. Larger batches can be previewed. A $3.99 one-time
+            download option is planned. Checkout is not enabled.
+          </p>
+          <h2>Using spreadsheet tools</h2>
+          <p>
+            Keep the original files. Close them in your spreadsheet application after saving. Choose
+            a tool, try its sample and check the output before sharing it. Files stay on your
+            device.
+          </p>
+          <h2>Having trouble?</h2>
+          <p>
+            Use a current desktop browser. For CSV files, save as UTF-8 with unique column headers.
+            For Excel, put your table on the first sheet and save a copy with formulas converted to
+            values. Only open trusted files in a spreadsheet application.
+          </p>
+          <h2>Explore tools</h2>
+          {tools.map((t) => (
+            <p key={t.slug}>
+              <a href={'/' + t.slug}>{t.name}</a>
+            </p>
+          ))}
+        </>
+      ) : (
+        <>
+          <h1>Page not found</h1>
+          <p>
+            <a href="/">Browse all tools</a>
+          </p>
+        </>
+      )}
+    </main>
+  )
+}
+export function App({ path }: { path: string }) {
+  const tool = toolAt(path)
+  return path === '/' ? (
+    <Directory />
+  ) : (
+    <>
+      <Top />
+      {tool ? <Product tool={tool} /> : <Info path={path} />}
+      <footer>
+        <Logo />
+        <a href="/help">Help & pricing</a>
+        <a href="/privacy">Privacy</a>
+      </footer>
+    </>
+  )
+}
