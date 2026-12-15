@@ -18,6 +18,14 @@ import {
   Percent,
   Tag,
   Columns2,
+  Barcode,
+  Store,
+  ShoppingBag,
+  ChartNoAxesCombined,
+  Wallet,
+  ArrowLeftRight,
+  Receipt,
+  Scale,
   CircleHelp,
   PanelLeft,
   X,
@@ -25,6 +33,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { tools, categories, tagline, toolAt, type Category, type Tool, type Slug } from './catalog'
+import { SkuGenerator } from './SkuGenerator'
 import Splitter from './Splitter'
 import { FileTools } from './FileTools'
 import { Calculator } from './Calculator'
@@ -36,6 +45,12 @@ const icons: Record<Slug, LucideIcon> = {
   'margin-calculator': Percent,
   'unit-price-calculator': Calc,
   'discount-calculator': Tag,
+  'sku-generator': Barcode,
+  'marketplace-fee-calculator': Store,
+  'roas-calculator': ChartNoAxesCombined,
+  'currency-converter': ArrowLeftRight,
+  'sales-tax-calculator': Receipt,
+  'break-even-calculator': Scale,
 }
 const sections = Object.keys(categories) as Category[]
 function Logo() {
@@ -77,8 +92,40 @@ const tabIcons: Record<Tab, LucideIcon> = {
   recent: Clock3,
   data: Table2,
   pricing: Tags,
+  commerce: ShoppingBag,
+  finance: Wallet,
 }
 
+function matches(t: Tool, query: string) {
+  const words = query.toLowerCase().match(/[a-z0-9]+/g) ?? []
+  const text = [t.name, t.short, t.intro, t.keywords, categories[t.category], t.title]
+    .join(' ')
+    .toLowerCase()
+    .replaceAll('-', ' ')
+  const ignore = new Set([
+    'a',
+    'an',
+    'the',
+    'for',
+    'by',
+    'in',
+    'my',
+    'of',
+    'to',
+    'how',
+    'do',
+    'i',
+    'with',
+    'and',
+    'per',
+    'two',
+    'multiple',
+  ])
+  const terms = words.filter((w) => !ignore.has(w))
+  return (terms.length ? terms : words).every(
+    (q) => text.includes(q) || (q.endsWith('s') && q.length > 3 && text.includes(q.slice(0, -1))),
+  )
+}
 function Directory() {
   const [tab, setTab] = useState<Tab>('all')
   const [list, setList] = useState(false)
@@ -87,8 +134,39 @@ function Directory() {
   const [recent, setRecent] = useState<string[]>([])
   const [open, setOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const menu = useRef<HTMLElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    menu.current?.querySelector('button')?.focus()
+    const old = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = old
+      trigger.current?.focus({ preventScroll: true })
+    }
+  }, [open])
+  const filters = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const bar = filters.current
+    const selected = bar?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!bar || !selected) return
+    const item = selected.getBoundingClientRect()
+    const bounds = bar.getBoundingClientRect()
+    if (item.left < bounds.left || item.right > bounds.right)
+      bar.scrollLeft += item.left - bounds.left - (bounds.width - item.width) / 2
+  }, [tab, search])
+  function view(next: boolean) {
+    setList(next)
+    try {
+      localStorage.setItem('layout', next ? 'list' : 'grid')
+    } catch {}
+  }
   useEffect(() => {
     function sync() {
+      try {
+        setList(localStorage.getItem('layout') === 'list')
+      } catch {}
       const hash = location.hash.slice(1)
       setTab(Object.hasOwn(tabs, hash) ? (hash as Tab) : 'all')
       setFavorites(getList('favorites'))
@@ -99,7 +177,8 @@ function Directory() {
     function shortcut(e: KeyboardEvent) {
       if (e.key === '/' && e.target !== input.current && !e.metaKey && !e.ctrlKey) {
         e.preventDefault()
-        input.current?.focus()
+        setOpen(false)
+        requestAnimationFrame(() => input.current?.focus())
       }
       if (e.key === 'Escape') {
         setOpen(false)
@@ -132,6 +211,7 @@ function Directory() {
         href={'#' + id}
         aria-current={!search && tab === id ? 'page' : undefined}
         onClick={() => {
+          window.scrollTo(0, 0)
           setTab(id)
           setSearch('')
           setOpen(false)
@@ -139,30 +219,23 @@ function Directory() {
       >
         <Icon />
         {tabs[id]}
+        {id === 'favorites' && favorites.length > 0 && <small>{favorites.length}</small>}
       </a>
     )
   }
   const visible = tools.filter((t) =>
     search
-      ? search
-          .toLowerCase()
-          .trim()
-          .split(/\s+/)
-          .every((q) =>
-            [t.name, t.short, t.keywords, categories[t.category]]
-              .join(' ')
-              .toLowerCase()
-              .includes(q),
-          )
+      ? matches(t, search)
       : tab === 'all' ||
         tab === t.category ||
-        (tab === 'favorites' ? favorites : recent).includes(t.slug),
+        (tab === 'favorites' && favorites.includes(t.slug)) ||
+        (tab === 'recent' && recent.includes(t.slug)),
   )
   function card(t: Tool) {
     const Icon = icons[t.slug],
       saved = favorites.includes(t.slug)
     return (
-      <article className={'card ' + t.category} key={t.slug}>
+      <article className={'card ' + t.category} data-tool={t.slug} key={t.slug}>
         <a href={'/' + t.slug}>
           <Icon className="toolIcon" strokeWidth={1.7} />
           <div>
@@ -187,7 +260,7 @@ function Directory() {
       {open && (
         <button className="scrim" aria-label="Close tools menu" onClick={() => setOpen(false)} />
       )}
-      <aside>
+      <aside ref={menu}>
         <div className="brand">
           <Logo />
           <button className="mobile" aria-label="Close sidebar" onClick={() => setOpen(false)}>
@@ -212,10 +285,11 @@ function Directory() {
           </a>
         </div>
       </aside>
-      <div className="directoryBody">
+      <div className="directoryBody" inert={open}>
         <header>
           <button
             className="mobile"
+            ref={trigger}
             aria-label="Open tools menu"
             aria-expanded={open}
             onClick={() => setOpen(true)}
@@ -233,9 +307,28 @@ function Directory() {
               aria-label="Search tools"
               placeholder="Search tools by name or task"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                window.scrollTo(0, 0)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && visible.length === 1)
+                  location.assign('/' + visible[0].slug)
+              }}
             />
-            <kbd>/</kbd>
+            {search ? (
+              <button
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearch('')
+                  input.current?.focus()
+                }}
+              >
+                <X size={16} />
+              </button>
+            ) : (
+              <kbd>/</kbd>
+            )}
           </label>
           <Privacy />
         </header>
@@ -248,7 +341,7 @@ function Directory() {
                   key={String(v)}
                   aria-label={v ? 'List view' : 'Grid view'}
                   aria-pressed={list === v}
-                  onClick={() => setList(v)}
+                  onClick={() => view(v)}
                 >
                   {v ? <List /> : <Grid2X2 />}
                 </button>
@@ -257,13 +350,22 @@ function Directory() {
           </div>
           <p>
             {search
-              ? visible.length + ' matching tools'
+              ? visible.length + (visible.length === 1 ? ' matching tool' : ' matching tools')
               : tab === 'favorites'
                 ? 'Star tools to keep them here on this device.'
                 : tab === 'recent'
                   ? 'Recently opened tools on this device.'
-                  : tagline}
+                  : tab === 'all'
+                    ? tagline
+                    : tools.filter((t) => t.category === tab).length +
+                      ' tools · No account required'}
           </p>
+          {!search && tab !== 'recent' && tab !== 'favorites' && (
+            <nav ref={filters} className="quickNav" aria-label="Filter by category">
+              {nav('all')}
+              {sections.map(nav)}
+            </nav>
+          )}
           {!visible.length && (
             <div className="empty">
               <p>
@@ -293,7 +395,7 @@ function Directory() {
                 const group = visible.filter((t) => t.category === c)
                 return group.length ? (
                   <section key={c}>
-                    <h2 className="categoryName">{categories[c]}</h2>
+                    {tab !== c || search ? <h2 className="categoryName">{categories[c]}</h2> : null}
                     <div className="cards">{group.map(card)}</div>
                   </section>
                 ) : null
@@ -344,10 +446,17 @@ function Top() {
             <a href="/">
               All tools <ArrowRight size={16} />
             </a>
-            {tools.map((t) => (
-              <a key={t.slug} href={'/' + t.slug}>
-                {t.name}
-              </a>
+            {sections.map((c) => (
+              <section key={c}>
+                <strong>{categories[c]}</strong>
+                {tools
+                  .filter((t) => t.category === c)
+                  .map((t) => (
+                    <a key={t.slug} href={'/' + t.slug}>
+                      {t.name}
+                    </a>
+                  ))}
+              </section>
             ))}
           </nav>
         </details>
@@ -371,27 +480,30 @@ function Example({ id }: { id: Slug }) {
       ]
     : split
       ? [
-          ['Order ID', 'Store', 'Total'],
-          ['00001', 'East', '$24.00'],
-          ['00002', 'West', '$36.00'],
-          ['00003', 'East', '$18.00'],
-          ['00004', 'West', '$12.00'],
+          ['OrderID', 'Store', 'Note'],
+          ['00001', 'A', 'demo'],
+          ['00002', 'B', 'demo'],
+          ['00003', 'C', 'demo'],
+          ['00004', 'D', 'demo'],
+          ['00005', 'A', 'demo'],
         ]
       : [
           ['File', 'Rows', 'Headers'],
-          ['January.csv', '240', 'Order ID, Total'],
-          ['February.csv', '186', 'Total, Order ID'],
+          ['January.csv', '2', 'Order ID, Store, Total'],
+          ['February.csv', '2', 'Store, Total, Order ID'],
         ]
   const output = excel
     ? [['yepmix-differences.csv', '3 differences']]
     : split
       ? [
-          ['001-East.csv', '2 rows'],
-          ['002-West.csv', '2 rows'],
+          ['001-A.csv', '2 rows'],
+          ['002-B.csv', '1 row'],
+          ['003-C.csv', '1 row'],
+          ['004-D.csv', '1 row'],
         ]
-      : [['yepmix-merged.csv', '426 rows']]
+      : [['yepmix-merged.csv', '4 rows']]
   return (
-    <div className="example">
+    <div className={split ? 'example splitExample' : 'example'}>
       <h2>
         Example{' '}
         <span>
@@ -451,13 +563,16 @@ function Product({ tool }: { tool: Tool }) {
           )}
           {!active && <Example id={tool.slug} />}
         </div>
+      ) : tool.slug === 'sku-generator' ? (
+        <SkuGenerator />
       ) : (
         <Calculator id={tool.slug} />
       )}
       <div className="rate" id="pricing">
         {split ? (
           <>
-            <strong>Up to 3 groups free.</strong> 4–200 groups · $3.99 per batch (coming soon)
+            <strong>Up to 3 groups free.</strong> 4–200 groups are preview-only. ZIP downloads
+            coming soon at $3.99 per batch.
           </>
         ) : (
           <>
@@ -507,9 +622,9 @@ function Info({ path }: { path: string }) {
           </p>
           <h2>Browser settings</h2>
           <p>
-            Favorites and recent tools store only tool identifiers in local storage on this device.
-            Remove stars or clear recent tools from the directory. Clearing site data removes both
-            lists.
+            Your browser saves your preferred directory view and the IDs of favorite and recent
+            tools on this device. Remove stars or clear recent tools from the directory. Clearing
+            site data removes both lists.
           </p>
           <h2>Hosting</h2>
           <p>
@@ -523,7 +638,7 @@ function Info({ path }: { path: string }) {
           <h1>Help</h1>
           <h2 id="pricing">Pricing</h2>
           <p>
-            All six tools are free to try. Split CSV by Column includes free ZIP downloads for up to
+            All tools are free to try. Split CSV by Column includes free ZIP downloads for up to
             three groups and the built-in sample. Larger batches can be previewed. A $3.99 one-time
             download option is planned. Checkout is not enabled.
           </p>

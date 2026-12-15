@@ -14,7 +14,7 @@ for (const path of [...pages, '/404']) {
   const name =
     tool?.title ||
     (home
-      ? 'Free Spreadsheet Tools and Pricing Calculators'
+      ? 'Free Spreadsheet, Pricing, E-commerce and Finance Tools'
       : path === '/help'
         ? 'Help and Pricing'
         : path === '/privacy'
@@ -25,7 +25,7 @@ for (const path of [...pages, '/404']) {
     ? tool.intro + (tool.category === 'data' ? ' Process files locally.' : ' Free, no sign-up.')
     : home
       ? tagline +
-        ' Split and merge CSVs, compare Excel files and calculate margins, discounts and unit prices in your browser.'
+        ' Compare Excel files, split CSVs, create SKUs and estimate fees, profit and sales tax locally.'
       : path === '/privacy'
         ? 'How YepMix processes files locally and stores your tool preferences.'
         : 'Get help with YepMix file formats, pricing and browser requirements.'

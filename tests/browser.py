@@ -34,11 +34,11 @@ def test_site(page, folder):
     page.on("request", lambda r: sent.append(r.method) if r.method != "GET" else None)
     page.set_default_timeout(8000)
     page.goto(base + "/")
-    expect(page.locator(".card")).to_have_count(6)
+    expect(page.locator(".card")).to_have_count(12)
     page.get_by_label("Search tools").fill("merge")
     expect(page.locator(".card")).to_have_count(1)
     page.locator(".star").click()
-    page.get_by_text("Favorites", exact=True).click()
+    page.locator('aside a[href="#favorites"]').click()
     expect(page.locator(".card")).to_have_count(1)
     page.locator(".card a").click()
     page.locator("input[type=file]").set_input_files([
@@ -77,12 +77,88 @@ def test_site(page, folder):
     page.goto(base + "/#recent")
     expect(page.locator(".cards article")).to_have_count(5)
 
+    page.goto(base + "/")
+    page.get_by_label("List view").click()
+    page.reload()
+    expect(page.get_by_label("List view")).to_have_attribute("aria-pressed","true")
+    page.keyboard.press("/")
+    expect(page.get_by_label("Search tools")).to_be_focused()
+    page.get_by_label("Search tools").fill("split orders by store")
+    expect(page.locator(".card a")).to_have_attribute("href", "/split-csv-by-column")
+    page.keyboard.press("Enter")
+    page.wait_for_url(base + "/split-csv-by-column")
+    page.set_viewport_size({"width":375,"height":820})
+    page.goto(base + "/")
+    page.get_by_label("Open tools menu").click()
+    expect(page.get_by_label("Close sidebar")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(page.get_by_label("Open tools menu")).to_be_focused()
+    for category in ["finance", "commerce", "pricing", "data"]:
+        page.locator(f'.quickNav a[href="#{category}"]').click()
+        expect(page.locator(".card")).to_have_count(3)
+        expect(page.locator(".card."+category)).to_have_count(3)
+    page.goto(base + "/compare-excel-files")
+    page.get_by_text("Try a sample").click()
+    page.get_by_label("Match rows by").select_option("SKU")
+    row = page.locator(".diffTable tbody tr").first
+    expect(row.locator('td').nth(3)).to_have_text("12")
+    expect(row.locator('td').nth(4)).to_have_text("15")
+    for cell in row.locator("td").all():
+        box = cell.bounding_box()
+        assert box and box["x"] >= 0 and box["x"]+box["width"] <= 375
+    print("PASS view preference, search by task, keyboard, mobile nav and Excel before/after")
+
+    page.goto(base + "/sku-generator")
+    page.get_by_label("Separator").select_option("_")
+    with page.expect_download() as pending:
+        page.get_by_role("button", name="Download CSV").click()
+    rows = list(csv.reader(io.StringIO(pending.value.path().read_bytes().decode("utf-8-sig"))))
+    assert len(rows)==7 and rows[1]==["TEE_NAVY_S","TEE","NAVY","S"] and rows[-1][0]=="TEE_SAGE_L"
+    page.get_by_label("Colors").fill("blue, Blue")
+    expect(page.get_by_role("alert")).to_be_visible()
+    expect(page.get_by_role("button", name="Download CSV")).to_have_count(0)
+    page.get_by_text("Reset example").click()
+    expect(page.locator(".skuList tbody tr")).to_have_count(6)
+    print("PASS SKU download, duplicate detection and reset")
+
+    result = page.locator(".results strong").first
+    for slug, value, expected in [("marketplace-fee","100","USD 64.70"),("roas","250","0.50×"),
+                                   ("break-even","150","10")]:
+        page.goto(base + "/" + slug + "-calculator")
+        page.locator(".fields input").first.fill(value)
+        expect(result).to_have_text(expected)
+        page.get_by_label("Currency", exact=True).select_option("GBP")
+        page.get_by_text("Reset example").click()
+        expect(page.get_by_label("Currency", exact=True)).to_have_value("USD")
+    page.goto(base + "/unit-price-calculator")
+    page.get_by_label("Include shipping").check()
+    page.get_by_label("Shipping B").fill("6")
+    expect(result).to_have_text("Pack A")
+    page.goto(base + "/sales-tax-calculator")
+    page.get_by_label("Tax included").check()
+    page.get_by_label("Total with tax").fill("108.25")
+    expect(result).to_have_text("USD 100.00")
+    page.goto(base + "/currency-converter")
+    expect(result).to_have_text("GBP 79.20")
+    page.get_by_label("To currency").select_option("EUR")
+    rate = page.get_by_label("EUR per 1 USD")
+    expect(rate).to_have_value("")
+    rate.fill("0.92")
+    expect(result).to_have_text("EUR 91.08")
+    print("PASS fees, ROAS, break-even, shipping, reverse tax and manual FX")
+
+
     paths = ["/", "/help", "/privacy", "/split-csv-by-column", "/compare-excel-files",
-             "/merge-csv-files", "/margin-calculator", "/unit-price-calculator", "/discount-calculator"]
+             "/merge-csv-files", "/margin-calculator", "/unit-price-calculator", "/discount-calculator",
+             "/sku-generator", "/marketplace-fee-calculator", "/roas-calculator",
+             "/currency-converter", "/sales-tax-calculator", "/break-even-calculator"]
     with page.context.browser.new_context(java_script_enabled=False) as ctx:
         raw = ctx.new_page()
         for path in paths:
-            assert raw.goto(base + path).status == 200
+            response = raw.goto(base + path)
+            assert response.status == 200
+            assert "no-transform" in response.headers.get("cache-control", ""), path
+            assert raw.locator("script[src^='https://']").count() == 0, path
             assert raw.locator("h1").count() == 1
             assert raw.locator('link[rel="canonical"]').get_attribute("href") == "https://yepmix.com"+path
             data = json.loads(raw.locator('script[type="application/ld+json"]').text_content())
@@ -97,7 +173,7 @@ def test_site(page, folder):
             page.set_viewport_size({"width":width, "height":870})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(path,width)
     assert not errors and not sent, (errors,sent)
-    print("PASS 9 pages at 5 widths, no browser exceptions or non-GET requests")
+    print("PASS 15 pages at 5 widths, no browser exceptions or non-GET requests")
 
 
 if __name__=="__main__":

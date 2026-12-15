@@ -45,6 +45,7 @@ export function FileTools({
   }
   function start(list: File[], sample = false) {
     worker.current?.terminate()
+    worker.current = null
     clearOutput()
     setFiles(list)
     setDemo(sample)
@@ -189,6 +190,13 @@ export function FileTools({
               )}
             </>
           )}
+          {demo && (
+            <p className="hint">
+              {excel
+                ? 'Choose SKU to compare the original and updated inventory.'
+                : 'January.csv and February.csv each contributed 2 orders. Columns were matched by name.'}
+            </p>
+          )}
           {!!keys.length && (
             <label className="key">
               Match rows by
@@ -242,11 +250,17 @@ export function FileTools({
                   ? 'No differences found.'
                   : output.total.toLocaleString('en-US') +
                     ' ' +
-                    (excel ? 'report rows' : 'merged rows') +
+                    (excel ? (output.total === 1 ? 'report row' : 'report rows') : 'merged rows') +
                     (output.total > 10 ? ' · First 10 shown' : '')}
               </p>
+              {excel && output.total > 0 && (
+                <p className="diffHint">
+                  Matched by {key}. The report shows one row per changed cell, added ID or removed
+                  ID.
+                </p>
+              )}
               {!!output.total && (
-                <div className="tableWrap">
+                <div className={excel ? 'tableWrap diffTable' : 'tableWrap'} tabIndex={0}>
                   <table>
                     <thead>
                       <tr>
@@ -259,7 +273,11 @@ export function FileTools({
                       {output.rows.map((r, i) => (
                         <tr key={i}>
                           {r.map((value, j) => (
-                            <td key={j}>
+                            <td
+                              key={j}
+                              data-label={output.header[j]}
+                              className={excel && j === 0 ? r[0].toLowerCase() : undefined}
+                            >
                               {value.slice(0, 180)}
                               {value.length > 180 ? '…' : ''}
                             </td>

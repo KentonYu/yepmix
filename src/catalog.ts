@@ -1,6 +1,8 @@
 export const categories = {
   data: 'Data & Spreadsheets',
   pricing: 'Purchasing & Pricing',
+  commerce: 'E-commerce',
+  finance: 'Finance',
 }
 export type Category = keyof typeof categories
 type Definition = {
@@ -125,9 +127,13 @@ export const tools = [
     title: 'Unit Price Calculator to Compare Two Offers',
     short: 'Compare prices across two pack sizes to find the better buy.',
     intro:
-      'Compare two offers by dividing each pack price by its quantity. Use the same unit for both packs.',
-    keywords: 'cheaper compare pack bulk supplier per cost',
+      'Compare two offers by dividing each pack price by its quantity. Add delivery costs to compare supplier quotes per unit.',
+    keywords: 'cheaper compare pack bulk supplier per cost quote freight shipping procurement',
     questions: [
+      [
+        'How do I compare supplier quotes?',
+        'Use the same currency and unit for both offers. Select Include shipping to add one delivery charge per pack. Each unit price is the delivered pack total divided by its quantity.',
+      ],
       [
         'How do I compare pack sizes?',
         'Unit price equals total pack price divided by quantity. A $12 pack of 6 costs $2 each. An $18 pack of 10 costs $1.80 each, so the larger pack saves 10% per item.',
@@ -163,6 +169,152 @@ export const tools = [
       [
         'Does the sale price include taxes or shipping?',
         'The calculation only applies the specified discount. Add any new shipping costs and taxes separately.',
+      ],
+    ],
+  },
+  {
+    slug: 'sku-generator',
+    category: 'commerce',
+    name: 'SKU Generator',
+    title: 'Bulk SKU Generator for Product Variants',
+    short: 'Build unique product codes for every color and size.',
+    intro:
+      'Enter a product code and comma-separated options. Preview the stock keeping units for each combination and download a CSV.',
+    keywords:
+      'product code stock keeping unit variants inventory catalog item list create bulk generate',
+    questions: [
+      [
+        'How do I generate SKUs in bulk?',
+        'Enter a product code such as TEE, two colors such as Navy and Sage, and three sizes such as S, M and L. The generator produces six codes, from TEE-NAVY-S to TEE-SAGE-L. Leave either option blank if you do not need it.',
+      ],
+      [
+        'Can two variants get the same code?',
+        'Codes use uppercase letters and digits. Spaces and punctuation are removed. If two options collapse to the same code, rename one before exporting. Check for existing codes in your own inventory before importing.',
+      ],
+      [
+        'What can I download?',
+        'The UTF-8 CSV contains the SKU, product code, color and size. It supports up to 1,000 combinations with codes up to 64 characters. Internal SKUs do not replace UPCs or GTINs.',
+      ],
+    ],
+  },
+  {
+    slug: 'marketplace-fee-calculator',
+    category: 'commerce',
+    name: 'Marketplace Fee Calculator',
+    title: 'Marketplace Fees and Seller Profit Calculator',
+    short: 'Estimate selling fees, net payout and profit per order.',
+    intro:
+      'Use the fees in your seller agreement to estimate how much of each sale you keep after costs.',
+    keywords:
+      'commission ecommerce sales vendor payment processing store platform transaction ebay etsy amazon seller',
+    questions: [
+      [
+        'How are marketplace fees calculated?',
+        'Multiply the buyer payment by the percentage fee and add the flat fee. On a $50 payment with a 10% rate and a $0.30 fixed fee, the platform takes $5.30. The estimated payout is $44.70.',
+      ],
+      [
+        'Does the tool use live seller rates?',
+        'Rates are examples. Enter the percentage, processing fees and fixed charge from your agreement. Combine percentage fees only when they apply to the same base.',
+      ],
+      [
+        'How do I include delivery and tax?',
+        'Use the amount on which the platform charges its fee. Include fulfillment, product costs and any amounts you must remit in costs. Tiered fees, refunds and minimum charges need a separate adjustment.',
+      ],
+    ],
+  },
+  {
+    slug: 'roas-calculator',
+    category: 'commerce',
+    name: 'ROAS Calculator',
+    title: 'ROAS and Break-Even Ad Spend Calculator',
+    short: 'Compare ad revenue with spend and find break-even ROAS.',
+    intro:
+      'Calculate return on ad spend and see whether your margin covers the cost of a campaign.',
+    keywords: 'advertising performance ecommerce ads campaign revenue paid marketing return',
+    questions: [
+      [
+        'How do I calculate return on ad spend?',
+        'Divide attributed revenue by ad spend. A campaign with $2,000 in sales and $500 in ad costs has a ROAS of 4×. Each dollar of advertising generated four dollars of revenue.',
+      ],
+      [
+        'What is break-even ROAS?',
+        'Divide 100 by your contribution margin percentage before ads. At 40% margin, a campaign needs 2.5× ROAS to cover advertising. At zero margin no positive spend can break even.',
+      ],
+      [
+        'Does a high ROAS guarantee a profit?',
+        'No. Include variable costs, returns and seller fees in the pre-ad margin. The contribution after ads still needs to cover fixed expenses. Use revenue and spend for the same attribution period.',
+      ],
+    ],
+  },
+  {
+    slug: 'currency-converter',
+    category: 'finance',
+    name: 'Currency Converter',
+    title: 'Currency Converter with a Custom Exchange Rate',
+    short: 'Convert amounts using your bank or supplier’s quoted rate.',
+    intro:
+      'Enter a quoted exchange rate and a percentage fee to estimate the amount received. Rates are entered manually.',
+    keywords: 'exchange forex fx rate dollars euros usd gbp aud cad money conversion overseas',
+    questions: [
+      [
+        'What exchange rate should I use?',
+        'Use a current quote from your bank or supplier. Enter how much of the destination currency one source unit buys. A quote of 0.80 GBP for one USD means you enter 0.80 for USD to GBP.',
+      ],
+      [
+        'How is the fee applied?',
+        'The tool multiplies the source amount by the exchange rate, then deducts the percentage fee. For 100 USD at 0.80 GBP per USD with a 1% fee, the estimated receipt is 79.20 GBP.',
+      ],
+      [
+        'Does this show live exchange rates?',
+        'No. The initial quote is an example. This tool works with negotiated, historic or bank rates. Do not add a spread again if it is already included in the quote.',
+      ],
+    ],
+  },
+  {
+    slug: 'sales-tax-calculator',
+    category: 'finance',
+    name: 'Sales Tax Calculator',
+    title: 'Sales Tax Calculator for Tax-Inclusive and Pre-Tax Prices',
+    short: 'Add sales tax to a price or extract it from a total.',
+    intro:
+      'Enter a tax rate to calculate the pre-tax price, tax amount and final total in either direction.',
+    keywords: 'vat gst reverse tax included exclusive inclusive sales invoice receipt',
+    questions: [
+      [
+        'How do I add sales tax?',
+        'Multiply the pre-tax price by the tax rate divided by 100. For a $100 sale at 8.25%, tax is $8.25 and the total is $108.25.',
+      ],
+      [
+        'How do I remove tax from an inclusive price?',
+        'Choose Tax included. The calculator divides the total by one plus the rate as a decimal. At 20%, a tax-inclusive price of $120 contains $20 in tax.',
+      ],
+      [
+        'Which tax rate applies?',
+        'Enter the rate applicable to the product and destination. This is a single-rate estimate for one amount. It does not check exemptions, compound taxes or local filing rules.',
+      ],
+    ],
+  },
+  {
+    slug: 'break-even-calculator',
+    category: 'finance',
+    name: 'Break-Even Calculator',
+    title: 'Break-Even Point Calculator in Units and Revenue',
+    short: 'Find how many units you need to sell to cover costs.',
+    intro:
+      'Use fixed costs, selling price and variable cost per unit to find the minimum whole units needed to break even.',
+    keywords: 'breakeven profit cost volume accounting planning business target revenue fixed',
+    questions: [
+      [
+        'How do I calculate break-even units?',
+        'Divide fixed costs by the selling price minus variable cost per unit. With $1,000 in fixed costs, a $25 price and $10 variable cost, you need 67 sales. The answer rounds up to a whole unit.',
+      ],
+      [
+        'How is revenue at break-even calculated?',
+        'Multiply the rounded unit target by the selling price. Selling 67 units at $25 yields $1,675. The extra contribution from rounding can put you slightly above break-even.',
+      ],
+      [
+        'Which costs should I enter?',
+        'Use a consistent time period. Rent and subscriptions are typical fixed costs. Product, packaging and per-sale fees are variable costs. The price must exceed variable cost for each sale to help cover fixed costs.',
       ],
     ],
   },

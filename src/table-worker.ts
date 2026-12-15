@@ -75,7 +75,9 @@ self.onmessage = async ({ data }) => {
         (e.name === 'CsvError' ||
           /^(The |Choose |Use |Include |Workbook |Column |Reduce )/.test(e.message))
           ? e.message
-          : 'Cannot read this file. Use a valid, unencrypted .xlsx workbook with values in the first sheet.',
+          : !data.excel && data.key == null
+            ? 'Cannot read these CSVs. Check the files and try again.'
+            : 'Cannot read this file. Use a valid, unencrypted .xlsx workbook with values in the first sheet.',
     })
   }
 }

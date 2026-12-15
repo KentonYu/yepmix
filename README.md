@@ -1,6 +1,6 @@
 # YepMix
 
-A static English-language directory of browser tools for spreadsheets and pricing. Node 24 and npm are used to build the site.
+A static English-language directory of browser tools for spreadsheets, purchasing, e-commerce and finance. Node 24 and npm are used to build the site.
 
 ## Development
 
@@ -12,9 +12,9 @@ npm run build
 npm run preview
 ```
 
-`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, six tool pages, help, privacy and a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
+`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, twelve tool pages, help, privacy and a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
-Spreadsheet input and downloads stay in the browser. Favorites and recent tools store tool identifiers only. ZIP downloads for user files are limited to three groups. The built-in sample can always be exported. There is no checkout or analytics service. Excel comparison reads stored values from the first worksheet only. Use a unique ID and matching headers. The merge tool matches headers exactly. Pricing calculations use decimal arithmetic. Currency is a display unit and never changes the exchange rate.
+Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. ZIP downloads for user files are limited to three groups. The built-in sample can always be exported. There is no checkout or analytics service. Excel comparison reads stored values from the first worksheet only. Use a unique ID and matching headers. The merge tool matches headers exactly. Pricing calculations use decimal arithmetic. The currency converter uses a manually entered quote and clears it when either currency changes. Other currency selectors set the display unit. The marketplace fee calculator uses one percentage plus a fixed charge. SKU generation supports up to 1,000 variants and exports CSV.
 
 ## Validation
 
@@ -36,6 +36,6 @@ The tests use generated examples. To check a deployed build set YEPMIX_URL to it
 
 ## Cloudflare
 
-The apex domain is bound to Workers Static Assets via wrangler.jsonc. Serve the files with extensionless paths, no SPA fallback and the custom 404. The production CSP permits local Blob workers and blocks outgoing fetches. No data storage bindings are needed. Never put Cloudflare credentials in frontend code or build variables exposed by Vite.
+The apex domain is bound to Workers Static Assets via wrangler.jsonc. Serve the files with extensionless paths, no SPA fallback and the custom 404. The production CSP permits local Blob workers and blocks outgoing fetches. HTML responses set no-transform to prevent automatic Cloudflare Web Analytics script injection. No data storage bindings are needed. Never put Cloudflare credentials in frontend code or build variables exposed by Vite.
 
 For an authorized release, verify the build and tests, run `wrangler deploy --dry-run`, then `wrangler deploy`. Check the canonical pages, robots.txt, sitemap.xml, the 404 response and browser downloads. Record the version ID for rollback. To revert a subsequent release use `wrangler rollback <previous-version-id>` after confirming the target.

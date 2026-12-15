@@ -3,5 +3,9 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'
+/
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
+/:page
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
