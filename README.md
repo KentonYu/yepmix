@@ -22,9 +22,19 @@ The eight calculators also accept CSVs based on a downloadable template. Their b
 
 ## Table editor and advanced splitting
 
-See [the feature comparison](docs/data-tools.md) for limits and coverage. The six new table tools share a local worker and the two existing splitters expose the same editor under Advanced. Use Save steps to download a JSON recipe for tables with matching headers. Recipes can contain literals such as search terms and replacement values. Direct cell edits, selected row deletions and edits to specific row numbers cannot be saved as reusable steps. A search or view filter narrows the displayed rows and sets the default scope for Bulk edit and Find and replace. Other table actions still process the full table. Use Filter → Apply to restrict the input for those actions.
+See [the feature comparison](docs/data-tools.md) for limits and coverage. The six new table tools share a local worker and the two existing splitters expose the same editor under Advanced. Use Save steps to download a JSON recipe for tables with matching headers. Recipes can contain literals such as search terms and replacement values. Direct cell edits, selected row deletions and edits to specific row numbers cannot be saved as reusable steps. A search or view filter narrows the displayed rows and sets the default scope for Bulk edit, Convert values and Find and replace. Other table actions still process the full table. Use Filter → Apply to restrict the input for those actions.
 
 In the editor, choose Split into columns to apply several separators at once. For example, with comma and space selected, enable Merge consecutive separators and set Column count to 2. The value `Boston, MA USA` becomes `Boston` and `MA USA`. Uncheck part 1 to keep just the second new column alongside the source. Extract text supports `LEFT(value, 3)`, `RIGHT(value, 3)` and `MID(value, 2, 3)`. The latter starts at the second Unicode code point and takes up to three.
+
+### Update a table from a second file
+
+In `/csv-editor`, choose both files together and select **Update from file**. Choose the base file, then match one or more ID columns. Review the destination of each incoming column. **Fill empty fields** keeps existing values. To refresh prices, for example, use **Replace with non-empty values**. Enable **Add unmatched rows** only if you want new IDs added. **Preview changes** shows samples and offers a complete change log. Resolve any duplicate or missing IDs before applying.
+
+Use **Save steps** to repeat the mapping later. Import the two new files in the same order with the same headers. Choose **Update from file**, select the same base position, then **Open base without updates → Load steps**.
+
+### Convert column values
+
+Choose **Convert values**, a source column and the desired output. Check a known amount or date in **Preview changes** before applying. For example, `02/05/2023` with `dd/MM/yyyy` is 2 May. For checkboxes enter checked values and optionally explicit unchecked values. **Download unmatched values** lists inputs that failed conversion. Results go to a new column by default. For conversions across the whole table you can also write to an existing column. JSON and Excel use the converted types when values can be represented safely.
 
 ### Filter, sort and edit matching rows
 
@@ -98,6 +108,7 @@ node tests/site-pages.mjs
 node tests/pricing-browser.mjs
 node tests/studio-browser.mjs
 node tests/edit-browser.mjs
+node tests/update-browser.mjs
 node tests/validation-browser.mjs
 node tests/duplicates-browser.mjs
 node tests/cross-browser.mjs

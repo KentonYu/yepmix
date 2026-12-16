@@ -561,6 +561,14 @@
 .stLine .stField {
   min-width: 0;
 }
+.stRuleBlock .stToggle {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stRuleBlock .stToggle input {
+  flex-shrink: 0;
+}
 .stRuleBlock .stField {
   flex-basis: 170px;
 }
@@ -596,4 +604,22 @@
 .stGridView th button.stSort:hover {
   color: var(--blue);
   background: #e8f1ff;
+}
+
+.stUpdateFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-height: 360px;
+  overflow: auto;
+}
+.stUpdateFields .stField,
+.stRuleBlock code,
+.stField > strong {
+  overflow-wrap: anywhere;
+}
+.stGridView .stBoolean {
+  margin: 10px 16px;
+  accent-color: var(--blue);
+  cursor: pointer;
 }

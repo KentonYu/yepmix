@@ -1,3 +1,4 @@
+import { convertValues } from './convertValues.js'
 import Decimal from 'decimal.js'
 import { Parser } from 'htmlparser2'
 import { check } from './data.js'
@@ -226,6 +227,7 @@ function replacer(o) {
 export function editTable(t, step, preview = false) {
   const { head, rows } = t
   const ids = rowIds(t, step.scope)
+  if (step.op === 'Convert values') return convertValues(t, step, ids, preview)
   if (step.op === 'Filter') return { rows: ids.map((i) => rows[i]) }
   const find = step.op === 'Find and replace'
   check(find || step.op === 'Bulk edit', invalid)

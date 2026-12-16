@@ -41,6 +41,7 @@ export const condition = (col) => ({ col, test: 'Contains', value: '', fold: tru
 export const group = (col) => ({ mode: 'AND', rules: [condition(col)] })
 export const newFilter = (col) => ({ mode: 'AND', groups: [group(col)] })
 export const isTableEdit = (step) =>
+  step.op === 'Convert values' ||
   step.op === 'Bulk edit' ||
   (step.op === 'Find and replace' && !!step.columns) ||
   (step.op === 'Filter' && !!step.scope)

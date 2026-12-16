@@ -1,3 +1,5 @@
+import ConvertValues from './ConvertValues.jsx'
+import UpdateFile, { UpdateLog } from './UpdateFile.jsx'
 import Filters from './Filters.jsx'
 import BulkEdit from './BulkEdit.jsx'
 import CrossMatch from './CrossMatch.jsx'
@@ -38,6 +40,7 @@ const operations = [
   'Transform',
   'Filter',
   'Bulk edit',
+  'Convert values',
   'Data validation',
   'Sort',
   'Find and replace',
@@ -234,7 +237,7 @@ function Import({ slug, load: send }) {
             diff
               ? 'Choose original, then updated.'
               : slug === 'csv-editor'
-                ? 'Choose several files to stack rows or match records across files.'
+                ? 'Choose multiple files to stack or match rows. Choose two to update records by ID.'
                 : 'Multiple files are stacked by header.',
           )}
         </p>
@@ -460,19 +463,29 @@ function Actions({ data, action, set, apply, call, revision, selected, saved, st
           <Patch {...f} prop="value" label="Column name" />
         )}
         {op === 'Add column' && <Patch {...f} prop="other" label="Value" />}
-        {op !== 'Data validation' && !reviewing && !bulk && op !== 'Filter' && (
-          <button
-            className="btn"
-            disabled={op === 'Duplicates' && !matching.length}
-            onClick={() => apply(action)}
-          >
-            <Check size={16} />
-            {tr('Apply')}
-          </button>
-        )}
+        {op !== 'Data validation' &&
+          !reviewing &&
+          !bulk &&
+          op !== 'Convert values' &&
+          op !== 'Filter' && (
+            <button
+              className="btn"
+              disabled={op === 'Duplicates' && !matching.length}
+              onClick={() => apply(action)}
+            >
+              <Check size={16} />
+              {tr('Apply')}
+            </button>
+          )}
       </div>
       {op === 'Filter' && (
         <Filters key={revision} {...{ data, action, apply, call, saved, store }} />
+      )}
+      {op === 'Convert values' && (
+        <ConvertValues
+          key={JSON.stringify([revision, col])}
+          {...{ data, action, selected, call, apply }}
+        />
       )}
       {bulk && (
         <BulkEdit
@@ -832,7 +845,7 @@ function Grid({ data, call, apply, action, set, selected, select }) {
           <thead>
             <tr>
               <th>#</th>
-              {head.map((h) => (
+              {head.map((h, j) => (
                 <th
                   key={h}
                   className={action.col === h ? 'highlight' : ''}
@@ -842,6 +855,7 @@ function Grid({ data, call, apply, action, set, selected, select }) {
                 >
                   <div className="stSortHead">
                     <button onClick={() => set({ ...action, col: h, keys: [h] })}>{h}</button>
+                    {data.types?.[j] && <small>{tr(data.types[j])}</small>}
                     <button
                       className="stSort"
                       onClick={() => sort(h)}
@@ -876,15 +890,35 @@ function Grid({ data, call, apply, action, set, selected, select }) {
                 </td>
                 {r.map((x, j) => (
                   <td key={j}>
-                    <button
-                      title={tr('Edit cell')}
-                      aria-label={head[j] + ' ' + (ids[i] + 1)}
-                      onClick={() =>
-                        editing({ op: 'Edit cell', row: ids[i], col: head[j], value: x })
-                      }
-                    >
-                      {x || ' '}
-                    </button>
+                    {data.types?.[j] === 'Checkbox' && ['', 'TRUE', 'FALSE'].includes(x) ? (
+                      <input
+                        className="stBoolean"
+                        type="checkbox"
+                        aria-label={head[j] + ' ' + (ids[i] + 1)}
+                        checked={x === 'TRUE'}
+                        ref={(el) => {
+                          if (el) el.indeterminate = x === ''
+                        }}
+                        onChange={(e) =>
+                          apply({
+                            op: 'Edit cell',
+                            row: ids[i],
+                            col: head[j],
+                            value: e.target.checked ? 'TRUE' : 'FALSE',
+                          })
+                        }
+                      />
+                    ) : (
+                      <button
+                        title={tr('Edit cell')}
+                        aria-label={head[j] + ' ' + (ids[i] + 1)}
+                        onClick={() =>
+                          editing({ op: 'Edit cell', row: ids[i], col: head[j], value: x })
+                        }
+                      >
+                        {x || ' '}
+                      </button>
+                    )}
                   </td>
                 ))}
               </tr>
@@ -924,7 +958,7 @@ export default function Studio({ slug, onActive }) {
     [error, fail] = useState(''),
     [busy, wait] = useState(false)
   const [revision, bump] = useState(0)
-  const [cross, setCross] = useState(false)
+  const [importMode, setImportMode] = useState('Stack rows')
   const [selected, selectRows] = useState([])
   const [saved, store] = useState([])
   useEffect(() => () => worker.current?.terminate(), [])
@@ -978,7 +1012,7 @@ export default function Studio({ slug, onActive }) {
       fail(tr('Choose original, then updated.'))
       return
     }
-    setCross(false)
+    setImportMode('Stack rows')
     mark(sample)
     call({ type: 'load', files, opts }, (info) => {
       list(info)
@@ -1057,24 +1091,22 @@ export default function Studio({ slug, onActive }) {
               <div className="stBox">
                 {slug === 'csv-editor' && files.length > 1 && (
                   <div className="stTabs">
-                    <button
-                      aria-pressed={!cross}
-                      onClick={() => {
-                        setCross(false)
-                        fail('')
-                      }}
-                    >
-                      {tr('Stack rows')}
-                    </button>
-                    <button
-                      aria-pressed={cross}
-                      onClick={() => {
-                        setCross(true)
-                        fail('')
-                      }}
-                    >
-                      {tr('Match across files')}
-                    </button>
+                    {[
+                      'Stack rows',
+                      'Match across files',
+                      ...(files.length === 2 ? ['Update from file'] : []),
+                    ].map((mode) => (
+                      <button
+                        key={mode}
+                        aria-pressed={importMode === mode}
+                        onClick={() => {
+                          setImportMode(mode)
+                          fail('')
+                        }}
+                      >
+                        {tr(mode)}
+                      </button>
+                    ))}
                   </div>
                 )}
                 {files.map((s, i) => (
@@ -1113,7 +1145,14 @@ export default function Studio({ slug, onActive }) {
                     </small>
                   </div>
                 ))}
-                {cross ? (
+                {importMode === 'Update from file' ? (
+                  <UpdateFile
+                    key={view.sheets.join(',')}
+                    tables={files.map((s, i) => s[view.sheets[i]])}
+                    sheets={view.sheets}
+                    call={call}
+                  />
+                ) : importMode === 'Match across files' ? (
                   <CrossMatch
                     key={view.sheets.join(',')}
                     tables={files.map((s, i) => s[view.sheets[i]])}
@@ -1239,6 +1278,7 @@ export default function Studio({ slug, onActive }) {
                 <Actions
                   {...{ data, action, set: select, apply, call, revision, selected, saved, store }}
                 />
+                <UpdateLog info={data.update} call={call} />
                 <MergeLog merge={data.merge} call={call} />
                 <Reports reports={data.reports} call={call} />
                 <div className="stRow stStats">

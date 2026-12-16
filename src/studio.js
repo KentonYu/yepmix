@@ -1,3 +1,4 @@
+import { typedCell } from './convertValues.js'
 import { editTable } from './bulkEdit.js'
 import { isTableEdit } from './editOptions.js'
 import { company } from './company.js'
@@ -389,6 +390,12 @@ export function applyStep(t, o) {
     } else result = { head, rows: rewrite(fn) }
   } else throw Error('Invalid step')
   const out = result || { head, rows }
+  if (t.types && !out.types && op !== 'Rename column' && out.head) {
+    out.types =
+      op === 'Group and count'
+        ? [t.types[j], 'Number']
+        : out.head.map((name) => t.types[h.indexOf(name)] ?? null)
+  }
   return validate({ ...t, ...out })
 }
 export function summary(t, col) {
@@ -545,13 +552,19 @@ export async function encode(t, o) {
     case 'jsonl':
       return strToU8(
         t.rows
-          .map((r) => JSON.stringify(Object.fromEntries(t.head.map((k, j) => [k, r[j]]))))
+          .map((r) =>
+            JSON.stringify(
+              Object.fromEntries(t.head.map((k, j) => [k, typedCell(r[j], t.types?.[j])])),
+            ),
+          )
           .join('\n'),
       )
     case 'json':
       return strToU8(
         JSON.stringify(
-          t.rows.map((r) => Object.fromEntries(t.head.map((k, j) => [k, r[j]]))),
+          t.rows.map((r) =>
+            Object.fromEntries(t.head.map((k, j) => [k, typedCell(r[j], t.types?.[j])])),
+          ),
           null,
           2,
         ),
@@ -563,6 +576,11 @@ export async function encode(t, o) {
         'Excel cell limit',
       )
       const { utils, write } = await import('@e965/xlsx')
+      if (t.types) {
+        const start = rows.length - t.rows.length
+        for (let i = start; i < rows.length; i++)
+          rows[i] = rows[i].map((v, j) => typedCell(v, t.types[j], true))
+      }
       const wb = utils.book_new()
       utils.book_append_sheet(wb, utils.aoa_to_sheet(rows), 'Data')
       return new Uint8Array(write(wb, { bookType: 'xlsx', type: 'array', compression: true }))

@@ -1,3 +1,4 @@
+import { planUpdate, updatedTable } from './tableUpdate.js'
 import { rowIds } from './filterRows.js'
 import { editTable } from './bulkEdit.js'
 import { usesPattern, isTableEdit } from './editOptions.js'
@@ -24,11 +25,11 @@ let prepared,
   history = [],
   cursor = 0
 function describe(t) {
-  return { head: t.head, count: t.rows.length, header: t.header !== false }
+  return { head: t.head, types: t.types, count: t.rows.length, header: t.header !== false }
 }
 let indexes, scope
-function task({ head, rows }, scope, step, preview) {
-  const table = { head, rows }
+function task({ head, rows, types }, scope, step, preview) {
+  const table = { head, rows, types }
   if (!usesPattern(scope, step))
     return step ? editTable(table, step, preview) : rowIds(table, scope)
   return new Promise((resolve, reject) => {
@@ -75,6 +76,10 @@ async function show({
   const ids = indexes.slice(current * 25, current * 25 + 25)
   return {
     ...describe(result),
+    update: result.updateLog && {
+      updated: result.updateLog.updated,
+      added: result.updateLog.added,
+    },
     manual: history.slice(0, cursor).some(manual),
     scope,
     merge: result.lastMerge && {
@@ -94,8 +99,15 @@ async function show({
 }
 async function run(opts, steps, at, col) {
   const tables = files.map((s, i) => s[opts.sheets[i]])
-  let next = processTables(tables, opts, [])
-  for (const step of steps.slice(0, at)) next = await apply(next, step)
+  const base = opts.updateBase
+  let next = base == null ? processTables(tables, opts, []) : tables[base]
+  for (const [index, step] of steps.slice(0, at).entries()) {
+    if (step.op === 'Update from file') {
+      if (index !== 0 || tables.length !== 2 || base == null || step.base !== base)
+        throw Error('Invalid step')
+      next = validate(updatedTable(next, tables[1 - base], step))
+    } else next = await apply(next, step)
+  }
   scope = indexes = undefined
   prepared = undefined
   review = undefined
@@ -126,9 +138,21 @@ async function handle(d) {
       return crossView(cross, d.state)
     case 'crossCSV':
       return crossCSV(cross, d.state, d.source, d.kind)
+    case 'previewUpdate': {
+      const t = files.map((s, i) => s[d.sheets[i]])
+      const base = d.step.base
+      const plan = planUpdate(t[base], t[1 - base], d.step)
+      if (plan.table) validate(plan.table)
+      if (d.report) return plan.report()
+      const { summary, extra, examples, issues, count } = plan
+      return { summary, extra, examples, issues, count }
+    }
+    case 'updateLog':
+      if (!result.updateLog) throw Error('Check columns')
+      return result.updateLog.log
     case 'start':
       cross = undefined
-      return run(d.view, [], 0, d.col)
+      return run(d.view, d.update ? [d.update] : [], d.update ? 1 : 0, d.col)
     case 'previewEdit':
       return task(result, d.step.scope, d.step, true)
     case 'viewIds':
@@ -184,6 +208,7 @@ async function handle(d) {
       if (history.slice(0, cursor).some(manual)) throw Error('Invalid step')
       const recipe = {
         version: 1,
+        updateBase: view.updateBase,
         headers: files.map((s, i) => s[view.sheets[i]].head),
         steps: history
           .slice(0, cursor)
@@ -203,6 +228,7 @@ async function handle(d) {
       }
       if (
         recipe?.version !== 1 ||
+        recipe.updateBase !== view.updateBase ||
         JSON.stringify(recipe.headers) !==
           JSON.stringify(files.map((s, i) => s[view.sheets[i]].head)) ||
         !Array.isArray(recipe.steps) ||
@@ -221,7 +247,14 @@ async function handle(d) {
       prepared = new Blob([await archive(result, d.opts, groups)], { type: 'application/zip' })
       return {
         groups: groups.map((g) => ({ name: outputName(g, d.opts), count: g.rows.length })),
-        snapshot: new Blob([JSON.stringify([result.prefix, result.head, result.rows])]),
+        snapshot: new Blob([
+          JSON.stringify([
+            result.prefix,
+            result.head,
+            result.rows,
+            ...(result.types ? [result.types] : []),
+          ]),
+        ]),
       }
     }
     case 'export':
