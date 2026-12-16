@@ -461,3 +461,33 @@ export function SelectionTools({ selected, call, data, open, copy, visibleOnly }
     </>
   )
 }
+
+export function PasteRange({ box, cols, data, paste, ...sheet }) {
+  const [value, set] = useState('')
+  return (
+    <Sheet title={tr('Paste cells')} dirty={!!value} {...sheet}>
+      <div className="stSheetBody">
+        <strong>
+          {cols[box.left].name} · {data.ids[box.top] + 1} → {cols[box.right].name} ·{' '}
+          {data.ids[box.bottom] + 1}
+        </strong>
+        <small>
+          {tr(
+            'Paste a matching rectangle or one value to fill the selection. This replaces existing cells.',
+          )}
+        </small>
+        <textarea
+          data-start=""
+          aria-label={tr('Paste cells')}
+          value={value}
+          onChange={(e) => set(e.target.value)}
+        />
+      </div>
+      <div className="stRow stSheetFooter">
+        <button className="btn" disabled={!value} onClick={() => paste(value)}>
+          {tr('Replace cells')}
+        </button>
+      </div>
+    </Sheet>
+  )
+}

@@ -1223,3 +1223,10 @@
 @media(max-width:660px){
   .stImportIssues > div {grid-template-columns:minmax(0,1fr);gap:4px}
 }
+
+.stGridView td[data-cell] {user-select:none}
+.stGridView td[data-in-range], .stGridView td[data-in-range] button:hover,
+.stGridView .stSelectCells[aria-pressed=true] {background:#dff3ee;color:#13594d}
+.stGridView td[data-in-range]:focus-within {background:#bde7db}
+.stCellTools {padding:8px 12px; border-radius:8px;background:#f0f8f6}
+.stCellTools .stLink {margin-left:auto}

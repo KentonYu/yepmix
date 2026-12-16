@@ -1180,7 +1180,18 @@
     "Preview import": "Aperçu de l’import",
     "Invalid values": "Valeurs non valides",
     "Row": "Ligne",
-    "Choose at least one column per file.": "Choisissez au moins une colonne par fichier."
+    "Choose at least one column per file.": "Choisissez au moins une colonne par fichier.",
+    "Select cells": "Sélectionner des cellules",
+    "Selected cells": "Cellules sélectionnées",
+    "Copy cells": "Copier les cellules",
+    "Paste cells": "Coller des cellules",
+    "Clear cell selection": "Désélectionner les cellules",
+    "Select the first and last cells of a rectangle.": "Sélectionnez la première et la dernière cellule de la plage.",
+    "Paste cells or append rows": "Coller des cellules ou ajouter des lignes",
+    "Click to edit. Drag across cells to select a range. Shift-click checkboxes to select rows.": "Cliquez pour modifier. Faites glisser pour sélectionner une plage. Maj + clic sur les cases sélectionne des lignes.",
+    "The pasted cells do not fit. Select the same size or a single starting cell on this page.": "Dimensions incompatibles. Sélectionnez une plage de même taille ou une seule cellule de départ sur cette page.",
+    "Paste a matching rectangle or one value to fill the selection. This replaces existing cells.": "Collez une plage de même taille ou une valeur à répéter. Les valeurs existantes seront remplacées.",
+    "Replace cells": "Remplacer les cellules"
   },
   "tools": {
     "split-csv-by-column": {

@@ -1,3 +1,4 @@
+import { replaceCells } from './cellRange.js'
 import Papa from 'papaparse'
 import { check, uniqueName } from './data.js'
 import { suggestion } from './crossSettings.js'
@@ -5,7 +6,13 @@ import { visible } from './columnTypes.js'
 
 const invalid = 'Check rows'
 const limit = 'Use up to 100,000 rows and 2 million cells.'
-export const recordOps = ['Edit record', 'New record', 'Merge selected', 'Paste rows']
+export const recordOps = [
+  'Edit record',
+  'New record',
+  'Merge selected',
+  'Paste rows',
+  'Paste cells',
+]
 function selection(t, ids, min = 1) {
   check(
     Array.isArray(ids) &&
@@ -143,6 +150,7 @@ function appendPaste(t, { text, header, fields }) {
 }
 
 export function recordChange(t, step) {
+  if (step.op === 'Paste cells') return replaceCells(t, step)
   if (step.op === 'Paste rows') return appendPaste(t, step)
   const { values, op, row } = step
   check(

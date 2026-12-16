@@ -5,7 +5,7 @@ import ColumnStats from './ColumnStats.jsx'
 import { ContactForm, RowOptions } from './ExportControls.jsx'
 import { guessContacts, mappingError } from './contactCards.js'
 import { exportWindow } from './exportWindow.js'
-import { RecordForm, PasteRecords, SelectionTools, MergeRecords } from './Records.jsx'
+import { RecordForm, PasteRecords, PasteRange, SelectionTools, MergeRecords } from './Records.jsx'
 import { useGridKeys } from './gridKeys.js'
 import { PanelRightOpen, ClipboardPaste } from 'lucide-react'
 import ManageColumns, { ColumnNote, Resize, CellEditor } from './ManageColumns.jsx'
@@ -886,7 +886,7 @@ function Grid({
     setDrawer(d)
   }
   const sheet = { data, call, apply, drawer, error, close: () => open(null) }
-  const keys = useGridKeys({ data, cols, apply, call, selected, select, open, addColumn })
+  const keys = useGridKeys({ data, cols, apply, call, selected, select, open, addColumn, fail })
   const sized = cols.some((c) => c.prop.width)
   const columnWidth = (c) => c.prop.width || 190
   const show = (q, p) => call({ type: 'show', query: q, page: p, col: action.col })
@@ -927,6 +927,9 @@ function Grid({
       {drawer?.kind === 'record' && <RecordForm {...sheet} />}
       {drawer?.kind === 'merge' && <MergeRecords {...sheet} selected={selected} />}
       {drawer?.kind === 'paste' && <PasteRecords {...sheet} />}
+      {drawer?.kind === 'cells' && keys.box && (
+        <PasteRange {...sheet} box={keys.box} cols={cols} paste={keys.pasteRange} />
+      )}
       <div className="stRow">
         <div className="stSearch">
           <input
@@ -970,6 +973,14 @@ function Grid({
         >
           {tr('Select all matches')}
         </button>
+        <button
+          className="stBtn stSelectCells"
+          disabled={!total}
+          aria-pressed={keys.selecting}
+          onClick={keys.toggleMode}
+        >
+          {tr('Select cells')}
+        </button>
         {selected.length > 0 && (
           <>
             <button className="stLink" onClick={() => select([])}>
@@ -979,16 +990,6 @@ function Grid({
               {tr('Bulk edit')} ({selected.length})
             </button>
             <SelectionTools {...{ selected, call, data, open, visibleOnly }} copy={keys.copy} />
-            {keys.message && <small role="status">{keys.message}</small>}
-            {keys.fallback && (
-              <textarea
-                aria-label={tr('Copy visible cells')}
-                readOnly
-                autoFocus
-                onFocus={(e) => e.target.select()}
-                value={keys.fallback}
-              />
-            )}
           </>
         )}
       </div>
@@ -1092,7 +1093,7 @@ function Grid({
                     href = linkFor(type, x),
                     checkedValue = type === 'Checkbox' ? asBoolean(x, !!prop.aliases) : undefined
                   return (
-                    <td key={j} data-cell={i + '-' + k}>
+                    <td key={j} data-cell={i + '-' + k} {...keys.cellEvents(i, k)}>
                       {type === 'Checkbox' && (!x.trim() || checkedValue !== undefined) ? (
                         <input
                           className="stBoolean"
@@ -1143,12 +1144,46 @@ function Grid({
           </tbody>
         </table>
       </div>
+      {(keys.selecting || keys.box) && (
+        <div className="stRow stCellTools">
+          {keys.box ? (
+            <>
+              <strong>
+                {tr('Selected cells')} · {keys.box.bottom - keys.box.top + 1} ×{' '}
+                {keys.box.right - keys.box.left + 1}
+              </strong>
+              <button className="stBtn" onClick={keys.copyRange}>
+                {tr('Copy cells')}
+              </button>
+              <button className="stBtn" onClick={() => open({ kind: 'cells' })}>
+                {tr('Paste cells')}
+              </button>
+              <button className="stLink" onClick={keys.clearCells}>
+                {tr('Clear cell selection')}
+              </button>
+            </>
+          ) : (
+            <small>{tr('Select the first and last cells of a rectangle.')}</small>
+          )}
+        </div>
+      )}
+      {keys.message && <small role="status">{keys.message}</small>}
+      {keys.fallback != null && (
+        <textarea
+          aria-label={tr('Copy visible cells')}
+          readOnly
+          autoFocus
+          onFocus={(e) => e.target.select()}
+          value={keys.fallback}
+        />
+      )}
       <details className="stKeys">
         <summary>{tr('Keyboard shortcuts')}</summary>
         <p>{tr('Focus a cell with Tab or press Esc after clicking a cell.')}</p>
         <div>
           {[
             ['← ↑ ↓ →', 'Navigate cells'],
+            ['Shift + ← / →', 'Select cells'],
             ['Enter', 'Edit cell'],
             ['Esc', 'Cancel'],
             ['Space', 'Edit record'],
@@ -1157,7 +1192,7 @@ function Grid({
             ['Ctrl / ⌘ + F', 'Search'],
             ['Ctrl / ⌘ + A', 'Select all matches'],
             ['Ctrl / ⌘ + C', 'Copy visible cells'],
-            ['Ctrl / ⌘ + V', 'Paste rows'],
+            ['Ctrl / ⌘ + V', 'Paste cells or append rows'],
             ['Ctrl / ⌘ + Z', 'Undo'],
             ['Ctrl / ⌘ + Shift + Z', 'Redo'],
           ].map(([key, label]) => (
@@ -1169,7 +1204,11 @@ function Grid({
         </div>
       </details>
       <div className="stRow stPager">
-        <small>{tr('Click a cell to edit. Shift-click a checkbox to select a range.')}</small>
+        <small>
+          {tr(
+            'Click to edit. Drag across cells to select a range. Shift-click checkboxes to select rows.',
+          )}
+        </small>
         <button className="stBtn" disabled={!page} onClick={() => show(query, page - 1)}>
           ←
         </button>
@@ -1280,9 +1319,11 @@ export default function Studio({ slug, onActive }) {
         ? Math.floor(data.count / 25)
         : step.op === 'Resize column'
           ? data.page
-          : ['Edit cell', 'Edit record'].includes(step.op)
-            ? Math.floor(step.row / 25)
-            : 0,
+          : step.op === 'Paste cells'
+            ? Math.floor(step.ids[0] / 25)
+            : ['Edit cell', 'Edit record'].includes(step.op)
+              ? Math.floor(step.row / 25)
+              : 0,
     })
   const select = (next) => {
     set(next)

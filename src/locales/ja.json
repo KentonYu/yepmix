@@ -1180,7 +1180,18 @@
     "Preview import": "取り込み内容を確認",
     "Invalid values": "無効な値",
     "Row": "行",
-    "Choose at least one column per file.": "ファイルごとに1列以上選択してください。"
+    "Choose at least one column per file.": "ファイルごとに1列以上選択してください。",
+    "Select cells": "セルを選択",
+    "Selected cells": "選択したセル",
+    "Copy cells": "セルをコピー",
+    "Paste cells": "セルを貼り付け",
+    "Clear cell selection": "セルの選択を解除",
+    "Select the first and last cells of a rectangle.": "範囲の最初と最後のセルを選んでください。",
+    "Paste cells or append rows": "セルを貼り付けるか行を追加",
+    "Click to edit. Drag across cells to select a range. Shift-click checkboxes to select rows.": "クリックで編集、ドラッグで範囲選択。Shift を押しながらチェックボックスをクリックすると複数行を選択できます。",
+    "The pasted cells do not fit. Select the same size or a single starting cell on this page.": "貼り付ける範囲が合いません。このページ内で同じ大きさの範囲か、開始セルを1つ選択してください。",
+    "Paste a matching rectangle or one value to fill the selection. This replaces existing cells.": "同じ大きさの範囲か、選択範囲全体に適用する値を貼り付けます。現在の値は上書きされます。",
+    "Replace cells": "セルを置換"
   },
   "tools": {
     "split-csv-by-column": {
