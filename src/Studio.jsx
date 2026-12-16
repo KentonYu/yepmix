@@ -21,7 +21,7 @@ import CrossMatch from './CrossMatch.jsx'
 import DuplicateReview, { MergeLog } from './DuplicateReview.jsx'
 import { textParts, examples, separators as splitChars } from './textParts.js'
 import { PartList } from './PartList'
-import { useState, useRef, useEffect, useContext } from 'react'
+import { useState, useRef, useEffect, useContext, useImperativeHandle } from 'react'
 import {
   ArrowUpDown,
   ArrowDown,
@@ -381,7 +381,28 @@ function TextOptions({ data, action, set }) {
   )
 }
 
-function Actions({ data, action, set, apply, call, revision, selected, saved, store }) {
+function switchAction(action, op) {
+  return {
+    ...action,
+    op,
+    value: '',
+    other: '',
+    mapOutputs: false,
+    ...(op === 'Data validation' ? defaultRule : {}),
+  }
+}
+function Actions({
+  data,
+  action,
+  set,
+  apply,
+  call,
+  revision,
+  selected,
+  saved,
+  store,
+  actionPanel,
+}) {
   const { head } = data
   const { op, fn, col } = action
   const mapping =
@@ -396,22 +417,13 @@ function Actions({ data, action, set, apply, call, revision, selected, saved, st
     <Toggle label={label} on={action[key]} set={(value) => set({ ...action, [key]: value })} />
   )
   return (
-    <section className="stBox">
+    <section className="stBox" ref={actionPanel}>
       <div className="stLine">
         <Select
           label="Action"
           value={op}
           items={operations}
-          set={(op) =>
-            set({
-              ...action,
-              op,
-              value: '',
-              other: '',
-              mapOutputs: false,
-              ...(op === 'Data validation' ? defaultRule : {}),
-            })
-          }
+          set={(op) => set(switchAction(action, op))}
         />
         {!['Add row', 'Add column', 'Filter', 'Find and replace'].includes(op) && (
           <Select
@@ -874,6 +886,7 @@ function Grid({
   error,
   fail,
   addColumn,
+  gridCommand,
 }) {
   const anchor = useRef()
   const [term, search] = useState(data.query),
@@ -889,6 +902,11 @@ function Grid({
   }
   const sheet = { data, call, apply, drawer, error, close: () => open(null) }
   const keys = useGridKeys({ data, cols, apply, call, selected, select, open, addColumn, fail })
+  useImperativeHandle(gridCommand, () => ({
+    add: () => open({ kind: 'record' }),
+    paste: () => open({ kind: 'paste' }),
+    search: () => keys.handlers.ref.current.querySelector('input[type=search]').focus(),
+  }))
   const sized = cols.some((c) => c.prop.width)
   const columnWidth = (c) => c.prop.width || 190
   const show = (q, p) => call({ type: 'show', query: q, page: p, col: action.col })
@@ -1189,6 +1207,12 @@ function Grid({
             ['Enter', 'Edit cell'],
             ['Esc', 'Cancel'],
             ['Space', 'Edit record'],
+            ...(gridCommand
+              ? [
+                  ['Ctrl / ⌘ + K', 'Commands'],
+                  ['N', 'New collection'],
+                ]
+              : []),
             ['C', 'New record'],
             ['P', 'Add column'],
             ['Ctrl / ⌘ + F', 'Search'],
@@ -1231,7 +1255,9 @@ export default function Studio({ slug, onActive }) {
   const diff = slug === 'csv-diff'
   const tool =
     slug === 'split-csv-by-column' ? 'csv' : slug === 'split-excel-by-column' ? 'excel' : null
-  const addColumn = useRef()
+  const addColumn = useRef(),
+    gridCommand = useRef(),
+    actionPanel = useRef()
   const worker = useRef(null),
     recipe = useRef(null)
   const [files, list] = useState(),
@@ -1386,6 +1412,38 @@ export default function Studio({ slug, onActive }) {
         {slug === 'csv-editor' && (!files || data) && (
           <Collections
             active={collection}
+            commands={
+              data
+                ? [
+                    ['New record', () => gridCommand.current.add()],
+                    ['Paste rows', () => gridCommand.current.paste()],
+                    ['Add column', () => addColumn.current?.()],
+                    ['Search', () => gridCommand.current.search()],
+                    ...(data.cursor
+                      ? [['Undo', () => call({ type: 'go', at: data.cursor - 1 })]]
+                      : []),
+                    ...(data.cursor < data.steps.length
+                      ? [['Redo', () => call({ type: 'go', at: data.cursor + 1 })]]
+                      : []),
+                    ...(!collection || data.count
+                      ? operations
+                          .filter((op) => op !== 'Add column')
+                          .map((op) => [
+                            op,
+                            () => {
+                              select(switchAction(action, op))
+                              requestAnimationFrame(() => {
+                                actionPanel.current?.scrollIntoView({ block: 'center' })
+                                actionPanel.current
+                                  ?.querySelector('[role=combobox]')
+                                  ?.focus({ preventScroll: true })
+                              })
+                            },
+                          ])
+                      : []),
+                  ]
+                : []
+            }
             {...{ files, data, call, saved, dirty, opened, connected, busy }}
           />
         )}
@@ -1642,6 +1700,7 @@ export default function Studio({ slug, onActive }) {
                 {(!collection || data.count > 0) && (
                   <>
                     <Actions
+                      actionPanel={actionPanel}
                       {...{
                         data,
                         action,
@@ -1684,6 +1743,7 @@ export default function Studio({ slug, onActive }) {
                     error,
                     fail,
                     addColumn,
+                    gridCommand: slug === 'csv-editor' ? gridCommand : undefined,
                   }}
                 />
                 {!tool && (!collection || data.count > 0) && (

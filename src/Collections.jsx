@@ -1,3 +1,4 @@
+import EditorCommands from './EditorCommands.jsx'
 import { useState } from 'react'
 import { FolderOpen, Plus, Save, Folder } from 'lucide-react'
 import { Field, Toggle } from './StudioFields'
@@ -122,6 +123,7 @@ export default function Collections({
   opened,
   connected,
   busy,
+  commands,
 }) {
   const [dialog, set] = useState(null)
   const [error, fail] = useState('')
@@ -245,6 +247,15 @@ export default function Collections({
             {tr('Save collection')}
           </button>
         )}
+        <EditorCommands
+          busy={busy}
+          newTable={() => edit('new')}
+          items={[
+            ['New collection', () => edit('new')],
+            ['Saved collections', directory],
+            ...(data ? [['Save collection', () => edit('save', active)], ...commands] : []),
+          ]}
+        />
         {active && (
           <small role="status">
             {tr(dirty || !active.id ? 'Unsaved changes' : 'Saved in this browser')}

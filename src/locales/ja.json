@@ -1235,7 +1235,9 @@
     "This collection changed in another tab or was deleted. Reopen it or save a copy.": "別のタブで変更または削除されました。開き直すかコピーを保存してください。",
     "Choose a different collection name in this folder.": "このフォルダで別の名前を選んでください。",
     "Use a name without slashes and up to ten folder levels.": "名前に / は使えません。フォルダは10階層までです。",
-    "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "CSVエディターでコレクションを保存すると、表、列の設定、保存したフィルターがこの端末のブラウザに残ります。同じブラウザプロファイルの利用者は誰でも開けます。「保存済みコレクション」で削除するか、サイトデータを消去してください。"
+    "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "CSVエディターでコレクションを保存すると、表、列の設定、保存したフィルターがこの端末のブラウザに残ります。同じブラウザプロファイルの利用者は誰でも開けます。「保存済みコレクション」で削除するか、サイトデータを消去してください。",
+    "Commands": "コマンド",
+    "Search actions": "操作を検索"
   },
   "tools": {
     "split-csv-by-column": {

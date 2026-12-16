@@ -1284,3 +1284,9 @@
   .stLocalTools small {margin:0}
   .stSheetFooter>button {max-width:100%}
 }
+.stLaunch kbd,.stCommands kbd {font:inherit; font-size:11px;color:var(--muted);background:#f4f6f9;border-radius:4px;padding:2px 4px}
+.stCommands .stSearch {flex:none}
+.stCommands [role=listbox] {overflow:auto;flex:1 1 auto}
+.stCommands [role=option] {display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:8px;text-align:left}
+.stCommands [aria-selected=true] {background:#edf4fc;color:#134d96}
+@media(max-width:650px){.stLaunch kbd {display:none}}

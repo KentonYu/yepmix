@@ -1235,7 +1235,9 @@
     "This collection changed in another tab or was deleted. Reopen it or save a copy.": "Sammlung in einem anderen Tab geändert oder gelöscht. Erneut öffnen oder Kopie speichern.",
     "Choose a different collection name in this folder.": "Einen anderen Sammlungsnamen in diesem Ordner wählen.",
     "Use a name without slashes and up to ten folder levels.": "Keine Schrägstriche im Namen und maximal zehn Ordnerebenen verwenden.",
-    "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "Beim Speichern einer Sammlung im CSV-Editor bleiben Tabelle, Spalteneinstellungen und gespeicherte Filter auf diesem Gerät. Alle Nutzer dieses Browserprofils können sie öffnen. Unter „Gespeicherte Sammlungen“ löschen oder Websitedaten entfernen."
+    "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "Beim Speichern einer Sammlung im CSV-Editor bleiben Tabelle, Spalteneinstellungen und gespeicherte Filter auf diesem Gerät. Alle Nutzer dieses Browserprofils können sie öffnen. Unter „Gespeicherte Sammlungen“ löschen oder Websitedaten entfernen.",
+    "Commands": "Befehle",
+    "Search actions": "Aktionen suchen"
   },
   "tools": {
     "split-csv-by-column": {
