@@ -1,3 +1,4 @@
+import { tr, errorText, locale } from './i18n'
 import { useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -16,19 +17,19 @@ import {
 } from 'lucide-react'
 import CsvWorker from './worker.ts?worker&inline'
 import type { Preview, Summary } from './worker'
-import {Checkout} from './Checkout'
-import {checkoutTest} from './mode'
+import { Checkout } from './Checkout'
+import { checkoutTest } from './mode'
 import { maxBytes } from './csv.ts'
 
 const example =
   'OrderID,Store,Note\r\n00001,A,demo\r\n00002,B,demo\r\n00003,C,demo\r\n00004,D,demo\r\n00005,A,demo\r\n'
-const number = (v: number) => v.toLocaleString('en-US')
-const rowsText = (n: number) => number(n) + (n === 1 ? ' row' : ' rows')
+const number = (v: number) => v.toLocaleString(locale)
+const rowsText = (n: number) => number(n) + (n === 1 ? ' ' + tr('row') : ' ' + tr('rows'))
 const displayKey = (key: string) =>
   !key
-    ? 'Empty value'
+    ? tr('Empty value')
     : !key.trim()
-      ? 'Whitespace (' + key.length + ')'
+      ? tr('Whitespace (') + key.length + ')'
       : key
           .slice(0, 201)
           .replace(/^\s+|\s+$/g, (spaces) => '·'.repeat(spaces.length))
@@ -82,29 +83,32 @@ function GroupList({ sheet, summary }: { sheet: Preview; summary: Summary }) {
       <div className="groupHeading">
         <div>
           <h3>
-            {groups.length} {groups.length === 1 ? 'group' : 'groups'} · {rowsText(sheet.total)}
+            {groups.length} {groups.length === 1 ? tr('group') : tr('groups')} ·{' '}
+            {rowsText(sheet.total)}
           </h3>
-          <span>Largest group · {rowsText(Math.max(...groups.map((g) => g.count)))}</span>
+          <span>
+            {tr('Largest group ·')} {rowsText(Math.max(...groups.map((g) => g.count)))}
+          </span>
         </div>
         <label className="search">
           <Search size={16} />
           <input
             type="search"
-            placeholder="Search groups"
-            aria-label="Search groups"
+            placeholder={tr('Search groups')}
+            aria-label={tr('Search groups')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
       </div>
       {groups.length === 1 && (
-        <p>Only one group found. Try another column or continue with one file.</p>
+        <p>{tr('Only one group found. Try another column or continue with one file.')}</p>
       )}
       <div className="groups">
         <div className="groupRow">
-          <span>Group</span>
-          <span>File name</span>
-          <span>Rows</span>
+          <span>{tr('Group')}</span>
+          <span>{tr('File name')}</span>
+          <span>{tr('Rows')}</span>
         </div>
         {filtered.map((g) => (
           <details key={g.file}>
@@ -117,7 +121,7 @@ function GroupList({ sheet, summary }: { sheet: Preview; summary: Summary }) {
             <Table sheet={sheet} rows={g.sample} column={column} />
           </details>
         ))}
-        {!filtered.length && <p>No matching groups. Try a different search.</p>}
+        {!filtered.length && <p>{tr('No matching groups. Try a different search.')}</p>}
       </div>
     </>
   )
@@ -138,7 +142,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
   const [drag, setDrag] = useState(false)
   const [progress, setProgress] = useState(0)
   const [accepted, setAccepted] = useState(false)
-  const [paidZip,setPaidZip]=useState<Blob>()
+  const [paidZip, setPaidZip] = useState<Blob>()
   const [url, setUrl] = useState('')
   const [downloaded, setDownloaded] = useState(false)
   const [showTable, setShowTable] = useState(true)
@@ -170,7 +174,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
   function read(next: File, sample = false, delimiter = '') {
     reset()
     if (next.size > maxBytes) {
-      setError('Choose a smaller file. The limit is 10 MiB.')
+      setError(tr('Choose a smaller file. The limit is 10 MiB.'))
       return
     }
     setFile(next)
@@ -178,13 +182,13 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
     onActive(true)
     setSep(delimiter)
     if (!delimiter && window.scrollY > 90) window.scrollTo(0, 0)
-    setBusy('Reading CSV')
+    setBusy(tr('Reading CSV'))
     const worker = new CsvWorker()
     engine.current = worker
     worker.onerror = () => {
       if (engine.current !== worker) return
       reset()
-      setError('Could not process this file. Try again with a smaller CSV.')
+      setError(tr('Could not process this file. Try again with a smaller CSV.'))
     }
     worker.onmessage = ({ data }) => {
       if (data.run !== revision.current) return
@@ -198,14 +202,14 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
         setSheet(data.preview)
         setSep(data.preview.sep)
       }
-      if(data.summary){
+      if (data.summary) {
         setSummary(data.summary)
-        if(checkoutTest&&!sample&&data.summary.groups.length>3){
-          setBusy('Preparing ZIP')
-          worker.postMessage({run:revision.current,paid:true})
+        if (checkoutTest && !sample && data.summary.groups.length > 3) {
+          setBusy(tr('Preparing ZIP'))
+          worker.postMessage({ run: revision.current, paid: true })
         }
       }
-      if(data.paidZip)setPaidZip(new Blob([data.paidZip],{type:'application/zip'}))
+      if (data.paidZip) setPaidZip(new Blob([data.paidZip], { type: 'application/zip' }))
       if (data.zip) setUrl(URL.createObjectURL(new Blob([data.zip], { type: 'application/zip' })))
     }
     worker.postMessage({ run: revision.current, file: next, sep: delimiter })
@@ -213,7 +217,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
   function select(files: FileList | null) {
     if (!files?.length) return
     if (files.length !== 1) {
-      setError('Choose one CSV at a time.')
+      setError(tr('Choose one CSV at a time.'))
       return
     }
     read(files[0])
@@ -223,11 +227,11 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
     setColumn(i)
     setShowTable(i === -1)
     if (i < 0) return
-    setBusy('Grouping rows')
+    setBusy(tr('Grouping rows'))
     engine.current?.postMessage({ run: revision.current, column: i })
   }
   function prepare() {
-    setBusy('Preparing ZIP')
+    setBusy(tr('Preparing ZIP'))
     setError('')
     setProgress(0)
     engine.current?.postMessage({ run: revision.current })
@@ -235,17 +239,21 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
 
   const warnings = [
     sheet?.formula &&
-      'Some cells could be formulas. Original values will be preserved. Do not open untrusted files in spreadsheet software.',
-    summary?.blank && 'Empty and whitespace values form separate groups.',
+      tr(
+        'Some cells could be formulas. Original values will be preserved. Do not open untrusted files in spreadsheet software.',
+      ),
+    summary?.blank && tr('Empty and whitespace values form separate groups.'),
     summary?.similar &&
-      'Some groups differ only by spaces, capitalization or Unicode spelling. They will remain separate.',
+      tr(
+        'Some groups differ only by spaces, capitalization or Unicode spelling. They will remain separate.',
+      ),
   ].filter(Boolean)
   const paid = !demo && summary && summary.groups.length > 3
-  const preparing = busy === 'Preparing ZIP'
+  const preparing = busy === tr('Preparing ZIP')
   const errorBox = error && (
     <p className="alert" role="alert">
       <AlertTriangle size={18} />
-      {error}
+      {errorText(error)}
     </p>
   )
   return (
@@ -254,7 +262,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
         hidden
         type="file"
         accept=".csv,.tsv,text/csv,text/tab-separated-values"
-        aria-label="CSV file"
+        aria-label={tr('CSV file')}
         ref={input}
         onChange={(e) => {
           select(e.target.files)
@@ -287,27 +295,37 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
               }}
             >
               <FileSpreadsheet size={42} />
-              <h2>{drag ? 'Drop to open your CSV' : 'Drop a CSV here'}</h2>
+              <h2>{drag ? tr('Drop to open your CSV') : tr('Drop a CSV here')}</h2>
               <div className="actions">
                 <button className="btn primary" onClick={choose}>
-                  Choose CSV file
+                  {' '}
+                  {tr('Choose CSV file')}{' '}
                 </button>
                 <button
                   className="link"
                   onClick={() => read(new File([example], 'sample-orders.csv'), true)}
                 >
-                  Try a sample
+                  {' '}
+                  {tr('Try a sample')}{' '}
                 </button>
-                {checkoutTest&&<button className="link" onClick={()=>read(new File([example],'test-orders.csv'))}>Test a paid batch</button>}
+                {checkoutTest && (
+                  <button
+                    className="link"
+                    onClick={() => read(new File([example], 'test-orders.csv'))}
+                  >
+                    {tr('Test a paid batch')}
+                  </button>
+                )}
               </div>
               <p className="limits">
-                UTF-8 CSV with headers <i /> Up to 10 MiB <i /> 100,000 rows
+                {' '}
+                {tr('UTF-8 CSV with headers')} <i /> {tr('Up to 10 MiB')} <i />{' '}
+                {tr('100,000 rows')}{' '}
               </p>
               {errorBox}
             </div>
             <div className="trust">
-              <ShieldCheck size={16} />
-              Your CSV never leaves your browser.
+              <ShieldCheck size={16} /> {tr('Your CSV never leaves your browser.')}{' '}
             </div>
           </div>
         </>
@@ -319,42 +337,44 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
               <h3>{file.name}</h3>
               <span>
                 {file.size < 1024 ? file.size + ' B' : number(Math.ceil(file.size / 1024)) + ' KB'}
-                {sheet && ' · ' + rowsText(sheet.total) + ' · ' + sheet.header.length + ' columns'}
+                {sheet &&
+                  ' · ' + rowsText(sheet.total) + ' · ' + sheet.header.length + ' ' + tr('columns')}
               </span>
             </div>
-            {demo && <b>Sample</b>}
+            {demo && <b>{tr('Sample')}</b>}
             <button className="link" onClick={choose}>
-              <RefreshCw size={15} />
-              Replace file
+              <RefreshCw size={15} /> {tr('Replace file')}{' '}
             </button>
-            <button aria-label="Start over" title="Start over" onClick={reset}>
+            <button aria-label={tr('Start over')} title={tr('Start over')} onClick={reset}>
               <X size={20} />
             </button>
           </div>
           {(sheet || error) && (
             <div className="controls">
               <label>
-                Delimiter
+                {' '}
+                {tr('Delimiter')}{' '}
                 <select
                   disabled={preparing}
                   value={sep}
                   onChange={(e) => read(file, demo, e.target.value)}
                 >
-                  <option value="">Auto-detect</option>
-                  <option value=",">Comma (,)</option>
-                  <option value=";">Semicolon (;)</option>
-                  <option value={'\t'}>Tab</option>
+                  <option value="">{tr('Auto-detect')}</option>
+                  <option value=",">{tr('Comma (,)')}</option>
+                  <option value=";">{tr('Semicolon (;)')}</option>
+                  <option value={'\t'}>{tr('Tab')}</option>
                 </select>
               </label>
               {sheet && (
                 <label>
-                  Split by column
+                  {' '}
+                  {tr('Split by column')}{' '}
                   <select
                     disabled={preparing}
                     value={column}
                     onChange={(e) => changeColumn(Number(e.target.value))}
                   >
-                    <option value={-1}>Choose a column</option>
+                    <option value={-1}>{tr('Choose a column')}</option>
                     {sheet.header.map((name, i) => (
                       <option value={i} key={i}>
                         {name}
@@ -372,19 +392,23 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                 aria-expanded={showTable}
                 onClick={() => setShowTable(!showTable)}
               >
-                File preview · First {rowsText(sheet.rows.length)} <ChevronDown size={16} />
+                {' '}
+                {tr('File preview · First')} {rowsText(sheet.rows.length)} <ChevronDown size={16} />
               </button>
               {showTable && <Table sheet={sheet} column={column} />}
               {sheet.blanks > 0 && (
                 <p>
-                  Skipped {number(sheet.blanks)} completely blank{' '}
-                  {sheet.blanks === 1 ? 'line' : 'lines'}.
+                  {' '}
+                  {tr('Skipped')} {number(sheet.blanks)} {tr('completely blank')}{' '}
+                  {sheet.blanks === 1 ? tr('line') : tr('lines')}.
                 </p>
               )}
               {demo && !summary && (
                 <p className="hint">
-                  <FlaskConical size={17} />
-                  Select Store to try splitting these orders into four CSV files for free.
+                  <FlaskConical size={17} />{' '}
+                  {tr(
+                    'Select Store to try splitting these orders into four CSV files for free.',
+                  )}{' '}
                 </p>
               )}
             </>
@@ -394,7 +418,10 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
             <>
               <GroupList sheet={sheet} summary={summary} />
               <p>
-                Group values appear in file names. Expand a group to check its first three rows.
+                {' '}
+                {tr(
+                  'Group values appear in file names. Expand a group to check its first three rows.',
+                )}{' '}
               </p>
               {warnings.length > 0 && (
                 <div className="warning">
@@ -407,22 +434,36 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                       checked={accepted}
                       disabled={!!url || preparing}
                       onChange={(e) => setAccepted(e.target.checked)}
-                    />
-                    I understand. Keep the original values.
+                    />{' '}
+                    {tr('I understand. Keep the original values.')}{' '}
                   </label>
                 </div>
               )}
-              {!busy&&paid&&checkoutTest&&paidZip&&<Checkout file={file} column={column} sep={sep} zip={paidZip} count={summary.groups.length} accepted={!warnings.length||accepted} onDownload={()=>setDownloaded(true)}/>}
-              {!busy && !(checkoutTest&&paid) && (
+              {!busy && paid && checkoutTest && paidZip && (
+                <Checkout
+                  file={file}
+                  column={column}
+                  sep={sep}
+                  zip={paidZip}
+                  count={summary.groups.length}
+                  accepted={!warnings.length || accepted}
+                  onDownload={() => setDownloaded(true)}
+                />
+              )}
+              {!busy && !(checkoutTest && paid) && (
                 <div className="export">
                   {paid ? (
                     <>
                       <LockKeyhole size={21} />
                       <div>
-                        <strong>Unlock {summary.groups.length} files · $3.99 per batch</strong>
+                        <strong>
+                          {tr('Unlock')} {summary.groups.length} {tr('files · $3.99 per batch')}
+                        </strong>
                         <p>
-                          Paid downloads are coming soon. Preview all groups or choose a column with
-                          up to 3 groups for a free ZIP.
+                          {' '}
+                          {tr(
+                            'Paid downloads are coming soon. Preview all groups or choose a column with up to 3 groups for a free ZIP.',
+                          )}{' '}
                         </p>
                       </div>
                     </>
@@ -431,11 +472,12 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                       <div>
                         <strong>
                           <CheckCircle2 size={18} />{' '}
-                          {downloaded ? 'Download started' : 'Your ZIP is ready'}
+                          {downloaded ? tr('Download started') : tr('Your ZIP is ready')}
                         </strong>
                         <p>
                           {summary.groups.length} CSV{' '}
-                          {summary.groups.length === 1 ? 'file' : 'files'} · {rowsText(sheet.total)}
+                          {summary.groups.length === 1 ? tr('file') : tr('files')} ·{' '}
+                          {rowsText(sheet.total)}
                         </p>
                       </div>
                       <a
@@ -445,16 +487,17 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                         onClick={() => setDownloaded(true)}
                       >
                         <Download />
-                        {downloaded ? 'Try download again' : 'Download ZIP'}
+                        {downloaded ? tr('Try download again') : tr('Download ZIP')}
                       </a>
                     </>
                   ) : (
                     <>
                       <div>
-                        <strong>{demo ? 'Free sample' : 'Free download'}</strong>
+                        <strong>{demo ? tr('Free sample') : tr('Free download')}</strong>
                         <p>
-                          One ZIP with {summary.groups.length} CSV{' '}
-                          {summary.groups.length === 1 ? 'file' : 'files'}
+                          {' '}
+                          {tr('One ZIP with')} {summary.groups.length} CSV{' '}
+                          {summary.groups.length === 1 ? tr('file') : tr('files')}
                         </p>
                       </div>
                       <button
@@ -463,7 +506,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                         disabled={!!warnings.length && !accepted}
                       >
                         <FolderArchive />
-                        {error ? 'Retry ZIP' : 'Prepare ZIP'}
+                        {error ? tr('Retry ZIP') : tr('Prepare ZIP')}
                       </button>
                     </>
                   )}
@@ -471,8 +514,10 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
               )}
               {downloaded && (
                 <p>
-                  Check two files before sharing. In Excel, use From Text/CSV and set ID columns to
-                  Text to keep leading zeros.
+                  {' '}
+                  {tr(
+                    'Check two files before sharing. In Excel, use From Text/CSV and set ID columns to Text to keep leading zeros.',
+                  )}{' '}
                 </p>
               )}
             </>
@@ -490,17 +535,17 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                     else reset()
                   }}
                 >
-                  Cancel
+                  {' '}
+                  {tr('Cancel')}{' '}
                 </button>
               </div>
             )}
           </div>
           <div className="workspaceFoot">
             <span>
-              <ShieldCheck size={16} />
-              Processed locally
+              <ShieldCheck size={16} /> {tr('Processed locally')}{' '}
             </span>
-            <button onClick={reset}>Start over</button>
+            <button onClick={reset}>{tr('Start over')}</button>
           </div>
         </div>
       )}

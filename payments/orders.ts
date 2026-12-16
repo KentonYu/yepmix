@@ -1,8 +1,8 @@
-import type {D1Database} from '@cloudflare/workers-types'
+import type { D1Database } from '@cloudflare/workers-types'
 
 export type Env = {
   DB: D1Database
-  ASSETS: { fetch(request:Request):Promise<Response> }
+  ASSETS: { fetch(request: Request): Promise<Response> }
   CREEM_API_KEY: string
   CREEM_MODE: 'test' | 'prod'
   CREEM_PRODUCT_ID: string
@@ -12,129 +12,237 @@ export type Env = {
   SESSION_SECRET: string
 }
 type Row = {
-  id:string; state:'creating'|'pending'|'paid'|'expired'|'revoked'
-  checkout:string|null; url:string|null; created:number; checked:number; expires:number|null
+  id: string
+  state: 'creating' | 'pending' | 'paid' | 'expired' | 'revoked'
+  checkout: string | null
+  url: string | null
+  created: number
+  checked: number
+  expires: number | null
 }
-type Identity = string | {id:string}
+type Identity = string | { id: string }
 type Checkout = {
-  mode:string; id:string; request_id:string; product:Identity; units?:number
-  checkout_url?:string; status:string
-  order?:{id:string; product:Identity; mode:string; type:string; status:string
-    amount:number; amount_paid:number; amount_due:number; currency:string; fx_currency?:string; discount_amount?:number}
-}
-export type EventBody = {
-  id:string; eventType:string; object: Checkout & {
-    transaction?:{order:string;mode:string}
+  mode: string
+  id: string
+  request_id: string
+  product: Identity
+  units?: number
+  checkout_url?: string
+  status: string
+  order?: {
+    id: string
+    product: Identity
+    mode: string
+    type: string
+    status: string
+    amount: number
+    amount_paid: number
+    amount_due: number
+    currency: string
+    fx_currency?: string
+    discount_amount?: number
   }
 }
-const day=86400000
-const idOf = (value:Identity)=>typeof value==='string'?value:value?.id
-const timestamp = ()=>Date.now()
+export type EventBody = {
+  id: string
+  eventType: string
+  object: Checkout & {
+    transaction?: { order: string; mode: string }
+  }
+}
+const day = 86400000
+const idOf = (value: Identity) => (typeof value === 'string' ? value : value?.id)
+const timestamp = () => Date.now()
 
-function matches(env:Env, row:Row, checkout:Checkout){
-  return checkout.mode===env.CREEM_MODE && checkout.request_id===row.id &&
-    idOf(checkout.product)===env.CREEM_PRODUCT_ID && /^ch_[a-zA-Z0-9_-]+$/.test(checkout.id) &&
-    (!row.checkout || row.checkout===checkout.id) && (checkout.units??1)===1
+function matches(env: Env, row: Row, checkout: Checkout) {
+  return (
+    checkout.mode === env.CREEM_MODE &&
+    checkout.request_id === row.id &&
+    idOf(checkout.product) === env.CREEM_PRODUCT_ID &&
+    /^ch_[a-zA-Z0-9_-]+$/.test(checkout.id) &&
+    (!row.checkout || row.checkout === checkout.id) &&
+    (checkout.units ?? 1) === 1
+  )
 }
 
-async function accept(env:Env,row:Row,c:Checkout,eventId?:string){
-  const o=c.order
-  if(!matches(env,row,c)||c.status!=='completed'||!o||o.status!=='paid'||o.type!=='onetime'||
-    o.mode!==env.CREEM_MODE||!o.id||idOf(o.product)!==env.CREEM_PRODUCT_ID||
-    o.currency!=='USD'||o.amount!==399||o.amount_paid!==399||o.amount_due!==399||
-    (o.discount_amount??0)!==0||(o.fx_currency && o.fx_currency!=='USD')) return false
-  const db=env.DB
-  const now=timestamp()
-  const update=db.prepare(`UPDATE orders SET
+async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
+  const o = c.order
+  if (
+    !matches(env, row, c) ||
+    c.status !== 'completed' ||
+    !o ||
+    o.status !== 'paid' ||
+    o.type !== 'onetime' ||
+    o.mode !== env.CREEM_MODE ||
+    !o.id ||
+    idOf(o.product) !== env.CREEM_PRODUCT_ID ||
+    o.currency !== 'USD' ||
+    o.amount !== 399 ||
+    o.amount_paid !== 399 ||
+    o.amount_due !== 399 ||
+    (o.discount_amount ?? 0) !== 0 ||
+    (o.fx_currency && o.fx_currency !== 'USD')
+  )
+    return false
+  const db = env.DB
+  const now = timestamp()
+  const update = db
+    .prepare(
+      `UPDATE orders SET
     state=CASE WHEN EXISTS(SELECT 1 FROM events WHERE receipt=? AND kind IN ('refund.created','dispute.created'))
       THEN 'revoked' ELSE 'paid' END,
     checkout=?, receipt=?, expires=?, url=NULL
-    WHERE id=? AND state IN ('pending','creating') AND (checkout IS NULL OR checkout=?)`)
-    .bind(o.id,c.id,o.id,now+day,row.id,c.id)
-  await db.batch(eventId?[record(db,eventId,'checkout.completed',o.id),update]:[update])
+    WHERE id=? AND state IN ('pending','creating') AND (checkout IS NULL OR checkout=?)`,
+    )
+    .bind(o.id, c.id, o.id, now + day, row.id, c.id)
+  await db.batch(eventId ? [record(db, eventId, 'checkout.completed', o.id), update] : [update])
   return true
 }
 
-function record(db:D1Database,id:string,kind:string,receipt:string){
-  return db.prepare('INSERT OR IGNORE INTO events(id,kind,receipt,received) VALUES (?,?,?,?)')
-    .bind(id,kind,receipt,timestamp())
+function record(db: D1Database, id: string, kind: string, receipt: string) {
+  return db
+    .prepare('INSERT OR IGNORE INTO events(id,kind,receipt,received) VALUES (?,?,?,?)')
+    .bind(id, kind, receipt, timestamp())
 }
 
-export async function deliver(env:Env,event:EventBody){
-  const {object:c,eventType:kind,id}=event
-  if(!id||typeof id!=='string'||!c)return false
-  if(kind==='checkout.completed'){
-    if(!c.request_id || idOf(c.product)!==env.CREEM_PRODUCT_ID) return true
-    const row=await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(c.request_id).first<Row>()
-    return !row || accept(env,row,c,id)
+export async function deliver(env: Env, event: EventBody) {
+  const { object: c, eventType: kind, id } = event
+  if (!id || typeof id !== 'string' || !c) return false
+  if (kind === 'checkout.completed') {
+    if (!c.request_id || idOf(c.product) !== env.CREEM_PRODUCT_ID) return true
+    const row = await env.DB.prepare('SELECT * FROM orders WHERE id=?')
+      .bind(c.request_id)
+      .first<Row>()
+    return !row || accept(env, row, c, id)
   }
-  if(kind==='refund.created'||kind==='dispute.created'){
-    if(kind==='refund.created'&&['failed','canceled'].includes(c.status))return true
-    const receipt=c.transaction?.order
-    if(!receipt || c.transaction?.mode!==env.CREEM_MODE)return false
+  if (kind === 'refund.created' || kind === 'dispute.created') {
+    if (kind === 'refund.created' && ['failed', 'canceled'].includes(c.status)) return true
+    const receipt = c.transaction?.order
+    if (!receipt || c.transaction?.mode !== env.CREEM_MODE) return false
     // Keep a reversal even if the completion event has not arrived yet.
-    await env.DB.batch([record(env.DB,id,kind,receipt),
-      env.DB.prepare("UPDATE orders SET state='revoked',url=NULL WHERE receipt=? AND state='paid'").bind(receipt)])
+    await env.DB.batch([
+      record(env.DB, id, kind, receipt),
+      env.DB.prepare(
+        "UPDATE orders SET state='revoked',url=NULL WHERE receipt=? AND state='paid'",
+      ).bind(receipt),
+    ])
   }
   return true
 }
 
-async function provider(env:Env,row:Row,origin:string){
-  const create=!row.checkout
-  const path=create?'':'?checkout_id='+encodeURIComponent(row.checkout!)
-  const api=env.CREEM_MODE==='test'?'https://test-api.creem.io':'https://api.creem.io'
-  const res=await fetch(api+'/v1/checkouts'+path,{
-    method:create?'POST':'GET', redirect:'manual',
-    headers:{'User-Agent':'YepMix-Checkout/1.0','x-api-key':env.CREEM_API_KEY,'Content-Type':'application/json',...(create?{'Idempotency-Key':row.id}:{})},
+async function provider(env: Env, row: Row, siteBase: string) {
+  const create = !row.checkout
+  const path = create ? '' : '?checkout_id=' + encodeURIComponent(row.checkout!)
+  const api = env.CREEM_MODE === 'test' ? 'https://test-api.creem.io' : 'https://api.creem.io'
+  const res = await fetch(api + '/v1/checkouts' + path, {
+    method: create ? 'POST' : 'GET',
+    redirect: 'manual',
+    headers: {
+      'User-Agent': 'YepMix-Checkout/1.0',
+      'x-api-key': env.CREEM_API_KEY,
+      'Content-Type': 'application/json',
+      ...(create ? { 'Idempotency-Key': row.id } : {}),
+    },
     signal: AbortSignal.timeout(12000),
-    body:create?JSON.stringify({product_id:env.CREEM_PRODUCT_ID,request_id:row.id,units:1,
-      success_url:origin+'/checkout/return'}):undefined
-  }).catch(()=>{throw Error('connect')})
-  if(!res.ok)throw Error('provider-'+res.status)
-  const c=(await res.json().catch(()=>{throw Error('parse')})) as Checkout
-  if(!matches(env,row,c))throw Error('checkout')
-  if(c.status==='completed'){
-    if(!await accept(env,row,c))throw Error('payment')
-  }else if(c.status==='expired'){
-    await env.DB.prepare("UPDATE orders SET state='expired',url=NULL WHERE id=? AND state IN ('pending','creating')").bind(row.id).run()
-  }else if(create){
-    if(!c.checkout_url)throw Error('missing')
-    const url=new URL(c.checkout_url)
-    if(url.protocol!=='https:'||!(url.hostname==='creem.io'||url.hostname.endsWith('.creem.io'))||
-      url.username||url.password||url.port||c.status!=='pending')throw Error('url')
-    await env.DB.prepare("UPDATE orders SET checkout=?,url=?,state='pending',checked=? WHERE id=? AND state='creating'")
-      .bind(c.id,url.href,timestamp(),row.id).run().catch(()=>{throw Error('persist')})
+    body: create
+      ? JSON.stringify({
+          product_id: env.CREEM_PRODUCT_ID,
+          request_id: row.id,
+          units: 1,
+          success_url: siteBase + '/checkout/return',
+        })
+      : undefined,
+  }).catch(() => {
+    throw Error('connect')
+  })
+  if (!res.ok) throw Error('provider-' + res.status)
+  const c = (await res.json().catch(() => {
+    throw Error('parse')
+  })) as Checkout
+  if (!matches(env, row, c)) throw Error('checkout')
+  if (c.status === 'completed') {
+    if (!(await accept(env, row, c))) throw Error('payment')
+  } else if (c.status === 'expired') {
+    await env.DB.prepare(
+      "UPDATE orders SET state='expired',url=NULL WHERE id=? AND state IN ('pending','creating')",
+    )
+      .bind(row.id)
+      .run()
+  } else if (create) {
+    if (!c.checkout_url) throw Error('missing')
+    const url = new URL(c.checkout_url)
+    if (
+      url.protocol !== 'https:' ||
+      !(url.hostname === 'creem.io' || url.hostname.endsWith('.creem.io')) ||
+      url.username ||
+      url.password ||
+      url.port ||
+      c.status !== 'pending'
+    )
+      throw Error('url')
+    await env.DB.prepare(
+      "UPDATE orders SET checkout=?,url=?,state='pending',checked=? WHERE id=? AND state='creating'",
+    )
+      .bind(c.id, url.href, timestamp(), row.id)
+      .run()
+      .catch(() => {
+        throw Error('persist')
+      })
   }
 }
 
-export async function order(env:Env,owner:string,batch:string,create:boolean,origin:string){
-  const db=env.DB,now=timestamp()
-  const find=()=>db.prepare('SELECT * FROM orders WHERE owner=? AND batch=? ORDER BY created DESC LIMIT 1')
-    .bind(owner,batch).first<Row>()
-  let row=await find()
-  if(row?.state==='paid' && row.expires!<=now){
-    await db.prepare("UPDATE orders SET state='expired' WHERE id=? AND state='paid' AND expires<=?").bind(row.id,now).run()
-    row=await find()
+export async function order(
+  env: Env,
+  owner: string,
+  batch: string,
+  create: boolean,
+  siteBase: string,
+) {
+  const db = env.DB,
+    now = timestamp()
+  const find = () =>
+    db
+      .prepare('SELECT * FROM orders WHERE owner=? AND batch=? ORDER BY created DESC LIMIT 1')
+      .bind(owner, batch)
+      .first<Row>()
+  let row = await find()
+  if (row?.state === 'paid' && row.expires! <= now) {
+    await db
+      .prepare("UPDATE orders SET state='expired' WHERE id=? AND state='paid' AND expires<=?")
+      .bind(row.id, now)
+      .run()
+    row = await find()
   }
-  if(create && (!row||row.state==='expired')){
-    if(env.CHECKOUT_ENABLED!=='true')return {state:'paused'}
+  if (create && (!row || row.state === 'expired')) {
+    if (env.CHECKOUT_ENABLED !== 'true') return { state: 'paused' }
     // The unique partial index serializes simultaneous starts across tabs.
-    await db.prepare(`INSERT OR IGNORE INTO orders(id,owner,batch,created,state) VALUES(?,?,?,?,'creating')`)
-      .bind(crypto.randomUUID(),owner,batch,now).run()
-    row=await find()
+    await db
+      .prepare(
+        `INSERT OR IGNORE INTO orders(id,owner,batch,created,state) VALUES(?,?,?,?,'creating')`,
+      )
+      .bind(crypto.randomUUID(), owner, batch, now)
+      .run()
+    row = await find()
   }
-  if(!row)return {state:'new'}
-  const creating=row.state==='creating'
-  if(creating && create && env.CHECKOUT_ENABLED!=='true')return {state:'paused'}
-  if((creating && create)||(row.state==='pending'&&now-row.checked>=8000)){
-    const lock=await db.prepare(creating?
-      "UPDATE orders SET lease=? WHERE id=? AND state='creating' AND lease<?":
-      "UPDATE orders SET checked=? WHERE id=? AND state='pending' AND checked<=?")
-      .bind(creating?now+20000:now,row.id,creating?now:now-8000).run()
-    if(lock.meta.changes)await provider(env,row,origin)
-    row=(await find())!
+  if (!row) return { state: 'new' }
+  const creating = row.state === 'creating'
+  if (creating && create && env.CHECKOUT_ENABLED !== 'true') return { state: 'paused' }
+  if ((creating && create) || (row.state === 'pending' && now - row.checked >= 8000)) {
+    const lock = await db
+      .prepare(
+        creating
+          ? "UPDATE orders SET lease=? WHERE id=? AND state='creating' AND lease<?"
+          : "UPDATE orders SET checked=? WHERE id=? AND state='pending' AND checked<=?",
+      )
+      .bind(creating ? now + 20000 : now, row.id, creating ? now : now - 8000)
+      .run()
+    if (lock.meta.changes) await provider(env, row, siteBase)
+    row = (await find())!
   }
-  return {state:row.state,reference:row.id,expires:row.expires,
-    url:row.state==='pending'&&env.CHECKOUT_ENABLED==='true'? row.url :undefined}
+  return {
+    state: row.state,
+    reference: row.id,
+    expires: row.expires,
+    url: row.state === 'pending' && env.CHECKOUT_ENABLED === 'true' ? row.url : undefined,
+  }
 }
-

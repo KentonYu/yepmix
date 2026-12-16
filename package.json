@@ -4,11 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --ssr src/render.tsx --outDir .render && node .render/render.js",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/render.tsx --outDir .render && node scripts/render.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "build:checkout": "VITE_CHECKOUT=test npm run build:checkout-assets",
-    "build:checkout-assets": "tsc --noEmit && vite build --outDir dist-test && vite build --ssr src/render.tsx --outDir .render && node .render/render.js"
+    "build:checkout-assets": "tsc --noEmit && vite build --outDir dist-test && vite build --ssr src/render.tsx --outDir .render && node scripts/render.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",

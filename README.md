@@ -14,7 +14,13 @@ npm run preview
 
 `src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, twelve tool pages, help, privacy and a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
-Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. ZIP downloads for user files are limited to three groups. The built-in sample can always be exported. There is no checkout or analytics service. Excel comparison reads stored values from the first worksheet only. Use a unique ID and matching headers. The merge tool matches headers exactly. Pricing calculations use decimal arithmetic. The currency converter uses a manually entered quote and clears it when either currency changes. Other currency selectors set the display unit. The marketplace fee calculator uses one percentage plus a fixed charge. SKU generation supports up to 1,000 variants and exports CSV.
+Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. ZIP downloads for user files are limited to three groups. The built-in sample can always be exported. The public site has no checkout or analytics service. Excel comparison reads stored values from the first worksheet only. Use a unique ID and matching headers. The merge tool matches headers exactly. Pricing calculations use decimal arithmetic. The currency converter uses a manually entered quote and clears it when either currency changes. Other currency selectors set the display unit. The marketplace fee calculator uses one percentage plus a fixed charge. SKU generation supports up to 1,000 variants and exports CSV.
+
+## Languages
+
+English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
+
+The build renders each language from the same HTML template. It generates 75 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 ## Validation
 
@@ -30,6 +36,7 @@ To exercise production-style routing and security headers, run Wrangler 4.173.1 
 wrangler dev --local --port 4173
 # In a second terminal
 python3 tests/browser.py
+python3 tests/locales.py
 ```
 
 The tests use generated examples. To check a deployed build set YEPMIX_URL to its HTTPS origin. Never use real customer spreadsheets as test data.

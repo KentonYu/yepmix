@@ -1746,13 +1746,223 @@ aside a small {
     flex-shrink: 1;
   }
 }
-.checkout,.sandboxNotice{background:#eff5ff;color:#1d4278;padding:18px 20px;border-radius:12px;margin:20px 0 0}
-.sandboxNotice{background:#fff7dc;color:#664616;margin:0 0 22px}
-.checkout strong,.purchase,.payActions {display:flex;align-items:center;gap:8px}
-.purchase{justify-content:space-between;gap:16px}
-.checkout p,.sandboxNotice p{font-size:14px;margin-top:5px;color:inherit}
-.payActions{flex-shrink:0;flex-direction:column}
-.payActions .btn{padding:10px 16px}
-.checkout .reference,.checkout .recovery{font-size:13px;overflow-wrap:anywhere;margin-top:10px}
-.checkout .payError{color:#9e3028}
-@media(max-width:740px){.purchase{flex-direction:column;align-items:stretch}.payActions .btn{width:100%}.actions{flex-wrap:wrap}}
+.checkout,
+.sandboxNotice {
+  background: #eff5ff;
+  color: #1d4278;
+  padding: 18px 20px;
+  border-radius: 12px;
+  margin: 20px 0 0;
+}
+.sandboxNotice {
+  background: #fff7dc;
+  color: #664616;
+  margin: 0 0 22px;
+}
+.checkout strong,
+.purchase,
+.payActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.purchase {
+  justify-content: space-between;
+  gap: 16px;
+}
+.checkout p,
+.sandboxNotice p {
+  font-size: 14px;
+  margin-top: 5px;
+  color: inherit;
+}
+.payActions {
+  flex-shrink: 0;
+  flex-direction: column;
+}
+.payActions .btn {
+  padding: 10px 16px;
+}
+.checkout .reference,
+.checkout .recovery {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+.checkout .payError {
+  color: #9e3028;
+}
+@media (max-width: 740px) {
+  .purchase {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .payActions .btn {
+    width: 100%;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+}
+.language {
+  font-size: 14px;
+  margin: 0;
+  width: 112px;
+  min-width: 97px;
+  padding: 8px 26px 8px 10px;
+  background-position: right 7px center;
+}
+.directory header .privacy {
+  margin-left: auto;
+}
+.card a > div,
+.card a,
+.fields label,
+.results span,
+.purchase > div {
+  min-width: 0;
+}
+.results span {
+  flex-shrink: 1;
+}
+:lang(de) h1,
+:lang(de) h2,
+:lang(de) h3,
+:lang(de) .btn,
+.card h3,
+.payActions,
+.results,
+.toolTop nav,
+.workspace h3 {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+:lang(de) .drop h2 {
+  font-size: 22px;
+}
+:lang(fr) .drop h2,
+:lang(es) .drop h2 {
+  font-size: 23px;
+}
+:lang(ja) h1,
+:lang(ja) h2,
+:lang(ja) h3 {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+:lang(ja) .drop h2 {
+  font-size: 21px;
+}
+:lang(ja) .card h3 {
+  font-size: 16px;
+}
+:lang(ja) .card p {
+  font-size: 13px;
+}
+:lang(ja) .toolTop details {
+  white-space: nowrap;
+}
+.checkout .link {
+  margin: 0;
+}
+.checkout .purchase {
+  flex-wrap: wrap;
+}
+@media (max-width: 1020px) {
+  .toolTop .privacy {
+    display: none;
+  }
+  .directory header {
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .directory header {
+    gap: 10px;
+  }
+  .toolTop > div > a[href$='/help#pricing'] {
+    display: none;
+  }
+  .language {
+    font-size: 13px;
+    width: 98px;
+  }
+  .directory header .privacy {
+    font-size: 12px;
+  }
+  .product h1 {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 550px) {
+  .directory header .privacy,
+  .toolTop > div > a[href$='/help'] {
+    display: none;
+  }
+  .directory .language {
+    margin-left: auto;
+  }
+  .toolTop > div {
+    gap: 8px;
+  }
+  .toolTop summary {
+    padding-left: 8px;
+    font-size: 12px;
+  }
+  .toolTop .language {
+    width: 90px;
+    min-width: 85px;
+    padding-left: 6px;
+  }
+  .toolTop nav {
+    left: auto;
+    right: auto;
+    position: fixed;
+    top: 58px;
+    left: 12px;
+    width: calc(100vw - 24px);
+  }
+  .toolTop nav section a {
+    overflow-wrap: anywhere;
+  }
+  .trust {
+    white-space: normal;
+  }
+  .groupRow {
+    overflow-wrap: anywhere;
+  }
+  .results div {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .results small {
+    margin-left: 6px;
+  }
+  .fields input,
+  .fields select {
+    min-width: 0;
+  }
+  .fileRow .link {
+    white-space: normal;
+  }
+  .counts span {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 390px) {
+  .toolTop .logo {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .toolTop .logo img {
+    width: 22px;
+  }
+  .toolTop summary {
+    font-size: 11px;
+    max-width: 99px;
+    white-space: normal;
+  }
+  .sku .rowTop {
+    flex-wrap: wrap;
+  }
+}

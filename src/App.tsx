@@ -1,4 +1,5 @@
-import {checkoutTest} from './mode'
+import { tr, locale, route, languages, type Locale } from './i18n'
+import { checkoutTest } from './mode'
 import { useState, useRef, useEffect } from 'react'
 import {
   Clock3,
@@ -56,17 +57,32 @@ const icons: Record<Slug, LucideIcon> = {
 const sections = Object.keys(categories) as Category[]
 function Logo() {
   return (
-    <a className="logo" href="/">
+    <a className="logo" href={route('/')}>
       <img src="/mark.svg" alt="" width={34} height={34} />
       YepMix
     </a>
   )
 }
+function Language({ path = '/' }: { path?: string }) {
+  return (
+    <select
+      className="language"
+      aria-label={tr('Language')}
+      value={locale}
+      onChange={(e) => location.assign(route(path, e.target.value as Locale) + location.hash)}
+    >
+      {Object.entries(languages).map(([id, label]) => (
+        <option key={id} value={id} lang={id}>
+          {label}
+        </option>
+      ))}
+    </select>
+  )
+}
 function Privacy() {
   return (
-    <a className="privacy" href="/privacy">
-      <ShieldCheck size={18} />
-      Processed locally
+    <a className="privacy" href={route('/privacy')}>
+      <ShieldCheck size={18} /> {tr('Processed locally')}{' '}
     </a>
   )
 }
@@ -85,7 +101,12 @@ function saveList(key: string, items: string[]) {
     /* usable without persistent storage */
   }
 }
-const tabs = { all: 'All tools', favorites: 'Favorites', recent: 'Recent', ...categories }
+const tabs = {
+  all: tr('All tools'),
+  favorites: tr('Favorites'),
+  recent: tr('Recent'),
+  ...categories,
+}
 type Tab = keyof typeof tabs
 const tabIcons: Record<Tab, LucideIcon> = {
   all: LayoutGrid,
@@ -98,11 +119,11 @@ const tabIcons: Record<Tab, LucideIcon> = {
 }
 
 function matches(t: Tool, query: string) {
-  const words = query.toLowerCase().match(/[a-z0-9]+/g) ?? []
-  const text = [t.name, t.short, t.intro, t.keywords, categories[t.category], t.title]
-    .join(' ')
-    .toLowerCase()
-    .replaceAll('-', ' ')
+  const normalize = (s: string) => s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+  const words = normalize(query).match(/[\p{L}\p{N}]+/gu) ?? []
+  const text = normalize(
+    [t.name, t.short, t.intro, t.keywords, categories[t.category], t.title].join(' '),
+  ).replaceAll('-', ' ')
   const ignore = new Set([
     'a',
     'an',
@@ -237,7 +258,7 @@ function Directory() {
       saved = favorites.includes(t.slug)
     return (
       <article className={'card ' + t.category} data-tool={t.slug} key={t.slug}>
-        <a href={'/' + t.slug}>
+        <a href={route('/' + t.slug)}>
           <Icon className="toolIcon" strokeWidth={1.7} />
           <div>
             <h3>{t.name}</h3>
@@ -246,8 +267,8 @@ function Directory() {
         </a>
         <button
           className="star"
-          aria-label={'Favorite ' + t.name}
-          title={saved ? 'Remove from favorites' : 'Add to favorites'}
+          aria-label={tr('Favorite') + ' ' + t.name}
+          title={saved ? tr('Remove from favorites') : tr('Add to favorites')}
           aria-pressed={saved}
           onClick={() => toggle(t.slug)}
         >
@@ -259,30 +280,36 @@ function Directory() {
   return (
     <div className={'directory' + (open ? ' showNav' : '')}>
       {open && (
-        <button className="scrim" aria-label="Close tools menu" onClick={() => setOpen(false)} />
+        <button
+          className="scrim"
+          aria-label={tr('Close tools menu')}
+          onClick={() => setOpen(false)}
+        />
       )}
       <aside ref={menu}>
         <div className="brand">
           <Logo />
-          <button className="mobile" aria-label="Close sidebar" onClick={() => setOpen(false)}>
+          <button
+            className="mobile"
+            aria-label={tr('Close sidebar')}
+            onClick={() => setOpen(false)}
+          >
             <X />
           </button>
         </div>
-        <nav aria-label="Browse tools">
+        <nav aria-label={tr('Browse tools')}>
           {nav('all')}
           {nav('favorites')}
           {nav('recent')}
-          <h2>Categories</h2>
+          <h2>{tr('Categories')}</h2>
           {sections.map(nav)}
         </nav>
         <div className="bottom">
-          <a href="/help">
-            <CircleHelp />
-            Help
+          <a href={route('/help')}>
+            <CircleHelp /> {tr('Help')}{' '}
           </a>
-          <a href="/privacy">
-            <ShieldCheck />
-            Privacy
+          <a href={route('/privacy')}>
+            <ShieldCheck /> {tr('Privacy')}{' '}
           </a>
         </div>
       </aside>
@@ -291,7 +318,7 @@ function Directory() {
           <button
             className="mobile"
             ref={trigger}
-            aria-label="Open tools menu"
+            aria-label={tr('Open tools menu')}
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
@@ -305,8 +332,8 @@ function Directory() {
             <input
               ref={input}
               type="search"
-              aria-label="Search tools"
-              placeholder="Search tools by name or task"
+              aria-label={tr('Search tools')}
+              placeholder={tr('Search tools by name or task')}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value)
@@ -314,12 +341,12 @@ function Directory() {
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && visible.length === 1)
-                  location.assign('/' + visible[0].slug)
+                  location.assign(route('/' + visible[0].slug))
               }}
             />
             {search ? (
               <button
-                aria-label="Clear search"
+                aria-label={tr('Clear search')}
                 onClick={() => {
                   setSearch('')
                   input.current?.focus()
@@ -332,15 +359,16 @@ function Directory() {
             )}
           </label>
           <Privacy />
+          <Language />
         </header>
         <main>
           <div className="rowTop">
-            <h1>{search ? 'Search results' : tabs[tab]}</h1>
+            <h1>{search ? tr('Search results') : tabs[tab]}</h1>
             <div className="mode">
               {[false, true].map((v) => (
                 <button
                   key={String(v)}
-                  aria-label={v ? 'List view' : 'Grid view'}
+                  aria-label={v ? tr('List view') : tr('Grid view')}
                   aria-pressed={list === v}
                   onClick={() => view(v)}
                 >
@@ -351,18 +379,20 @@ function Directory() {
           </div>
           <p>
             {search
-              ? visible.length + (visible.length === 1 ? ' matching tool' : ' matching tools')
+              ? visible.length +
+                (visible.length === 1 ? ' ' + tr('matching tool') : ' ' + tr('matching tools'))
               : tab === 'favorites'
-                ? 'Star tools to keep them here on this device.'
+                ? tr('Star tools to keep them here on this device.')
                 : tab === 'recent'
-                  ? 'Recently opened tools on this device.'
+                  ? tr('Recently opened tools on this device.')
                   : tab === 'all'
                     ? tagline
                     : tools.filter((t) => t.category === tab).length +
-                      ' tools · No account required'}
+                      ' ' +
+                      tr('tools · No account required')}
           </p>
           {!search && tab !== 'recent' && tab !== 'favorites' && (
-            <nav ref={filters} className="quickNav" aria-label="Filter by category">
+            <nav ref={filters} className="quickNav" aria-label={tr('Filter by category')}>
               {nav('all')}
               {sections.map(nav)}
             </nav>
@@ -371,13 +401,14 @@ function Directory() {
             <div className="empty">
               <p>
                 {search
-                  ? 'No results. Try “CSV” or “price”.'
+                  ? tr('No results. Try “CSV” or “price”.')
                   : tab === 'favorites'
-                    ? 'No favorites yet.'
-                    : 'No recent tools yet.'}
+                    ? tr('No favorites yet.')
+                    : tr('No recent tools yet.')}
               </p>
               <a href="#all" onClick={() => setSearch('')}>
-                Browse all tools
+                {' '}
+                {tr('Browse all tools')}{' '}
               </a>
             </div>
           )}
@@ -411,7 +442,8 @@ function Directory() {
                 saveList('recent', [])
               }}
             >
-              Clear recent tools
+              {' '}
+              {tr('Clear recent tools')}{' '}
             </button>
           )}
         </main>
@@ -420,7 +452,7 @@ function Directory() {
   )
 }
 
-function Top() {
+function Top({ path }: { path: string }) {
   const dropdown = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     function close(e: Event) {
@@ -441,11 +473,13 @@ function Top() {
           }}
         >
           <summary>
-            All tools <ChevronDown size={15} />
+            {' '}
+            {tr('All tools')} <ChevronDown size={15} />
           </summary>
-          <nav aria-label="All tools">
-            <a href="/">
-              All tools <ArrowRight size={16} />
+          <nav aria-label={tr('All tools')}>
+            <a href={route('/')}>
+              {' '}
+              {tr('All tools')} <ArrowRight size={16} />
             </a>
             {sections.map((c) => (
               <section key={c}>
@@ -453,7 +487,7 @@ function Top() {
                 {tools
                   .filter((t) => t.category === c)
                   .map((t) => (
-                    <a key={t.slug} href={'/' + t.slug}>
+                    <a key={t.slug} href={route('/' + t.slug)}>
                       {t.name}
                     </a>
                   ))}
@@ -461,9 +495,10 @@ function Top() {
             ))}
           </nav>
         </details>
-        <a href="/help#pricing">Pricing</a>
-        <a href="/help">Help</a>
+        <a href={route('/help#pricing')}>{tr('Pricing')}</a>
+        <a href={route('/help')}>{tr('Help')}</a>
         <Privacy />
+        <Language path={path} />
       </div>
     </header>
   )
@@ -473,7 +508,7 @@ function Example({ id }: { id: Slug }) {
     excel = id === 'compare-excel-files'
   const rows = excel
     ? [
-        ['SKU', 'Original', 'Updated'],
+        ['SKU', tr('Original'), tr('Updated')],
         ['A01', '12', '15'],
         ['A02', '16', '16'],
         ['A03', '8', '—'],
@@ -489,26 +524,31 @@ function Example({ id }: { id: Slug }) {
           ['00005', 'A', 'demo'],
         ]
       : [
-          ['File', 'Rows', 'Headers'],
+          [tr('File'), tr('Rows'), tr('Headers')],
           ['January.csv', '2', 'Order ID, Store, Total'],
           ['February.csv', '2', 'Store, Total, Order ID'],
         ]
   const output = excel
-    ? [['yepmix-differences.csv', '3 differences']]
+    ? [['yepmix-differences.csv', tr('3 differences')]]
     : split
       ? [
-          ['001-A.csv', '2 rows'],
-          ['002-B.csv', '1 row'],
-          ['003-C.csv', '1 row'],
-          ['004-D.csv', '1 row'],
+          ['001-A.csv', tr('2 rows')],
+          ['002-B.csv', tr('1 row')],
+          ['003-C.csv', tr('1 row')],
+          ['004-D.csv', tr('1 row')],
         ]
-      : [['yepmix-merged.csv', '4 rows']]
+      : [['yepmix-merged.csv', tr('4 rows')]]
   return (
     <div className={split ? 'example splitExample' : 'example'}>
       <h2>
-        Example{' '}
+        {' '}
+        {tr('Example')}{' '}
         <span>
-          {excel ? 'Match by SKU' : split ? 'Split orders by Store' : 'Combine sales by month'}
+          {excel
+            ? tr('Match by SKU')
+            : split
+              ? tr('Split orders by Store')
+              : tr('Combine sales by month')}
         </span>
       </h2>
       <table>
@@ -529,7 +569,7 @@ function Example({ id }: { id: Slug }) {
           ))}
         </tbody>
       </table>
-      <h3>Output</h3>
+      <h3>{tr('Output')}</h3>
       {output.map(([file, n]) => (
         <div className="sampleFile" key={file}>
           <FileSpreadsheet size={18} />
@@ -549,11 +589,20 @@ function Product({ tool }: { tool: Tool }) {
   return (
     <main className="product">
       <div className="crumb">
-        <a href="/">All tools</a>
+        <a href={route('/')}>{tr('All tools')}</a>
         <span>/</span>
-        <a href={'/#' + tool.category}>{categories[tool.category]}</a>
+        <a href={route('/#' + tool.category)}>{categories[tool.category]}</a>
       </div>
-      {split&&checkoutTest&&<div className="sandboxNotice"><strong>Test checkout · No real charges</strong><p>Select “Test a paid batch”, then choose Store. Use the test card 4111 1111 1111 1111 with any future expiry and three-digit CVC. Never enter real card details.</p></div>}
+      {split && checkoutTest && (
+        <div className="sandboxNotice">
+          <strong>{tr('Test checkout · No real charges')}</strong>
+          <p>
+            {tr(
+              'Select “Test a paid batch”, then choose Store. Use the test card 4111 1111 1111 1111 with any future expiry and three-digit CVC. Never enter real card details.',
+            )}
+          </p>
+        </div>
+      )}
       <h1>{tool.name}</h1>
       <p className="intro">{tool.intro}</p>
       {tool.category === 'data' ? (
@@ -573,16 +622,19 @@ function Product({ tool }: { tool: Tool }) {
       <div className="rate" id="pricing">
         {split ? (
           <>
-            <strong>Up to 3 groups free.</strong> {checkoutTest?'4–200 groups · $3.99 per batch in test mode.':'4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.'}
+            <strong>{tr('Up to 3 groups free.')}</strong>{' '}
+            {checkoutTest
+              ? tr('4–200 groups · $3.99 per batch in test mode.')
+              : tr('4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.')}
           </>
         ) : (
           <>
-            <strong>Free to use.</strong> No sign-up or subscription.
+            <strong>{tr('Free to use.')}</strong> {tr('No sign-up or subscription.')}{' '}
           </>
         )}
       </div>
       <section className="faq">
-        <h2>Frequently asked questions</h2>
+        <h2>{tr('Frequently asked questions')}</h2>
         {tool.questions.map(([q, a]) => (
           <details key={q}>
             <summary>
@@ -594,12 +646,12 @@ function Product({ tool }: { tool: Tool }) {
         ))}
       </section>
       <section>
-        <h2 className="categoryName">Related tools</h2>
+        <h2 className="categoryName">{tr('Related tools')}</h2>
         <div className="related">
           {tools
             .filter((t) => t.category === tool.category && t.slug !== tool.slug)
             .map((t) => (
-              <a key={t.slug} href={'/' + t.slug}>
+              <a key={t.slug} href={route('/' + t.slug)}>
                 {t.name}
                 <ArrowRight size={16} />
               </a>
@@ -614,59 +666,82 @@ function Info({ path }: { path: string }) {
     <main className="product info">
       {path === '/privacy' ? (
         <>
-          <h1>Privacy</h1>
-          <h2>Files and calculations</h2>
+          <h1>{tr('Privacy')}</h1>
+          <h2>{tr('Files and calculations')}</h2>
           <p>
-            YepMix reads spreadsheets and creates downloads in your browser. Your file contents,
-            file names, values and calculations are not sent to our servers. Close the tab or start
-            over to release the working copy. Downloaded files stay on your device.
+            {' '}
+            {tr(
+              'YepMix reads spreadsheets and creates downloads in your browser. Your file contents, file names, values and calculations are not sent to our servers. Close the tab or start over to release the working copy. Downloaded files stay on your device.',
+            )}{' '}
           </p>
-          <h2>Browser settings</h2>
+          <h2>{tr('Browser settings')}</h2>
           <p>
-            Your browser saves your preferred directory view and the IDs of favorite and recent
-            tools on this device. Remove stars or clear recent tools from the directory. Clearing
-            site data removes both lists.
+            {' '}
+            {tr(
+              'Your browser saves your preferred directory view and the IDs of favorite and recent tools on this device. Remove stars or clear recent tools from the directory. Clearing site data removes both lists.',
+            )}{' '}
           </p>
-          {checkoutTest&&<><h2>Test payments</h2><p>Creem handles test checkout details under its <a href="https://www.creem.io/privacy">privacy policy</a>. Use test data only. This browser stores a salted fingerprint locally. An anonymous cookie and random batch ID link your order with a 24-hour download window. Clearing site data prevents automatic recovery. We store order identifiers and payment status separately from your file.</p></>}
-          <h2>Hosting</h2>
+          {checkoutTest && (
+            <>
+              <h2>{tr('Test payments')}</h2>
+              <p>
+                {tr('Creem handles test checkout details under its')}{' '}
+                <a href="https://www.creem.io/privacy">{tr('privacy policy')}</a>
+                {tr(
+                  '. Use test data only. This browser stores a salted fingerprint locally. An anonymous cookie and random batch ID link your order with a 24-hour download window. Clearing site data prevents automatic recovery. We store order identifiers and payment status separately from your file.',
+                )}
+              </p>
+            </>
+          )}
+          <h2>{tr('Hosting')}</h2>
           <p>
-            Cloudflare serves these pages and may process technical information such as your IP
-            address, requested URL and browser information to deliver and protect the site. YepMix
-            has no analytics scripts or user accounts.
+            {' '}
+            {tr(
+              'Cloudflare serves these pages and may process technical information such as your IP address, requested URL and browser information to deliver and protect the site. YepMix has no analytics scripts or user accounts.',
+            )}{' '}
           </p>
         </>
       ) : path === '/help' ? (
         <>
-          <h1>Help</h1>
-          <h2 id="pricing">Pricing</h2>
+          <h1>{tr('Help')}</h1>
+          <h2 id="pricing">{tr('Pricing')}</h2>
           <p>
-            All tools are free to try. Split CSV by Column includes free ZIP downloads for up to
-            three groups and the built-in sample. Larger batches can be previewed. {checkoutTest?'Test checkout costs $3.99 in simulated funds. Restore a paid ZIP for 24 hours by choosing the same file, delimiter and column in the same browser.':'A $3.99 one-time download option is planned. Checkout is not enabled.'}
+            {' '}
+            {tr(
+              'All tools are free to try. Split CSV by Column includes free ZIP downloads for up to three groups and the built-in sample. Larger batches can be previewed.',
+            )}{' '}
+            {checkoutTest
+              ? tr(
+                  'Test checkout costs $3.99 in simulated funds. Restore a paid ZIP for 24 hours by choosing the same file, delimiter and column in the same browser.',
+                )
+              : tr('A $3.99 one-time download option is planned. Checkout is not enabled.')}
           </p>
-          <h2>Using spreadsheet tools</h2>
+          <h2>{tr('Using spreadsheet tools')}</h2>
           <p>
-            Keep the original files. Close them in your spreadsheet application after saving. Choose
-            a tool, try its sample and check the output before sharing it. Files stay on your
-            device.
+            {' '}
+            {tr(
+              'Keep the original files. Close them in your spreadsheet application after saving. Choose a tool, try its sample and check the output before sharing it. Files stay on your device.',
+            )}{' '}
           </p>
-          <h2>Having trouble?</h2>
+          <h2>{tr('Having trouble?')}</h2>
           <p>
-            Use a current desktop browser. For CSV files, save as UTF-8 with unique column headers.
-            For Excel, put your table on the first sheet and save a copy with formulas converted to
-            values. Only open trusted files in a spreadsheet application.
+            {' '}
+            {tr(
+              'Use a current desktop browser. For CSV files, save as UTF-8 with unique column headers. For Excel, put your table on the first sheet and save a copy with formulas converted to values. Only open trusted files in a spreadsheet application.',
+            )}{' '}
           </p>
-          <h2>Explore tools</h2>
+          <h2>{tr('Explore tools')}</h2>
           {tools.map((t) => (
             <p key={t.slug}>
-              <a href={'/' + t.slug}>{t.name}</a>
+              <a href={route('/' + t.slug)}>{t.name}</a>
             </p>
           ))}
         </>
       ) : (
         <>
-          <h1>Page not found</h1>
+          <h1>{tr('Page not found')}</h1>
           <p>
-            <a href="/">Browse all tools</a>
+            <a href={route('/')}>{tr('Browse all tools')}</a>
           </p>
         </>
       )}
@@ -679,12 +754,12 @@ export function App({ path }: { path: string }) {
     <Directory />
   ) : (
     <>
-      <Top />
+      <Top path={path} />
       {tool ? <Product tool={tool} /> : <Info path={path} />}
       <footer>
         <Logo />
-        <a href="/help">Help & pricing</a>
-        <a href="/privacy">Privacy</a>
+        <a href={route('/help')}>{tr('Help & pricing')}</a>
+        <a href={route('/privacy')}>{tr('Privacy')}</a>
       </footer>
     </>
   )

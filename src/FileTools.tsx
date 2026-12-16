@@ -1,3 +1,4 @@
+import { tr, errorText, locale } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowDown, Download, FileSpreadsheet, ShieldCheck, X } from 'lucide-react'
 import TableWorker from './table-worker.ts?worker&inline'
@@ -59,7 +60,7 @@ export function FileTools({
     setBusy(true)
     w.onerror = () => {
       if (worker.current === w) {
-        setError('Processing stopped. Try smaller files.')
+        setError(tr('Processing stopped. Try smaller files.'))
         setBusy(false)
       }
     }
@@ -76,11 +77,11 @@ export function FileTools({
     if (!selection?.length) return
     const next = [...files, ...Array.from(selection)]
     if (next.length > (excel ? 2 : 20)) {
-      setError(excel ? 'Choose two workbooks only.' : 'Choose up to 20 CSV files.')
+      setError(excel ? tr('Choose two workbooks only.') : tr('Choose up to 20 CSV files.'))
       return
     }
     if (next.reduce((n, f) => n + f.size, 0) > maxBytes) {
-      setError('Choose files totaling 10 MiB or less.')
+      setError(tr('Choose files totaling 10 MiB or less.'))
       return
     }
     start(next)
@@ -91,7 +92,7 @@ export function FileTools({
     start(next)
   }
   const pick = () => input.current?.click()
-  const noun = excel ? 'Excel' : 'CSV'
+
   return (
     <>
       <input
@@ -124,59 +125,63 @@ export function FileTools({
             }}
           >
             <FileSpreadsheet size={42} />
-            <h2>Drop {excel ? 'two Excel' : 'your CSV'} files here</h2>
+            <h2>{excel ? tr('Drop two Excel files here') : tr('Drop your CSV files here')}</h2>
             <div className="actions">
               <button className="btn primary" onClick={pick}>
-                Choose {noun} files
+                {excel ? tr('Choose Excel files') : tr('Choose CSV files')}
               </button>
               <button className="link" onClick={() => start([], true)}>
-                Try a sample
+                {' '}
+                {tr('Try a sample')}{' '}
               </button>
             </div>
             <p className="limits">
-              {excel ? 'Two .xlsx files · First sheet only' : '2–20 UTF-8 CSV files'} · 10 MiB total
+              {excel ? tr('Two .xlsx files · First sheet only') : tr('2–20 UTF-8 CSV files')}{' '}
+              {tr('· 10 MiB total')}{' '}
             </p>
             {error && (
               <p role="alert" className="alert">
-                {error}
+                {errorText(error)}
               </p>
             )}
           </div>
           <div className="trust">
-            <ShieldCheck size={16} />
-            Your files never leave your browser.
+            <ShieldCheck size={16} /> {tr('Your files never leave your browser.')}{' '}
           </div>
         </div>
       ) : (
         <div className="workspace">
           <div className="rowTop">
-            <h2>{demo ? 'Sample files' : excel ? 'Workbooks' : 'File order'}</h2>
+            <h2>{demo ? tr('Sample files') : excel ? tr('Workbooks') : tr('File order')}</h2>
             <button className="link" onClick={() => start([])}>
-              Start over
+              {' '}
+              {tr('Start over')}{' '}
             </button>
           </div>
           {!demo && (
             <>
               {files.map((file, i) => (
                 <div key={i} className="fileRow">
-                  <span>{excel ? ['Original', 'Updated'][i] : i + 1}</span>
+                  <span>{excel ? [tr('Original'), tr('Updated')][i] : i + 1}</span>
                   <strong>{file.name}</strong>
                   <button
-                    aria-label={'Move file ' + (i + 1) + ' up'}
+                    aria-label={tr('Move file') + ' ' + (i + 1) + (locale === 'en' ? ' up' : ' ↑')}
                     disabled={!i}
                     onClick={() => move(i, i - 1)}
                   >
                     <ArrowUp size={18} />
                   </button>
                   <button
-                    aria-label={'Move file ' + (i + 1) + ' down'}
+                    aria-label={
+                      tr('Move file') + ' ' + (i + 1) + (locale === 'en' ? ' down' : ' ↓')
+                    }
                     disabled={i === files.length - 1}
                     onClick={() => move(i, i + 1)}
                   >
                     <ArrowDown size={18} />
                   </button>
                   <button
-                    aria-label={'Remove file ' + (i + 1)}
+                    aria-label={tr('Remove file') + ' ' + (i + 1)}
                     onClick={() => start(files.filter((_, j) => j !== i))}
                   >
                     <X size={18} />
@@ -185,7 +190,7 @@ export function FileTools({
               ))}
               {files.length < (excel ? 2 : 20) && (
                 <button className="link add" onClick={pick}>
-                  {excel ? 'Choose updated workbook' : '+ Add CSV files'}
+                  {excel ? tr('Choose updated workbook') : tr('+ Add CSV files')}
                 </button>
               )}
             </>
@@ -193,13 +198,16 @@ export function FileTools({
           {demo && (
             <p className="hint">
               {excel
-                ? 'Choose SKU to compare the original and updated inventory.'
-                : 'January.csv and February.csv each contributed 2 orders. Columns were matched by name.'}
+                ? tr('Choose SKU to compare the original and updated inventory.')
+                : tr(
+                    'January.csv and February.csv each contributed 2 orders. Columns were matched by name.',
+                  )}
             </p>
           )}
           {!!keys.length && (
             <label className="key">
-              Match rows by
+              {' '}
+              {tr('Match rows by')}{' '}
               <select
                 disabled={busy}
                 value={key}
@@ -212,7 +220,7 @@ export function FileTools({
                   }
                 }}
               >
-                <option value="">Choose a unique ID column</option>
+                <option value="">{tr('Choose a unique ID column')}</option>
                 {keys.map((k) => (
                   <option key={k} value={k}>
                     {k}
@@ -223,15 +231,17 @@ export function FileTools({
           )}
           {busy && (
             <div className="busy" role="status">
-              Processing…
+              {' '}
+              {tr('Processing…')}{' '}
               <button className="link" onClick={() => start([])}>
-                Cancel
+                {' '}
+                {tr('Cancel')}{' '}
               </button>
             </div>
           )}
           {error && (
             <p role="alert" className="alert">
-              {error}
+              {errorText(error)}
             </p>
           )}
           {output && (
@@ -240,23 +250,28 @@ export function FileTools({
                 <div className="counts">
                   {Object.entries(output.counts).map(([k, v]) => (
                     <span key={k}>
-                      <b>{v}</b> {k}
+                      <b>{v}</b> {tr(k[0].toUpperCase() + k.slice(1))}
                     </span>
                   ))}
                 </div>
               )}
               <p>
                 {output.total === 0
-                  ? 'No differences found.'
-                  : output.total.toLocaleString('en-US') +
+                  ? tr('No differences found.')
+                  : output.total.toLocaleString(locale) +
                     ' ' +
-                    (excel ? (output.total === 1 ? 'report row' : 'report rows') : 'merged rows') +
-                    (output.total > 10 ? ' · First 10 shown' : '')}
+                    (excel
+                      ? output.total === 1
+                        ? tr('report row')
+                        : tr('report rows')
+                      : tr('merged rows')) +
+                    (output.total > 10 ? ' ' + tr('· First 10 shown') : '')}
               </p>
               {excel && output.total > 0 && (
                 <p className="diffHint">
-                  Matched by {key}. The report shows one row per changed cell, added ID or removed
-                  ID.
+                  {' '}
+                  {tr('Matched by')} {key}.{' '}
+                  {tr('The report shows one row per changed cell, added ID or removed ID.')}
                 </p>
               )}
               {!!output.total && (
@@ -265,7 +280,7 @@ export function FileTools({
                     <thead>
                       <tr>
                         {output.header.map((h) => (
-                          <th key={h}>{h}</th>
+                          <th key={h}>{excel ? tr(h) : h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -275,10 +290,10 @@ export function FileTools({
                           {r.map((value, j) => (
                             <td
                               key={j}
-                              data-label={output.header[j]}
+                              data-label={excel ? tr(output.header[j]) : output.header[j]}
                               className={excel && j === 0 ? r[0].toLowerCase() : undefined}
                             >
-                              {value.slice(0, 180)}
+                              {excel && j === 0 ? tr(value) : value.slice(0, 180)}
                               {value.length > 180 ? '…' : ''}
                             </td>
                           ))}
@@ -290,15 +305,16 @@ export function FileTools({
               )}
               {output.formula && (
                 <div className="warning">
-                  Some values may be formulas. Only open trusted files in Excel.
+                  {' '}
+                  {tr('Some values may be formulas. Only open trusted files in Excel.')}{' '}
                   <label>
-                    <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-                    I understand. Keep original values.
+                    <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{' '}
+                    {tr('I understand. Keep original values.')}{' '}
                   </label>
                 </div>
               )}
               <div className="export">
-                <span>UTF-8 CSV · One header row</span>
+                <span>{tr('UTF-8 CSV · One header row')}</span>
                 {url && (!output.formula || ok) ? (
                   <a
                     className="btn primary"
@@ -306,11 +322,12 @@ export function FileTools({
                     href={url}
                   >
                     <Download />
-                    Download {excel ? 'report' : 'CSV'}
+                    {excel ? tr('Download report') : tr('Download CSV')}
                   </a>
                 ) : (
                   <button disabled className="btn primary">
-                    Download CSV
+                    {' '}
+                    {tr('Download CSV')}{' '}
                   </button>
                 )}
               </div>

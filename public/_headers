@@ -7,5 +7,13 @@
   Cache-Control: public, no-transform, max-age=0, must-revalidate
 /:page
   Cache-Control: public, no-transform, max-age=0, must-revalidate
+/fr/:page
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
+/de/:page
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
+/ja/:page
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
+/es/:page
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

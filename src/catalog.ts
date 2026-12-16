@@ -1,9 +1,10 @@
-import {checkoutTest} from './mode'
+import { tr, translated } from './i18n'
+import { checkoutTest } from './mode'
 export const categories = {
-  data: 'Data & Spreadsheets',
-  pricing: 'Purchasing & Pricing',
-  commerce: 'E-commerce',
-  finance: 'Finance',
+  data: tr('Data & Spreadsheets'),
+  pricing: tr('Purchasing & Pricing'),
+  commerce: tr('E-commerce'),
+  finance: tr('Finance'),
 }
 export type Category = keyof typeof categories
 type Definition = {
@@ -16,7 +17,7 @@ type Definition = {
   questions: [string, string][]
   keywords: string
 }
-export const tools = [
+const english = [
   {
     slug: 'split-csv-by-column',
     name: 'Split CSV by Column',
@@ -37,7 +38,10 @@ export const tools = [
       ],
       [
         'What are the file limits?',
-        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. The limits are 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Download up to three groups for free. '+(checkoutTest?'Larger batches require a one-time test payment.':'Larger batches are preview-only.'),
+        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. The limits are 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Download up to three groups for free. ' +
+          (checkoutTest
+            ? 'Larger batches require a one-time test payment.'
+            : 'Larger batches are preview-only.'),
       ],
       [
         'How do I keep leading zeros in Excel?',
@@ -320,10 +324,45 @@ export const tools = [
     ],
   },
 ] as const satisfies readonly Definition[]
-export type Tool = (typeof tools)[number]
-export type Slug = Tool['slug']
+export type Slug = (typeof english)[number]['slug']
+export type Tool = Definition & PickCategory<(typeof english)[number]>
+type PickCategory<T extends Definition> = T extends Definition
+  ? Pick<T, 'slug' | 'category'>
+  : never
+export const tools: Tool[] = english.map((item) => {
+  const local = translated(item.slug)
+  if (!local) return item
+  const limited = item.category === 'data' || item.slug === 'sku-generator'
+  return {
+    ...item,
+    name: local.name,
+    short: local.short,
+    title: local.name,
+    keywords: item.keywords + ' ' + item.name,
+    intro: local.short + ' ' + local.how,
+    questions: [
+      [tr(limited ? 'What are the limits?' : 'Can I try an example?'), local.example],
+      [
+        tr('Where is my data processed?'),
+        tr('Files and values are processed in this browser. You do not need an account.'),
+      ],
+      [
+        tr('Pricing'),
+        item.slug === 'split-csv-by-column'
+          ? tr('Up to 3 groups free.') +
+            ' ' +
+            tr(
+              checkoutTest
+                ? '4–200 groups · $3.99 per batch in test mode.'
+                : '4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.',
+            )
+          : tr('Free to use.') + ' ' + tr('No sign-up or subscription.'),
+      ],
+    ],
+  }
+})
 export const domain = 'https://yepmix.com'
-export const tagline = 'Practical tools for everyday business tasks.'
+export const tagline = tr('Practical tools for everyday business tasks.')
 export function toolAt(path: string) {
   return tools.find((t) => path === '/' + t.slug)
 }

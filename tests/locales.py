@@ -1,0 +1,68 @@
+"""Check localized HTML, navigation, interactions and layouts with Chromium."""
+from pathlib import Path
+import json,os,re,xml.etree.ElementTree as ET
+from playwright.sync_api import sync_playwright, expect
+
+base=os.getenv('YEPMIX_URL','http://127.0.0.1:4173').rstrip('/')
+def check(page):
+    urls=[e.text.removeprefix('https://yepmix.com') for e in ET.parse('dist/sitemap.xml').iterfind('.//{*}loc')]
+    assert len(set(urls))==75
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda m:errors.append(m.text[:120]) if m.type=='error' else None)
+    page.set_default_timeout(10000)
+    for lang in ['de','fr','ja','es']:
+        d=json.loads(Path('src/locales/'+lang+'.json').read_text())
+        tr=d['messages']
+        for path in (s for s in urls if s=='/'+lang or s.startswith('/'+lang+'/')):
+            r=page.goto(base+path)
+            assert r.status==200 and 'no-transform' in r.headers['cache-control'],path
+            assert page.locator('html').get_attribute('lang')==lang
+            assert page.locator('link[rel=canonical]').get_attribute('href')=='https://yepmix.com'+path
+            assert page.locator('link[hreflang]').count()==6
+            assert page.locator('h1').count()==1
+            slug=path.split('/')[-1]
+            if slug in d['tools']:
+                title=d['tools'][slug]['name']
+                assert page.locator('h1').inner_text()==title and title in page.title(),path
+                graph=json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph']
+                assert any(g.get('name')==title and g.get('inLanguage')==lang for g in graph)
+                assert page.locator('.faq summary').count()>=3
+            bad=page.locator('a[href^="/"]').evaluate_all('(a,p)=>a.map(l=>l.pathname).filter(h=>h!==p&&!h.startsWith(p+"/"))','/'+lang)
+            assert not bad,(path,bad)
+            for width in (320,390,768,1024,1440):
+                page.set_viewport_size({'width':width,'height':850})
+                if not page.evaluate('document.documentElement.scrollWidth <= innerWidth'):
+                    errors.append((path,width,page.evaluate('document.documentElement.scrollWidth')))
+            if slug==lang:
+                if os.getenv('YM_SHOTS'):page.screenshot(path='/tmp/ym-home-'+lang+'.png')
+                page.get_by_label(tr['Search tools'],exact=True).fill(d['tools']['sku-generator']['name'])
+                expect(page.locator('.card')).to_have_count(1)
+            if slug=='discount-calculator':
+                page.locator('.fields input').first.fill('9.99' if lang=='ja' else '9,99')
+                page.locator('.fields input').last.fill('50')
+                expect(page.locator('.results strong').first).to_have_text('USD 5.00' if lang=='ja' else 'USD 5,00')
+            if slug=='split-csv-by-column':
+                page.set_viewport_size({'width':375,'height':845})
+                page.get_by_text(tr['Try a sample'],exact=True).click()
+                page.get_by_label(tr['Split by column']).select_option('1')
+                page.get_by_text(tr['Prepare ZIP'],exact=True).click()
+                expect(page.locator('a[download]')).to_be_visible()
+                if os.getenv('YM_SHOTS'): page.screenshot(path='/tmp/ym-split-'+lang+'.png',full_page=True)
+                page.locator('input[type=file]').set_input_files({'name':'bad.csv','mimeType':'text/csv','buffer':b'x,x\n1,1\n'})
+                expect(page.get_by_role('alert')).to_have_text(tr['Give each column a unique, non-empty header.'])
+            if slug=='compare-excel-files':
+                page.get_by_text(tr['Try a sample'],exact=True).click()
+                page.locator('.key select').select_option('SKU')
+                expect(page.locator('.diffTable tbody td').first).to_have_text(tr['Changed'])
+        print(lang,'checked',errors[:6])
+    page.goto(base+'/de/merge-csv-files')
+    page.locator('select.language').select_option('ja')
+    page.wait_for_url(base+'/ja/merge-csv-files')
+    assert not errors, errors[:20]
+    print('PASS 60 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/chromium"))
+    check(browser.new_page())
+    browser.close()

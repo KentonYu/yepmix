@@ -1,3 +1,4 @@
+import { tr, errorText, parseAmount, showAmount } from './i18n'
 import { useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { calculators, calculate, type Calculation } from './calculations'
@@ -5,6 +6,7 @@ import { calculators, calculate, type Calculation } from './calculations'
 const currencies = [
   'USD',
   'GBP',
+  'JPY',
   'CAD',
   'AUD',
   'EUR',
@@ -36,16 +38,24 @@ function Currency({
 
 export function Calculator({ id }: { id: Calculation }) {
   const { sample, fields } = calculators[id]
-  const [values, setValues] = useState(sample)
+  const [values, setValues] = useState(() => sample.map(showAmount))
   const [currency, setCurrency] = useState('USD')
   const [to, setTo] = useState('GBP')
   const [inclusive, setInclusive] = useState(false)
   const [shipping, setShipping] = useState<string[]>()
   const fx = id === 'currency-converter'
   const isExample =
-    values === sample && !shipping && !inclusive && currency === 'USD' && to === 'GBP'
+    values.every((v, i) => v === showAmount(sample[i])) &&
+    !shipping &&
+    !inclusive &&
+    currency === 'USD' &&
+    to === 'GBP'
   const labels = fields.map((field, i) =>
-    i === 0 && inclusive ? 'Total with tax' : fx && i === 1 ? to + ' per 1 ' + currency : field,
+    i === 0 && inclusive
+      ? tr('Total with tax')
+      : fx && i === 1
+        ? to + ' ' + tr('per 1') + ' ' + currency
+        : field,
   )
   const all = shipping ? [...values, ...shipping] : values
   function edit(i: number, next: string) {
@@ -55,7 +65,7 @@ export function Calculator({ id }: { id: Calculation }) {
   function reset() {
     setCurrency('USD')
     setTo('GBP')
-    setValues(sample)
+    setValues(sample.map(showAmount))
     setShipping(undefined)
     setInclusive(false)
   }
@@ -67,7 +77,11 @@ export function Calculator({ id }: { id: Calculation }) {
   let results: [string, string][] = [],
     error = ''
   try {
-    results = calculate(id, values, currency, { inclusive, shipping, to })
+    results = calculate(id, values.map(parseAmount), currency, {
+      inclusive,
+      shipping: shipping?.map(parseAmount),
+      to,
+    })
   } catch (e) {
     error = (e as Error).message
   }
@@ -77,27 +91,29 @@ export function Calculator({ id }: { id: Calculation }) {
         <div className="rowTop">
           <h2>
             {fx
-              ? 'Exchange quote'
+              ? tr('Exchange quote')
               : id === 'unit-price-calculator'
-                ? 'Compare offers'
-                : 'Enter amounts'}
+                ? tr('Compare offers')
+                : tr('Enter amounts')}
           </h2>
-          {!fx && <Currency label="Currency" value={currency} change={setCurrency} />}
+          {!fx && <Currency label={tr('Currency')} value={currency} change={setCurrency} />}
         </div>
         {fx && (
           <div className="fields fx">
             <label>
-              From
+              {' '}
+              {tr('From')}{' '}
               <Currency
-                label="From currency"
+                label={tr('From currency')}
                 value={currency}
                 change={(c) => changeRateCurrency(c, true)}
               />
             </label>
             <label>
-              To
+              {' '}
+              {tr('To')}{' '}
               <Currency
-                label="To currency"
+                label={tr('To currency')}
                 value={to}
                 change={(c) => changeRateCurrency(c, false)}
               />
@@ -105,9 +121,9 @@ export function Calculator({ id }: { id: Calculation }) {
           </div>
         )}
         <div className="fields">
-          {[...labels, ...(shipping ? ['Shipping A', 'Shipping B'] : [])].map((name, i) => (
-            <label key={name}>
-              {name}
+          {[...labels, ...(shipping ? [tr('Shipping A'), tr('Shipping B')] : [])].map((name, i) => (
+            <label key={tr(name)}>
+              {tr(name)}
               <input
                 value={all[i]}
                 inputMode="decimal"
@@ -124,8 +140,8 @@ export function Calculator({ id }: { id: Calculation }) {
               type="checkbox"
               checked={!!shipping}
               onChange={(e) => setShipping(e.target.checked ? ['0', '0'] : undefined)}
-            />
-            Include shipping
+            />{' '}
+            {tr('Include shipping')}{' '}
           </label>
         )}
         {id === 'sales-tax-calculator' && (
@@ -134,27 +150,28 @@ export function Calculator({ id }: { id: Calculation }) {
               type="checkbox"
               checked={inclusive}
               onChange={(e) => setInclusive(e.target.checked)}
-            />
-            Tax included
+            />{' '}
+            {tr('Tax included')}{' '}
           </label>
         )}
-        {fx && <p className="fine">Manual rate only. Replace the example with your quote.</p>}
+        {fx && (
+          <p className="fine">{tr('Manual rate only. Replace the example with your quote.')}</p>
+        )}
         <button className="link" onClick={reset}>
-          <RotateCcw size={14} />
-          Reset example
+          <RotateCcw size={14} /> {tr('Reset example')}{' '}
         </button>
       </div>
       <div className="results" aria-live="polite">
         {error ? (
-          <p role="alert">{error}</p>
+          <p role="alert">{errorText(error)}</p>
         ) : (
           results.map(([k, v], i) => (
-            <div key={k}>
+            <div key={tr(k)}>
               <span>
-                {k}
-                {i === 0 && isExample && <small>Example</small>}
+                {tr(k)}
+                {i === 0 && isExample && <small>{tr('Example')}</small>}
               </span>
-              <strong>{v}</strong>
+              <strong>{showAmount(v)}</strong>
             </div>
           ))
         )}
