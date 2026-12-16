@@ -1,3 +1,4 @@
+import CrossMatch from './CrossMatch.jsx'
 import DuplicateReview, { MergeLog } from './DuplicateReview.jsx'
 import { textParts, examples, separators as splitChars } from './textParts.js'
 import { PartList } from './PartList'
@@ -225,7 +226,13 @@ function Import({ slug, load: send }) {
           <Patch {...field} prop="path" label="JSON path" placeholder="data.items" />
         </div>
         <p>
-          {tr(diff ? 'Choose original, then updated.' : 'Multiple files are stacked by header.')}
+          {tr(
+            diff
+              ? 'Choose original, then updated.'
+              : slug === 'csv-editor'
+                ? 'Choose several files to stack rows or match records across files.'
+                : 'Multiple files are stacked by header.',
+          )}
         </p>
         <small>
           {tr('20 MiB · 20 files')} · {tr('Use up to 100,000 rows and 2 million cells.')}
@@ -857,6 +864,7 @@ export default function Studio({ slug, onActive }) {
     [error, fail] = useState(''),
     [busy, wait] = useState(false)
   const [revision, bump] = useState(0)
+  const [cross, setCross] = useState(false)
   useEffect(() => () => worker.current?.terminate(), [])
   useEffect(() => {
     onActive(Boolean(files))
@@ -905,6 +913,7 @@ export default function Studio({ slug, onActive }) {
       fail(tr('Choose original, then updated.'))
       return
     }
+    setCross(false)
     mark(sample)
     call({ type: 'load', files, opts }, (info) => {
       list(info)
@@ -981,6 +990,28 @@ export default function Studio({ slug, onActive }) {
             </div>
             {!data ? (
               <div className="stBox">
+                {slug === 'csv-editor' && files.length > 1 && (
+                  <div className="stTabs">
+                    <button
+                      aria-pressed={!cross}
+                      onClick={() => {
+                        setCross(false)
+                        fail('')
+                      }}
+                    >
+                      {tr('Stack rows')}
+                    </button>
+                    <button
+                      aria-pressed={cross}
+                      onClick={() => {
+                        setCross(true)
+                        fail('')
+                      }}
+                    >
+                      {tr('Match across files')}
+                    </button>
+                  </div>
+                )}
                 {files.map((s, i) => (
                   <div className="stLine" key={i}>
                     <strong>
@@ -1017,36 +1048,45 @@ export default function Studio({ slug, onActive }) {
                     </small>
                   </div>
                 ))}
-                <div className="stRow">
-                  {(diff
-                    ? [
-                        ['shared', 'Compare shared fields only'],
-                        ['trim', 'Trim spaces'],
-                        ['fold', 'Ignore case'],
-                      ]
-                    : [['source', 'Source file']]
-                  ).map(([k, label]) => (
-                    <Toggle
-                      key={k}
-                      label={label}
-                      on={view[k]}
-                      set={(v) => configure({ ...view, [k]: v })}
-                    />
-                  ))}
-                  <button
-                    className="btn"
-                    onClick={() =>
-                      call({
-                        type: 'start',
-                        view,
-                        col: actionFor(slug, files[0][view.sheets[0]].head).col,
-                      })
-                    }
-                  >
-                    {tr(diff ? 'Compare' : 'Import')}
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
+                {cross ? (
+                  <CrossMatch
+                    key={view.sheets.join(',')}
+                    tables={files.map((s, i) => s[view.sheets[i]])}
+                    sheets={view.sheets}
+                    call={call}
+                  />
+                ) : (
+                  <div className="stRow">
+                    {(diff
+                      ? [
+                          ['shared', 'Compare shared fields only'],
+                          ['trim', 'Trim spaces'],
+                          ['fold', 'Ignore case'],
+                        ]
+                      : [['source', 'Source file']]
+                    ).map(([k, label]) => (
+                      <Toggle
+                        key={k}
+                        label={label}
+                        on={view[k]}
+                        set={(v) => configure({ ...view, [k]: v })}
+                      />
+                    ))}
+                    <button
+                      className="btn"
+                      onClick={() =>
+                        call({
+                          type: 'start',
+                          view,
+                          col: actionFor(slug, files[0][view.sheets[0]].head).col,
+                        })
+                      }
+                    >
+                      {tr(diff ? 'Compare' : 'Import')}
+                      <ArrowRight size={16} />
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <>

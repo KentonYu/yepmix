@@ -36,6 +36,14 @@ Merge records fills missing fields from complementary rows. Conflicting values s
 
 Download groups exports the entire match set before processing. Apply ready groups affects all ready groups, including groups hidden by search and filters. Review and skipped groups remain intact. Download changes exports the last batch with original and destination values. Use Undo and Redo to revisit changes. Saved steps can reuse field rules. Per-row choices, skips, match confirmations and exclusions bind the operation to the current table and disable Save steps. Review reports before sharing them.
 
+### Match records across files
+
+In `/csv-editor`, choose two or more files at once and select **Match across files**. Pick one sheet per workbook. Select the key columns in the first file and check the proposed mappings for each other file. For example, map Work Email to Email Address, choose the Email method, then select **Find overlaps**. Groups must include rows from at least two files.
+
+View **Why matched**, skip a group, exclude a row, or confirm a possible match. Use **Merge here** to keep one row, choose a destination column and click a value in any member or type a replacement. Save the merge before downloading. The Result files section describes the original matches. Choose a source file for matches, records needing review, unmatched rows or a crosswalk with a row for each pair. Detailed groups includes all files.
+
+**Clean copies** defaults to manual merges only. You can also remove matches from one file or keep matches only in the selected file. Both automatic modes leave groups that lack that file untouched. Review the affected counts and choose **Prepare copies** to download CSVs and change logs. No workbook or input file is overwritten. Changes, exclusions and mapping choices last only for this comparison. Changing sheets or switching back to stacking resets the comparison. See [limits and examples](docs/data-tools.md#cross-file-verification).
+
 ### Check a column and export errors
 
 In `/csv-editor` or the Advanced CSV and Excel splitters, select **Data validation** from **Action**. Select a column, choose a type, and set a condition. For example, to check quantities, choose Whole number, At least, and enter 1. Select Preview changes to count affected rows and review up to five original values. The rule checks the full table, including rows hidden by search. Use Filter first to restrict the input.
@@ -83,6 +91,7 @@ node tests/pricing-browser.mjs
 node tests/studio-browser.mjs
 node tests/validation-browser.mjs
 node tests/duplicates-browser.mjs
+node tests/cross-browser.mjs
 node tests/large-csv-browser.mjs
 node tests/redactor-browser.mjs
 ```

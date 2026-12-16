@@ -154,7 +154,7 @@ export function browse(t, plan, view = {}) {
 }
 
 // Bound each chunk and protect formula-like CSV cells using the standard exporter.
-function file(head) {
+export function csvFile(head) {
   let size = 0,
     batch = [],
     units = 0
@@ -182,7 +182,7 @@ function file(head) {
   }
 }
 export function groupCSV(t, plan) {
-  const out = file([
+  const out = csvFile([
     'Group',
     'Row',
     'Similarity (%)',
@@ -205,7 +205,7 @@ export function groupCSV(t, plan) {
 }
 export function mergeReviewed(t, o) {
   const plan = reviewPlan(t, o)
-  const log = file([
+  const log = csvFile([
     'Group',
     'Row',
     'Change',

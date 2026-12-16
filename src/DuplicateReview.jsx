@@ -33,7 +33,7 @@ export function MergeLog({ merge, call }) {
   )
 }
 
-function ColumnRules({ step, reset }) {
+export function ColumnRules({ step, reset }) {
   const multiple = step.rules.length > 1
   return (
     <div className="stRules">

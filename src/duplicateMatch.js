@@ -48,6 +48,36 @@ function similarity(a, b, algorithm) {
   return fn(Array.from(a), Array.from(b))
 }
 
+// A transitive group can contain two records that do not match each
+// other directly. Cross-file reports need the pair score, not the group score.
+export function scorePairs(table, step) {
+  if (!usesScores(step) && !step.rules.some((r) => r.list)) return () => 100
+  const cache = new Map()
+  const fields = (i) => {
+    if (!cache.has(i))
+      cache.set(
+        i,
+        step.rules.map((r, j) => fieldValue(table.rows[i][j], r, usesScores(step))),
+      )
+    return cache.get(i)
+  }
+  let budget = 250000000
+  return (i, k) => {
+    const a = fields(i),
+      b = fields(k)
+    let sum = 0
+    for (let j = 0; j < step.rules.length; j++) {
+      const rule = step.rules[j]
+      budget -= rule.list
+        ? (1 + a[j].length) * (1 + b[j].length)
+        : (1 + (a[j][0]?.length ?? 0)) * (1 + (b[j][0]?.length ?? 0))
+      check(budget >= 0, 'Too many pairs. Narrow the matching rules.')
+      sum += fieldScore(a[j], b[j], rule, similarity)
+    }
+    return sum / step.rules.length
+  }
+}
+
 // Prim's maximum spanning tree retains only n-1 links. Cutting links below
 // the threshold produces the same connected groups as storing every pair.
 function tree(values, algorithm, rules) {

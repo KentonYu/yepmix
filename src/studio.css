@@ -509,3 +509,40 @@
   max-width: 320px;
   flex-basis: 240px;
 }
+.stMember {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.stValues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  margin-top: 10px;
+  gap: 12px;
+}
+.stValues small,
+.stValues bdi {
+  display: block;
+}
+.stValues bdi {
+  white-space: pre-wrap;
+}
+.stValues .stPick {
+  text-align: left;
+  color: var(--blue);
+  padding: 5px 0;
+  min-width: 0;
+}
+.stDraft {
+  background: #f6f9fe;
+  padding: 14px;
+}
+.stDraft textarea {
+  min-height: 66px;
+  resize: vertical;
+}
+.stFileResults:not([hidden]) {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}

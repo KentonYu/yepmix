@@ -1,7 +1,7 @@
 import { tr } from './i18n'
 import { Dropdown } from './Dropdown'
 const choices = (a, raw) => a.map((x) => ({ value: x, label: raw ? x : tr(x) }))
-export function Select({ label, items, value, set, raw = false, labels = {} }) {
+export function Select({ label, items, value, set, raw = false, labels = {}, placeholder }) {
   return (
     <div className="stField">
       <span>{tr(label)}</span>
@@ -11,7 +11,10 @@ export function Select({ label, items, value, set, raw = false, labels = {} }) {
         onChange={set}
         options={
           items
-            ? choices(items, raw)
+            ? [
+                ...(placeholder ? [{ value: '', label: tr(placeholder), disabled: true }] : []),
+                ...choices(items, raw),
+              ]
             : Object.entries(labels).map(([value, label]) => ({ value, label: tr(label) }))
         }
       />

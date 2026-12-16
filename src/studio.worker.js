@@ -1,3 +1,4 @@
+import { crossPlan, crossView, crossCSV } from './crossMatch.js'
 import { browse, reviewPlan, rowSpecific, groupCSV } from './duplicateReview.js'
 import { matchGroups } from './duplicateMatch.js'
 import { validateRows, validationCSV } from './validation.js'
@@ -11,7 +12,7 @@ import {
   applyStep,
   outputName,
 } from './studio.js'
-let review
+let review, cross
 let prepared,
   files,
   result,
@@ -61,10 +62,25 @@ async function handle(d) {
   if (d.type === 'load' || d.type === 'plan') prepared = undefined
   switch (d.type) {
     case 'load': {
+      cross = undefined
       files = await loadTables(d.files, d.opts)
       return files.map((s) => s.map((t) => ({ ...describe(t), sheet: t.sheet, name: t.name })))
     }
+    case 'cross': {
+      const next = crossPlan(
+        files.map((s, i) => s[d.sheets[i]]),
+        d.step,
+      )
+      const out = crossView(next, d.state)
+      cross = next
+      return out
+    }
+    case 'crossView':
+      return crossView(cross, d.state)
+    case 'crossCSV':
+      return crossCSV(cross, d.state, d.source, d.kind)
     case 'start':
+      cross = undefined
       return run(d.view, [], 0, d.col)
     case 'show':
       return show(d)
