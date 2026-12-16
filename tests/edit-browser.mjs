@@ -110,10 +110,18 @@ try {
     (await csv('Export matches')).map((r) => r.ID),
     ['L2', 'L1'],
   )
+  const keepOrder = scope.getByRole('checkbox', { name: 'Keep current sort order' })
+  assert(await keepOrder.isChecked())
+  assert.deepEqual(
+    (await download()).map((r) => r.ID),
+    ['L3', 'L2', 'L1', 'L4'],
+  )
+  await keepOrder.uncheck()
   assert.deepEqual(
     (await download()).map((r) => r.ID),
     ['L1', 'L2', 'L3', 'L4'],
   )
+  await keepOrder.check()
   await click('Sort · Role')
   assert.equal(await grid.locator('th[aria-sort=descending]').count(), 1)
   assert.deepEqual(
