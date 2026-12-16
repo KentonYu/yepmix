@@ -39,7 +39,7 @@ self.onmessage = async ({ data }) => {
         if (progress !== previous) send({ progress })
         previous = progress
       })
-      send({ zip: bytes }, [bytes.buffer])
+      send(data.paid?{paidZip:bytes}:{zip:bytes}, [bytes.buffer])
     }
   } catch (error) {
     send({

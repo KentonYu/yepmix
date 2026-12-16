@@ -1,3 +1,4 @@
+import {checkoutTest} from './mode'
 export const categories = {
   data: 'Data & Spreadsheets',
   pricing: 'Purchasing & Pricing',
@@ -36,7 +37,7 @@ export const tools = [
       ],
       [
         'What are the file limits?',
-        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. The limits are 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Download up to three groups for free. Larger batches are preview-only.',
+        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. The limits are 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Download up to three groups for free. '+(checkoutTest?'Larger batches require a one-time test payment.':'Larger batches are preview-only.'),
       ],
       [
         'How do I keep leading zeros in Excel?',

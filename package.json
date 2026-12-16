@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && vite build --ssr src/render.tsx --outDir .render && node .render/render.js",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build:checkout": "VITE_CHECKOUT=test npm run build:checkout-assets",
+    "build:checkout-assets": "tsc --noEmit && vite build --outDir dist-test && vite build --ssr src/render.tsx --outDir .render && node .render/render.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
@@ -18,6 +20,7 @@
     "read-excel-file": "9.3.28"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261214.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

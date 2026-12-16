@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import CsvWorker from './worker.ts?worker&inline'
 import type { Preview, Summary } from './worker'
+import {Checkout} from './Checkout'
+import {checkoutTest} from './mode'
 import { maxBytes } from './csv.ts'
 
 const example =
@@ -136,12 +138,14 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
   const [drag, setDrag] = useState(false)
   const [progress, setProgress] = useState(0)
   const [accepted, setAccepted] = useState(false)
+  const [paidZip,setPaidZip]=useState<Blob>()
   const [url, setUrl] = useState('')
   const [downloaded, setDownloaded] = useState(false)
   const [showTable, setShowTable] = useState(true)
   const choose = () => input.current?.click()
   function clearExport() {
     revision.current++
+    setPaidZip(undefined)
     setSummary(undefined)
     setAccepted(false)
     setDownloaded(false)
@@ -194,7 +198,14 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
         setSheet(data.preview)
         setSep(data.preview.sep)
       }
-      if (data.summary) setSummary(data.summary)
+      if(data.summary){
+        setSummary(data.summary)
+        if(checkoutTest&&!sample&&data.summary.groups.length>3){
+          setBusy('Preparing ZIP')
+          worker.postMessage({run:revision.current,paid:true})
+        }
+      }
+      if(data.paidZip)setPaidZip(new Blob([data.paidZip],{type:'application/zip'}))
       if (data.zip) setUrl(URL.createObjectURL(new Blob([data.zip], { type: 'application/zip' })))
     }
     worker.postMessage({ run: revision.current, file: next, sep: delimiter })
@@ -287,6 +298,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                 >
                   Try a sample
                 </button>
+                {checkoutTest&&<button className="link" onClick={()=>read(new File([example],'test-orders.csv'))}>Test a paid batch</button>}
               </div>
               <p className="limits">
                 UTF-8 CSV with headers <i /> Up to 10 MiB <i /> 100,000 rows
@@ -400,7 +412,8 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                   </label>
                 </div>
               )}
-              {!busy && (
+              {!busy&&paid&&checkoutTest&&paidZip&&<Checkout file={file} column={column} sep={sep} zip={paidZip} count={summary.groups.length} accepted={!warnings.length||accepted} onDownload={()=>setDownloaded(true)}/>}
+              {!busy && !(checkoutTest&&paid) && (
                 <div className="export">
                   {paid ? (
                     <>

@@ -1746,3 +1746,13 @@ aside a small {
     flex-shrink: 1;
   }
 }
+.checkout,.sandboxNotice{background:#eff5ff;color:#1d4278;padding:18px 20px;border-radius:12px;margin:20px 0 0}
+.sandboxNotice{background:#fff7dc;color:#664616;margin:0 0 22px}
+.checkout strong,.purchase,.payActions {display:flex;align-items:center;gap:8px}
+.purchase{justify-content:space-between;gap:16px}
+.checkout p,.sandboxNotice p{font-size:14px;margin-top:5px;color:inherit}
+.payActions{flex-shrink:0;flex-direction:column}
+.payActions .btn{padding:10px 16px}
+.checkout .reference,.checkout .recovery{font-size:13px;overflow-wrap:anywhere;margin-top:10px}
+.checkout .payError{color:#9e3028}
+@media(max-width:740px){.purchase{flex-direction:column;align-items:stretch}.payActions .btn{width:100%}.actions{flex-wrap:wrap}}

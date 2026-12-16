@@ -1,3 +1,4 @@
+import {checkoutTest} from './mode'
 import { useState, useRef, useEffect } from 'react'
 import {
   Clock3,
@@ -552,6 +553,7 @@ function Product({ tool }: { tool: Tool }) {
         <span>/</span>
         <a href={'/#' + tool.category}>{categories[tool.category]}</a>
       </div>
+      {split&&checkoutTest&&<div className="sandboxNotice"><strong>Test checkout · No real charges</strong><p>Select “Test a paid batch”, then choose Store. Use the test card 4111 1111 1111 1111 with any future expiry and three-digit CVC. Never enter real card details.</p></div>}
       <h1>{tool.name}</h1>
       <p className="intro">{tool.intro}</p>
       {tool.category === 'data' ? (
@@ -571,8 +573,7 @@ function Product({ tool }: { tool: Tool }) {
       <div className="rate" id="pricing">
         {split ? (
           <>
-            <strong>Up to 3 groups free.</strong> 4–200 groups are preview-only. ZIP downloads
-            coming soon at $3.99 per batch.
+            <strong>Up to 3 groups free.</strong> {checkoutTest?'4–200 groups · $3.99 per batch in test mode.':'4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.'}
           </>
         ) : (
           <>
@@ -626,11 +627,12 @@ function Info({ path }: { path: string }) {
             tools on this device. Remove stars or clear recent tools from the directory. Clearing
             site data removes both lists.
           </p>
+          {checkoutTest&&<><h2>Test payments</h2><p>Creem handles test checkout details under its <a href="https://www.creem.io/privacy">privacy policy</a>. Use test data only. This browser stores a salted fingerprint locally. An anonymous cookie and random batch ID link your order with a 24-hour download window. Clearing site data prevents automatic recovery. We store order identifiers and payment status separately from your file.</p></>}
           <h2>Hosting</h2>
           <p>
             Cloudflare serves these pages and may process technical information such as your IP
             address, requested URL and browser information to deliver and protect the site. YepMix
-            has no analytics scripts, accounts or payment tracking.
+            has no analytics scripts or user accounts.
           </p>
         </>
       ) : path === '/help' ? (
@@ -639,8 +641,7 @@ function Info({ path }: { path: string }) {
           <h2 id="pricing">Pricing</h2>
           <p>
             All tools are free to try. Split CSV by Column includes free ZIP downloads for up to
-            three groups and the built-in sample. Larger batches can be previewed. A $3.99 one-time
-            download option is planned. Checkout is not enabled.
+            three groups and the built-in sample. Larger batches can be previewed. {checkoutTest?'Test checkout costs $3.99 in simulated funds. Restore a paid ZIP for 24 hours by choosing the same file, delimiter and column in the same browser.':'A $3.99 one-time download option is planned. Checkout is not enabled.'}
           </p>
           <h2>Using spreadsheet tools</h2>
           <p>

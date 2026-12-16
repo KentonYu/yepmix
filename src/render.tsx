@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { App } from './App'
 import { domain, tools, toolAt, tagline } from './catalog'
 
-const template = readFileSync('dist/index.html', 'utf8')
+const out = import.meta.env.VITE_CHECKOUT === 'test' ? 'dist-test' : 'dist'
+const template = readFileSync(out+'/index.html', 'utf8')
 const pages = ['/', ...tools.map((t) => '/' + t.slug), '/help', '/privacy']
 const escape = (v: string) =>
   v.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
@@ -114,11 +115,16 @@ for (const path of [...pages, '/404']) {
       '<div id="root"></div>',
       () => '<div id="root">' + renderToString(<App path={path} />) + '</div>',
     )
-  writeFileSync('dist' + (home ? '/index' : path) + '.html', html)
+  writeFileSync(out + (home ? '/index' : path) + '.html', html)
 }
 writeFileSync(
-  'dist/sitemap.xml',
+  out+'/sitemap.xml',
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     pages.map((p) => '<url><loc>' + domain + p + '</loc></url>').join('\n') +
     '\n</urlset>\n',
 )
+
+if(out==='dist-test'){
+  const headers=readFileSync(out+'/_headers','utf8')
+  writeFileSync(out+'/_headers',headers.replace("connect-src 'none'", "connect-src 'self'"))
+}
