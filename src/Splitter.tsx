@@ -1,6 +1,6 @@
 import { Dropdown } from './Dropdown'
 import { requiresPayment } from './offers'
-import { tr, errorText, locale } from './i18n'
+import { tr, errorText, locale, route } from './i18n'
 import { useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -460,13 +460,16 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
                       <LockKeyhole size={21} />
                       <div>
                         <strong>
-                          {tr('Unlock')} {summary.groups.length} {tr('files · $3.99 per batch')}
+                          {tr('Preview only')} · {summary.groups.length} {tr('groups')}
                         </strong>
                         <p>
                           {' '}
                           {tr(
                             'Paid downloads are coming soon. Preview all groups or choose a column with up to 3 groups for a free ZIP.',
                           )}{' '}
+                          <a className="link" href={route('/pricing')}>
+                            {tr('Pricing')} →
+                          </a>
                         </p>
                       </div>
                     </>

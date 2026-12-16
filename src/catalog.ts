@@ -480,7 +480,7 @@ export const tools: Tool[] = english.map((item) => {
           (item.slug === 'split-csv-by-column'
             ? tr('Up to 3 groups free.') +
               ' ' +
-              tr('4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.')
+              tr('4–200 groups are preview-only. See planned prices for larger downloads.')
             : tr('Free to use.') + ' ' + tr('No sign-up or subscription.')),
       ],
     ],

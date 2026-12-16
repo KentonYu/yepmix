@@ -1,3 +1,4 @@
+import { sitePages, supportEmail } from './SitePages'
 import { batchPricing } from './paymentCopy'
 import { tr, locale, route, languages, type Locale } from './i18n'
 import { renderToString } from 'react-dom/server'
@@ -7,14 +8,22 @@ import { domain, tools, toolAt, tagline } from './catalog'
 
 const out = import.meta.env.VITE_CHECKOUT === 'test' ? 'dist-test' : 'dist'
 const template = readFileSync('.render/template.html', 'utf8')
-const pages = ['/', ...tools.map((t) => '/' + t.slug), '/help', '/privacy']
+const pages = [
+  '/',
+  ...tools.map((t) => '/' + t.slug),
+  '/help',
+  '/privacy',
+  ...Object.keys(sitePages),
+]
 const escape = (v: string) =>
   v.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 for (const path of [...pages, '/404']) {
   const tool = toolAt(path)
   const url = domain + route(path)
   const home = path === '/'
+  const page = sitePages[path as keyof typeof sitePages]
   const name =
+    page?.title ||
     tool?.title ||
     (home
       ? tr('Free Spreadsheet, Pricing, E-commerce and Finance Tools')
@@ -24,20 +33,22 @@ for (const path of [...pages, '/404']) {
           ? tr('Privacy')
           : tr('Page Not Found'))
   const title = name + ' | YepMix'
-  const description = tool
-    ? tool.intro +
-      (tool.category === 'data'
-        ? ' ' + tr('Process files locally.')
-        : ' ' + tr('Free, no sign-up.'))
-    : home
-      ? tagline +
-        ' ' +
-        tr(
-          'Compare Excel files, split CSVs, create SKUs and estimate fees, profit and sales tax locally.',
-        )
-      : path === '/privacy'
-        ? tr('How YepMix processes files locally and stores your tool preferences.')
-        : tr('Get help with YepMix file formats, pricing and browser requirements.')
+  const description =
+    page?.description ??
+    (tool
+      ? tool.intro +
+        (tool.category === 'data'
+          ? ' ' + tr('Process files locally.')
+          : ' ' + tr('Free, no sign-up.'))
+      : home
+        ? tagline +
+          ' ' +
+          tr(
+            'Compare Excel files, split CSVs, create SKUs and estimate fees, profit and sales tax locally.',
+          )
+        : path === '/privacy'
+          ? tr('How YepMix processes files locally and stores your tool preferences.')
+          : tr('Get help with YepMix file formats, pricing and browser requirements.'))
   const graph: object[] = [
     {
       '@type': 'Organization',
@@ -45,6 +56,7 @@ for (const path of [...pages, '/404']) {
       name: 'YepMix',
       url: domain + '/',
       logo: domain + '/mark.svg',
+      email: supportEmail,
     },
     {
       '@type': 'WebSite',

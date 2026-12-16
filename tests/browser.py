@@ -154,7 +154,8 @@ def test_site(page, folder):
     print("PASS fees, ROAS, break-even, shipping, reverse tax and manual FX")
 
 
-    paths = ["/", "/help", "/privacy", "/split-csv-by-column", "/compare-excel-files",
+    info = ["/", "/help", "/privacy", "/terms", "/pricing", "/refunds", "/contact"]
+    paths = info + [ "/split-csv-by-column", "/compare-excel-files",
              "/merge-csv-files", "/split-excel-by-column", "/remove-duplicates-csv", "/excel-lookup-merge", "/bulk-barcode-generator", "/margin-calculator", "/unit-price-calculator", "/discount-calculator",
              "/sku-generator", "/marketplace-fee-calculator", "/roas-calculator",
              "/currency-converter", "/sales-tax-calculator", "/break-even-calculator","/image-redactor"]
@@ -168,7 +169,7 @@ def test_site(page, folder):
             assert raw.locator("h1").count() == 1
             assert raw.locator('link[rel="canonical"]').get_attribute("href") == "https://yepmix.com"+path
             data = json.loads(raw.locator('script[type="application/ld+json"]').text_content())
-            if path in paths[3:]:
+            if path not in info:
                 assert any(g["@type"]=="WebApplication" for g in data["@graph"])
                 assert raw.locator(".faq summary").count() >= 3
         assert raw.goto(base + "/no-such-tool").status == 404
@@ -179,7 +180,7 @@ def test_site(page, folder):
             page.set_viewport_size({"width":width, "height":870})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(path,width)
     assert not errors and not sent, (errors,sent)
-    print("PASS 20 pages at 5 widths, no browser exceptions or non-GET requests")
+    print("PASS 24 pages at 5 widths, no browser exceptions or non-GET requests")
 
 
 if __name__=="__main__":

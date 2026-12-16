@@ -1,3 +1,11 @@
+import {
+  sitePages,
+  SitePage,
+  SupportLinks,
+  SupportEmail,
+  CurrentPricing,
+  PaymentPrivacy,
+} from './SitePages'
 import { Dropdown } from './Dropdown'
 import { ProAccount } from './ProAccount'
 import { batchPricing } from './paymentCopy'
@@ -315,6 +323,9 @@ function Directory() {
           {sections.map(nav)}
         </nav>
         <div className="bottom">
+          <a href={route('/pricing')}>
+            <Receipt /> {tr('Pricing')}
+          </a>
           <a href={route('/help')}>
             <CircleHelp /> {tr('Help')}{' '}
           </a>
@@ -457,6 +468,7 @@ function Directory() {
             </button>
           )}
         </main>
+        <Footer />
       </div>
     </div>
   )
@@ -505,7 +517,7 @@ function Top({ path }: { path: string }) {
             ))}
           </nav>
         </details>
-        <a href={route('/help#pricing')}>{tr('Pricing')}</a>
+        <a href={route('/pricing')}>{tr('Pricing')}</a>
         <a href={route('/help')}>{tr('Help')}</a>
         <Privacy />
         <Language path={path} />
@@ -667,13 +679,14 @@ function Product({ tool }: { tool: Tool }) {
         ) : split ? (
           <>
             <strong>{tr('Up to 3 groups free.')}</strong>{' '}
-            {tr('4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.')}
+            {tr('4–200 groups are preview-only. See planned prices for larger downloads.')}
           </>
         ) : (
           <>
             <strong>{tr('Free to use.')}</strong> {tr('No sign-up or subscription.')}{' '}
           </>
-        )}
+        )}{' '}
+        <a href={route('/pricing')}>{tr('Pricing')} →</a>
       </div>
       <section className="faq">
         <h2>{tr('Frequently asked questions')}</h2>
@@ -730,6 +743,7 @@ function Info({ path }: { path: string }) {
               'Your browser saves your preferred directory view and the IDs of favorite and recent tools on this device. Remove stars or clear recent tools from the directory. Clearing site data removes both lists.',
             )}{' '}
           </p>
+          {!checkoutTest && <PaymentPrivacy />}
           {checkoutTest && (
             <>
               <h2>{tr('Test payments')}</h2>
@@ -754,6 +768,13 @@ function Info({ path }: { path: string }) {
               'Cloudflare serves these pages and may process technical information such as your IP address, requested URL and browser information to deliver and protect the site. YepMix has no analytics scripts or user accounts.',
             )}{' '}
           </p>
+          <h2>{tr('Contact support')}</h2>
+          <p>
+            {tr(
+              'If you contact us, we use your email address and message to respond. We retain support and payment records only as needed to provide service, resolve disputes and meet legal obligations. Email us to request access, correction or deletion of your data.',
+            )}
+          </p>
+          <SupportLinks />
         </>
       ) : path === '/help' ? (
         <>
@@ -782,13 +803,7 @@ function Info({ path }: { path: string }) {
               </p>
             </>
           ) : (
-            <p>
-              {' '}
-              {tr(
-                'All tools are free to try. Split CSV by Column includes free ZIP downloads for up to three groups and the built-in sample. Larger batches can be previewed.',
-              )}{' '}
-              {tr('A $3.99 one-time download option is planned. Checkout is not enabled.')}
-            </p>
+            <CurrentPricing />
           )}
           <h2>{tr('Using spreadsheet tools')}</h2>
           <p>
@@ -804,6 +819,7 @@ function Info({ path }: { path: string }) {
               'Use a current desktop browser. For CSV files, save as UTF-8 with unique column headers. For Excel, put your table on the first sheet and save a copy with formulas converted to values. Only open trusted files in a spreadsheet application.',
             )}{' '}
           </p>
+          <SupportLinks />
           <h2>{tr('Explore tools')}</h2>
           {tools.map((t) => (
             <p key={t.slug}>
@@ -822,6 +838,20 @@ function Info({ path }: { path: string }) {
     </main>
   )
 }
+function Footer() {
+  return (
+    <footer>
+      <Logo />
+      <a href={route('/pricing')}>{tr('Pricing')}</a>
+      <a href={route('/help')}>{tr('Help')}</a>
+      <a href={route('/terms')}>{tr('Terms of Service')}</a>
+      <a href={route('/privacy')}>{tr('Privacy')}</a>
+      <a href={route('/refunds')}>{tr('Refund policy')}</a>
+      <a href={route('/contact')}>{tr('Contact support')}</a>
+      <SupportEmail />
+    </footer>
+  )
+}
 export function App({ path }: { path: string }) {
   const tool = toolAt(path)
   return path === '/' ? (
@@ -829,12 +859,14 @@ export function App({ path }: { path: string }) {
   ) : (
     <>
       <Top path={path} />
-      {tool ? <Product tool={tool} /> : <Info path={path} />}
-      <footer>
-        <Logo />
-        <a href={route('/help')}>{tr('Help & pricing')}</a>
-        <a href={route('/privacy')}>{tr('Privacy')}</a>
-      </footer>
+      {tool ? (
+        <Product tool={tool} />
+      ) : Object.hasOwn(sitePages, path) ? (
+        <SitePage path={path as keyof typeof sitePages} />
+      ) : (
+        <Info path={path} />
+      )}
+      <Footer />
     </>
   )
 }

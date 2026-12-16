@@ -30,7 +30,7 @@ The optional OCR scan reads the currently rendered pixels. It suggests full line
 
 English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 100 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 120 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 ## Validation
 
@@ -49,6 +49,7 @@ python3 tests/browser.py
 python3 tests/locales.py
 node tests/p0-browser.js
 node tests/dropdowns.mjs
+node tests/site-pages.mjs
 node tests/redactor-browser.mjs
 ```
 

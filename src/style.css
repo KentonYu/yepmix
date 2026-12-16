@@ -1380,7 +1380,7 @@ footer img {
   .toolSearch kbd {
     display: none;
   }
-  .toolTop > div > a[href='/help#pricing'] {
+  .toolTop > div > a[href='/pricing'] {
     display: none;
   }
   .limits {
@@ -2002,7 +2002,7 @@ aside a small {
   .directory header {
     gap: 10px;
   }
-  .toolTop > div > a[href$='/help#pricing'] {
+  .toolTop > div > a[href$='/pricing'] {
     display: none;
   }
   .language {
