@@ -5,6 +5,15 @@ import {
   manageColumns,
   suggestions,
 } from './columnSchema.js'
+import {
+  listCollections,
+  readCollection,
+  saveCollection,
+  cloneCollection,
+  organizeCollection,
+  commitCollections,
+  locationOf,
+} from './localCollections.js'
 import { timeline, reverseAction } from './changeHistory.js'
 import { mappedImport } from './importMapping.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
@@ -146,6 +155,27 @@ async function run(opts, steps, at, col) {
 async function handle(d) {
   if (d.type === 'load' || d.type === 'plan') prepared = undefined
   switch (d.type) {
+    case 'directory':
+      return listCollections()
+    case 'saveCollection':
+      return saveCollection(result, d.saved, d.location, d.existing)
+    case 'cloneCollection':
+      return cloneCollection(d.target, d.location, d.rows, d.filters)
+    case 'organizeCollection':
+      return organizeCollection(d.target, d.location)
+    case 'deleteCollections':
+      return commitCollections({ remove: d.remove })
+    case 'openCollection': {
+      const entry = d.entry || locationOf(d.draft)
+      const { table, saved } = d.entry
+        ? await readCollection(entry)
+        : { table: { head: [d.draft.first.trim()], rows: [] }, saved: [] }
+      validate(table)
+      files = [[{ ...table, name: entry.name }]]
+      cross = comparison = undefined
+      const data = await run({ sheets: [0] }, [], 0, table.head[0])
+      return { data, saved, entry }
+    }
     case 'load': {
       cross = comparison = undefined
       files = await loadTables(d.files, d.opts)

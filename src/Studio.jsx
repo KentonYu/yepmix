@@ -1,3 +1,4 @@
+import Collections from './Collections.jsx'
 import Changes from './Changes.jsx'
 import ImportColumns, { ImportSummary } from './ImportColumns.jsx'
 import CsvDiff from './CsvDiff.jsx'
@@ -1243,7 +1244,26 @@ export default function Studio({ slug, onActive }) {
   const [revision, bump] = useState(0)
   const [importMode, setImportMode] = useState('Stack rows')
   const [selected, selectRows] = useState([])
-  const [saved, store] = useState([])
+  const [saved, saveFilters] = useState([])
+  const [collection, activate] = useState(null)
+  const [dirty, modified] = useState(false)
+  function store(items) {
+    saveFilters(items)
+    modified(true)
+  }
+  function connected(entry, changed = false) {
+    activate(entry)
+    modified(changed)
+  }
+  function opened({ entry, data, saved }) {
+    list([[{ name: entry.name }]])
+    configure({ sheets: [0] })
+    saveFilters(saved)
+    mark(false)
+    restrict(false)
+    connected(entry, !entry.id)
+    update(data, { type: 'start' })
+  }
   const [visibleOnly, restrict] = useState(false)
   useEffect(() => () => worker.current?.terminate(), [])
   useEffect(() => {
@@ -1253,7 +1273,8 @@ export default function Studio({ slug, onActive }) {
     worker.current?.terminate()
     worker.current = null
     list(null)
-    store([])
+    saveFilters([])
+    connected(null)
     selectRows([])
     display(null)
     fail('')
@@ -1262,6 +1283,7 @@ export default function Studio({ slug, onActive }) {
   function update(next, request) {
     if (!next.properties?.some((p) => p?.hidden)) restrict(false)
     if (request.type !== 'show' || request.refresh || data?.query !== next.query) selectRows([])
+    if (['step', 'go', 'restore', 'reverse'].includes(request.type)) modified(true)
     display(next)
     const fallback = actionFor(slug, next.head)
     if (!action || !next.head.includes(action.col) || request.type === 'start') set(fallback)
@@ -1361,6 +1383,12 @@ export default function Studio({ slug, onActive }) {
         </div>
       )}
       <fieldset disabled={busy}>
+        {slug === 'csv-editor' && (!files || data) && (
+          <Collections
+            active={collection}
+            {...{ files, data, call, saved, dirty, opened, connected, busy }}
+          />
+        )}
         {!files ? (
           <Import slug={slug} load={load} />
         ) : (
@@ -1371,14 +1399,26 @@ export default function Studio({ slug, onActive }) {
                   ? tr('Compare CSV Files')
                   : !data && slug === 'csv-editor'
                     ? tr('Import settings')
-                    : files.map((s) => s[0].name).join(' + ')}
+                    : collection?.name || files.map((s) => s[0].name).join(' + ')}
               </strong>
-              {data && (slug === 'csv-editor' || files.length > 1 || files[0].length > 1) && (
-                <button className="stBtn" onClick={back}>
-                  {tr('Import settings')}
-                </button>
-              )}
-              <button className="stBtn" onClick={reset}>
+              {data &&
+                !collection &&
+                (slug === 'csv-editor' || files.length > 1 || files[0].length > 1) && (
+                  <button className="stBtn" onClick={back}>
+                    {tr('Import settings')}
+                  </button>
+                )}
+              <button
+                className="stBtn"
+                onClick={() => {
+                  if (
+                    !collection ||
+                    !dirty ||
+                    window.confirm(tr('Replace the current table? Unsaved changes will be lost.'))
+                  )
+                    reset()
+                }}
+              >
                 <X size={15} />
                 {tr('Start over')}
               </button>
@@ -1599,17 +1639,38 @@ export default function Studio({ slug, onActive }) {
                   key={'columns-' + revision}
                   {...{ data, call, apply }}
                 />
-                <Actions
-                  {...{ data, action, set: select, apply, call, revision, selected, saved, store }}
-                />
-                <UpdateLog info={data.update} call={call} />
-                <MergeLog merge={data.merge} call={call} />
-                <Reports reports={data.reports} call={call} />
-                <ColumnStats
-                  key={JSON.stringify([revision, action.col])}
-                  col={action.col}
-                  {...{ data, selected, call }}
-                />
+                {(!collection || data.count > 0) && (
+                  <>
+                    <Actions
+                      {...{
+                        data,
+                        action,
+                        set: select,
+                        apply,
+                        call,
+                        revision,
+                        selected,
+                        saved,
+                        store,
+                      }}
+                    />
+                    <UpdateLog info={data.update} call={call} />
+                    <MergeLog merge={data.merge} call={call} />
+                    <Reports reports={data.reports} call={call} />
+                    <ColumnStats
+                      key={JSON.stringify([revision, action.col])}
+                      col={action.col}
+                      {...{ data, selected, call }}
+                    />
+                  </>
+                )}
+                {collection && !data.count && (
+                  <small>
+                    {tr(
+                      'Start with an empty table. Use Manage columns to add more fields. Save when you want to keep it.',
+                    )}
+                  </small>
+                )}
                 <Grid
                   {...{
                     data,
@@ -1625,7 +1686,7 @@ export default function Studio({ slug, onActive }) {
                     addColumn,
                   }}
                 />
-                {!tool && (
+                {!tool && (!collection || data.count > 0) && (
                   <Output
                     key={revision}
                     {...{ data, call, slug, sample, tool, visibleOnly, restrict, selected }}

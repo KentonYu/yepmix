@@ -1266,3 +1266,21 @@
 .stChanges>small {display:block;padding-bottom:12px}
 .stChange small {display:block}
 .stChange button {max-width:145px}
+.stLocalTools {gap:8px}
+.stLocalTools small {margin-left:auto}
+.stFolder {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.stFolder > .stRow {background:#f4f7fa;border-radius:7px;padding:10px}
+.stFolder input {margin-left:auto; flex-shrink:0}
+.stFolder .stLink {text-align:left;overflow-wrap:anywhere}
+.stFolder article {display:grid;gap:7px;padding:0 10px 12px;border-bottom:1px solid var(--line)}
+.stFolder article .stBtn {padding:5px 9px;min-height:32px;font-size:13px}
+.stFolder article .stRow:last-child .stLink {color:#a23924;font-size:13px}
+.stFolder .stRow strong,.stFolder .stRow button {max-width:calc(100% - 42px)}
+.stSheet .stToggle {flex-wrap:nowrap}
+.stSheet .stToggle input {flex-shrink:0}
+.stSheet .stPermanent {background:#af301d}
+@media(max-width:540px){
+  .stLocalTools button {flex:1 1 120px}
+  .stLocalTools small {margin:0}
+  .stSheetFooter>button {max-width:100%}
+}

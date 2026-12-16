@@ -7,7 +7,7 @@ import { visible, asBoolean, validType } from './columnTypes.js'
 import { Dropdown } from './Dropdown'
 
 const fmt = (n) => n.toLocaleString(locale)
-function Sheet({ title, wide = false, dirty, close, error, children }) {
+export function Sheet({ title, wide = false, dirty, close, error, children }) {
   const dialog = useRef()
   const [discard, ask] = useState(false)
   useEffect(() => {

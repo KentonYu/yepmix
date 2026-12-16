@@ -771,6 +771,11 @@ function Info({ path }: { path: string }) {
               'Images and detected text stay in your browser. Scanning downloads OCR software and language data from YepMix.',
             )}
           </p>
+          <p>
+            {tr(
+              'If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.',
+            )}
+          </p>
           <h2>{tr('Browser settings')}</h2>
           <p>
             {' '}
