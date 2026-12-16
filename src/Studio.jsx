@@ -3,7 +3,8 @@ import { PartList } from './PartList'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { FileUp, Download, ArrowRight, Check, Undo2, Redo2, Search, X, Plus } from 'lucide-react'
 import { tr, errorText } from './i18n'
-import { Dropdown } from './Dropdown'
+import { Select, Field, Toggle, Patch } from './StudioFields'
+import { Validation, Reports, defaultRule } from './Validation.jsx'
 import { Checkout, VerifyExport } from './Checkout'
 import { requiresPayment } from './offers'
 import { save } from './data.js'
@@ -19,6 +20,7 @@ const methods = [
 const operations = [
   'Transform',
   'Filter',
+  'Data validation',
   'Sort',
   'Find and replace',
   'Duplicates',
@@ -66,48 +68,6 @@ const conditions = [
   'Invalid email',
 ]
 const separators = { ',': ',  CSV', ';': ';', '\t': 'Tab', '|': '|', ':': ':' }
-const choices = (a, raw) => a.map((x) => ({ value: x, label: raw ? x : tr(x) }))
-function Select({ label, items, value, set, raw = false, labels = {} }) {
-  return (
-    <div className="stField">
-      <span>{tr(label)}</span>
-      <Dropdown
-        label={tr(label)}
-        value={value}
-        onChange={set}
-        options={
-          items
-            ? choices(items, raw)
-            : Object.entries(labels).map(([value, label]) => ({ value, label: tr(label) }))
-        }
-      />
-    </div>
-  )
-}
-function Field({ label, value, set, ...props }) {
-  return (
-    <label className="stField">
-      <span>{tr(label)}</span>
-      <input value={value} onChange={(e) => set(e.target.value)} {...props} />
-    </label>
-  )
-}
-function Toggle({ label, on, set }) {
-  return (
-    <label className="stToggle">
-      <input type="checkbox" checked={!!on} onChange={(e) => set(e.target.checked)} />
-      {tr(label)}
-    </label>
-  )
-}
-function Patch({ state, set, prop, label, items, labels, raw, ...rest }) {
-  const props = { label, value: state[prop] ?? '', set: (x) => set({ ...state, [prop]: x }) }
-  return items || labels ? (
-    <Select {...props} {...{ items, labels, raw }} />
-  ) : (
-    <Field {...props} {...rest} />
-  )
-}
 const sampleCSV =
   'ID,Company,Contact,City,Total\n001,Acme Inc.,+1 202-555-0143,Boston,42\n002,Nori Ltd.,+44 20 7946 0018,London,59\n003,Acme Inc.,,Boston,21\n004,Luna GmbH,+49 30 123456,Berlin,75\n005,Sora LLC,,Boston,30'
 function demo(slug) {
@@ -383,7 +343,7 @@ function TextOptions({ data, action, set }) {
   )
 }
 
-function Actions({ data, action, set, apply }) {
+function Actions({ data, action, set, apply, call, revision }) {
   const { head } = data
   const { op, fn, test, col } = action
   const f = { state: action, set }
@@ -398,7 +358,15 @@ function Actions({ data, action, set, apply }) {
           label="Action"
           value={op}
           items={operations}
-          set={(op) => set({ ...action, op, value: '', other: '' })}
+          set={(op) =>
+            set({
+              ...action,
+              op,
+              value: '',
+              other: '',
+              ...(op === 'Data validation' ? defaultRule : {}),
+            })
+          }
         />
         {op !== 'Add row' && op !== 'Add column' && (
           <Select
@@ -490,15 +458,18 @@ function Actions({ data, action, set, apply }) {
           <Patch {...f} prop="value" label="Column name" />
         )}
         {op === 'Add column' && <Patch {...f} prop="other" label="Value" />}
-        <button
-          className="btn"
-          disabled={op === 'Duplicates' && !matching.length}
-          onClick={() => apply(action)}
-        >
-          <Check size={16} />
-          {tr('Apply')}
-        </button>
+        {op !== 'Data validation' && (
+          <button
+            className="btn"
+            disabled={op === 'Duplicates' && !matching.length}
+            onClick={() => apply(action)}
+          >
+            <Check size={16} />
+            {tr('Apply')}
+          </button>
+        )}
       </div>
+      {op === 'Data validation' && <Validation key={revision} {...{ action, set, apply, call }} />}
       {['Split into columns', 'Split into rows', 'Extract text'].includes(op) && (
         <TextOptions data={data} action={action} set={set} />
       )}
@@ -1092,7 +1063,7 @@ export default function Studio({ slug, onActive }) {
                     disabled={!reusable || !data.cursor}
                     onClick={() =>
                       call({ type: 'save' }, (o) =>
-                        save('yepmix-steps.json', JSON.stringify(o), 'application/json'),
+                        save('yepmix-steps.json', o, 'application/json'),
                       )
                     }
                   >
@@ -1116,7 +1087,8 @@ export default function Studio({ slug, onActive }) {
                     }}
                   />
                 </div>
-                <Actions {...{ data, action, set: select, apply }} />
+                <Actions {...{ data, action, set: select, apply, call, revision }} />
+                <Reports reports={data.reports} call={call} />
                 <div className="stRow stStats">
                   <strong>{action.col}</strong>
                   {Object.entries(data.stats).map(([key, n]) => (

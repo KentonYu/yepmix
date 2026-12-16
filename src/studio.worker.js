@@ -1,3 +1,4 @@
+import { validateRows, validationCSV } from './validation.js'
 import {
   loadTables,
   processTables,
@@ -26,6 +27,7 @@ function show({ query = '', page = 0, col }) {
   const ids = indexes.slice(current * 25, current * 25 + 25)
   return {
     ...describe(result),
+    reports: result.validations?.map((r) => r.summary) ?? [],
     query,
     page: current,
     ids,
@@ -57,6 +59,10 @@ async function handle(d) {
       return run(d.view, [], 0, d.col)
     case 'show':
       return show(d)
+    case 'check':
+      return validateRows(result, d.step, true)
+    case 'report':
+      return validationCSV(result.validations, d.index)
     case 'step': {
       if (cursor >= 100) throw Error('100 steps')
       result = applyStep(result, d.step)
@@ -67,12 +73,17 @@ async function handle(d) {
     }
     case 'go':
       return run(view, history, d.at, d.col)
-    case 'save':
-      return {
+    case 'save': {
+      const recipe = {
         version: 1,
         headers: files.map((s, i) => s[view.sheets[i]].head),
         steps: history.slice(0, cursor),
       }
+      const file = new Blob([JSON.stringify(recipe)], { type: 'application/json' })
+      if (file.size > 1024 ** 2)
+        throw Error('Steps exceed 1 MiB. Shorten long lists or save fewer steps.')
+      return file
+    }
     case 'restore': {
       let recipe
       try {
@@ -81,11 +92,11 @@ async function handle(d) {
         throw Error('Invalid JSON')
       }
       if (
-        recipe.version !== 1 ||
+        recipe?.version !== 1 ||
         JSON.stringify(recipe.headers) !==
           JSON.stringify(files.map((s, i) => s[view.sheets[i]].head)) ||
         !Array.isArray(recipe.steps) ||
-        recipe.steps.some((s) => ['Edit cell', 'Delete rows'].includes(s.op))
+        recipe.steps.some((s) => !s || ['Edit cell', 'Delete rows'].includes(s.op))
       )
         throw Error('Check columns')
       return run(view, recipe.steps, recipe.steps.length, d.col)

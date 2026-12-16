@@ -26,6 +26,12 @@ See [the feature comparison](docs/data-tools.md) for limits and coverage. The si
 
 In the editor, choose Split into columns to apply several separators at once. For example, with comma and space selected, enable Merge consecutive separators and set Column count to 2. The value `Boston, MA USA` becomes `Boston` and `MA USA`. Uncheck part 1 to keep just the second new column alongside the source. Extract text supports `LEFT(value, 3)`, `RIGHT(value, 3)` and `MID(value, 2, 3)`. The latter starts at the second Unicode code point and takes up to three.
 
+### Check a column and export errors
+
+In `/csv-editor` or the Advanced CSV and Excel splitters, select **Data validation** from **Action**. Select a column, choose a type, and set a condition. For example, to check quantities, choose Whole number, At least, and enter 1. Select Preview changes to count affected rows and review up to five original values. The rule checks the full table, including rows hidden by search. Use Filter first to restrict the input.
+
+Report only is the default. To clear a value, replace it, or remove a row, first preview the current rule and then select Apply. Changing the rule or column invalidates the preview. Undo removes the last rule and its report. Download report saves all validation failures, or use the download inside a rule for just that rule. A report contains original cell values, so review it before sharing. Saved steps include allowed lists and replacement literals. They can be replayed against matching headers, including steps that change or remove rows. Step files are limited to 1 MiB.
+
 ## Large CSV
 
 Use Large CSV on `/split-csv-by-column` for a single UTF-8 CSV, TSV or delimited text file. Files over 10 MiB selected in Quick mode open here automatically. Choose records, physical lines, bytes, file count or a column. Enter the number of records to skip and the number of headers to repeat. Headerless files use a 1-based column number. A record stays intact even if it spans several lines. The ZIP stores the original record bytes without compression, including potential spreadsheet formulas. Review warnings and group names before sharing or opening files. Keep the source unchanged until the download finishes.
@@ -65,6 +71,7 @@ node tests/dropdowns.mjs
 node tests/site-pages.mjs
 node tests/pricing-browser.mjs
 node tests/studio-browser.mjs
+node tests/validation-browser.mjs
 node tests/large-csv-browser.mjs
 node tests/redactor-browser.mjs
 ```

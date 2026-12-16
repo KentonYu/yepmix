@@ -336,3 +336,41 @@
   max-height: 6em;
   overflow: auto;
 }
+
+.stValidationSummary {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.stValidationSummary .stRow {
+  gap: 8px 16px;
+}
+.stValidationSummary .stFailed {
+  color: #a43d10;
+}
+.stValidationSummary .stPassed {
+  color: #08724a;
+}
+.stReports details {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+.stReports summary {
+  display: list-item;
+  line-height: 1.65;
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 550;
+  font-size: 13px;
+}
+.stReports .stBtn {
+  margin-top: 6px;
+}
+.stReports details .stBtn {
+  font-size: 12px;
+  min-height: 34px;
+}
