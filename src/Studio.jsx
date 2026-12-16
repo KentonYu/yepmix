@@ -1,3 +1,4 @@
+import TextColumns from './TextColumns.jsx'
 import ColumnStats from './ColumnStats.jsx'
 import { ContactForm, RowOptions } from './ExportControls.jsx'
 import { guessContacts, mappingError } from './contactCards.js'
@@ -58,6 +59,7 @@ const operations = [
   'Split into columns',
   'Split into rows',
   'Extract text',
+  'Extract data',
   'Join columns',
   'Group and count',
   'Add column',
@@ -371,6 +373,10 @@ function TextOptions({ data, action, set }) {
 function Actions({ data, action, set, apply, call, revision, selected, saved, store }) {
   const { head } = data
   const { op, fn, col } = action
+  const mapping =
+    op === 'Extract data' ||
+    op === 'Join columns' ||
+    (op === 'Split into columns' && action.mapOutputs)
   const bulk = op === 'Bulk edit' || op === 'Find and replace'
   const f = { state: action, set }
   const matching = action.keys || [col]
@@ -391,6 +397,7 @@ function Actions({ data, action, set, apply, call, revision, selected, saved, st
               op,
               value: '',
               other: '',
+              mapOutputs: false,
               ...(op === 'Data validation' ? defaultRule : {}),
             })
           }
@@ -445,13 +452,11 @@ function Actions({ data, action, set, apply, call, revision, selected, saved, st
             )}
           </>
         )}
-        {op === 'Join columns' && (
-          <Patch {...f} prop="second" label="Second column" items={head} raw />
-        )}
-        {['Split into rows', 'Split into columns', 'Join columns'].includes(op) && (
+        {op === 'Split into columns' && toggle('Map split columns', 'mapOutputs')}
+        {!mapping && ['Split into rows', 'Split into columns'].includes(op) && (
           <Patch {...f} prop="value" label="Separator" />
         )}
-        {op === 'Split into columns' && (
+        {!mapping && op === 'Split into columns' && (
           <Field
             label="Column count"
             value={action.limit ?? ''}
@@ -475,6 +480,7 @@ function Actions({ data, action, set, apply, call, revision, selected, saved, st
         {op === 'Add column' && <Patch {...f} prop="other" label="Value" />}
         {op !== 'Data validation' &&
           !reviewing &&
+          !mapping &&
           !bulk &&
           op !== 'Convert values' &&
           op !== 'Filter' && (
@@ -504,7 +510,13 @@ function Actions({ data, action, set, apply, call, revision, selected, saved, st
         />
       )}
       {op === 'Data validation' && <Validation key={revision} {...{ action, set, apply, call }} />}
-      {['Split into columns', 'Split into rows', 'Extract text'].includes(op) && (
+      {mapping && (
+        <TextColumns
+          key={JSON.stringify([op, revision, col])}
+          {...{ data, action, selected, call, apply }}
+        />
+      )}
+      {!mapping && ['Split into columns', 'Split into rows', 'Extract text'].includes(op) && (
         <TextOptions data={data} action={action} set={set} />
       )}
       {op === 'Duplicates' && (

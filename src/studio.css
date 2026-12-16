@@ -1033,3 +1033,59 @@
   text-align: right;
   width: min(40%, 150px);
 }
+
+.stTextPlan .stTextSource {
+  flex: 1 1 235px;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.stTextSource .stMini {
+  margin-bottom: 4px;
+}
+.stTextPlan .stTarget {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.stTextPlan .stBulkPreview :is(td, th) {
+  max-width: 280px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.stTextPlan .stBulkPreview th {
+  min-width: 110px;
+}
+
+@media (max-width: 650px) {
+  .stTextPlan .stBulkPreview :is(table, tbody, tr) {
+    display: block;
+    width: 100%;
+  }
+  .stTextPlan .stBulkPreview thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stTextPlan .stBulkPreview td {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    gap: 10px;
+    padding: 7px 10px;
+    min-width: 0;
+    max-width: none;
+    background: white;
+  }
+  .stTextPlan .stBulkPreview td:first-child {
+    background: #eef3fb;
+    font-weight: 600;
+  }
+  .stTextPlan .stBulkPreview td::before {
+    content: attr(data-label);
+    font-weight: 550;
+    color: var(--muted);
+  }
+}
