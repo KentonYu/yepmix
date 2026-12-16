@@ -1,9 +1,9 @@
 import { useEffect, useState, useRef } from 'react'
 import { locale, tr } from './i18n'
-import { monthCents } from './offers'
+import { checkoutTest, price } from './mode'
 
 export type ProResult = { state: string; renewal?: string; expires?: number; url?: string }
-const monthlyPrice = '$' + (monthCents / 100).toFixed(2)
+const monthlyPrice = price('month')
 const portal = 'https://creem.io/portal/login'
 
 export function proStatus(result: ProResult) {
@@ -144,7 +144,13 @@ export function ProAccount() {
         </div>
         {result && ['new', 'expired', 'creating', 'pending'].includes(result.state) && (
           <button className="btn" disabled={busy} onClick={() => void check(true)}>
-            {tr(result.state === 'pending' ? 'Resume checkout' : 'Test subscription')}
+            {tr(
+              result.state === 'pending'
+                ? 'Resume checkout'
+                : checkoutTest
+                  ? 'Test subscription'
+                  : 'Subscribe',
+            )}
           </button>
         )}
       </div>

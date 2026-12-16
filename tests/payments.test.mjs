@@ -6,7 +6,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import worker from '../payments/worker.ts'
 const origin = 'https://checkout-test.yepmix.com'
-async function suite(t) {
+async function suite(t, mode = 'test') {
+  const live = mode === 'prod'
+  const origin = live ? 'https://yepmix.com' : 'https://checkout-test.yepmix.com'
   const sql = new DatabaseSync(':memory:')
   sql.exec(readFileSync('payments/migrations/0001_orders.sql', 'utf8'))
   sql.exec(readFileSync('payments/migrations/0002_pro.sql', 'utf8'))
@@ -23,8 +25,8 @@ async function suite(t) {
   }
   const env = {
     DB,
-    CREEM_API_KEY: 'creem_test_fixture',
-    CREEM_MODE: 'test',
+    CREEM_API_KEY: live ? 'creem_production_fixture' : 'creem_test_fixture',
+    CREEM_MODE: mode,
     CREEM_PRODUCT_ID: 'prod_fixture',
     CREEM_EXCEL_PRODUCT_ID: 'prod_excel',
     CREEM_LOOKUP_PRODUCT_ID: 'prod_lookup',
@@ -42,9 +44,18 @@ async function suite(t) {
   }
   const path = '/api/payments/'
   const send = (part, init) => worker.fetch(new Request(origin + part, init), env)
-  const enter = async () => (await send('/try/invite')).headers.get('Set-Cookie').split(';')[0]
-  const cookie = await enter()
   const batch = crypto.randomUUID()
+  const enter = async () => {
+    const res = live
+      ? await send(path + 'status', {
+          method: 'POST',
+          headers: { origin, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ batch }),
+        })
+      : await send('/try/invite')
+    return res.headers.get('Set-Cookie').split(';')[0]
+  }
+  const cookie = await enter()
   const request = async (action = 'status', user = cookie, key = batch, tool, plan) =>
     (
       await send(path + action, {
@@ -59,7 +70,7 @@ async function suite(t) {
   const end = Date.now() + 30 * 86400000
   const sub = {
     id: 'sub_test',
-    mode: 'test',
+    mode,
     customer: 'cust_test',
     product: 'prod_pro',
     status: 'active',
@@ -67,10 +78,10 @@ async function suite(t) {
     last_transaction: {
       id: 'tran_1',
       subscription: 'sub_test',
-      mode: 'test',
+      mode,
       status: 'paid',
-      amount: 699,
-      amount_paid: 699,
+      amount: live ? 599 : 699,
+      amount_paid: live ? 599 : 699,
       currency: 'USD',
       period_end: end,
       order: 'ord_1',
@@ -85,14 +96,15 @@ async function suite(t) {
       })
     ).json()
   t.mock.method(globalThis, 'fetch', async (url, opt) => {
-    if (url === 'https://test-api.creem.io/v1/subscriptions?subscription_id=sub_test')
-      return Response.json(sub)
+    const root = live ? 'https://api.creem.io/v1/' : 'https://test-api.creem.io/v1/'
+    assert.ok(url.startsWith(root))
+    if (url === root + 'subscriptions?subscription_id=sub_test') return Response.json(sub)
     if (opt.method === 'POST') {
       calls++
       successURL = JSON.parse(opt.body).success_url
       const { request_id, product_id } = JSON.parse(opt.body)
       c = {
-        mode: 'test',
+        mode,
         id: 'ch_' + calls,
         status: 'pending',
         request_id,
@@ -112,12 +124,12 @@ async function suite(t) {
         id: 'ord_' + calls,
         product: c.product,
         status: 'paid',
-        mode: 'test',
+        mode,
         type: 'onetime',
         currency: 'USD',
-        amount: c.product === 'prod_day' ? 399 : 199,
-        amount_due: c.product === 'prod_day' ? 399 : 199,
-        amount_paid: c.product === 'prod_day' ? 399 : 199,
+        amount: c.product === 'prod_day' ? (live ? 299 : 399) : live ? 100 : 199,
+        amount_due: c.product === 'prod_day' ? (live ? 299 : 399) : live ? 100 : 199,
+        amount_paid: c.product === 'prod_day' ? (live ? 299 : 399) : live ? 100 : 199,
       },
     },
   })
@@ -374,24 +386,22 @@ test('unsupported plans never start a checkout', async (t) => {
 })
 
 const credentials = { email: 'test@example.com', license: 'ABCDE-FGHIJ-KLMNO-PQRST-UVWXY' }
-async function proFixture(t) {
-  const api = await suite(t)
+async function proFixture(t, mode = 'test') {
+  const api = await suite(t, mode)
   const { account, event, webhook, sub } = api
   const first = await account('start')
   assert.equal(first.state, 'pending')
   const paid = event()
   Object.assign(paid.object.order, {
     type: 'recurring',
-    amount: 699,
-    amount_paid: 699,
-    amount_due: 699,
+    amount: mode === 'prod' ? 599 : 699,
+    amount_paid: mode === 'prod' ? 599 : 699,
+    amount_due: mode === 'prod' ? 599 : 699,
   })
   Object.assign(paid.object, {
     customer: { id: 'cust_test', email: credentials.email },
     subscription: sub.id,
-    license_keys: [
-      { mode: 'test', product_id: 'prod_pro', status: 'inactive', key: credentials.license },
-    ],
+    license_keys: [{ mode, product_id: 'prod_pro', status: 'inactive', key: credentials.license }],
   })
   const notify = (kind) =>
     webhook({
@@ -524,4 +534,70 @@ test('disputed monthly payments cannot grant access even if the checkout arrives
   await webhook(paid)
   assert.equal((await account('status')).state, 'paused')
   assert.equal((await request()).state, 'new')
+})
+
+test('production only issues a session for valid same-origin status requests', async (t) => {
+  const { send, batch, calls } = await suite(t, 'prod')
+  const post = (endpoint, body, origin = 'https://yepmix.com') =>
+    send('/api/payments/' + endpoint, {
+      method: 'POST',
+      headers: { origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  assert.equal((await post('start', { batch })).status, 403)
+  assert.equal((await post('pro', { action: 'start' })).status, 403)
+  assert.equal((await post('status', { batch }, 'https://elsewhere.example')).status, 403)
+  assert.equal((await post('status', { batch: 'invalid' })).status, 400)
+  for (const [endpoint, body] of [
+    ['pro', { action: 'status' }],
+    ['status', { batch }],
+  ]) {
+    const response = await post(endpoint, body)
+    assert.equal((await response.json()).state, 'new')
+    assert.match(response.headers.get('set-cookie'), /^__Host-ym=.*HttpOnly.*Secure/)
+  }
+  assert.equal(calls(), 0)
+})
+
+test('production verifies all four dollar exports and the $2.99 pass independently of test products', async (t) => {
+  const { request, event, webhook, enter, returnURL } = await suite(t, 'prod')
+  for (const [tool, plan] of [
+    ...Object.keys(offers).map((tool) => [tool, 'single']),
+    ['csv', 'day'],
+  ]) {
+    const cookie = await enter()
+    const batch = crypto.randomUUID()
+    const check = (action) => request(action, cookie, batch, tool, plan)
+    assert.equal((await check('start')).state, 'pending')
+    assert.ok(returnURL().startsWith('https://yepmix.com/checkout/return'))
+    const receipt = event(crypto.randomUUID())
+    assert.equal(receipt.object.order.amount, plan === 'day' ? 299 : 100)
+    const wrong = structuredClone(receipt)
+    Object.assign(wrong.object.order, { amount: 199, amount_due: 199, amount_paid: 199 })
+    assert.equal(await webhook(wrong), 400)
+    assert.equal(await webhook(receipt), 200)
+    assert.equal((await check('status')).state, 'paid')
+  }
+})
+test('converted order requires the full converted charge and the original list price', async (t) => {
+  const { request, event, webhook } = await suite(t, 'prod')
+  await request('start')
+  const paid = event()
+  Object.assign(paid.object.order, {
+    fx_currency: 'EUR',
+    fx_amount: 94,
+    amount_due: 94,
+    amount_paid: 93,
+  })
+  assert.equal(await webhook(paid), 400)
+  paid.object.order.amount_paid = 94
+  assert.equal(await webhook(paid), 200)
+})
+test('production Pro requires a paid $5.99 invoice and rechecks refunds', async (t) => {
+  const { paid, sub, webhook, account, notify } = await proFixture(t, 'prod')
+  assert.equal(await webhook(paid), 200)
+  assert.equal((await account('status')).state, 'paid')
+  sub.last_transaction.refunded_amount = 599
+  assert.equal(await notify('update'), 200)
+  assert.notEqual((await account('status')).state, 'paid')
 })

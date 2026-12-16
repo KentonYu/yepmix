@@ -1,11 +1,15 @@
-// Run against dist-test only. Playwright intercepts all payment requests before they leave the browser.
+// Run against dist-test and dist. Playwright intercepts all payment requests before they leave the browser.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { write, utils } from '@e965/xlsx'
-import { offers, price } from '../src/offers.ts'
+import { offers } from '../src/offers.ts'
+const live = process.argv.includes('--prod')
+const single = live ? 'Pay $1.00' : 'Test payment · $1.99'
+const day = live ? 'Pay $2.99' : 'Test payment · $3.99'
+const month = live ? 'Subscribe · $5.99/month' : 'Test subscription · $6.99/month'
 const server = await preview({
-  build: { outDir: 'dist-test' },
+  build: { outDir: live ? 'dist' : 'dist-test' },
   preview: { host: '127.0.0.1', port: 4192, strictPort: true },
 })
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium' })
@@ -101,7 +105,8 @@ try {
   for (const [tool, spec] of Object.entries(offers)) {
     async function open(n) {
       await page.goto('http://127.0.0.1:4192/' + spec.slug)
-      await page.locator('.sandboxNotice').waitFor()
+      if (!live) await page.locator('.sandboxNotice').waitFor()
+      else assert.equal(await page.locator('.sandboxNotice').count(), 0)
       await upload(inputs[tool](n))
       if (tool === 'csv') await choose('Split by column', 'Group')
     }
@@ -111,7 +116,7 @@ try {
     else await button(output[tool][0]).waitFor()
     assert.equal(requests, before)
     await open(spec.limit + 1)
-    const pay = button('Test payment · ' + price(tool))
+    const pay = button(single)
     await pay.waitFor()
     assert.equal(last.tool, tool)
     const original = last.batch
@@ -151,10 +156,10 @@ try {
   }
   await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
   await upload(inputs.excel(8))
-  await button('Test payment · $1.99').waitFor()
+  await button(single).waitFor()
   const choosePass = page.getByRole('radio', { name: /24-hour pass/ })
   await choosePass.check()
-  await button('Test payment · $3.99').click()
+  await button(day).click()
   await page.getByText('Waiting for payment', { exact: true }).waitFor()
   assert.equal(last.plan, 'day')
   orders.set('day', 'paid')
@@ -167,12 +172,12 @@ try {
   assert.equal(await page.locator('.plans').count(), 0)
   orders.set('day', 'revoked')
   await button('Download PDF').click()
-  await button('Test payment · $1.99').waitFor()
+  await button(single).waitFor()
   assert.equal(await button('Download PDF').count(), 0)
   console.log('PASS day pass, cross-tool restore, expiration or refund blocks download')
   await page.getByRole('radio', { name: /Pro/ }).check()
   await page.getByText(/Renews monthly until canceled/).waitFor()
-  await button('Test subscription · $6.99/month').click()
+  await button(month).click()
   await page.getByText('Waiting for payment', { exact: true }).waitFor()
   assert.equal(last.plan, 'month')
   orders.set('month', 'paid')
@@ -180,9 +185,9 @@ try {
   await page.getByText(/Pro · Paid through/).waitFor()
   await button('Download PDF').waitFor()
   await button('Sign out on this device').click()
-  await button('Test subscription · $6.99/month').waitFor()
+  await button(month).waitFor()
   await page.goto('http://127.0.0.1:4192/help#pro')
-  await button('Test subscription').waitFor()
+  await button(live ? 'Subscribe' : 'Test subscription').waitFor()
   await page.locator('#pro summary').click()
   await page.getByLabel('Purchase email').fill('test@example.com')
   await page.getByLabel('License key').fill('ABCDE-FGHIJ-KLMNO-PQRST-UVWXY')

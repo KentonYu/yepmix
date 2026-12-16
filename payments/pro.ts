@@ -1,4 +1,4 @@
-import { monthCents } from '../src/offers.ts'
+import { cents } from '../src/offers.ts'
 import type { Checkout, Env } from './orders.ts'
 
 export const monthKey = 'v3:month'
@@ -80,8 +80,8 @@ async function snapshot(env: Env, subscription: string, customer: string) {
     tx.subscription === sub.id &&
     tx.status === 'paid' &&
     tx.currency === 'USD' &&
-    tx.amount === monthCents &&
-    tx.amount_paid === monthCents &&
+    tx.amount === cents[env.CREEM_MODE].month &&
+    tx.amount_paid === cents[env.CREEM_MODE].month &&
     !tx.refunded_amount &&
     Number.isFinite(end) &&
     Number.isSafeInteger(tx.period_end)

@@ -2,7 +2,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; form-action 'none'
 /
   Cache-Control: public, no-transform, max-age=0, must-revalidate
 /:page

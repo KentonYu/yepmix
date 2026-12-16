@@ -1,5 +1,5 @@
 import { restore } from './pro.ts'
-import { isTool, offers, offerFor } from '../src/offers.ts'
+import { isTool, offers } from '../src/offers.ts'
 import { deliver, order, monthlyOrder, type Env, type EventBody } from './orders.ts'
 
 const returnCopy = {
@@ -155,11 +155,18 @@ async function sessionCookie(env: Env, owner?: string) {
     '; Path=/; HttpOnly; SameSite=Lax; Secure'
   )
 }
-async function enter(env: Env, owner?: string, target = '/split-csv-by-column') {
+async function enter(env: Env, owner?: string) {
   return new Response(null, {
     status: 303,
-    headers: { location: target, 'Set-Cookie': await sessionCookie(env, owner) },
+    headers: { location: '/split-csv-by-column', 'Set-Cookie': await sessionCookie(env, owner) },
   })
+}
+// Only issue a new session on a validated same-origin status request.
+// Starting checkout requires a browser that sent the signed cookie back.
+async function bootstrap(env: Env, plan: string) {
+  const response = json({ state: 'new', plan })
+  response.headers.set('Set-Cookie', await sessionCookie(env))
+  return response
 }
 async function read(req: Request, limit: number) {
   if (Number(req.headers.get('content-length')) > limit) return
@@ -172,7 +179,7 @@ async function route(req: Request, env: Env) {
   if (
     !env.SESSION_SECRET ||
     !env.CREEM_WEBHOOK_SECRET ||
-    !env.CREEM_PRODUCT_ID ||
+    !env.CREEM_SINGLE_CSV ||
     !env.CREEM_API_KEY?.startsWith('creem_') ||
     env.CREEM_API_KEY.startsWith('creem_test_') !== test ||
     (!test && env.CREEM_MODE !== 'prod')
@@ -228,7 +235,6 @@ async function route(req: Request, env: Env) {
   if (!owner && test) return fail(403)
   if (pathname.startsWith('/api/')) {
     if (
-      !owner ||
       req.method !== 'POST' ||
       req.headers.get('origin') !== origin ||
       req.headers.get('content-type')?.split(';')[0] !== 'application/json'
@@ -243,6 +249,7 @@ async function route(req: Request, env: Env) {
       } catch {
         return fail(400)
       }
+      if (!owner) return input?.action === 'status' ? bootstrap(env, 'month') : fail(403)
       if (input?.action === 'restore') {
         if (!(await restore(env, owner, input.email, input.license))) return fail(403)
       } else if (input?.action === 'logout') {
@@ -279,6 +286,7 @@ async function route(req: Request, env: Env) {
     )
       return fail(400)
     const start = pathname.endsWith('/start')
+    if (!owner) return start ? fail(403) : bootstrap(env, plan)
     const result = await order(
       env,
       owner,
@@ -294,13 +302,6 @@ async function route(req: Request, env: Env) {
       response.headers.set('Set-Cookie', await sessionCookie(env, owner))
     return response
   }
-  if (
-    !test &&
-    !owner &&
-    req.method === 'GET' &&
-    offerFor(pathname.replace(/^\/(?:(?:fr|ja|de|es)\/)?/, ''))
-  )
-    return enter(env, undefined, pathname)
   return env.ASSETS.fetch(req)
 }
 export default {

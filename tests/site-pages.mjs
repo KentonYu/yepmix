@@ -1,7 +1,7 @@
-// Exercise the public, pre-launch build, including navigation without JavaScript.
+// Exercise the public production build, including navigation without JavaScript.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import { offers, price } from '../src/offers.ts'
+import { offers } from '../src/offers.ts'
 
 const base = process.env.YEPMIX_URL || 'http://127.0.0.1:4173'
 const browser = await chromium.launch({
@@ -40,15 +40,21 @@ try {
           await page
             .locator('.tierPrice')
             .evaluateAll((nodes) => nodes.map((n) => n.firstChild.textContent)),
-          ['$0', price('csv'), price('csv', 'day'), price('csv', 'month')],
+          ['$0', '$1.00', '$2.99', '$5.99'],
         )
         for (const { slug, limit } of Object.values(offers)) {
           const row = page.locator('.planLimits a[href="' + locale + '/' + slug + '"]')
           assert.ok((await row.innerText()).includes(String(limit)))
         }
         assert.equal(await main.locator('button,form').count(), 0)
-        if (!locale) assert.match(content, /not available yet/)
-      } else assert.doesNotMatch(content, /\$3\.99|3,99/)
+        if (!locale) assert.match(content, /Start free/)
+        assert.equal(await main.locator('a[href="' + locale + '/help#pro"]').count(), 1)
+      }
+      assert.doesNotMatch(
+        content,
+        /\$[136]\.99|not available yet|preview-only|[Tt]est checkout|4111 1111|No real charges/,
+      )
+      if (path === '/help') assert.equal(await main.locator('#pro').count(), 1)
       if (path === '/terms' || path === '/refunds')
         assert.equal(await main.locator('a[href="https://creem.io/portal/login"]').count(), 1)
       if (['/privacy', '/contact', '/terms', '/refunds', '/help'].includes(path))

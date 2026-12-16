@@ -1,8 +1,8 @@
 import { ArrowUpRight, Check, Clock3, Files, FolderOpen, Mail, Sparkles } from 'lucide-react'
 import { toolAt } from './catalog'
 import { route, tr } from './i18n'
-import { checkoutTest } from './mode'
-import { offers, price } from './offers'
+import { checkoutTest, price } from './mode'
+import { offers } from './offers'
 import './sitePages.css'
 
 export const supportEmail = 'support@yepmix.com'
@@ -16,7 +16,7 @@ export const sitePages = {
   '/terms': {
     title: tr('Terms of Service'),
     description: tr(
-      'These terms cover the use of YepMix browser tools and the purchase of digital exports and subscriptions when available.',
+      'These terms cover the use of YepMix browser tools and the purchase of digital exports and subscriptions.',
     ),
   },
   '/refunds': {
@@ -73,7 +73,7 @@ export function PaymentPrivacy() {
       <h2>{tr('Payment and access')}</h2>
       <p>
         {tr(
-          'When checkout is available, Creem will collect billing and payment details. YepMix will use order and customer IDs, amounts, status and timestamps to verify access, handle refunds and keep required records. We do not receive your full card number.',
+          'Creem collects billing and payment details. YepMix uses order and customer IDs, amounts, status and timestamps to verify access, handle refunds and keep required records. We do not receive your full card number.',
         )}
       </p>
       <p>
@@ -93,21 +93,6 @@ export function PaymentPrivacy() {
   )
 }
 
-export function CurrentPricing() {
-  return (
-    <>
-      <p>
-        {tr(
-          'CSV downloads include up to three groups for free. Larger CSV batches are preview-only. The other tools currently have no paid limits. File and processing limits still apply.',
-        )}
-      </p>
-      <p>
-        <a href={route('/pricing')}>{tr('Planned prices in USD')} →</a>
-      </p>
-    </>
-  )
-}
-
 const tiers = [
   {
     icon: FolderOpen,
@@ -118,7 +103,7 @@ const tiers = [
   {
     icon: Files,
     name: tr('One batch'),
-    amount: price('csv'),
+    amount: price(),
     text: tr(
       'All export formats for one batch. Reopen the same files with the same settings in this browser for 24 hours.',
     ),
@@ -126,7 +111,7 @@ const tiers = [
   {
     icon: Clock3,
     name: tr('24-hour pass'),
-    amount: price('csv', 'day'),
+    amount: price('day'),
     text: tr(
       'Run multiple batches across all four tools in this browser for 24 hours. No renewal.',
     ),
@@ -134,7 +119,7 @@ const tiers = [
   {
     icon: Sparkles,
     name: 'YepMix Pro',
-    amount: price('csv', 'month'),
+    amount: price('month'),
     interval: tr('/month'),
     text: tr('Use all four tools across browsers. Renews monthly until you cancel in Creem.'),
   },
@@ -148,11 +133,11 @@ function Pricing() {
         {checkoutTest
           ? tr('Test checkout · No real charges')
           : tr(
-              'Paid plans are not available yet. You can use the tools now without entering payment details.',
+              'Start free. Choose a single batch, a 24-hour pass or monthly Pro for larger exports.',
             )}
       </p>
       <section>
-        <h2>{tr('Planned prices in USD')}</h2>
+        <h2>{tr('Prices in USD')}</h2>
         <div className="tierGrid">
           {tiers.map(({ name, icon: Icon, amount, interval, text }) => (
             <article key={name}>
@@ -165,19 +150,30 @@ function Pricing() {
                 {interval && <small>{interval}</small>}
               </div>
               <p>{text}</p>
+              <a
+                className="tierLink"
+                href={interval ? route('/help#pro') : amount === '$0' ? route('/') : '#tools'}
+              >
+                {interval
+                  ? tr('Get or manage Pro')
+                  : amount === '$0'
+                    ? tr('All tools')
+                    : tr('Choose a tool')}{' '}
+                →
+              </a>
             </article>
           ))}
         </div>
       </section>
       <section className="planDetails">
         <div>
-          <h2>{tr('Free limits when paid plans launch')}</h2>
+          <h2>{tr('Free allowance')}</h2>
           <p>
             {tr(
-              'Each limit applies to one batch. Larger exports will require a purchase. All other tools, including Image Redactor, stay free.',
+              'Each limit applies to one batch. Larger exports require a purchase. All other tools, including Image Redactor, stay free.',
             )}
           </p>
-          <div className="planLimits">
+          <div className="planLimits" id="tools">
             {Object.values(offers).map(({ slug, unit, limit }) => (
               <a key={slug} href={route('/' + slug)}>
                 <span>{toolAt('/' + slug)!.name}</span>
@@ -190,20 +186,10 @@ function Pricing() {
           </div>
         </div>
         <div>
-          {!checkoutTest && (
-            <>
-              <h2>{tr('Available today')}</h2>
-              <p>
-                {tr(
-                  'CSV downloads include up to three groups for free. Larger CSV batches are preview-only. The other tools currently have no paid limits. File and processing limits still apply.',
-                )}
-              </p>
-            </>
-          )}
           <h2>{tr('Payment and access')}</h2>
           <p>
             {tr(
-              'Creem will handle checkout as the merchant of record and show the total, including any applicable taxes, before you pay. Access starts after payment confirmation. No physical goods are shipped.',
+              'Creem handles checkout as the merchant of record and shows the total, including any applicable taxes, before you pay. Access starts after payment confirmation. No physical goods are shipped.',
             )}
           </p>
           <p>
@@ -252,13 +238,7 @@ export function SitePage({ path }: { path: keyof typeof sitePages }) {
         </>
       ) : (
         <>
-          <p className="planNotice">
-            {checkoutTest
-              ? tr('Test checkout · No real charges')
-              : tr(
-                  'Paid plans are not available yet. You can use the tools now without entering payment details.',
-                )}
-          </p>
+          {checkoutTest && <p className="planNotice">{tr('Test checkout · No real charges')}</p>}
           {path === '/terms' ? (
             <>
               <h2>{tr('Using YepMix')}</h2>
@@ -276,7 +256,7 @@ export function SitePage({ path }: { path: keyof typeof sitePages }) {
               <h2>{tr('Payment and access')}</h2>
               <p>
                 {tr(
-                  'Creem will handle checkout as the merchant of record and show the total, including any applicable taxes, before you pay. Access starts after payment confirmation. No physical goods are shipped.',
+                  'Creem handles checkout as the merchant of record and shows the total, including any applicable taxes, before you pay. Access starts after payment confirmation. No physical goods are shipped.',
                 )}
               </p>
               <p>

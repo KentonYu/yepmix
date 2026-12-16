@@ -1,6 +1,5 @@
 import { batchPricing } from './paymentCopy'
 import { tr, translated } from './i18n'
-import { checkoutTest } from './mode'
 export const categories = {
   data: tr('Data & Spreadsheets'),
   pricing: tr('Purchasing & Pricing'),
@@ -41,9 +40,7 @@ const english = [
       [
         'What are the file limits?',
         'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. The limits are 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Download up to three groups for free. ' +
-          (checkoutTest
-            ? 'Larger batches require a one-time test payment.'
-            : 'Larger batches are preview-only.'),
+          'Larger batches require a single purchase, a 24-hour pass or Pro.',
       ],
       [
         'How do I keep leading zeros in Excel?',
@@ -476,12 +473,7 @@ export const tools: Tool[] = english.map((item) => {
       ],
       [
         tr('Pricing'),
-        batchPricing(item.slug) ||
-          (item.slug === 'split-csv-by-column'
-            ? tr('Up to 3 groups free.') +
-              ' ' +
-              tr('4–200 groups are preview-only. See planned prices for larger downloads.')
-            : tr('Free to use.') + ' ' + tr('No sign-up or subscription.')),
+        batchPricing(item.slug) || tr('Free to use.') + ' ' + tr('No sign-up or subscription.'),
       ],
     ],
   }

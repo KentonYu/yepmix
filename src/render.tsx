@@ -164,8 +164,3 @@ if (locale === 'en')
         .join('\n') +
       '\n</urlset>\n',
   )
-
-if (out === 'dist-test') {
-  const headers = readFileSync(out + '/_headers', 'utf8')
-  writeFileSync(out + '/_headers', headers.replace("connect-src 'none'", "connect-src 'self'"))
-}

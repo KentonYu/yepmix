@@ -36,7 +36,13 @@ def download(page):
 def test_site(page, folder):
     errors, sent = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("request", lambda r: sent.append(r.method) if r.method != "GET" else None)
+    def audit(r):
+        if r.method == "GET":
+            return
+        if r.url == base + "/api/payments/pro" and r.method == "POST" and r.post_data_json == {"action":"status"}:
+            return
+        sent.append((r.method,r.url))
+    page.on("request", audit)
     page.set_default_timeout(8000)
     page.goto(base + "/")
     expect(page.locator(".card")).to_have_count(17)
@@ -180,7 +186,7 @@ def test_site(page, folder):
             page.set_viewport_size({"width":width, "height":870})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(path,width)
     assert not errors and not sent, (errors,sent)
-    print("PASS 24 pages at 5 widths, no browser exceptions or non-GET requests")
+    print("PASS 24 pages at 5 widths, no browser exceptions or unexpected requests")
 
 
 if __name__=="__main__":

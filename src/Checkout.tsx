@@ -1,5 +1,6 @@
 import { ProLinks, ProTerms, proStatus, type ProResult } from './ProAccount'
-import { offers, price, type Plan, type ToolId } from './offers'
+import { checkoutTest as isTest, price } from './mode'
+import { offers, type Plan, type ToolId } from './offers'
 import { locale, tr } from './i18n'
 import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Download, ExternalLink, LockKeyhole, RefreshCw } from 'lucide-react'
@@ -68,7 +69,6 @@ export function Checkout({
   const state = result?.state
   const paid = state === 'paid'
   const waiting = state === 'pending' || state === 'creating'
-  const isTest = import.meta.env.VITE_CHECKOUT === 'test'
 
   async function sync(
     current: Batch,
@@ -197,7 +197,7 @@ export function Checkout({
                 />
                 {option === 'month' ? 'Pro' : tr(option === 'day' ? '24-hour pass' : 'One batch')}
                 <b>
-                  {price(tool, option)}
+                  {price(option)}
                   {option === 'month' && tr('/month')}
                 </b>
               </label>
@@ -225,7 +225,7 @@ export function Checkout({
                         ' ' +
                         tr(offers[tool].unit) +
                         ' · ' +
-                        price(tool, plan)}
+                        price(plan)}
             </strong>
             <p>
               {result?.plan === 'month' && result.renewal
@@ -247,7 +247,9 @@ export function Checkout({
                           : state === 'expired'
                             ? tr('The previous order expired. A new checkout is required.')
                             : plan === 'month'
-                              ? tr('Test checkout · No real charges')
+                              ? isTest
+                                ? tr('Test checkout · No real charges')
+                                : tr('Creem · Email sign-in, invoices and cancellation')
                               : plan === 'day'
                                 ? tr(
                                     'All tools and batches in this browser for 24 hours. No automatic renewal.',
@@ -288,9 +290,11 @@ export function Checkout({
                       : isTest
                         ? (plan === 'month' ? tr('Test subscription') : tr('Test payment')) +
                           ' · ' +
-                          price(tool, plan) +
+                          price(plan) +
                           (plan === 'month' ? tr('/month') : '')
-                        : tr('Pay') + ' ' + price(tool, plan)}{' '}
+                        : plan === 'month'
+                          ? tr('Subscribe') + ' · ' + price(plan) + tr('/month')
+                          : tr('Pay') + ' ' + price(plan)}{' '}
                   <ExternalLink size={16} />
                 </button>
               )

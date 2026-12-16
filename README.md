@@ -12,9 +12,9 @@ npm run build
 npm run preview
 ```
 
-`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, seventeen tool pages, help, privacy and a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
+`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, seventeen tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
-Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. Public Split CSV downloads are limited to three groups. The three newer tools remain free on the public site. The built-in sample can always be exported. The public site has no checkout or analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
+Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. Four tools offer paid exports above their free allowance. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
 The browser imports spreadsheet files in a worker. Excel splitting accepts a grouping field or row count and outputs a ZIP or one workbook with multiple tabs. Excel lookup supports different key names and a separate unmatched file. Advanced exports use displayed text without copying formulas, formatting or charts. Save formulas as values first. CSV duplicate removal supports multiple keys and a decision report. CSV formula protection defaults to enabled. The barcode generator accepts Code 128, EAN-13 and UPC-A and exports PDF or SVG. Print a sample and test scanning before a large batch.
 
@@ -43,7 +43,8 @@ YEPMIX_ACCEPTANCE=/path/to/acceptance npm test
 To exercise production-style routing and security headers, run Wrangler 4.173.1 locally after building. The browser smoke tests require Python Playwright, openpyxl and Chromium. Set CHROME to override /usr/bin/chromium.
 
 ```sh
-wrangler dev --local --port 4173
+wrangler d1 migrations apply yepmix-checkout-prod --local
+wrangler dev --local --port 4173 --var CREEM_API_KEY:creem_local_fixture --var CREEM_WEBHOOK_SECRET:local-hook --var SESSION_SECRET:local-session
 # In a second terminal
 python3 tests/browser.py
 python3 tests/locales.py
@@ -57,13 +58,21 @@ The tests use generated examples. To check a deployed build set YEPMIX_URL to it
 
 ## Cloudflare
 
-The apex domain is bound to Workers Static Assets via wrangler.jsonc. Serve the files with extensionless paths, no SPA fallback and the custom 404. The production CSP permits local Blob workers and blocks outgoing fetches. HTML responses set no-transform to prevent automatic Cloudflare Web Analytics script injection. No data storage bindings are needed. Never put Cloudflare credentials in frontend code or build variables exposed by Vite.
+The apex domain is bound to Workers Static Assets via wrangler.jsonc. Serve the files with extensionless paths, no SPA fallback and the custom 404. The production CSP permits local Blob workers and same-origin requests for payment verification. HTML responses set no-transform to prevent automatic Cloudflare Web Analytics script injection. D1 stores purchase and entitlement records. Never put Cloudflare credentials in frontend code or build variables exposed by Vite.
 
 For an authorized release, verify the build and tests, run `wrangler deploy --dry-run`, then `wrangler deploy`. Check the canonical pages, robots.txt, sitemap.xml, the 404 response and browser downloads. Record the version ID for rollback. To revert a subsequent release use `wrangler rollback <previous-version-id>` after confirming the target.
 
+## Production billing
+
+The default build uses the live catalog in `src/offers.ts`. CSV and Excel splitting include three groups or chunks, lookup includes 500 primary rows, and barcodes include 20 labels. Larger batches cost $1.00 for a single export job, $2.99 for a 24-hour pass, or $5.99 for monthly Pro. Verify the six live product IDs in `wrangler.jsonc` against the Creem store before changing pricing. Retain verification for previously sold products.
+
+The production Worker handles /api/* and localized checkout returns. A same-origin status request establishes a signed session before checkout starts. The Worker uses `yepmix-checkout-prod` and the encrypted bindings `CREEM_API_KEY`, `CREEM_WEBHOOK_SECRET` and `SESSION_SECRET`. Apply any new migrations with `wrangler d1 migrations apply yepmix-checkout-prod --remote --config wrangler.jsonc`. Configure the webhook below at https://yepmix.com/api/payments/webhook and verify delivery signatures. Keep the live API key in the Worker, never in Vite. Use `CHECKOUT_ENABLED=false` to pause new orders while maintaining verification and refunds.
+
+Run `npm run build`, `node tests/checkout-browser.mjs --prod` and the validation suite above. The browser checkout suite mocks the provider and does not charge a card. Verify that /help#pro and the four tool pages show production prices and no test instructions. A checkout redirect alone never grants access.
+
 ## Creem test checkout
 
-The invite-only test build offers one-time USD purchases and an optional monthly subscription. Production keeps its prior download behavior.
+The invite-only test build offers one-time USD purchases and an optional monthly subscription. This environment retains its original prices and test orders.
 
 | Tool | Free allowance | Larger batch | Test product binding |
 | --- | --- | --- | --- |
@@ -87,8 +96,8 @@ The Worker verifies a recurring paid checkout and reads the current subscription
 Run `npm run build:checkout` and `node tests/checkout-browser.mjs` for Chromium checks with simulated order responses. The test server listens only on localhost. Run `node --test --test-isolation=none tests/*.test.mjs` for Worker and tool tests. The browser tests do not complete an external card payment.
 
 
-The public build and wrangler.jsonc keep checkout disabled. Use npm run build:checkout for the separate dist-test build and wrangler.checkout.jsonc for the invite-only test Worker. It uses a dedicated D1 database with the migrations under payments/migrations. Run wrangler d1 migrations apply yepmix-checkout-test --config wrangler.checkout.jsonc --remote on initial setup. Deploy with wrangler deploy --config wrangler.checkout.jsonc after configuring Worker secrets CREEM_API_KEY (test only), CREEM_WEBHOOK_SECRET, SESSION_SECRET (random), and TEST_INVITE (random URL-safe). Keep secrets outside the repo and Vite. Rotate TEST_INVITE to stop new access with old links. Rotate SESSION_SECRET only if you intend to invalidate all recovery cookies.
+Use npm run build:checkout for the separate dist-test build and wrangler.checkout.jsonc for the invite-only test Worker. It uses a dedicated D1 database with the migrations under payments/migrations. Run wrangler d1 migrations apply yepmix-checkout-test --config wrangler.checkout.jsonc --remote on initial setup. Deploy with wrangler deploy --config wrangler.checkout.jsonc after configuring Worker secrets CREEM_API_KEY (test only), CREEM_WEBHOOK_SECRET, SESSION_SECRET (random), and TEST_INVITE (random URL-safe). Keep secrets outside the repo and Vite. Rotate TEST_INVITE to stop new access with old links. Rotate SESSION_SECRET only if you intend to invalidate all recovery cookies.
 
 Open /try/<TEST_INVITE> on the test host to set a secure browser session. Select Test a paid batch, then Store. Use the official Creem test card only. Expect a pending order, confirmation and download, then restore in the same browser after reselecting the file. Creem sends checkout.completed, refund.created and dispute.created to /api/payments/webhook. Never log incoming payloads. Turn CHECKOUT_ENABLED off to pause new checkouts while retaining verification. Test data is isolated and requires manual cleanup after testing.
 
-The paywall controls the provided UI. Local processing cannot prevent a technically inclined visitor from implementing their own ZIP export. Real payments require a separate approved merchant, product, database, verified domain, secrets, live webhook, customer support and a production release.
+The paywall controls the provided UI. Local processing cannot prevent a technically inclined visitor from implementing their own ZIP export. Keep sandbox products, webhooks, secrets and database separate from production.

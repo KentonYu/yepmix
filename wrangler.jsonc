@@ -1,8 +1,45 @@
 {
   "name": "yepmix",
-  "compatibility_date": "2025-09-01",
+  "main": "payments/worker.ts",
+  "compatibility_date": "2026-06-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "yepmix.com", "custom_domain": true }],
-  "assets": { "directory": "./dist", "html_handling": "drop-trailing-slash", "not_found_handling": "404-page" }
+  "routes": [
+    {
+      "pattern": "yepmix.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/checkout/*",
+      "/de/checkout/*",
+      "/es/checkout/*",
+      "/fr/checkout/*",
+      "/ja/checkout/*"
+    ],
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    "CREEM_MODE": "prod",
+    "CHECKOUT_ENABLED": "true",
+    "CREEM_SINGLE_CSV": "prod_HWrhehYBRbv5tI28jOxbL",
+    "CREEM_SINGLE_EXCEL": "prod_498QpHC5AsNdHqyQ6p09GU",
+    "CREEM_SINGLE_LOOKUP": "prod_u6FOYz6scysBbSfNJMZnI",
+    "CREEM_SINGLE_BARS": "prod_4ZTMouY9unvLAgDCxSSOly",
+    "CREEM_DAY_PRODUCT_ID": "prod_35wL47n7zPD8yQOOz51BMw",
+    "CREEM_MONTH_PRODUCT_ID": "prod_1ZnAvHgqGwtQecusptDJf3"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yepmix-checkout-prod",
+      "database_id": "8f8add35-bfce-4c67-b60e-2f3d9ba47344",
+      "migrations_dir": "payments/migrations"
+    }
+  ]
 }

@@ -1,6 +1,5 @@
 import { Dropdown } from './Dropdown'
 import { Checkout, VerifyExport } from './Checkout'
-import { checkoutTest } from './mode'
 import { requiresPayment } from './offers'
 import React, { useContext, useRef, useState, useMemo } from 'react'
 import {
@@ -635,7 +634,7 @@ function Workspace({ files, spec, sample }) {
   // Bill the main input, even if the user hides unmatched rows. Count printed
   // copies for barcodes, and actual output groups for both Excel split modes.
   const count = groups?.length ?? bar?.total ?? left.rows.length
-  const gated = checkoutTest && !error && requiresPayment(id, count, sample)
+  const gated = !error && requiresPayment(id, count, sample)
   const settings = JSON.stringify(
     id === 'excel'
       ? opts.method === 'rows'

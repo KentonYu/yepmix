@@ -61,6 +61,8 @@ a.supportEmail {
   gap: 16px;
 }
 .tierGrid article {
+  display: flex;
+  flex-direction: column;
   padding: 22px;
   border-radius: 12px;
   border: 1px solid #d8dde5;
@@ -174,5 +176,21 @@ a.supportEmail {
   }
   footer .logo {
     width: 100%;
+  }
+}
+.tierLink {
+  margin-top: auto;
+  padding-top: 18px;
+  color: #1657ca;
+  font-weight: 550;
+  font-size: 14px;
+}
+.tierLink:hover {
+  text-decoration: underline;
+}
+@media (max-width: 570px) {
+  .tierLink {
+    grid-column: 1/-1;
+    padding-top: 2px;
   }
 }

@@ -1,11 +1,4 @@
-import {
-  sitePages,
-  SitePage,
-  SupportLinks,
-  SupportEmail,
-  CurrentPricing,
-  PaymentPrivacy,
-} from './SitePages'
+import { sitePages, SitePage, SupportLinks, SupportEmail, PaymentPrivacy } from './SitePages'
 import { Dropdown } from './Dropdown'
 import { ProAccount } from './ProAccount'
 import { batchPricing } from './paymentCopy'
@@ -618,7 +611,7 @@ function Product({ tool }: { tool: Tool }) {
         <span>/</span>
         <a href={route('/#' + tool.category)}>{categories[tool.category]}</a>
       </div>
-      {pricing && (
+      {checkoutTest && pricing && (
         <div className="sandboxNotice">
           <strong>{tr('Test checkout · No real charges')}</strong>
           {' · '}
@@ -676,11 +669,6 @@ function Product({ tool }: { tool: Tool }) {
       <div className="rate" id="pricing">
         {pricing ? (
           <strong>{pricing}</strong>
-        ) : split ? (
-          <>
-            <strong>{tr('Up to 3 groups free.')}</strong>{' '}
-            {tr('4–200 groups are preview-only. See planned prices for larger downloads.')}
-          </>
         ) : (
           <>
             <strong>{tr('Free to use.')}</strong> {tr('No sign-up or subscription.')}{' '}
@@ -780,31 +768,28 @@ function Info({ path }: { path: string }) {
         <>
           <h1>{tr('Help')}</h1>
           <h2 id="pricing">{tr('Pricing')}</h2>
-          {checkoutTest ? (
-            <>
-              <p>{tr('Test checkout · No real charges')}</p>
-              <p>
-                {tr('24-hour pass')} ·{' '}
-                {tr('All tools and batches in this browser for 24 hours. No automatic renewal.')}{' '}
-                {tr('Keep cookies enabled. Clearing them removes access to your pass.')}
+          <p>
+            <a href={route('/pricing')}>{tr('Prices in USD')} →</a>
+          </p>
+          {checkoutTest && <p>{tr('Test checkout · No real charges')}</p>}
+          <p>
+            {tr('24-hour pass')} ·{' '}
+            {tr('All tools and batches in this browser for 24 hours. No automatic renewal.')}{' '}
+            {tr('Keep cookies enabled. Clearing them removes access to your pass.')}
+          </p>
+          <ProAccount />
+          {tools
+            .filter((t) => batchPricing(t.slug))
+            .map((t) => (
+              <p key={t.slug}>
+                <a href={route('/' + t.slug)}>{t.name}</a> · {batchPricing(t.slug)}
               </p>
-              <ProAccount />
-              {tools
-                .filter((t) => batchPricing(t.slug))
-                .map((t) => (
-                  <p key={t.slug}>
-                    <a href={route('/' + t.slug)}>{t.name}</a> · {batchPricing(t.slug)}
-                  </p>
-                ))}
-              <p>
-                {tr(
-                  'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',
-                )}
-              </p>
-            </>
-          ) : (
-            <CurrentPricing />
-          )}
+            ))}
+          <p>
+            {tr(
+              'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',
+            )}
+          </p>
           <h2>{tr('Using spreadsheet tools')}</h2>
           <p>
             {' '}

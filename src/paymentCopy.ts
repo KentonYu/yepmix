@@ -1,10 +1,10 @@
 import { tr } from './i18n'
-import { checkoutTest } from './mode'
-import { offers, offerFor, price } from './offers'
+import { checkoutTest, price } from './mode'
+import { offers, offerFor } from './offers'
 
 export function batchPricing(slug: string) {
   const key = offerFor(slug)
-  if (!key || !checkoutTest) return ''
+  if (!key) return ''
   const { limit, unit } = offers[key]
   return (
     tr('Free allowance') +
@@ -17,16 +17,14 @@ export function batchPricing(slug: string) {
     ' · ' +
     tr('One batch') +
     ' ' +
-    price(key) +
+    price() +
     ' · ' +
     tr('24-hour pass') +
     ' ' +
-    price(key, 'day') +
+    price('day') +
     ' · Pro ' +
-    price(key, 'month') +
+    price('month') +
     tr('/month') +
-    ' (' +
-    tr('Test payment') +
-    ').'
+    (checkoutTest ? ' (' + tr('Test payment') + ').' : '.')
   )
 }

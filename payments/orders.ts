@@ -1,5 +1,5 @@
 import { linkSubscription, membership, monthKey, onSubscription } from './pro.ts'
-import { monthCents, dayCents, type Plan, isTool, offers, type ToolId } from '../src/offers.ts'
+import { cents, type Plan, isTool, type ToolId } from '../src/offers.ts'
 import type { D1Database } from '@cloudflare/workers-types'
 
 export type Env = {
@@ -7,7 +7,7 @@ export type Env = {
   ASSETS: { fetch(request: Request): Promise<Response> }
   CREEM_API_KEY: string
   CREEM_MODE: 'test' | 'prod'
-  CREEM_PRODUCT_ID: string
+  CREEM_PRODUCT_ID?: string
   CREEM_EXCEL_PRODUCT_ID?: string
   CREEM_LOOKUP_PRODUCT_ID?: string
   CREEM_BARS_PRODUCT_ID?: string
@@ -56,6 +56,7 @@ export type Checkout = {
     amount_due: number
     currency: string
     fx_currency?: string
+    fx_amount?: number
     discount_amount?: number
   }
 }
@@ -73,8 +74,10 @@ const timestamp = () => Date.now()
 // Version the price in the server-owned scope so old checkouts still settle at the quoted amount.
 const passKey = 'v2:day'
 function product(env: Env, { batch }: Pick<Row, 'batch'>) {
-  if (batch === monthKey) return { key: 'month', id: env.CREEM_MONTH_PRODUCT_ID, cents: monthCents }
-  if (batch === passKey) return { key: 'day', id: env.CREEM_DAY_PRODUCT_ID, cents: dayCents }
+  const rates = cents[env.CREEM_MODE]
+  if (batch === monthKey)
+    return { key: 'month', id: env.CREEM_MONTH_PRODUCT_ID, cents: rates.month }
+  if (batch === passKey) return { key: 'day', id: env.CREEM_DAY_PRODUCT_ID, cents: rates.day }
   const [first, second] = batch.split(':')
   if (first === 'v2') {
     if (!isTool(second)) throw Error('product')
@@ -84,7 +87,7 @@ function product(env: Env, { batch }: Pick<Row, 'batch'>) {
       lookup: env.CREEM_SINGLE_LOOKUP,
       bars: env.CREEM_SINGLE_BARS,
     }[second]
-    return { key: second, id, cents: offers[second].cents }
+    return { key: second, id, cents: rates.single }
   }
   const key = second ? first : 'csv'
   if (!isTool(key)) throw Error('product')
@@ -112,7 +115,10 @@ function matches(env: Env, row: Row, checkout: Checkout) {
 
 async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
   const o = c.order
+  // Creem keeps the order total in USD, but may charge in the buyer's currency.
+  // Compare the paid and due amounts to the signed converted total in that case.
   const { id, cents } = product(env, row)
+  const total = o?.fx_currency && o.fx_currency !== 'USD' ? o.fx_amount : cents
   if (
     !matches(env, row, c) ||
     c.status !== 'completed' ||
@@ -124,10 +130,12 @@ async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
     idOf(o.product) !== id ||
     o.currency !== 'USD' ||
     o.amount !== cents ||
-    o.amount_paid !== cents ||
-    o.amount_due !== cents ||
-    (o.discount_amount ?? 0) !== 0 ||
-    (o.fx_currency && o.fx_currency !== 'USD')
+    !total ||
+    !Number.isSafeInteger(total) ||
+    total < 0 ||
+    o.amount_paid !== total ||
+    o.amount_due !== total ||
+    (o.discount_amount ?? 0) !== 0
   )
     return false
   if (row.batch === monthKey) return linkSubscription(env, c)
