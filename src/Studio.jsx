@@ -1,3 +1,6 @@
+import { RecordForm, PasteRecords, SelectionTools, MergeRecords } from './Records.jsx'
+import { useGridKeys } from './gridKeys.js'
+import { PanelRightOpen, ClipboardPaste } from 'lucide-react'
 import ManageColumns, { ColumnNote, Resize, CellEditor } from './ManageColumns.jsx'
 import { visible, asBoolean, linkFor } from './columnTypes.js'
 import { KeyRound, ExternalLink } from 'lucide-react'
@@ -763,7 +766,19 @@ function actionFor(slug, head) {
     fold: true,
   }
 }
-function Grid({ data, call, apply, action, set, selected, select }) {
+function Grid({
+  data,
+  call,
+  apply,
+  action,
+  set,
+  selected,
+  select,
+  visibleOnly,
+  error,
+  fail,
+  addColumn,
+}) {
   const anchor = useRef()
   const [term, search] = useState(data.query),
     [edit, editing] = useState(null)
@@ -771,6 +786,13 @@ function Grid({ data, call, apply, action, set, selected, select }) {
   const cols = head
     .map((name, j) => ({ name, j, prop: data.properties?.[j] ?? {}, type: data.types?.[j] }))
     .filter((c) => visible(data, c.j))
+  const [drawer, setDrawer] = useState()
+  const open = (d) => {
+    fail('')
+    setDrawer(d)
+  }
+  const sheet = { data, call, apply, drawer, error, close: () => open(null) }
+  const keys = useGridKeys({ data, cols, apply, call, selected, select, open, addColumn })
   const sized = cols.some((c) => c.prop.width)
   const columnWidth = (c) => c.prop.width || 190
   const show = (q, p) => call({ type: 'show', query: q, page: p, col: action.col })
@@ -779,7 +801,7 @@ function Grid({ data, call, apply, action, set, selected, select }) {
     const next = order?.col !== col ? { col, desc: false } : order.desc ? null : { col, desc: true }
     call({ type: 'show', order: next, refresh: true })
   }
-  const checked = new Set(selected)
+  const checked = keys.range ?? new Set(selected)
   function choose(id, on, range) {
     const last = anchor.current
     anchor.current = id
@@ -804,9 +826,13 @@ function Grid({ data, call, apply, action, set, selected, select }) {
   useEffect(() => {
     search(data.query)
     editing(null)
+    setDrawer(null)
   }, [data])
   return (
-    <section className="stGridView">
+    <section className="stGridView" {...keys.handlers}>
+      {drawer?.kind === 'record' && <RecordForm {...sheet} />}
+      {drawer?.kind === 'merge' && <MergeRecords {...sheet} selected={selected} />}
+      {drawer?.kind === 'paste' && <PasteRecords {...sheet} />}
       <div className="stRow">
         <div className="stSearch">
           <input
@@ -833,9 +859,13 @@ function Grid({ data, call, apply, action, set, selected, select }) {
         >
           {tr('Delete rows')} ({selected.length})
         </button>
-        <button className="stBtn" onClick={() => apply({ op: 'Add row' })}>
+        <button className="stBtn" onClick={() => open({ kind: 'paste' })}>
+          <ClipboardPaste size={15} />
+          {tr('Paste rows')}
+        </button>
+        <button className="stBtn" onClick={() => open({ kind: 'record' })}>
           <Plus size={15} />
-          {tr('Add row')}
+          {tr('New record')}
         </button>
       </div>
       <div className="stRow stSelection">
@@ -854,23 +884,44 @@ function Grid({ data, call, apply, action, set, selected, select }) {
             <button className="stBtn" onClick={() => set({ ...action, op: 'Bulk edit' })}>
               {tr('Bulk edit')} ({selected.length})
             </button>
+            <SelectionTools {...{ selected, call, data, open, visibleOnly }} copy={keys.copy} />
+            {keys.message && <small role="status">{keys.message}</small>}
+            {keys.fallback && (
+              <textarea
+                aria-label={tr('Copy visible cells')}
+                readOnly
+                autoFocus
+                onFocus={(e) => e.target.select()}
+                value={keys.fallback}
+              />
+            )}
           </>
         )}
       </div>
       {edit && (
-        <CellEditor {...{ edit, editing, apply }} type={data.types?.[head.indexOf(edit.col)]} />
+        <CellEditor
+          commit={keys.commit}
+          {...{ edit, apply }}
+          cancel={() => {
+            editing(null)
+            keys.cancel(edit)
+            fail('')
+          }}
+          editing={editing}
+          type={data.types?.[head.indexOf(edit.col)]}
+        />
       )}
       <div className="tableWrap">
         <table
           style={
             sized
-              ? { tableLayout: 'fixed', width: 72 + cols.reduce((n, c) => n + columnWidth(c), 0) }
+              ? { tableLayout: 'fixed', width: 100 + cols.reduce((n, c) => n + columnWidth(c), 0) }
               : undefined
           }
         >
           {sized && (
             <colgroup>
-              <col style={{ width: 72 }} />
+              <col style={{ width: 100 }} />
               {cols.map((c) => (
                 <col key={c.j} style={{ width: columnWidth(c) }} />
               ))}
@@ -921,22 +972,33 @@ function Grid({ data, call, apply, action, set, selected, select }) {
           <tbody>
             {rows.map((r, i) => (
               <tr key={ids[i]} className={checked.has(ids[i]) ? 'highlight' : ''}>
-                <td>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={checked.has(ids[i])}
-                      onChange={(e) => choose(ids[i], e.target.checked, e.nativeEvent.shiftKey)}
-                    />
-                    {ids[i] + 1}
-                  </label>
+                <td onPointerEnter={(e) => keys.extendDrag(e, i)}>
+                  <div className="stRowIndex">
+                    <label>
+                      <input
+                        onPointerDown={(e) => keys.startDrag(e, i)}
+                        type="checkbox"
+                        checked={checked.has(ids[i])}
+                        onChange={(e) => choose(ids[i], e.target.checked, e.nativeEvent.shiftKey)}
+                      />
+                      {ids[i] + 1}
+                    </label>
+                    <button
+                      className="stOpenRecord"
+                      title={tr('Edit record')}
+                      aria-label={tr('Edit record') + ' · ' + (ids[i] + 1)}
+                      onClick={() => open({ kind: 'record', row: ids[i] })}
+                    >
+                      <PanelRightOpen size={14} />
+                    </button>
+                  </div>
                 </td>
-                {cols.map(({ j, type, prop }) => {
+                {cols.map(({ j, type, prop }, k) => {
                   const x = r[j],
                     href = linkFor(type, x),
                     checkedValue = type === 'Checkbox' ? asBoolean(x, !!prop.aliases) : undefined
                   return (
-                    <td key={j}>
+                    <td key={j} data-cell={i + '-' + k}>
                       {type === 'Checkbox' && (!x.trim() || checkedValue !== undefined) ? (
                         <input
                           className="stBoolean"
@@ -987,6 +1049,31 @@ function Grid({ data, call, apply, action, set, selected, select }) {
           </tbody>
         </table>
       </div>
+      <details className="stKeys">
+        <summary>{tr('Keyboard shortcuts')}</summary>
+        <p>{tr('Focus a cell with Tab or press Esc after clicking a cell.')}</p>
+        <div>
+          {[
+            ['← ↑ ↓ →', 'Navigate cells'],
+            ['Enter', 'Edit cell'],
+            ['Esc', 'Cancel'],
+            ['Space', 'Edit record'],
+            ['C', 'New record'],
+            ['P', 'Add column'],
+            ['Ctrl / ⌘ + F', 'Search'],
+            ['Ctrl / ⌘ + A', 'Select all matches'],
+            ['Ctrl / ⌘ + C', 'Copy visible cells'],
+            ['Ctrl / ⌘ + V', 'Paste rows'],
+            ['Ctrl / ⌘ + Z', 'Undo'],
+            ['Ctrl / ⌘ + Shift + Z', 'Redo'],
+          ].map(([key, label]) => (
+            <span key={key}>
+              <kbd>{key}</kbd>
+              {tr(label)}
+            </span>
+          ))}
+        </div>
+      </details>
       <div className="stRow stPager">
         <small>{tr('Click a cell to edit. Shift-click a checkbox to select a range.')}</small>
         <button className="stBtn" disabled={!page} onClick={() => show(query, page - 1)}>
@@ -1009,6 +1096,7 @@ export default function Studio({ slug, onActive }) {
   const diff = slug === 'csv-diff'
   const tool =
     slug === 'split-csv-by-column' ? 'csv' : slug === 'split-excel-by-column' ? 'excel' : null
+  const addColumn = useRef()
   const worker = useRef(null),
     recipe = useRef(null)
   const [files, list] = useState(),
@@ -1099,14 +1187,13 @@ export default function Studio({ slug, onActive }) {
     call({
       type: 'step',
       step,
-      page:
-        step.op === 'Add row'
-          ? Math.floor(data.count / 25)
-          : step.op === 'Resize column'
-            ? data.page
-            : step.op === 'Edit cell'
-              ? Math.floor(step.row / 25)
-              : 0,
+      page: ['Add row', 'New record', 'Paste rows'].includes(step.op)
+        ? Math.floor(data.count / 25)
+        : step.op === 'Resize column'
+          ? data.page
+          : ['Edit cell', 'Edit record'].includes(step.op)
+            ? Math.floor(step.row / 25)
+            : 0,
     })
   const select = (next) => {
     set(next)
@@ -1351,7 +1438,11 @@ export default function Studio({ slug, onActive }) {
                     )}
                   </div>
                 )}
-                <ManageColumns key={'columns-' + revision} {...{ data, call, apply }} />
+                <ManageColumns
+                  addColumn={addColumn}
+                  key={'columns-' + revision}
+                  {...{ data, call, apply }}
+                />
                 <Actions
                   {...{ data, action, set: select, apply, call, revision, selected, saved, store }}
                 />
@@ -1367,7 +1458,19 @@ export default function Studio({ slug, onActive }) {
                   ))}
                 </div>
                 <Grid
-                  {...{ data, call, apply, action, set: select, selected, select: selectRows }}
+                  {...{
+                    data,
+                    call,
+                    apply,
+                    action,
+                    set: select,
+                    selected,
+                    select: selectRows,
+                    visibleOnly,
+                    error,
+                    fail,
+                    addColumn,
+                  }}
                 />
                 {!tool && (
                   <Output

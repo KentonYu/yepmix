@@ -772,3 +772,192 @@
     max-height: 200px;
   }
 }
+
+.stSheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100vw;
+  width: 460px;
+  color: inherit;
+  border: none;
+  background: white;
+  box-shadow: -12px 0 42px #1426491c;
+  font: inherit;
+}
+.stSheet[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.stSheet.stWide {
+  width: 860px;
+}
+.stSheet::backdrop {
+  background: #15274642;
+}
+.stSheet > .stTitle,
+.stSheetFooter,
+.stDiscard,
+.stSheet > .stError {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.stSheet > .stTitle {
+  font-size: 17px;
+}
+.stSheetFooter {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  justify-content: flex-end;
+}
+.stSheet > div:not([hidden]):not(.stRow):not(.stError),
+.stSheet form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.stSheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.stSheetBody > * {
+  flex-shrink: 0;
+}
+.stSheetBody > .stField {
+  flex: 0 0 auto;
+}
+.stSheetBody .stField small {
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+.stDiscard {
+  align-content: start;
+}
+.stSheet .stSourceGrid {
+  max-height: none;
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 160px;
+}
+.stSourceGrid th,
+.stSourceGrid td {
+  min-width: 150px;
+  padding: 8px;
+}
+.stSourceGrid td:nth-child(2) {
+  min-width: 200px;
+}
+.stSourceGrid textarea {
+  min-height: 48px;
+  font-size: 13px;
+}
+.stSourceGrid td button.stSourceCell {
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  padding: 10px;
+  max-height: 115px;
+  color: inherit;
+}
+.stSourceGrid td button.stSourceCell[aria-pressed='true'] {
+  background: #edf5ff;
+  border-color: #97bde9;
+}
+.stGridView .stSheet .tableWrap {
+  max-height: none;
+}
+.stGridView .stSheet td,
+.stGridView .stSheet th {
+  padding: 10px;
+  min-width: 130px;
+}
+.stSheet .dropdownMenu {
+  font-weight: 450;
+}
+.stGridView .stRowIndex {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  padding: 0 6px;
+}
+.stGridView .stRowIndex input {
+  margin: 0;
+}
+.stGridView td button.stOpenRecord {
+  width: 26px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 6px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stGridView td[data-cell]:focus-within {
+  background: #eff6ff;
+}
+.stGridView .stSelection .stField {
+  flex: 0 1 145px;
+}
+.stGridView .stSelection {
+  align-items: flex-end;
+}
+.stSelection .stLink {
+  min-height: 40px;
+}
+@media (max-width: 550px) {
+  .stSheetBody,
+  .stSheet > .stTitle,
+  .stSheetFooter,
+  .stDiscard,
+  .stSheet > .stError {
+    padding: 14px;
+  }
+}
+
+.stKeys {
+  font-size: 13px;
+  color: var(--muted);
+}
+.stKeys summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.stKeys > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 12px;
+  padding: 14px;
+  background: #f6f9fe;
+  border-radius: 10px;
+}
+.stKeys span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stKeys kbd {
+  border: 1px solid var(--line);
+  background: white;
+  padding: 3px 7px;
+  border-radius: 5px;
+  color: #354967;
+}
+.stMergePage {
+  width: 78px;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: inherit;
+}

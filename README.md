@@ -26,6 +26,14 @@ See [the feature comparison](docs/data-tools.md) for limits and coverage. The si
 
 In the editor, choose Split into columns to apply several separators at once. For example, with comma and space selected, enable Merge consecutive separators and set Column count to 2. The value `Boston, MA USA` becomes `Boston` and `MA USA`. Uncheck part 1 to keep just the second new column alongside the source. Extract text supports `LEFT(value, 3)`, `RIGHT(value, 3)` and `MID(value, 2, 3)`. The latter starts at the second Unicode code point and takes up to three.
 
+### Edit, merge and paste records
+
+Open **New record** or the icon beside any row number. This form includes hidden columns. Enter saves single-line fields, while Escape lets you cancel. Click a grid cell and press Escape to focus it. Use arrow keys to move, Space to open its record, and Ctrl/Cmd+A to select all matches across pages. See **Keyboard shortcuts** below the table.
+
+Check two or more records and choose **Merge selected**. Confirm the primary row and inspect each conflicting value. The default removes the other checked rows. Clear **Delete secondary rows** to keep them. **Export selected** downloads just the checked rows in CSV or Excel. **Copy visible cells** copies tab-separated values without headers.
+
+Use **Paste rows** for spreadsheet data. Toggle **First row contains headers** to match by name or position. Choose **Map columns**, review the sample and map each incoming field before appending. A single value pasted directly onto a focused table cell replaces that cell. Record forms, manual merges and clipboard imports support Undo and Redo but cannot be saved as reusable steps.
+
 ### Manage columns
 
 Open **Manage columns** in the editor. Choose a column to rename it, add a note, set a type or require unique values. Type suggestions use the first 100 rows. Keep SKUs and postal codes as Text. Enable **Enforce data type** for ongoing validation. Click **Check all rows** to review conflicts and download any issues. Resolve conflicts before saving. **Save steps** includes names, descriptions and rules for reuse on matching tables.
@@ -116,6 +124,7 @@ node tests/studio-browser.mjs
 node tests/edit-browser.mjs
 node tests/update-browser.mjs
 node tests/columns-browser.mjs
+node tests/rows-browser.mjs
 node tests/validation-browser.mjs
 node tests/duplicates-browser.mjs
 node tests/cross-browser.mjs

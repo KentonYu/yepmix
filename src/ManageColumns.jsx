@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useImperativeHandle } from 'react'
 import {
   KeyRound,
   GripVertical,
@@ -19,7 +19,7 @@ import { save, uniqueName } from './data.js'
 import { columnTypes, linkFor, draftColumns } from './columnTypes.js'
 import { dateValue } from './dateValue.js'
 
-export default function ManageColumns({ data, call, apply }) {
+export default function ManageColumns({ data, call, apply, addColumn }) {
   const [list, change] = useState(() => draftColumns(data))
   const [index, pick] = useState(0)
   const [suggestions, open] = useState()
@@ -51,7 +51,18 @@ export default function ManageColumns({ data, call, apply }) {
     next.splice(to, 0, ...next.splice(from, 1))
     replace(next, to)
   }
-  function add() {
+  const section = useRef()
+  useImperativeHandle(addColumn, () => () => {
+    if (suggestions) add(list)
+    else
+      call({ type: 'suggestions' }, (out) => {
+        open(out)
+        add(draftColumns(data))
+      })
+    requestAnimationFrame(() => section.current?.scrollIntoView({ block: 'nearest' }))
+  })
+  function add(list) {
+    if (list.length >= 100) return
     replace(
       [
         ...list,
@@ -110,7 +121,7 @@ export default function ManageColumns({ data, call, apply }) {
         )}
       </div>
       {suggestions && (
-        <section className="stBox stManager" aria-label={tr('Manage columns')}>
+        <section ref={section} className="stBox stManager" aria-label={tr('Manage columns')}>
           <div className="stManageLayout">
             <div>
               <div className="stColumnList">
@@ -164,7 +175,7 @@ export default function ManageColumns({ data, call, apply }) {
                   </div>
                 ))}
               </div>
-              <button className="stLink" disabled={list.length >= 100} onClick={add}>
+              <button className="stLink" disabled={list.length >= 100} onClick={() => add(list)}>
                 <Plus size={15} />
                 {tr('Add column')}
               </button>
@@ -383,7 +394,7 @@ export function Resize({ col, apply }) {
   )
 }
 
-export function CellEditor({ edit, type, editing, apply }) {
+export function CellEditor({ edit, type, cancel, editing, apply, commit }) {
   const date = type === 'Date only',
     time = type === 'Date and time'
   const stamp = time && dateValue(edit.value)
@@ -394,10 +405,13 @@ export function CellEditor({ edit, type, editing, apply }) {
     'aria-label': tr('Edit cell'),
     onKeyDown: (e) => {
       if (e.nativeEvent.isComposing) return
-      if (e.key === 'Escape') editing(null)
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      if (e.key === 'Escape') cancel()
+      if (
+        e.key === 'Tab' ||
+        (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (type !== 'Long text' && !e.shiftKey)))
+      ) {
         e.preventDefault()
-        apply(edit)
+        commit(edit, e.key === 'Tab' ? (e.shiftKey ? -1 : 1) : 0)
       }
     },
   }
@@ -428,7 +442,7 @@ export function CellEditor({ edit, type, editing, apply }) {
       <button className="btn" onClick={() => apply(edit)}>
         {tr('Apply')}
       </button>
-      <button className="stBtn" onClick={() => editing(null)}>
+      <button className="stBtn" onClick={cancel}>
         {tr('Cancel')}
       </button>
     </div>

@@ -6,6 +6,7 @@ import {
   suggestions,
 } from './columnSchema.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
+import { recordOps, pastePreview, mergeOptions, selectedTable } from './recordOps.js'
 import { rowIds } from './filterRows.js'
 import { editTable } from './bulkEdit.js'
 import { usesPattern, isTableEdit } from './editOptions.js'
@@ -66,7 +67,12 @@ async function apply(t, step) {
   return validate({ ...t, ...out })
 }
 function manual(step) {
-  return rowSpecific(step) || !!step.scope?.ids || ['Edit cell', 'Delete rows'].includes(step.op)
+  return (
+    recordOps.includes(step.op) ||
+    rowSpecific(step) ||
+    !!step.scope?.ids ||
+    ['Edit cell', 'Delete rows'].includes(step.op)
+  )
 }
 async function show({
   query = scope?.query ?? '',
@@ -148,6 +154,20 @@ async function handle(d) {
       return crossView(cross, d.state)
     case 'crossCSV':
       return crossCSV(cross, d.state, d.source, d.kind)
+    case 'mergeSelection':
+      return mergeOptions(result, d.ids, d.primary, d.page)
+    case 'pastePreview':
+      return pastePreview(result, d.text, d.header)
+    case 'exportSelected': {
+      const selected = selectedTable(result, d.ids, indexes)
+      const t = exportColumns(selected, { visibleOnly: d.copy || d.visibleOnly })
+      const bytes = await encode(t, {
+        format: d.copy ? 'csv' : d.format,
+        delimiter: d.copy ? '\t' : ',',
+        header: !d.copy,
+      })
+      return d.copy ? new TextDecoder().decode(bytes) : bytes
+    }
     case 'suggestions':
       return suggestions(result)
     case 'checkColumns':

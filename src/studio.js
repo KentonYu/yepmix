@@ -1,3 +1,4 @@
+import { recordOps, recordChange } from './recordOps.js'
 import { carryProperties, columnChecks, manageColumns, resizeColumn } from './columnSchema.js'
 import { typedCell } from './convertValues.js'
 import { editTable } from './bulkEdit.js'
@@ -290,13 +291,17 @@ export function applyStep(t, o) {
     v = o.value ?? '',
     b = o.other ?? '',
     op = o.op
-  check(j >= 0 || ['Add row', 'Add column', 'Delete rows'].includes(op), 'Check columns')
+  check(
+    j >= 0 || recordOps.includes(op) || ['Add row', 'Add column', 'Delete rows'].includes(op),
+    'Check columns',
+  )
   let result
   const rows = r.slice(),
     head = h.slice()
   const change = (row, index, value) => row.map((x, k) => (index === k ? value : x))
   const rewrite = (fn) => r.map((row) => change(row, j, fn(row[j])))
-  if (op === 'Resize column') result = resizeColumn(t, j, o.width)
+  if (recordOps.includes(op)) result = recordChange(t, o)
+  else if (op === 'Resize column') result = resizeColumn(t, j, o.width)
   else if (isTableEdit(o)) result = editTable(t, o)
   else if (op === 'Review duplicates') result = mergeReviewed(t, o)
   else if (op === 'Data validation') result = validateRows(t, o)
