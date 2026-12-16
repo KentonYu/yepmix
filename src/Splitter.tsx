@@ -1,3 +1,4 @@
+import { requiresPayment } from './offers'
 import { tr, errorText, locale } from './i18n'
 import { useRef, useState } from 'react'
 import {
@@ -204,7 +205,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
       }
       if (data.summary) {
         setSummary(data.summary)
-        if (checkoutTest && !sample && data.summary.groups.length > 3) {
+        if (checkoutTest && requiresPayment('csv', data.summary.groups.length, sample)) {
           setBusy(tr('Preparing ZIP'))
           worker.postMessage({ run: revision.current, paid: true })
         }
@@ -248,7 +249,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
         'Some groups differ only by spaces, capitalization or Unicode spelling. They will remain separate.',
       ),
   ].filter(Boolean)
-  const paid = !demo && summary && summary.groups.length > 3
+  const paid = summary && requiresPayment('csv', summary.groups.length, demo)
   const preparing = busy === tr('Preparing ZIP')
   const errorBox = error && (
     <p className="alert" role="alert">
@@ -441,6 +442,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
               )}
               {!busy && paid && checkoutTest && paidZip && (
                 <Checkout
+                  key={revision.current}
                   file={file}
                   column={column}
                   sep={sep}

@@ -436,7 +436,16 @@
     "Excel values are read and exported as displayed text. Formulas, formatting and charts are not copied.": "Seules les valeurs affichées sont exportées, sans formules, formats ni graphiques.",
     "label": "étiquette",
     "invalid row": "ligne invalide",
-    "Invalid rows are excluded from both downloads. Review before printing.": "Les lignes invalides sont exclues. Vérifiez avant impression."
+    "Invalid rows are excluded from both downloads. Review before printing.": "Les lignes invalides sont exclues. Vérifiez avant impression.",
+    "Test payment": "Paiement test",
+    "Pay": "Payer",
+    "Free allowance": "Gratuit",
+    "Larger batches": "Lots plus grands",
+    "main rows": "lignes du tableau principal",
+    "Downloads unlocked": "Téléchargements débloqués",
+    "One payment unlocks all formats for this batch. Files stay in your browser.": "Un seul paiement pour tous les formats de ce lot. Vos fichiers restent dans le navigateur.",
+    "Use test data only. Never enter real payment details.": "Utilisez uniquement des données de test. Ne saisissez jamais de vraies coordonnées bancaires.",
+    "Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.": "Gardez cet onglet ouvert. Restaurez vos téléchargements pendant 24 h dans ce navigateur avec les mêmes fichiers et réglages."
   },
   "tools": {
     "split-csv-by-column": {

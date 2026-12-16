@@ -1,3 +1,4 @@
+import { batchPricing } from './paymentCopy'
 import { tr, translated } from './i18n'
 import { checkoutTest } from './mode'
 export const categories = {
@@ -444,15 +445,12 @@ export const tools: Tool[] = english.map((item) => {
       ],
       [
         tr('Pricing'),
-        item.slug === 'split-csv-by-column'
-          ? tr('Up to 3 groups free.') +
-            ' ' +
-            tr(
-              checkoutTest
-                ? '4–200 groups · $3.99 per batch in test mode.'
-                : '4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.',
-            )
-          : tr('Free to use.') + ' ' + tr('No sign-up or subscription.'),
+        batchPricing(item.slug) ||
+          (item.slug === 'split-csv-by-column'
+            ? tr('Up to 3 groups free.') +
+              ' ' +
+              tr('4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.')
+            : tr('Free to use.') + ' ' + tr('No sign-up or subscription.')),
       ],
     ],
   }

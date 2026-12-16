@@ -436,7 +436,16 @@
     "Excel values are read and exported as displayed text. Formulas, formatting and charts are not copied.": "Nur angezeigte Werte. Formeln, Formatierung und Diagramme werden nicht kopiert.",
     "label": "Etikett",
     "invalid row": "ungültige Zeile",
-    "Invalid rows are excluded from both downloads. Review before printing.": "Ungültige Zeilen werden übersprungen. Vor dem Druck prüfen."
+    "Invalid rows are excluded from both downloads. Review before printing.": "Ungültige Zeilen werden übersprungen. Vor dem Druck prüfen.",
+    "Test payment": "Testzahlung",
+    "Pay": "Bezahlen",
+    "Free allowance": "Kostenlos",
+    "Larger batches": "Größere Stapel",
+    "main rows": "Zeilen der Haupttabelle",
+    "Downloads unlocked": "Downloads freigeschaltet",
+    "One payment unlocks all formats for this batch. Files stay in your browser.": "Eine Zahlung für alle Formate dieses Stapels. Dateien bleiben im Browser.",
+    "Use test data only. Never enter real payment details.": "Nur Testdaten verwenden. Keine echten Zahlungsdaten eingeben.",
+    "Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.": "Tab geöffnet lassen. Mit denselben Dateien und Einstellungen können Sie die Downloads 24 Stunden lang in diesem Browser wiederherstellen."
   },
   "tools": {
     "split-csv-by-column": {

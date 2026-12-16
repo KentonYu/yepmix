@@ -26,7 +26,7 @@ function update<T>(db: IDBDatabase, key: string, next: (previous: T | undefined)
   })
 }
 
-export async function localBatch(file: File, sep: string, column: number) {
+export async function localBatch(file: Blob, sep: string, column: number, kind = 'csv-zip-v1') {
   const db = await open()
   try {
     const now = Date.now()
@@ -43,7 +43,7 @@ export async function localBatch(file: File, sep: string, column: number) {
       tx.onabort = () => reject(tx.error)
     })
     const salt = await update<string>(db, 'salt', (old) => old || crypto.randomUUID())
-    const header = JSON.stringify([salt, 'csv-zip-v1', sep, column])
+    const header = JSON.stringify([salt, kind, sep, column])
     const bytes = await new Blob([header, file]).arrayBuffer()
     const hash = await crypto.subtle.digest('SHA-256', bytes)
     const key = Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('')

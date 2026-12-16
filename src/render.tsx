@@ -1,3 +1,4 @@
+import { batchPricing } from './paymentCopy'
 import { tr, locale, route, languages, type Locale } from './i18n'
 import { renderToString } from 'react-dom/server'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -81,9 +82,10 @@ for (const path of [...pages, '/404']) {
           price: 0,
           priceCurrency: 'USD',
           description:
-            tool.slug === 'split-csv-by-column'
+            batchPricing(tool.slug) ||
+            (tool.slug === 'split-csv-by-column'
               ? tr('Free ZIP for up to 3 groups')
-              : tr('Free to use'),
+              : tr('Free to use')),
         },
         publisher: { '@id': domain + '/#company' },
       },

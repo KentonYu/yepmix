@@ -436,7 +436,16 @@
     "Excel values are read and exported as displayed text. Formulas, formatting and charts are not copied.": "表示値のみ。数式、書式、グラフはコピーされません。",
     "label": "ラベル",
     "invalid row": "無効な行",
-    "Invalid rows are excluded from both downloads. Review before printing.": "無効な行は出力されません。印刷前に確認してください。"
+    "Invalid rows are excluded from both downloads. Review before printing.": "無効な行は出力されません。印刷前に確認してください。",
+    "Test payment": "テスト決済",
+    "Pay": "支払う",
+    "Free allowance": "無料枠",
+    "Larger batches": "超過時の一括料金",
+    "main rows": "メイン表の行",
+    "Downloads unlocked": "ダウンロードできます",
+    "One payment unlocks all formats for this batch. Files stay in your browser.": "このバッチの全形式を一度の支払いで取得できます。ファイルはブラウザ内に留まります。",
+    "Use test data only. Never enter real payment details.": "テストデータのみ使用し、実際の決済情報は入力しないでください。",
+    "Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.": "このタブを開いたままにしてください。同じブラウザで同じファイルと設定を使えば、24 時間以内にダウンロードを復元できます。"
   },
   "tools": {
     "split-csv-by-column": {

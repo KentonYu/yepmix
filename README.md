@@ -14,7 +14,7 @@ npm run preview
 
 `src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, sixteen tool pages, help, privacy and a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
-Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. ZIP downloads for user files are limited to three groups. The built-in sample can always be exported. The public site has no checkout or analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
+Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. Public Split CSV downloads are limited to three groups. The three newer tools remain free on the public site. The built-in sample can always be exported. The public site has no checkout or analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
 The browser imports spreadsheet files in a worker. Excel splitting accepts a grouping field or row count and outputs a ZIP or one workbook with multiple tabs. Excel lookup supports different key names and a separate unmatched file. Advanced exports use displayed text without copying formulas, formatting or charts. Save formulas as values first. CSV duplicate removal supports multiple keys and a decision report. CSV formula protection defaults to enabled. The barcode generator accepts Code 128, EAN-13 and UPC-A and exports PDF or SVG. Print a sample and test scanning before a large batch.
 
@@ -53,6 +53,20 @@ The apex domain is bound to Workers Static Assets via wrangler.jsonc. Serve the 
 For an authorized release, verify the build and tests, run `wrangler deploy --dry-run`, then `wrangler deploy`. Check the canonical pages, robots.txt, sitemap.xml, the 404 response and browser downloads. Record the version ID for rollback. To revert a subsequent release use `wrangler rollback <previous-version-id>` after confirming the target.
 
 ## Creem test checkout
+
+The invite-only test build uses the following one-time USD prices. Production keeps its prior download behavior.
+
+| Tool | Free allowance | Larger batch | Test product binding |
+| --- | --- | --- | --- |
+| Split CSV | 3 groups | $3.99 | CREEM_PRODUCT_ID |
+| Split Excel | 3 groups or row chunks | $3.99 | CREEM_EXCEL_PRODUCT_ID |
+| Excel lookup | 500 main table data rows | $4.99 | CREEM_LOOKUP_PRODUCT_ID |
+| Bulk barcodes | 20 valid label copies | $4.99 | CREEM_BARS_PRODUCT_ID |
+
+The included samples remain free. One payment unlocks every output format for a batch. Use the same browser, input data, sheet selection and processing settings to recover an order for 24 hours. Changing paper size or CSV formula protection does not change the batch. Files and salted fingerprints stay local. The Worker accepts a random batch ID and an allowlisted tool identifier. It uses separate D1 batch namespaces and verifies the product, amount and payment status with Creem. Existing CSV batch IDs are unchanged.
+
+Run `npm run build:checkout` and `node tests/checkout-browser.mjs` for Chromium checks with simulated order responses. The test server listens only on localhost. Run `node --test --test-isolation=none tests/*.test.mjs` for Worker and tool tests. The browser tests do not complete an external card payment.
+
 
 The public build and wrangler.jsonc keep checkout disabled. Use npm run build:checkout for the separate dist-test build and wrangler.checkout.jsonc for the invite-only test Worker. It uses a dedicated D1 database with the migrations under payments/migrations. Run wrangler d1 migrations apply yepmix-checkout-test --config wrangler.checkout.jsonc --remote on initial setup. Deploy with wrangler deploy --config wrangler.checkout.jsonc after configuring Worker secrets CREEM_API_KEY (test only), CREEM_WEBHOOK_SECRET, SESSION_SECRET (random), and TEST_INVITE (random URL-safe). Keep secrets outside the repo and Vite. Rotate TEST_INVITE to stop new access with old links. Rotate SESSION_SECRET only if you intend to invalidate all recovery cookies.
 

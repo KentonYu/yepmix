@@ -1,5 +1,6 @@
+import { offers, price, type ToolId } from './offers'
 import { locale, tr } from './i18n'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Download, ExternalLink, LockKeyhole, RefreshCw } from 'lucide-react'
 import { localBatch } from './batches'
 
@@ -10,21 +11,24 @@ type Result = {
   url?: string
 }
 type Batch = Awaited<ReturnType<typeof localBatch>>
+export const VerifyExport = createContext<null | (() => Promise<boolean | undefined>)>(null)
 type Props = {
-  file: File
+  file: Blob
+  tool?: ToolId
+  children?: ReactNode
   column: number
   sep: string
   count: number
-  zip: Blob
+  zip?: Blob
   accepted: boolean
-  onDownload: () => void
+  onDownload?: () => void
 }
 
-async function request(action: 'start' | 'status', batch: string): Promise<Result> {
+async function request(action: 'start' | 'status', batch: string, tool: ToolId): Promise<Result> {
   const response = await fetch('/api/payments/' + action, {
     method: 'POST',
     headers: { 'X-YepMix-Language': locale, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ batch }),
+    body: JSON.stringify({ batch, tool }),
     signal: AbortSignal.timeout(20000),
     cache: 'no-store',
     redirect: 'error',
@@ -33,7 +37,17 @@ async function request(action: 'start' | 'status', batch: string): Promise<Resul
   return response.json()
 }
 
-export function Checkout({ file, column, sep, count, zip, accepted, onDownload }: Props) {
+export function Checkout({
+  file,
+  column,
+  sep,
+  count,
+  zip,
+  accepted,
+  onDownload,
+  tool = 'csv',
+  children,
+}: Props) {
   const [result, setResult] = useState<Result>()
   const [batch, setBatch] = useState<Batch>()
   const [working, setWorking] = useState(false)
@@ -59,7 +73,7 @@ export function Checkout({ file, column, sep, count, zip, accepted, onDownload }
     const manual = action === 'start' || download
     if (manual) setWorking(true)
     try {
-      const next = await request(action, current.id)
+      const next = await request(action, current.id, tool)
       if (!alive.current) {
         popup?.close()
         return
@@ -68,7 +82,7 @@ export function Checkout({ file, column, sep, count, zip, accepted, onDownload }
       setMessage('')
       if (next.state === 'paid' && next.expires) {
         void current.remember(next.expires).catch(() => {})
-        if (download) {
+        if (download && zip) {
           const a = document.createElement('a')
           const url = URL.createObjectURL(zip)
           a.href = url
@@ -76,11 +90,12 @@ export function Checkout({ file, column, sep, count, zip, accepted, onDownload }
           a.click()
           setTimeout(() => URL.revokeObjectURL(url), 60000)
           setDownloaded(true)
-          onDownload()
+          onDownload?.()
         }
       }
       if (popup && !popup.closed && next.url) popup.location.replace(next.url)
       else popup?.close()
+      return next.state === 'paid' && !!next.expires
     } catch {
       popup?.close()
       if (alive.current)
@@ -97,7 +112,7 @@ export function Checkout({ file, column, sep, count, zip, accepted, onDownload }
     alive.current = true
     let ignore = false
     setMessage('')
-    localBatch(file, sep, column)
+    localBatch(file, sep, column, tool === 'csv' ? undefined : tool + '-v1')
       .then((current) => {
         if (ignore) return
         setBatch(current)
@@ -111,7 +126,7 @@ export function Checkout({ file, column, sep, count, zip, accepted, onDownload }
       ignore = true
       alive.current = false
     }
-  }, [file, sep, column, retry])
+  }, [file, sep, column, tool, retry])
 
   useEffect(() => {
     if (state !== 'pending' || !batch || !started) return
@@ -150,95 +165,114 @@ export function Checkout({ file, column, sep, count, zip, accepted, onDownload }
     void sync(batch, 'start', false, popup)
   }
   return (
-    <section className="checkout" aria-label={tr('Batch checkout')}>
-      <div className="purchase">
-        <div aria-live="polite">
-          <strong>
-            {paid ? <CheckCircle2 size={20} /> : <LockKeyhole size={18} />}
-            {paid
-              ? tr('Your ZIP is ready')
-              : waiting
-                ? started
-                  ? tr('Waiting for payment')
-                  : tr('Still confirming payment')
-                : state === 'revoked'
-                  ? tr('Download access withdrawn')
-                  : state === 'paused'
-                    ? tr('Checkout is paused')
-                    : tr('Unlock') + ' ' + count + ' ' + tr('files · $3.99 per batch')}
-          </strong>
-          <p>
-            {paid
-              ? tr(
-                  'Payment confirmed. Download this batch again in this browser for 24 hours after payment.',
-                )
-              : waiting
-                ? tr('Finish checkout in the Creem tab. If it closed, resume the same order.')
-                : state === 'revoked'
-                  ? tr('This payment was refunded or disputed.')
-                  : state === 'paused'
-                    ? tr('New payments are unavailable. Check again later.')
-                    : state === 'expired'
-                      ? tr('The previous order expired. A new checkout is required.')
-                      : tr(
-                          'One payment for this ZIP. No subscription. Your file stays in your browser.',
-                        )}
-          </p>
-        </div>
-        <div className="payActions">
-          {paid && batch ? (
-            <button
-              className="btn primary"
-              disabled={!accepted || working}
-              onClick={() => void sync(batch, 'status', true)}
-            >
-              <Download />
-              {downloaded ? tr('Download again') : tr('Download ZIP')}
-            </button>
-          ) : waiting && result?.url && accepted ? (
-            <a className="btn primary" href={result.url} target="_blank" rel="noreferrer">
-              {tr('Resume checkout')} <ExternalLink size={16} />
-            </a>
-          ) : (
-            (state === 'new' || state === 'expired' || state === 'creating') && (
-              <button className="btn primary" disabled={!accepted || working} onClick={start}>
-                {working
-                  ? tr('Opening checkout…')
-                  : state === 'creating'
-                    ? tr('Resume checkout')
-                    : isTest
-                      ? tr('Test payment · $3.99')
-                      : tr('Pay $3.99')}{' '}
-                <ExternalLink size={16} />
+    <>
+      <section className="checkout" aria-label={tr('Batch checkout')}>
+        <div className="purchase">
+          <div aria-live="polite">
+            <strong>
+              {paid ? <CheckCircle2 size={20} /> : <LockKeyhole size={18} />}
+              {paid
+                ? tr(zip ? 'Your ZIP is ready' : 'Downloads unlocked')
+                : waiting
+                  ? started
+                    ? tr('Waiting for payment')
+                    : tr('Still confirming payment')
+                  : state === 'revoked'
+                    ? tr('Download access withdrawn')
+                    : state === 'paused'
+                      ? tr('Checkout is paused')
+                      : tr('Unlock') +
+                        ' ' +
+                        count +
+                        ' ' +
+                        tr(offers[tool].unit) +
+                        ' · ' +
+                        price(tool)}
+            </strong>
+            <p>
+              {paid
+                ? tr(
+                    'Payment confirmed. Download this batch again in this browser for 24 hours after payment.',
+                  )
+                : waiting
+                  ? tr('Finish checkout in the Creem tab. If it closed, resume the same order.')
+                  : state === 'revoked'
+                    ? tr('This payment was refunded or disputed.')
+                    : state === 'paused'
+                      ? tr('New payments are unavailable. Check again later.')
+                      : state === 'expired'
+                        ? tr('The previous order expired. A new checkout is required.')
+                        : tr(
+                            zip
+                              ? 'One payment for this ZIP. No subscription. Your file stays in your browser.'
+                              : 'One payment unlocks all formats for this batch. Files stay in your browser.',
+                          )}
+            </p>
+          </div>
+          <div className="payActions">
+            {paid && batch ? (
+              !zip ? null : (
+                <button
+                  className="btn primary"
+                  disabled={!accepted || working}
+                  onClick={() => void sync(batch, 'status', true)}
+                >
+                  <Download />
+                  {downloaded ? tr('Download again') : tr('Download ZIP')}
+                </button>
+              )
+            ) : waiting && result?.url && accepted ? (
+              <a className="btn primary" href={result.url} target="_blank" rel="noreferrer">
+                {tr('Resume checkout')} <ExternalLink size={16} />
+              </a>
+            ) : (
+              (state === 'new' || state === 'expired' || state === 'creating') && (
+                <button className="btn primary" disabled={!accepted || working} onClick={start}>
+                  {working
+                    ? tr('Opening checkout…')
+                    : state === 'creating'
+                      ? tr('Resume checkout')
+                      : isTest
+                        ? tr('Test payment') + ' · ' + price(tool)
+                        : tr('Pay') + ' ' + price(tool)}{' '}
+                  <ExternalLink size={16} />
+                </button>
+              )
+            )}
+            {(waiting || message || state === 'paused') && (
+              <button className="link" disabled={working} onClick={check}>
+                <RefreshCw size={14} />
+                {tr('Check again')}
               </button>
-            )
-          )}
-          {(waiting || message || state === 'paused') && (
-            <button className="link" disabled={working} onClick={check}>
-              <RefreshCw size={14} />
-              {tr('Check again')}
-            </button>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-      {message && (
-        <p className="payError" role="alert">
-          {message}
-        </p>
+        {message && (
+          <p className="payError" role="alert">
+            {message}
+          </p>
+        )}
+        {!result && !message && <p>{tr('Checking for an existing order…')}</p>}
+        {result?.reference && (
+          <p className="reference">
+            {tr('Order reference ·')} {result.reference}
+          </p>
+        )}
+        {!paid && state !== 'revoked' && (
+          <p className="recovery">
+            {tr(
+              zip
+                ? 'Keep this tab open. To restore a purchase, reselect the same file, delimiter and column here. Changing any of them starts a different batch.'
+                : 'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',
+            )}
+          </p>
+        )}
+      </section>
+      {paid && batch && children && (
+        <VerifyExport.Provider value={() => sync(batch, 'status', true)}>
+          {children}
+        </VerifyExport.Provider>
       )}
-      {!result && !message && <p>{tr('Checking for an existing order…')}</p>}
-      {result?.reference && (
-        <p className="reference">
-          {tr('Order reference ·')} {result.reference}
-        </p>
-      )}
-      {!paid && state !== 'revoked' && (
-        <p className="recovery">
-          {tr(
-            'Keep this tab open. To restore a purchase, reselect the same file, delimiter and column here. Changing any of them starts a different batch.',
-          )}
-        </p>
-      )}
-    </section>
+    </>
   )
 }

@@ -1,3 +1,4 @@
+import { isTool, offers, type ToolId } from '../src/offers.ts'
 import type { D1Database } from '@cloudflare/workers-types'
 
 export type Env = {
@@ -6,12 +7,16 @@ export type Env = {
   CREEM_API_KEY: string
   CREEM_MODE: 'test' | 'prod'
   CREEM_PRODUCT_ID: string
+  CREEM_EXCEL_PRODUCT_ID?: string
+  CREEM_LOOKUP_PRODUCT_ID?: string
+  CREEM_BARS_PRODUCT_ID?: string
   CREEM_WEBHOOK_SECRET: string
   CHECKOUT_ENABLED: string
   TEST_INVITE?: string
   SESSION_SECRET: string
 }
 type Row = {
+  batch: string
   id: string
   state: 'creating' | 'pending' | 'paid' | 'expired' | 'revoked'
   checkout: string | null
@@ -54,11 +59,27 @@ const day = 86400000
 const idOf = (value: Identity) => (typeof value === 'string' ? value : value?.id)
 const timestamp = () => Date.now()
 
+// Keep legacy CSV UUIDs intact. The other tools use namespaced batch keys so the
+// existing owner/batch unique index isolates orders without rewriting payment history.
+function product(env: Env, row: Pick<Row, 'batch'>) {
+  const key = row.batch.includes(':') ? row.batch.split(':')[0] : 'csv'
+  if (!isTool(key)) throw Error('product')
+  const id = {
+    csv: env.CREEM_PRODUCT_ID,
+    excel: env.CREEM_EXCEL_PRODUCT_ID,
+    lookup: env.CREEM_LOOKUP_PRODUCT_ID,
+    bars: env.CREEM_BARS_PRODUCT_ID,
+  }[key]
+  return { key, id, ...offers[key] }
+}
+
 function matches(env: Env, row: Row, checkout: Checkout) {
+  const { id } = product(env, row)
   return (
     checkout.mode === env.CREEM_MODE &&
     checkout.request_id === row.id &&
-    idOf(checkout.product) === env.CREEM_PRODUCT_ID &&
+    !!id &&
+    idOf(checkout.product) === id &&
     /^ch_[a-zA-Z0-9_-]+$/.test(checkout.id) &&
     (!row.checkout || row.checkout === checkout.id) &&
     (checkout.units ?? 1) === 1
@@ -67,6 +88,7 @@ function matches(env: Env, row: Row, checkout: Checkout) {
 
 async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
   const o = c.order
+  const { id, cents } = product(env, row)
   if (
     !matches(env, row, c) ||
     c.status !== 'completed' ||
@@ -75,11 +97,11 @@ async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
     o.type !== 'onetime' ||
     o.mode !== env.CREEM_MODE ||
     !o.id ||
-    idOf(o.product) !== env.CREEM_PRODUCT_ID ||
+    idOf(o.product) !== id ||
     o.currency !== 'USD' ||
-    o.amount !== 399 ||
-    o.amount_paid !== 399 ||
-    o.amount_due !== 399 ||
+    o.amount !== cents ||
+    o.amount_paid !== cents ||
+    o.amount_due !== cents ||
     (o.discount_amount ?? 0) !== 0 ||
     (o.fx_currency && o.fx_currency !== 'USD')
   )
@@ -109,7 +131,7 @@ export async function deliver(env: Env, event: EventBody) {
   const { object: c, eventType: kind, id } = event
   if (!id || typeof id !== 'string' || !c) return false
   if (kind === 'checkout.completed') {
-    if (!c.request_id || idOf(c.product) !== env.CREEM_PRODUCT_ID) return true
+    if (!c.request_id) return true
     const row = await env.DB.prepare('SELECT * FROM orders WHERE id=?')
       .bind(c.request_id)
       .first<Row>()
@@ -131,6 +153,8 @@ export async function deliver(env: Env, event: EventBody) {
 }
 
 async function provider(env: Env, row: Row, siteBase: string) {
+  const selected = product(env, row)
+  if (!selected.id) throw Error('product')
   const create = !row.checkout
   const path = create ? '' : '?checkout_id=' + encodeURIComponent(row.checkout!)
   const api = env.CREEM_MODE === 'test' ? 'https://test-api.creem.io' : 'https://api.creem.io'
@@ -146,10 +170,11 @@ async function provider(env: Env, row: Row, siteBase: string) {
     signal: AbortSignal.timeout(12000),
     body: create
       ? JSON.stringify({
-          product_id: env.CREEM_PRODUCT_ID,
+          product_id: selected.id,
           request_id: row.id,
           units: 1,
-          success_url: siteBase + '/checkout/return',
+          success_url:
+            siteBase + '/checkout/return' + (selected.key === 'csv' ? '' : '/' + selected.key),
         })
       : undefined,
   }).catch(() => {
@@ -197,7 +222,10 @@ export async function order(
   batch: string,
   create: boolean,
   siteBase: string,
+  tool: ToolId = 'csv',
 ) {
+  if (tool !== 'csv') batch = tool + ':' + batch
+  if (!product(env, { batch }).id) return { state: 'paused' }
   const db = env.DB,
     now = timestamp()
   const find = () =>

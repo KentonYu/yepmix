@@ -1,3 +1,4 @@
+import { batchPricing } from './paymentCopy'
 import { tr, locale, route, languages, type Locale } from './i18n'
 import { checkoutTest } from './mode'
 import { useState, useRef, useEffect } from 'react'
@@ -596,6 +597,7 @@ function Product({ tool }: { tool: Tool }) {
     saveList('recent', [tool.slug, ...getList('recent').filter((t) => t !== tool.slug)])
   }, [tool.slug])
   const split = tool.slug === 'split-csv-by-column'
+  const pricing = batchPricing(tool.slug)
   return (
     <main className="product">
       <div className="crumb">
@@ -603,12 +605,14 @@ function Product({ tool }: { tool: Tool }) {
         <span>/</span>
         <a href={route('/#' + tool.category)}>{categories[tool.category]}</a>
       </div>
-      {split && checkoutTest && (
+      {pricing && (
         <div className="sandboxNotice">
           <strong>{tr('Test checkout · No real charges')}</strong>
           <p>
             {tr(
-              'Select “Test a paid batch”, then choose Store. Use the test card 4111 1111 1111 1111 with any future expiry and three-digit CVC. Never enter real card details.',
+              !split
+                ? 'Use test data only. Never enter real payment details.'
+                : 'Select “Test a paid batch”, then choose Store. Use the test card 4111 1111 1111 1111 with any future expiry and three-digit CVC. Never enter real card details.',
             )}
           </p>
         </div>
@@ -653,12 +657,12 @@ function Product({ tool }: { tool: Tool }) {
         <Calculator id={tool.slug} />
       )}
       <div className="rate" id="pricing">
-        {split ? (
+        {pricing ? (
+          <strong>{pricing}</strong>
+        ) : split ? (
           <>
             <strong>{tr('Up to 3 groups free.')}</strong>{' '}
-            {checkoutTest
-              ? tr('4–200 groups · $3.99 per batch in test mode.')
-              : tr('4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.')}
+            {tr('4–200 groups are preview-only. ZIP downloads coming soon at $3.99 per batch.')}
           </>
         ) : (
           <>
@@ -738,17 +742,31 @@ function Info({ path }: { path: string }) {
         <>
           <h1>{tr('Help')}</h1>
           <h2 id="pricing">{tr('Pricing')}</h2>
-          <p>
-            {' '}
-            {tr(
-              'All tools are free to try. Split CSV by Column includes free ZIP downloads for up to three groups and the built-in sample. Larger batches can be previewed.',
-            )}{' '}
-            {checkoutTest
-              ? tr(
-                  'Test checkout costs $3.99 in simulated funds. Restore a paid ZIP for 24 hours by choosing the same file, delimiter and column in the same browser.',
-                )
-              : tr('A $3.99 one-time download option is planned. Checkout is not enabled.')}
-          </p>
+          {checkoutTest ? (
+            <>
+              <p>{tr('Test checkout · No real charges')}</p>
+              {tools
+                .filter((t) => batchPricing(t.slug))
+                .map((t) => (
+                  <p key={t.slug}>
+                    <a href={route('/' + t.slug)}>{t.name}</a> · {batchPricing(t.slug)}
+                  </p>
+                ))}
+              <p>
+                {tr(
+                  'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',
+                )}
+              </p>
+            </>
+          ) : (
+            <p>
+              {' '}
+              {tr(
+                'All tools are free to try. Split CSV by Column includes free ZIP downloads for up to three groups and the built-in sample. Larger batches can be previewed.',
+              )}{' '}
+              {tr('A $3.99 one-time download option is planned. Checkout is not enabled.')}
+            </p>
+          )}
           <h2>{tr('Using spreadsheet tools')}</h2>
           <p>
             {' '}

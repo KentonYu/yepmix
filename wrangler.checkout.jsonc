@@ -9,6 +9,9 @@
   "vars": {
     "CREEM_MODE": "test",
     "CREEM_PRODUCT_ID": "prod_5kvFoe1jd0EjsFjMyjaaJh",
+    "CREEM_EXCEL_PRODUCT_ID": "prod_yBi4ijJRI3g0rU4Cj1GJ",
+    "CREEM_LOOKUP_PRODUCT_ID": "prod_iK9YYjMLhLTmSOeUGvHLJ",
+    "CREEM_BARS_PRODUCT_ID": "prod_3oyB0NlDEDjOhwuwuLPg38",
     "CHECKOUT_ENABLED": "true"
   },
   "d1_databases": [{

@@ -1,4 +1,7 @@
-import React, { useRef, useState, useMemo } from 'react'
+import { Checkout, VerifyExport } from './Checkout'
+import { checkoutTest } from './mode'
+import { requiresPayment } from './offers'
+import React, { useContext, useRef, useState, useMemo } from 'react'
 import {
   CloudUpload,
   ShieldCheck,
@@ -510,6 +513,7 @@ function Group({ g, ext }) {
   )
 }
 function DownloadButton({ name, build, children }) {
+  const verify = useContext(VerifyExport)
   const [busy, wait] = useState(false),
     [error, fail] = useState('')
   return (
@@ -521,6 +525,7 @@ function DownloadButton({ name, build, children }) {
           wait(true)
           fail('')
           try {
+            if (verify && !(await verify())) return
             save(name, await build())
           } catch (e) {
             fail(e.message)
@@ -634,6 +639,43 @@ function Workspace({ files, spec, sample }) {
   const secondary = removed || result?.missing
   const label = removed ? 'removed' : 'unmatched'
   const ext = id === 'excel' ? 'xlsx' : 'csv'
+  // Bill the main input, even if the user hides unmatched rows. Count printed
+  // copies for barcodes, and actual output groups for both Excel split modes.
+  const count = groups?.length ?? bar?.total ?? left.rows.length
+  const gated = checkoutTest && !error && requiresPayment(id, count, sample)
+  const settings = JSON.stringify(
+    id === 'excel'
+      ? opts.method === 'rows'
+        ? ['rows', Number(opts.size)]
+        : ['column', opts.a, !!opts.trim, !!opts.fold]
+      : id === 'lookup'
+        ? [opts.a, opts.b, cols, opts.dupes, !!opts.trim, !!opts.fold, !!opts.inner]
+        : [opts.a, opts.quantity, opts.format],
+  )
+  // This blob is only used for the salted local digest, never sent to the Worker.
+  const local = useMemo(
+    () =>
+      gated
+        ? new Blob([JSON.stringify(files.map(({ sheet, head, rows }) => [sheet, head, rows]))])
+        : null,
+    [files, gated],
+  )
+  const downloads = (content) =>
+    gated ? (
+      <Checkout
+        key={settings}
+        tool={id}
+        count={count}
+        file={local}
+        column={0}
+        sep={settings}
+        accepted
+      >
+        {content}
+      </Checkout>
+    ) : (
+      content
+    )
   const download = groups && (
     <div className="export">
       <strong>
@@ -811,7 +853,7 @@ function Workspace({ files, spec, sample }) {
       {groups && (
         <>
           <Groups groups={groups} ext={ext} />
-          {download}
+          {downloads(download)}
         </>
       )}
       {result && (
@@ -859,41 +901,45 @@ function Workspace({ files, spec, sample }) {
             {query && <span>{filtered.rows.length} found · Downloads include all results</span>}
           </div>
           <Preview {...filtered} />
-          <div className="export">
-            <strong>{tr('Full results')}</strong>
-            <DownloadButton
-              name={spec.file.replace('.xlsx', '.csv')}
-              build={() => csv(result, opts.safe)}
-            >
-              {tr('Download CSV')}
-            </DownloadButton>
-            <DownloadButton
-              name={spec.file.replace('.csv', '.xlsx')}
-              build={async () => (await import('./excel.js')).workbook(result)}
-            >
-              {tr('Download Excel')}
-            </DownloadButton>
-          </div>
-          {extra && (
-            <div className="export">
-              <strong>
-                {secondary.rows.length} {tr(label)}
-              </strong>
-              <DownloadButton
-                name={'yepmix-' + label + '.csv'}
-                build={() => csv(secondary, opts.safe)}
-              >
-                {tr('Download CSV')} · {tr(label)}
-              </DownloadButton>
-              {out.audit && (
+          {downloads(
+            <>
+              <div className="export">
+                <strong>{tr('Full results')}</strong>
                 <DownloadButton
-                  name="yepmix-decisions.csv"
-                  build={() => csv(out.audit(), opts.safe)}
+                  name={spec.file.replace('.xlsx', '.csv')}
+                  build={() => csv(result, opts.safe)}
                 >
-                  {tr('Decision report')}
+                  {tr('Download CSV')}
                 </DownloadButton>
+                <DownloadButton
+                  name={spec.file.replace('.csv', '.xlsx')}
+                  build={async () => (await import('./excel.js')).workbook(result)}
+                >
+                  {tr('Download Excel')}
+                </DownloadButton>
+              </div>
+              {extra && (
+                <div className="export">
+                  <strong>
+                    {secondary.rows.length} {tr(label)}
+                  </strong>
+                  <DownloadButton
+                    name={'yepmix-' + label + '.csv'}
+                    build={() => csv(secondary, opts.safe)}
+                  >
+                    {tr('Download CSV')} · {tr(label)}
+                  </DownloadButton>
+                  {out.audit && (
+                    <DownloadButton
+                      name="yepmix-decisions.csv"
+                      build={() => csv(out.audit(), opts.safe)}
+                    >
+                      {tr('Decision report')}
+                    </DownloadButton>
+                  )}
+                </div>
               )}
-            </div>
+            </>,
           )}
         </>
       )}
@@ -922,27 +968,29 @@ function Workspace({ files, spec, sample }) {
                   />
                 ))}
               </div>
-              <div className="export">
-                <strong>
-                  {bar.labels.length} {tr('valid codes')}
-                </strong>
-                <DownloadButton name={spec.file} build={() => pdf(bar.labels, opts.paper)}>
-                  {tr('Download PDF')}
-                </DownloadButton>
-                <DownloadButton
-                  name="yepmix-barcodes.zip"
-                  build={() =>
-                    zip(
-                      bar.labels.map((b, i) => [
-                        'barcode-' + (i + 1) + '.svg',
-                        new TextEncoder().encode(svg(b)),
-                      ]),
-                    )
-                  }
-                >
-                  SVG ZIP
-                </DownloadButton>
-              </div>
+              {downloads(
+                <div className="export">
+                  <strong>
+                    {bar.labels.length} {tr('valid codes')}
+                  </strong>
+                  <DownloadButton name={spec.file} build={() => pdf(bar.labels, opts.paper)}>
+                    {tr('Download PDF')}
+                  </DownloadButton>
+                  <DownloadButton
+                    name="yepmix-barcodes.zip"
+                    build={() =>
+                      zip(
+                        bar.labels.map((b, i) => [
+                          'barcode-' + (i + 1) + '.svg',
+                          new TextEncoder().encode(svg(b)),
+                        ]),
+                      )
+                    }
+                  >
+                    SVG ZIP
+                  </DownloadButton>
+                </div>,
+              )}
             </>
           )}
         </>

@@ -1,3 +1,4 @@
+import { offers, requiresPayment } from '../src/offers.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { createHmac } from 'node:crypto'
@@ -13,17 +14,20 @@ async function suite(t) {
       const stmt = sql.prepare(s)
       return {
         bind(...args) {
-          return { first: () => stmt.get(...args), run: () => ({ meta: stmt.run(...args) }) }
+          return { first: () => stmt.get(...args), run: async () => ({ meta: stmt.run(...args) }) }
         },
       }
     },
-    batch: (queries) => queries.map((q) => q.run()),
+    batch: (queries) => Promise.all(queries.map((q) => q.run())),
   }
   const env = {
     DB,
     CREEM_API_KEY: 'creem_test_fixture',
     CREEM_MODE: 'test',
     CREEM_PRODUCT_ID: 'prod_fixture',
+    CREEM_EXCEL_PRODUCT_ID: 'prod_excel',
+    CREEM_LOOKUP_PRODUCT_ID: 'prod_lookup',
+    CREEM_BARS_PRODUCT_ID: 'prod_bars',
     CREEM_WEBHOOK_SECRET: 'webhook',
     SESSION_SECRET: 'session',
     TEST_INVITE: 'invite',
@@ -34,19 +38,21 @@ async function suite(t) {
   const enter = async () => (await send('/try/invite')).headers.get('Set-Cookie').split(';')[0]
   const cookie = await enter()
   const batch = crypto.randomUUID()
-  const request = async (action = 'status', user = cookie, key = batch) =>
+  const request = async (action = 'status', user = cookie, key = batch, tool) =>
     (
       await send(path + action, {
         method: 'POST',
         headers: { origin, cookie: user, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ batch: key }),
+        body: JSON.stringify({ batch: key, tool }),
       })
     ).json()
-  let c,
+  let successURL,
+    c,
     calls = 0
   t.mock.method(globalThis, 'fetch', async (url, opt) => {
     if (opt.method === 'POST') {
       calls++
+      successURL = JSON.parse(opt.body).success_url
       const { request_id, product_id } = JSON.parse(opt.body)
       c = {
         mode: 'test',
@@ -94,6 +100,7 @@ async function suite(t) {
     event,
     webhook,
     calls: () => calls,
+    returnURL: () => successURL,
     settle: () => {
       c = event().object
     },
@@ -188,4 +195,57 @@ test('status recovers a missed webhook, expired orders require explicit restart'
   assert.equal(calls(), 1)
   await request('start')
   assert.equal(calls(), 2)
+})
+
+test('free limits include the boundary and sample batches', () => {
+  for (const [tool, limit] of Object.entries({ csv: 3, excel: 3, lookup: 500, bars: 20 })) {
+    assert.equal(requiresPayment(tool, limit, false), false)
+    assert.equal(requiresPayment(tool, limit + 1, false), true)
+    assert.equal(requiresPayment(tool, limit + 1, true), false)
+  }
+  assert.equal(requiresPayment('clean', 99999, false), false)
+})
+test('all four products use distinct checkouts for the same browser and batch', async (t) => {
+  const { request, webhook, event, send, returnURL, calls } = await suite(t)
+  for (const [key, product, cents] of [
+    ['csv', 'prod_fixture', 399],
+    ['excel', 'prod_excel', 399],
+    ['lookup', 'prod_lookup', 499],
+    ['bars', 'prod_bars', 499],
+  ]) {
+    const start = await request('start', undefined, undefined, key)
+    assert.equal(start.state, 'pending', key + JSON.stringify(start))
+    assert.equal(event().object.product, product)
+    assert.equal(returnURL(), origin + '/checkout/return' + (key === 'csv' ? '' : '/' + key))
+    const html = await (await send(new URL(returnURL()).pathname)).text()
+    assert.ok(html.includes('href="/' + offers[key].slug + '"'))
+    const receipt = event(calls())
+    if (cents === 499) assert.equal(await webhook(receipt), 400)
+    const other = structuredClone(receipt)
+    other.object.product = key === 'bars' ? 'prod_lookup' : 'prod_bars'
+    assert.equal(await webhook(other), 400)
+    Object.assign(receipt.object.order, { amount: cents, amount_due: cents, amount_paid: cents })
+    assert.equal(await webhook(receipt), 200)
+    assert.equal((await request('status', undefined, undefined, key)).state, 'paid')
+  }
+  assert.equal(calls(), 4)
+  assert.equal((await request()).state, 'paid')
+  assert.equal(
+    await webhook({
+      id: 'evt_refund',
+      eventType: 'refund.created',
+      object: { transaction: { order: 'ord_4', mode: 'test' } },
+    }),
+    200,
+  )
+  assert.equal((await request('status', undefined, undefined, 'bars')).state, 'revoked')
+  assert.equal((await request('status', undefined, undefined, 'lookup')).state, 'paid')
+})
+test('unconfigured and unsupported products cannot create an order', async (t) => {
+  const { env, request, calls } = await suite(t)
+  delete env.CREEM_BARS_PRODUCT_ID
+  assert.equal((await request('start', undefined, undefined, 'bars')).state, 'paused')
+  for (const key of ['unknown', 'constructor', '__proto__', null])
+    assert.ok((await request('start', undefined, undefined, key)).error)
+  assert.equal(calls(), 0)
 })

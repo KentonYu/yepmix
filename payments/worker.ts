@@ -1,3 +1,4 @@
+import { isTool, offers, offerFor } from '../src/offers.ts'
 import { deliver, order, type Env, type EventBody } from './orders.ts'
 
 const returnCopy = {
@@ -30,6 +31,38 @@ const returnCopy = {
     'YepMixがCreemでの支払いを確認すると、ZIPをダウンロードできます。このタブは閉じてください。',
     '元のタブを閉じた場合は、このブラウザで同じCSV、区切り文字、列を選ぶと注文を復元できます。',
     'CSV分割ツールを開く',
+  ],
+}
+const genericReturn = {
+  en: [
+    'Return to your tool',
+    'YepMix verifies payment with Creem before enabling downloads.',
+    'To recover a purchase, reopen the same files with the same settings in this browser.',
+    'Reopen tool',
+  ],
+  de: [
+    'Zurück zum Tool',
+    'YepMix prüft die Zahlung bei Creem.',
+    'Öffnen Sie dieselben Dateien mit denselben Einstellungen in diesem Browser.',
+    'Tool öffnen',
+  ],
+  fr: [
+    'Revenez à votre outil',
+    'YepMix vérifie le paiement auprès de Creem.',
+    'Rouvrez les mêmes fichiers avec les mêmes réglages dans ce navigateur.',
+    'Rouvrir l’outil',
+  ],
+  es: [
+    'Vuelve a la herramienta',
+    'YepMix verifica el pago con Creem.',
+    'Abre los mismos archivos con los mismos ajustes en este navegador.',
+    'Abrir herramienta',
+  ],
+  ja: [
+    'ツールに戻る',
+    'Creem で支払いを確認してからダウンロードを有効にします。',
+    'このブラウザで同じファイルと設定を選択すると購入を復元できます。',
+    'ツールを開く',
   ],
 }
 function language(value: string | null) {
@@ -76,7 +109,7 @@ async function session(req: Request, env: Env) {
   )
     return owner
 }
-async function enter(env: Env, owner?: string) {
+async function enter(env: Env, owner?: string, target = '/split-csv-by-column') {
   const value = (owner || crypto.randomUUID()) + '.' + (Date.now() + day * 7000)
   const mac = hex(
     await crypto.subtle.sign('HMAC', await key(env.SESSION_SECRET), encoder.encode(value)),
@@ -84,7 +117,7 @@ async function enter(env: Env, owner?: string) {
   return new Response(null, {
     status: 303,
     headers: {
-      location: '/split-csv-by-column',
+      location: target,
       'Set-Cookie':
         cookieName +
         '=' +
@@ -126,17 +159,20 @@ async function route(req: Request, env: Env) {
   if (req.method === 'GET' && test && env.TEST_INVITE && pathname === '/try/' + env.TEST_INVITE)
     return enter(env, owner)
   if (pathname === '/robots.txt' && test) return new Response('User-agent: *\nDisallow: /\n')
-  const returned = /^\/(?:(de|es|fr|ja)\/)?checkout\/return$/.exec(pathname)
+  const returned = /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/(excel|lookup|bars))?$/.exec(
+    pathname,
+  )
   if (req.method === 'GET' && returned) {
     const lang = language(returned[1])
-    const [title, confirm, recover, back] = returnCopy[lang]
+    const tool = isTool(returned[2]) ? returned[2] : 'csv'
+    const [title, confirm, recover, back] = tool === 'csv' ? returnCopy[lang] : genericReturn[lang]
     // Never authorize a download based on a redirect. The original tab polls the API.
     return new Response(
       `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" href="/mark.svg"><title>${title} | YepMix</title><link rel="stylesheet" href="/return.css">
     <main><img src="/mark.svg" alt="" width="40"><b>YepMix</b>
     <h1>${title}</h1><p>${confirm}</p><p>${recover}</p>
-    <a href="${prefix(lang)}/split-csv-by-column">${back}</a></main></html>`,
+    <a href="${prefix(lang)}/${offers[tool].slug}">${back}</a></main></html>`,
       {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
@@ -164,7 +200,14 @@ async function route(req: Request, env: Env) {
     } catch {
       return fail(400)
     }
-    if (!uuid.test(body?.batch) || Object.keys(body).length !== 1) return fail(400)
+    const tool = body?.tool === undefined ? 'csv' : body.tool
+    if (
+      !isTool(tool) ||
+      typeof body?.batch !== 'string' ||
+      !uuid.test(body.batch) ||
+      Object.keys(body).some((k) => k !== 'batch' && k !== 'tool')
+    )
+      return fail(400)
     return json(
       await order(
         env,
@@ -172,11 +215,17 @@ async function route(req: Request, env: Env) {
         body.batch,
         pathname.endsWith('/start'),
         origin + prefix(language(req.headers.get('X-YepMix-Language'))),
+        tool,
       ),
     )
   }
-  if (!test && !owner && pathname === '/split-csv-by-column' && req.method === 'GET')
-    return enter(env)
+  if (
+    !test &&
+    !owner &&
+    req.method === 'GET' &&
+    offerFor(pathname.replace(/^\/(?:(?:fr|ja|de|es)\/)?/, ''))
+  )
+    return enter(env, undefined, pathname)
   return env.ASSETS.fetch(req)
 }
 export default {
@@ -198,7 +247,7 @@ export default {
     const r = new Response(response.body, response)
     r.headers.set('Referrer-Policy', 'no-referrer')
     r.headers.set('X-Content-Type-Options', 'nosniff')
-    if (env.CREEM_MODE === 'test' || new URL(req.url).pathname.endsWith('/checkout/return'))
+    if (env.CREEM_MODE === 'test' || new URL(req.url).pathname.includes('/checkout/return'))
       r.headers.set('X-Robots-Tag', 'noindex, nofollow')
     r.headers.set('Cache-Control', 'private, no-store, no-transform')
     return r
