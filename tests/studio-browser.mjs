@@ -1,0 +1,133 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { unzipSync, strFromU8 } from 'fflate'
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium' })
+const page = await browser.newPage({ viewport: { width: 360, height: 810 } })
+page.setDefaultTimeout(7000)
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text().slice(0, 240))
+})
+const requests = []
+await page.route('**/api/payments/*', (route) => {
+  const req = route.request()
+  const data = req.postDataJSON()
+  requests.push(data)
+  return route.fulfill({ json: { state: 'new', plan: data.plan } })
+})
+const button = (name) => page.getByRole('button', { name, exact: true })
+const click = (name) => button(name).click()
+async function choose(name, option) {
+  await page.getByRole('combobox', { name, exact: true }).click()
+  await page.getByRole('option', { name: option, exact: true }).click()
+}
+async function visit(slug, sample = true) {
+  await page.goto((process.env.YEPMIX_URL || 'http://127.0.0.1:4173') + '/' + slug)
+  if (slug.startsWith('split-')) await click('Advanced')
+  if (sample) await click('Try a sample')
+}
+async function ready() {
+  await page.locator('.stGridView').waitFor()
+  await page.locator('.studio fieldset:not([disabled])').waitFor()
+  assert.equal(await page.locator('.studio [role=alert]').count(), 0)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+}
+async function download(name = 'Download') {
+  const [file] = await Promise.all([page.waitForEvent('download'), click(name)])
+  return readFile(await file.path())
+}
+try {
+  await visit('csv-editor')
+  await ready()
+  await choose('Action', 'Filter')
+  await choose('Column', 'City')
+  await page.getByLabel('Value', { exact: true }).fill('Boston')
+  await click('Apply')
+  await ready()
+  assert.equal(await page.locator('tbody tr').count(), 3)
+  const steps = await download('Save steps')
+  await click('Undo')
+  await ready()
+  assert.equal(await page.locator('tbody tr').count(), 5)
+  await page
+    .locator('.studio input[type=file]')
+    .setInputFiles({ name: 'steps.json', mimeType: 'application/json', buffer: steps })
+  await ready()
+  assert.equal(await page.locator('tbody tr').count(), 3)
+  await click('Company 1')
+  await page.getByLabel('Edit cell', { exact: true }).fill('Edited')
+  await page.locator('.stCell .btn').click()
+  assert.match((await download()).toString(), /001,Edited,/)
+  console.log('PASS editor, filter, undo, recipe, edit and download')
+  await visit('csv-diff')
+  await click('Compare')
+  await ready()
+  assert.match((await download()).toString(), /Changed,001,Total,42,44/)
+  await visit('json-to-csv')
+  await ready()
+  assert.match((await download()).toString(), /user.name,user.city/)
+  await choose('Format', 'Parquet')
+  const parquet = await download()
+  assert.equal(parquet.subarray(0, 4).toString(), 'PAR1')
+  await visit('csv-editor', false)
+  await page
+    .locator('.studio input[type=file]')
+    .setInputFiles({ name: 'data.parquet', mimeType: 'application/octet-stream', buffer: parquet })
+  await ready()
+  assert.match((await download()).toString(), /001,Mina,London/)
+  await visit('company-name-cleaner')
+  await ready()
+  await click('Apply')
+  assert.match((await download()).toString(), /42,Acme\r/)
+  await visit('phone-number-extractor')
+  await ready()
+  await click('Apply')
+  assert.match((await download()).toString(), /12025550143/)
+  await visit('csv-to-sqlite')
+  await ready()
+  assert.equal((await download()).subarray(0, 15).toString(), 'SQLite format 3')
+  console.log('PASS CSV diff, nested JSON, company, phone and SQLite')
+  await visit('split-csv-by-column')
+  await ready()
+  await choose('Split by', 'File count')
+  await click('Preview files')
+  const files = unzipSync(await download('Download ZIP'))
+  assert.equal(Object.keys(files).length, 2)
+  assert.match(strFromU8(files['002.csv']), /004,Luna/)
+  await visit('split-excel-by-column')
+  await ready()
+  await choose('Format', 'Excel')
+  await click('Preview files')
+  assert.ok(unzipSync(await download('Download ZIP'))['001.xlsx'])
+  await choose('Split by', 'No split')
+  await choose('Format', 'JSONL')
+  const lines = (await download()).toString().split('\n')
+  assert.equal(lines.length, 5)
+  assert.equal(JSON.parse(lines[0]).ID, '001')
+  assert.equal(requests.filter((r) => r.tool).length, 0)
+  await visit('split-csv-by-column', false)
+  await page.locator('.studio input[type=file]').setInputFiles({
+    name: 'private.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('id,company\n1,private-a\n2,private-b\n3,private-c\n4,private-d'),
+  })
+  await ready()
+  await page.getByLabel('Rows per file', { exact: true }).fill('1')
+  await click('Preview files')
+  await button('Pay $1.00').waitFor()
+  assert.equal(await button('Download ZIP').count(), 0)
+  assert.ok(!JSON.stringify(requests).includes('private'))
+  assert.equal(requests.at(-1).tool, 'csv')
+  await page.getByLabel('Rows per file', { exact: true }).fill('2')
+  await click('Preview files')
+  await download('Download ZIP')
+  assert.deepEqual(errors, [])
+  console.log('PASS split ZIP, Excel, allowances and local-only checkout payload')
+} catch (e) {
+  console.log(errors, await page.locator('.studio [role=alert]').allInnerTexts())
+  throw e
+} finally {
+  await browser.close()
+}

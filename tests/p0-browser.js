@@ -48,14 +48,14 @@ try {
   }
   const snap = async (name) => page.screenshot({ path: folder + '/' + name + '.png' })
   await go()
-  assert.equal(await page.locator('.card').count(), 17)
+  assert.equal(await page.locator('.card').count(), 23)
   await snap('home')
   await click('Favorite Split Excel by Column')
   await page.locator('aside a[href="#favorites"]').click()
   assert.equal(await page.locator('.card').count(), 1)
   for (const slug of tools) {
     await go(slug)
-    if (await page.locator('.fileModes').count()) await click('Advanced')
+    if (['compare-excel-files', 'merge-csv-files'].includes(slug)) await click('Advanced')
     if (slug === 'split-excel-by-column') await snap('split')
     if (await page.locator('.drop').count()) {
       await click('Try a sample')

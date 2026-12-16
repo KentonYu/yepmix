@@ -12,13 +12,17 @@ npm run build
 npm run preview
 ```
 
-`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, seventeen tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
+`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, twenty-three tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
 Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. Four tools offer paid exports above their free allowance. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
 The browser imports spreadsheet files in a worker. Excel splitting accepts a grouping field or row count and outputs a ZIP or one workbook with multiple tabs. Excel lookup supports different key names and a separate unmatched file. Advanced exports use displayed text without copying formulas, formatting or charts. Save formulas as values first. CSV duplicate removal supports multiple keys and a decision report. CSV formula protection defaults to enabled. The barcode generator accepts Code 128, EAN-13 and UPC-A and exports PDF or SVG. Print a sample and test scanning before a large batch.
 
 The eight calculators also accept CSVs based on a downloadable template. Their batch outputs use the same decimal calculation functions and settings as the individual tools. Pricing calculations use decimal arithmetic. The currency converter uses a manually entered quote and clears it when either currency changes. Other currency selectors set the display unit. The marketplace fee calculator uses one percentage plus a fixed charge. SKU generation supports up to 1,000 variants and exports CSV.
+
+## Table editor and advanced splitting
+
+See [the feature comparison](docs/data-tools.md) for limits and coverage. The six new table tools share a local worker and the two existing splitters expose the same editor under Advanced. Use Save steps to download a JSON recipe for tables with matching headers. Recipes can contain literals such as search terms and replacement values. Cell edits and selected row deletions are bound to positions and cannot be saved as reusable steps. Search narrows the preview only. Use Filter before exporting a subset.
 
 ## Image Redactor
 
@@ -30,7 +34,7 @@ The optional OCR scan reads the currently rendered pixels. It suggests full line
 
 English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 120 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 150 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 ## Validation
 
@@ -51,6 +55,8 @@ python3 tests/locales.py
 node tests/p0-browser.js
 node tests/dropdowns.mjs
 node tests/site-pages.mjs
+node tests/pricing-browser.mjs
+node tests/studio-browser.mjs
 node tests/redactor-browser.mjs
 ```
 
@@ -63,6 +69,8 @@ The apex domain is bound to Workers Static Assets via wrangler.jsonc. Serve the 
 For an authorized release, verify the build and tests, run `wrangler deploy --dry-run`, then `wrangler deploy`. Check the canonical pages, robots.txt, sitemap.xml, the 404 response and browser downloads. Record the version ID for rollback. To revert a subsequent release use `wrangler rollback <previous-version-id>` after confirming the target.
 
 ## Production billing
+
+The pricing page opens a batch picker for single exports. Opening a 24-hour pass dialog checks /api/payments/day with a status action. Only an explicit checkout requests start. The pass uses the same session, D1 order key and webhook handling as the four tool checkouts. Return URLs convey no entitlement.
 
 The default build uses the live catalog in `src/offers.ts`. CSV and Excel splitting include three groups or chunks, lookup includes 500 primary rows, and barcodes include 20 labels. Larger batches cost $1.00 for a single export job, $2.99 for a 24-hour pass, or $5.99 for monthly Pro. Verify the six live product IDs in `wrangler.jsonc` against the Creem store before changing pricing. Retain verification for previously sold products.
 

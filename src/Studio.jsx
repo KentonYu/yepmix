@@ -1,0 +1,1020 @@
+import { useState, useRef, useEffect, useContext } from 'react'
+import { FileUp, Download, ArrowRight, Check, Undo2, Redo2, Search, X, Plus } from 'lucide-react'
+import { tr, errorText } from './i18n'
+import { Dropdown } from './Dropdown'
+import { Checkout, VerifyExport } from './Checkout'
+import { requiresPayment } from './offers'
+import { save } from './data.js'
+
+const methods = [
+  'Rows per file',
+  'File count',
+  'File size',
+  'Split by column',
+  'Lines per file',
+  'No split',
+]
+const operations = [
+  'Transform',
+  'Filter',
+  'Sort',
+  'Find and replace',
+  'Duplicates',
+  'Split into columns',
+  'Split into rows',
+  'Join columns',
+  'Group and count',
+  'Add column',
+  'Rename column',
+  'Move left',
+  'Move right',
+  'Remove column',
+  'Add row',
+]
+const functions = [
+  'Trim spaces',
+  'Lowercase',
+  'Uppercase',
+  'Title case',
+  'Company name',
+  'Domain',
+  'Phone numbers',
+  'Extract emails',
+  'Extract links',
+  'Name from email',
+  'Characters',
+  'Words',
+  'Timestamp to ISO',
+  'Validate email',
+  'Validate number',
+  'Validate date',
+  'Required',
+]
+const conditions = [
+  'Contains',
+  'Equals',
+  'Not equal',
+  'Starts with',
+  'Ends with',
+  'Is empty',
+  'Is not empty',
+  'Greater than',
+  'Less than',
+  'Invalid email',
+]
+const separators = { ',': ',  CSV', ';': ';', '\t': 'Tab', '|': '|', ':': ':' }
+const choices = (a, raw) => a.map((x) => ({ value: x, label: raw ? x : tr(x) }))
+function Select({ label, items, value, set, raw = false, labels = {} }) {
+  return (
+    <div className="stField">
+      <span>{tr(label)}</span>
+      <Dropdown
+        label={tr(label)}
+        value={value}
+        onChange={set}
+        options={
+          items
+            ? choices(items, raw)
+            : Object.entries(labels).map(([value, label]) => ({ value, label: tr(label) }))
+        }
+      />
+    </div>
+  )
+}
+function Field({ label, value, set, ...props }) {
+  return (
+    <label className="stField">
+      <span>{tr(label)}</span>
+      <input value={value} onChange={(e) => set(e.target.value)} {...props} />
+    </label>
+  )
+}
+function Toggle({ label, on, set }) {
+  return (
+    <label className="stToggle">
+      <input type="checkbox" checked={!!on} onChange={(e) => set(e.target.checked)} />
+      {tr(label)}
+    </label>
+  )
+}
+function Patch({ state, set, prop, label, items, labels, raw, ...rest }) {
+  const props = { label, value: state[prop] ?? '', set: (x) => set({ ...state, [prop]: x }) }
+  return items || labels ? (
+    <Select {...props} {...{ items, labels, raw }} />
+  ) : (
+    <Field {...props} {...rest} />
+  )
+}
+const sampleCSV =
+  'ID,Company,Contact,City,Total\n001,Acme Inc.,+1 202-555-0143,Boston,42\n002,Nori Ltd.,+44 20 7946 0018,London,59\n003,Acme Inc.,,Boston,21\n004,Luna GmbH,+49 30 123456,Berlin,75\n005,Sora LLC,,Boston,30'
+function demo(slug) {
+  if (slug === 'json-to-csv')
+    return [
+      new File(
+        [
+          '[{"id":"001","user":{"name":"Mina","city":"London"}},{"id":"002","user":{"name":"Leo","city":"Paris"}}]',
+        ],
+        'data.json',
+      ),
+    ]
+  const files = [new File([sampleCSV], 'orders.csv')]
+  if (slug === 'csv-diff')
+    files.push(new File([sampleCSV.replace('42', '44').replace('005', '006')], 'updated.csv'))
+  return files
+}
+function Import({ slug, load: send }) {
+  const diff = slug === 'csv-diff',
+    json = slug === 'json-to-csv'
+  const [opts, set] = useState({
+    headers: 1,
+    skip: 0,
+    delimiter: '',
+    encoding: 'utf-8',
+    path: '',
+    json,
+  })
+  const [paste, write] = useState(''),
+    [second, change] = useState(''),
+    [mode, switchMode] = useState(false),
+    [drag, hover] = useState(false)
+  const input = useRef(null)
+  const [left, choose] = useState([])
+  const field = { state: opts, set }
+  const file = (s, name) => new File([s], name + (json ? '.json' : '.csv'))
+  function read(list) {
+    if (!list.length) return
+    if (diff && list.length === 1 && !left.length) {
+      choose(list)
+      return
+    }
+    load(diff && list.length === 1 ? [...left, ...list] : list)
+  }
+  const open = () => input.current.click()
+  return (
+    <div className="stStart">
+      <div className="stImport">
+        <div className="stTabs">
+          <button aria-pressed={!mode} onClick={() => switchMode(false)}>
+            {tr('File')}
+          </button>
+          <button aria-pressed={mode} onClick={() => switchMode(true)}>
+            {tr('Paste data')}
+          </button>
+        </div>
+        {mode ? (
+          <div className="stPaste">
+            <textarea
+              value={paste}
+              aria-label={tr('Paste data')}
+              placeholder={json ? '[{"id":"001"}]' : 'ID,Company,City\n001,Acme,Boston'}
+              onChange={(e) => write(e.target.value)}
+            />
+            {diff && (
+              <textarea
+                value={second}
+                aria-label={tr('Updated')}
+                placeholder={tr('Updated')}
+                onChange={(e) => change(e.target.value)}
+              />
+            )}
+            <button
+              className="btn"
+              disabled={!paste.trim() || (diff && !second.trim())}
+              onClick={() =>
+                load([file(paste, 'data'), ...(diff ? [file(second, 'updated')] : [])])
+              }
+            >
+              {tr('Import')}
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        ) : (
+          <div
+            className={'drop' + (drag ? ' dragging' : '')}
+            onDragOver={(e) => {
+              e.preventDefault()
+              hover(true)
+            }}
+            onDragLeave={() => hover(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              hover(false)
+              read([...e.dataTransfer.files])
+            }}
+            onClick={open}
+          >
+            <input
+              ref={input}
+              type="file"
+              hidden
+              multiple
+              accept=".csv,.tsv,.txt,.xlsx,.json,.ndjson,.jsonl,.parquet"
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => {
+                read([...e.target.files])
+                e.target.value = ''
+              }}
+            />
+            <FileUp size={36} />
+            <h2>{tr(diff ? (left.length ? 'Updated' : 'Original') : 'Drop files here')}</h2>
+            {left.length > 0 && (
+              <button
+                className="stBtn"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  choose([])
+                }}
+              >
+                {left[0].name}
+                <X size={15} />
+              </button>
+            )}
+            <button className="btn">{tr('Choose files')}</button>
+            <small>CSV · TSV · TXT · XLSX · JSON · JSONL · Parquet</small>
+          </div>
+        )}
+        <button className="stLink" onClick={() => load(demo(slug), true)}>
+          {tr('Try a sample')} <ArrowRight size={15} />
+        </button>
+      </div>
+      <div className="stBox">
+        <h2>{tr('Import settings')}</h2>
+        <div className="stGrid">
+          <Patch
+            {...field}
+            prop="encoding"
+            label="Encoding"
+            items={['utf-8', 'utf-16le', 'utf-16be', 'windows-1252', 'shift_jis', 'gb18030']}
+            raw
+          />
+          <Patch
+            {...field}
+            prop="delimiter"
+            label="Delimiter"
+            labels={{ '': 'Auto', ...separators, custom: 'Custom' }}
+          />
+          {opts.delimiter === 'custom' && (
+            <Patch {...field} prop="custom" label="Custom" maxLength={1} />
+          )}
+          <Patch {...field} prop="headers" label="Header rows" type="number" min={0} max={100} />
+          <Patch {...field} prop="skip" label="Skip rows" type="number" min={0} />
+          <Patch {...field} prop="path" label="JSON path" placeholder="data.items" />
+        </div>
+        <p>
+          {tr(diff ? 'Choose original, then updated.' : 'Multiple files are stacked by header.')}
+        </p>
+        <small>
+          {tr('20 MiB · 20 files')} · {tr('Use up to 100,000 rows and 2 million cells.')}
+        </small>
+      </div>
+    </div>
+  )
+  function load(files, sample = false) {
+    send(
+      files,
+      sample,
+      sample
+        ? { json }
+        : { ...opts, delimiter: opts.delimiter === 'custom' ? opts.custom || '"' : opts.delimiter },
+    )
+  }
+}
+
+function Actions({ data, action, set, apply }) {
+  const { head } = data
+  const { op, fn, test, col } = action
+  const f = { state: action, set }
+  const matching = action.keys || [col]
+  const toggle = (label, key) => (
+    <Toggle label={label} on={action[key]} set={(value) => set({ ...action, [key]: value })} />
+  )
+  return (
+    <section className="stBox">
+      <div className="stLine">
+        <Patch {...f} prop="op" label="Action" items={operations} />
+        {op !== 'Add row' && op !== 'Add column' && (
+          <Select
+            label="Column"
+            items={head}
+            raw
+            value={col}
+            set={(col) => set({ ...action, col, keys: [col] })}
+          />
+        )}
+        {op === 'Transform' && (
+          <>
+            <Select
+              label="Operation"
+              items={functions}
+              value={fn}
+              set={(fn) => set({ ...action, fn, value: '', append: true })}
+            />
+            {fn === 'Phone numbers' && (
+              <Patch {...f} prop="value" label="Country" placeholder="US" maxLength={2} />
+            )}
+            {toggle('New column', 'append')}
+          </>
+        )}
+        {op === 'Filter' && (
+          <>
+            <Patch {...f} prop="test" label="Condition" items={conditions} />
+            {!['Is empty', 'Is not empty', 'Invalid email'].includes(test) && (
+              <Patch {...f} prop="value" label="Value" />
+            )}
+            {toggle('Ignore case', 'fold')}
+          </>
+        )}
+        {op === 'Sort' && toggle('Descending', 'desc')}
+        {op === 'Find and replace' && (
+          <>
+            <Patch {...f} prop="value" label="Find" />
+            <Patch {...f} prop="other" label="Replace with" />
+          </>
+        )}
+        {op === 'Duplicates' && (
+          <>
+            <Patch
+              {...f}
+              prop="rule"
+              label="Action on matches"
+              items={[
+                'Label duplicates',
+                'Duplicates only',
+                'Keep first',
+                'Keep last',
+                'Fill blanks',
+                'Combine values',
+              ]}
+            />
+            <Patch
+              {...f}
+              prop="distance"
+              label="Matching"
+              labels={{ 0: 'Exact', 1: '± 1', 2: '± 2' }}
+            />
+          </>
+        )}
+        {op === 'Join columns' && (
+          <Patch {...f} prop="second" label="Second column" items={head} raw />
+        )}
+        {['Split into rows', 'Split into columns', 'Join columns'].includes(op) && (
+          <Patch {...f} prop="value" label="Separator" />
+        )}
+        {['Rename column', 'Add column'].includes(op) && (
+          <Patch {...f} prop="value" label="Column name" />
+        )}
+        {op === 'Add column' && <Patch {...f} prop="other" label="Value" />}
+        <button
+          className="btn"
+          disabled={op === 'Duplicates' && !matching.length}
+          onClick={() => apply(action)}
+        >
+          <Check size={16} />
+          {tr('Apply')}
+        </button>
+      </div>
+      {op === 'Duplicates' && (
+        <>
+          <div className="stRow">
+            {toggle('Trim and ignore case', 'fold')}
+            {toggle('Skip blanks', 'skip')}
+            {Number(action.distance) > 0 && (
+              <small>{tr('Fuzzy matching · 1 column · 1,500 rows')}</small>
+            )}
+          </div>
+          <div className="stRow">
+            {head.map((c) => (
+              <label key={c} className="stToggle">
+                <input
+                  type="checkbox"
+                  checked={matching.includes(c)}
+                  onChange={(e) =>
+                    set({
+                      ...action,
+                      keys: e.target.checked ? [...matching, c] : matching.filter((k) => k !== c),
+                    })
+                  }
+                />
+                {c}
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+function ExportButton({ download, label }) {
+  const verify = useContext(VerifyExport)
+  const [working, set] = useState(false)
+  return (
+    <button
+      className="btn"
+      disabled={working}
+      onClick={async () => {
+        set(true)
+        try {
+          if (!verify || (await verify())) await download()
+        } finally {
+          set(false)
+        }
+      }}
+    >
+      <Download size={16} />
+      {tr(label)}
+    </button>
+  )
+}
+function Output({ data, call, slug, sample, tool }) {
+  const [opts, change] = useState({
+    format: slug === 'csv-to-sqlite' ? 'sqlite' : tool === 'excel' ? 'xlsx' : 'csv',
+    delimiter: ',',
+    header: data.header,
+    method: methods[0],
+    dialect: 'SQLite',
+    quotes: false,
+    amount: '1000',
+    prefix: '',
+    col: data.head[0],
+  })
+  const split = !!tool && opts.method !== 'No split'
+  const [plan, setPlan] = useState()
+  function set(o) {
+    setPlan(null)
+    if (o.method !== opts.method) {
+      o.amount = ['1000', '2', '1048576', '', '1000', ''][methods.indexOf(o.method)]
+      if (['File size', 'Lines per file'].includes(o.method)) o.format = 'csv'
+    }
+    change(o)
+  }
+  const fields = { state: opts, set }
+  const file = split ? 'yepmix.zip' : 'yepmix.' + opts.format
+  const download = () => call({ type: 'export', opts, split }, (bytes) => save(file, bytes))
+  const button = <ExportButton label={split ? 'Download ZIP' : 'Download'} download={download} />
+  const count = plan?.groups.length || 0
+  return (
+    <div className="stBox stExport">
+      <h2>
+        {tr(tool ? 'Split options' : 'Export')}{' '}
+        <small>
+          {data.count.toLocaleString()} {tr('Rows')}
+        </small>
+      </h2>
+      <div className="stLine">
+        {tool && (
+          <>
+            <Patch {...fields} prop="method" label="Split by" items={methods} />
+            {!split ? null : opts.method === 'Split by column' ? (
+              <Patch {...fields} prop="col" label="Split by column" items={data.head} raw />
+            ) : (
+              <Patch
+                {...fields}
+                prop="amount"
+                label={opts.method === 'File size' ? 'Bytes per file' : opts.method}
+                type="number"
+                min="1"
+              />
+            )}
+            {split && (
+              <Patch
+                {...fields}
+                prop="prefix"
+                label="File prefix"
+                maxLength={48}
+                placeholder="001"
+              />
+            )}
+          </>
+        )}
+        {!['File size', 'Lines per file'].includes(opts.method) && (
+          <Patch
+            {...fields}
+            prop="format"
+            label="Format"
+            labels={{
+              csv: 'CSV',
+              xlsx: 'Excel',
+              json: 'JSON',
+              jsonl: 'JSONL',
+              parquet: 'Parquet',
+              sqlite: 'SQLite',
+              sql: 'SQL INSERT',
+            }}
+          />
+        )}
+        {opts.format === 'csv' && (
+          <>
+            <Patch {...fields} prop="delimiter" label="Output delimiter" labels={separators} />
+            <Toggle
+              label="Quote all fields"
+              on={opts.quotes}
+              set={(quotes) => set({ ...opts, quotes })}
+            />
+          </>
+        )}
+        {opts.format === 'sql' && (
+          <Patch
+            {...fields}
+            prop="dialect"
+            label="SQL"
+            items={['SQLite', 'PostgreSQL', 'MySQL', 'SQL Server']}
+            raw
+          />
+        )}
+        {['csv', 'xlsx'].includes(opts.format) && (
+          <Toggle
+            label="Include header"
+            on={opts.header}
+            set={(header) => set({ ...opts, header })}
+          />
+        )}
+        {split ? (
+          <button
+            className="stBtn"
+            disabled={!data.count || !!plan}
+            onClick={() => call({ type: 'plan', opts }, setPlan)}
+          >
+            {tr('Preview files')}
+            <ArrowRight size={16} />
+          </button>
+        ) : (
+          button
+        )}
+      </div>
+      {opts.format === 'csv' && <small>{tr('CSV formula protection')}</small>}
+      {opts.method === 'Lines per file' && (
+        <small>{tr('Records stay together even if a field spans multiple lines.')}</small>
+      )}
+      {plan && (
+        <>
+          <div className="stFiles">
+            <strong>
+              {count} {tr('files')}
+            </strong>
+            {plan.groups.map((g) => (
+              <div key={g.name}>
+                {g.name}{' '}
+                <span>
+                  {g.count} {tr('Rows')}
+                </span>
+              </div>
+            ))}
+          </div>
+          {requiresPayment(tool, count, sample) ? (
+            <Checkout
+              key={JSON.stringify(opts)}
+              count={count}
+              file={plan.snapshot}
+              sep={JSON.stringify([
+                'studio-v1',
+                opts.method,
+                opts.amount,
+                opts.col,
+                opts.method === 'File size' ? [opts.delimiter, opts.header, opts.quotes] : null,
+              ])}
+              tool={tool}
+              column={0}
+              accepted
+            >
+              {button}
+            </Checkout>
+          ) : (
+            button
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+function actionFor(slug, head) {
+  const company = slug === 'company-name-cleaner',
+    phone = slug === 'phone-number-extractor'
+  const col =
+    head.find((h) =>
+      company
+        ? /company|business|organization/i.test(h)
+        : phone
+          ? /phone|contact|tel/i.test(h)
+          : false,
+    ) || head[0]
+  return {
+    op: 'Transform',
+    fn: company ? 'Company name' : phone ? 'Phone numbers' : 'Trim spaces',
+    col,
+    second: head[1] || col,
+    test: 'Contains',
+    append: true,
+    value: '',
+    other: '',
+    rule: 'Label duplicates',
+    distance: '0',
+    skip: true,
+    fold: true,
+  }
+}
+function Grid({ data, call, apply, action, set }) {
+  const [term, search] = useState(data.query),
+    [selected, select] = useState([]),
+    [edit, editing] = useState(null)
+  const { query, page, total, rows, head, ids } = data
+  const show = (q, p) => call({ type: 'show', query: q, page: p, col: action.col })
+  useEffect(() => {
+    select([])
+    search(data.query)
+    editing(null)
+  }, [data])
+  return (
+    <section className="stGridView">
+      <div className="stRow">
+        <div className="stSearch">
+          <input
+            type="search"
+            aria-label={tr('Search')}
+            value={term}
+            placeholder={tr('Search')}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') show(term, 0)
+            }}
+          />
+          <button onClick={() => show(term, 0)} aria-label={tr('Search')}>
+            <Search size={16} />
+          </button>
+        </div>
+        <strong>
+          {total} / {data.count} {tr('Rows')}
+        </strong>
+        <button
+          className="stBtn"
+          disabled={!selected.length}
+          onClick={() => apply({ op: 'Delete rows', ids: selected })}
+        >
+          {tr('Delete rows')} ({selected.length})
+        </button>
+        <button className="stBtn" onClick={() => apply({ op: 'Add row' })}>
+          <Plus size={15} />
+          {tr('Add row')}
+        </button>
+      </div>
+      {edit && (
+        <div className="stRow stCell">
+          <label>
+            {edit.col} · {edit.row + 1}
+          </label>
+          <textarea
+            autoFocus
+            aria-label={tr('Edit cell')}
+            value={edit.value}
+            onChange={(e) => editing({ ...edit, value: e.target.value })}
+          />
+          <button className="btn" onClick={() => apply(edit)}>
+            {tr('Apply')}
+          </button>
+          <button className="stBtn" onClick={() => editing(null)}>
+            {tr('Cancel')}
+          </button>
+        </div>
+      )}
+      <div className="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              {head.map((h) => (
+                <th key={h} className={action.col === h ? 'highlight' : ''}>
+                  <button onClick={() => set({ ...action, col: h, keys: [h] })}>{h}</button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={ids[i]} className={selected.includes(ids[i]) ? 'highlight' : ''}>
+                <td>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(ids[i])}
+                      onChange={(e) =>
+                        select(
+                          e.target.checked
+                            ? [...selected, ids[i]]
+                            : selected.filter((n) => n !== ids[i]),
+                        )
+                      }
+                    />
+                    {ids[i] + 1}
+                  </label>
+                </td>
+                {r.map((x, j) => (
+                  <td key={j}>
+                    <button
+                      title={tr('Edit cell')}
+                      aria-label={head[j] + ' ' + (ids[i] + 1)}
+                      onClick={() =>
+                        editing({ op: 'Edit cell', row: ids[i], col: head[j], value: x })
+                      }
+                    >
+                      {x || ' '}
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="stRow stPager">
+        <small>{tr('Click a cell to edit. Search only changes the preview.')}</small>
+        <button className="stBtn" disabled={!page} onClick={() => show(query, page - 1)}>
+          ←
+        </button>
+        {page + 1} / {Math.max(1, Math.ceil(total / 25))}
+        <button
+          className="stBtn"
+          disabled={(page + 1) * 25 >= total}
+          onClick={() => show(query, page + 1)}
+        >
+          →
+        </button>
+      </div>
+    </section>
+  )
+}
+
+export default function Studio({ slug, onActive }) {
+  const diff = slug === 'csv-diff'
+  const tool =
+    slug === 'split-csv-by-column' ? 'csv' : slug === 'split-excel-by-column' ? 'excel' : null
+  const worker = useRef(null),
+    recipe = useRef(null)
+  const [files, list] = useState(),
+    [view, configure] = useState(),
+    [sample, mark] = useState(false)
+  const [data, display] = useState(),
+    [action, set] = useState(),
+    [error, fail] = useState(''),
+    [busy, wait] = useState(false)
+  const [revision, bump] = useState(0)
+  useEffect(() => () => worker.current?.terminate(), [])
+  useEffect(() => {
+    onActive(Boolean(files))
+  }, [files, onActive])
+  function reset() {
+    worker.current?.terminate()
+    worker.current = null
+    list(null)
+    display(null)
+    fail('')
+    wait(false)
+  }
+  function update(next, request) {
+    display(next)
+    const fallback = actionFor(slug, next.head)
+    if (!action || !next.head.includes(action.col) || request.type === 'start') set(fallback)
+    else
+      set({
+        ...action,
+        keys: action.keys?.filter((k) => next.head.includes(k)),
+        second: next.head.includes(action.second) ? action.second : fallback.second,
+      })
+    if (request.type !== 'show') bump((n) => n + 1)
+  }
+  function call(request, done = update) {
+    if (!worker.current)
+      worker.current = new Worker(new URL('./studio.worker.js', import.meta.url), {
+        type: 'module',
+      })
+    const w = worker.current
+    wait(true)
+    fail('')
+    w.onmessage = ({ data: { output, error } }) => {
+      wait(false)
+      if (error) fail(errorText(error))
+      else done(output, request)
+    }
+    w.onerror = () => {
+      reset()
+      fail(tr('Import failed. Check the file format and try again.'))
+    }
+    w.postMessage({ col: action?.col, ...request })
+  }
+  function load(files, sample, opts) {
+    if (diff && files.length !== 2) {
+      fail(tr('Choose original, then updated.'))
+      return
+    }
+    mark(sample)
+    call({ type: 'load', files, opts }, (info) => {
+      list(info)
+      const view = {
+        diff,
+        sheets: info.map(() => 0),
+        a: info[0][0].head[0],
+        b: info[1]?.[0].head[0],
+        source: false,
+        shared: false,
+        trim: false,
+        fold: false,
+      }
+      configure(view)
+      if (!diff && info.length === 1 && info[0].length === 1)
+        call({ type: 'start', view, col: actionFor(slug, info[0][0].head).col })
+    })
+  }
+  const apply = (step) =>
+    call({
+      type: 'step',
+      step,
+      page:
+        step.op === 'Add row'
+          ? Math.floor(data.count / 25)
+          : step.op === 'Edit cell'
+            ? Math.floor(step.row / 25)
+            : 0,
+    })
+  const select = (next) => {
+    set(next)
+    if (action.col !== next.col)
+      call({ type: 'show', query: data.query, page: data.page, col: next.col }, display)
+  }
+  const back = () => {
+    display(null)
+    fail('')
+  }
+  const reusable =
+    data &&
+    !data.steps.slice(0, data.cursor).some((op) => op === 'Edit cell' || op === 'Delete rows')
+  return (
+    <div className="studio">
+      {busy && (
+        <div className="stRow" role="status">
+          {tr('Processing…')}{' '}
+          <button className="stBtn" onClick={reset}>
+            {tr('Cancel')}
+          </button>
+        </div>
+      )}
+      {error && (
+        <div className="stError" role="alert">
+          {error}
+        </div>
+      )}
+      <fieldset disabled={busy}>
+        {!files ? (
+          <Import slug={slug} load={load} />
+        ) : (
+          <>
+            <div className="stRow stTitle">
+              <strong>{files.map((s) => s[0].name).join(' + ')}</strong>
+              {data && (files.length > 1 || files[0].length > 1) && (
+                <button className="stBtn" onClick={back}>
+                  {tr('Import settings')}
+                </button>
+              )}
+              <button className="stBtn" onClick={reset}>
+                <X size={15} />
+                {tr('Start over')}
+              </button>
+            </div>
+            {!data ? (
+              <div className="stBox">
+                {files.map((s, i) => (
+                  <div className="stLine" key={i}>
+                    <strong>
+                      {i + 1}. {s[0].name}
+                    </strong>
+                    {s.length > 1 && (
+                      <Select
+                        label="Sheet"
+                        items={s.map((x) => x.sheet)}
+                        raw
+                        value={s[view.sheets[i]].sheet}
+                        set={(v) => {
+                          const idx = s.findIndex((x) => x.sheet === v)
+                          configure({
+                            ...view,
+                            sheets: view.sheets.map((n, j) => (i === j ? idx : n)),
+                            [i ? 'b' : 'a']: s[idx].head[0],
+                          })
+                        }}
+                      />
+                    )}
+                    {diff && (
+                      <Patch
+                        state={view}
+                        set={configure}
+                        prop={i ? 'b' : 'a'}
+                        label={i ? 'Updated' : 'Original'}
+                        items={s[view.sheets[i]].head}
+                        raw
+                      />
+                    )}
+                    <small>
+                      {s[view.sheets[i]].count} {tr('Rows')}
+                    </small>
+                  </div>
+                ))}
+                <div className="stRow">
+                  {(diff
+                    ? [
+                        ['shared', 'Compare shared fields only'],
+                        ['trim', 'Trim spaces'],
+                        ['fold', 'Ignore case'],
+                      ]
+                    : [['source', 'Source file']]
+                  ).map(([k, label]) => (
+                    <Toggle
+                      key={k}
+                      label={label}
+                      on={view[k]}
+                      set={(v) => configure({ ...view, [k]: v })}
+                    />
+                  ))}
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      call({
+                        type: 'start',
+                        view,
+                        col: actionFor(slug, files[0][view.sheets[0]].head).col,
+                      })
+                    }
+                  >
+                    {tr(diff ? 'Compare' : 'Import')}
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {tool && <Output key={revision} {...{ data, call, slug, sample, tool }} />}
+                <div className="stRow">
+                  <button
+                    className="stBtn"
+                    disabled={!data.cursor}
+                    onClick={() => call({ type: 'go', at: data.cursor - 1 })}
+                  >
+                    <Undo2 size={15} />
+                    {tr('Undo')}
+                  </button>
+                  <button
+                    className="stBtn"
+                    disabled={data.cursor === data.steps.length}
+                    onClick={() => call({ type: 'go', at: data.cursor + 1 })}
+                  >
+                    <Redo2 size={15} />
+                    {tr('Redo')}
+                  </button>
+                  <small>
+                    {data.cursor} / {data.steps.length}{' '}
+                    {data.cursor ? tr(data.steps[data.cursor - 1]) : ''}
+                  </small>
+                  <button
+                    className="stBtn"
+                    disabled={!reusable || !data.cursor}
+                    onClick={() =>
+                      call({ type: 'save' }, (o) =>
+                        save('yepmix-steps.json', JSON.stringify(o), 'application/json'),
+                      )
+                    }
+                  >
+                    {tr('Save steps')}
+                  </button>
+                  <button className="stBtn" onClick={() => recipe.current.click()}>
+                    {tr('Load steps')}
+                  </button>
+                  <input
+                    type="file"
+                    ref={recipe}
+                    hidden
+                    accept=".json"
+                    onChange={(e) => {
+                      const file = e.target.files[0]
+                      if (file) {
+                        if (file.size <= 1024 ** 2) call({ type: 'restore', file })
+                        else fail(tr('Output too large'))
+                      }
+                      e.target.value = ''
+                    }}
+                  />
+                </div>
+                <Actions {...{ data, action, set: select, apply }} />
+                <div className="stRow stStats">
+                  <strong>{action.col}</strong>
+                  {Object.entries(data.stats).map(([key, n]) => (
+                    <span key={key}>
+                      {tr(key)} <b>{Number(n.toPrecision(12))}</b>
+                    </span>
+                  ))}
+                </div>
+                <Grid {...{ data, call, apply, action, set: select }} />
+                {!tool && <Output key={revision} {...{ data, call, slug, sample, tool }} />}
+              </>
+            )}
+          </>
+        )}
+      </fieldset>
+    </div>
+  )
+}

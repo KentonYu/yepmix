@@ -1,0 +1,306 @@
+.studio {
+  margin: 28px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.studio fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studio h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.studio small,
+.studio p {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.studio button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.stStart,
+.stGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.stStart {
+  align-items: start;
+  gap: clamp(20px, 4vw, 50px);
+}
+.stImport {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+}
+.stTabs,
+.stRow,
+.stLine,
+.stBtn,
+.stToggle,
+.stLink,
+.stSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stTitle strong,
+.stPager small {
+  margin-right: auto;
+}
+.stTabs {
+  justify-self: center;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f2f4f7;
+  gap: 3px;
+}
+.stTabs button {
+  flex: 1 1 auto;
+  font-weight: 550;
+  border-radius: 7px;
+  color: var(--muted);
+  padding: 7px 14px;
+}
+.stTabs button[aria-pressed='true'] {
+  color: var(--blue);
+  background: white;
+  box-shadow: 0 1px 4px #1127491c;
+}
+.stBox,
+.stPaste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.stImport .drop {
+  min-height: 245px;
+  gap: 14px;
+}
+.stImport .drop h2 {
+  margin: 0;
+}
+.stLink {
+  color: var(--blue);
+  font-weight: 550;
+  justify-self: center;
+}
+.stLine {
+  align-items: flex-end;
+  gap: 14px;
+}
+.stField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 550;
+  font-size: 13px;
+  flex: 1 1 155px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stField input,
+.studio textarea,
+.stSearch {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cdd3dc;
+  background: white;
+  border-radius: 8px;
+  padding: 9px 11px;
+  min-height: 40px;
+  font: inherit;
+  font-weight: 420;
+  color: #273855;
+}
+.studio .dropdown {
+  margin: 0;
+  height: 40px;
+  font-size: 14px;
+}
+.studio textarea {
+  min-height: 90px;
+  resize: vertical;
+  font-size: 14px;
+}
+.stPaste textarea {
+  min-height: 154px;
+  font-family: monospace;
+}
+.stBtn,
+.studio .btn {
+  font-size: 13px;
+  font-weight: 550;
+  min-height: 40px;
+  padding: 8px 14px;
+  justify-content: center;
+  gap: 7px;
+}
+.stBtn {
+  border: 1px solid #d8dde5;
+  border-radius: 8px;
+  background: #fff;
+}
+.stBtn:hover:not(:disabled) {
+  background: #f6f8fb;
+  border-color: #a4acb9;
+}
+.stToggle {
+  min-height: 40px;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.studio input[type='checkbox'] {
+  accent-color: #1561d7;
+  width: 15px;
+  height: 15px;
+  vertical-align: middle;
+}
+.stStats {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 8px 17px;
+}
+.stStats strong,
+.stStats b {
+  color: #242933;
+  font-weight: 580;
+}
+.stGridView {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stGridView .tableWrap {
+  max-height: 440px;
+}
+.stGridView th {
+  z-index: 1;
+  min-width: 130px;
+}
+.stGridView th:first-child,
+.stGridView td:first-child {
+  min-width: 72px;
+}
+.stGridView td {
+  padding: 0;
+}
+.stGridView td button {
+  padding: 9px 14px;
+  width: 100%;
+  max-height: 120px;
+  overflow: auto;
+  text-align: left;
+  white-space: pre-wrap;
+}
+.stGridView td button:hover {
+  background: #f0f6ff;
+}
+.stGridView td label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.stGridView th button {
+  padding: 0;
+  text-align: left;
+}
+.stCell {
+  background: #f5f8fc;
+  padding: 12px;
+  border-radius: 10px;
+}
+.stSearch {
+  flex: 1 1 160px;
+  flex-wrap: nowrap;
+  padding: 5px 10px;
+}
+.stSearch input {
+  min-width: 0;
+  border: 0;
+  flex: 1;
+}
+.stSearch button {
+  display: flex;
+  color: var(--muted);
+}
+.stExport {
+  background: #f8fafc;
+}
+.stExport > .btn {
+  justify-self: start;
+}
+.stFiles {
+  max-height: 180px;
+  overflow: auto;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.stFiles div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+.stFiles span {
+  color: var(--muted);
+  flex: none;
+}
+.stError {
+  background: #fff4f2;
+  color: #a32919;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+@media (max-width: 760px) {
+  .stStart {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stBox {
+    padding: 14px;
+  }
+  .stGrid {
+    gap: 12px;
+  }
+  .stField {
+    flex-basis: 128px;
+  }
+  .stLine > .btn {
+    flex: auto;
+  }
+  .stBtn {
+    padding: 8px 10px;
+  }
+  .stRow {
+    gap: 7px;
+  }
+}
+@media (max-width: 400px) {
+  .stGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

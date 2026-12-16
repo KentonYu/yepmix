@@ -1,0 +1,136 @@
+# Spreadsheet feature coverage
+
+This is a working inventory of publicly documented functions. Status refers to the source tree. A local implementation does not imply production deployment. Paid or private dashboards have not been audited.
+
+## Split CSV
+
+Compared with [split settings](https://www.splitcsv.com/options.html), [transforms](https://www.splitcsv.com/enhance.html), [delivery](https://www.splitcsv.com/output.html), [pricing](https://www.splitcsv.com/pricing.html) and [integrations](https://www.splitcsv.com/developers/).
+
+| Workflow | YepMix entry point and check | Remaining differences |
+| --- | --- | --- |
+| Read a local file or paste a table | Open Advanced in /split-csv-by-column or /split-excel-by-column. Select a delimiter, encoding and worksheet. | Google Drive and Sheets import, cloud file pickers |
+| Header handling | For delimited text, skip records, then use 0 for generated names, 1 for a header, or more for a prefix and a final unique header row. CSV and Excel exports repeat these when enabled. | Multiple prefix records are not retained through a multi-file union |
+| Split by count, size or field | Preview files and verify the counts. Row mode counts records. Line mode counts physical data lines and keeps each quoted record intact. Byte mode includes UTF-8 BOM, headers, quoting, formula protection and CRLF. Count mode distributes remainders across the first files. | 200 parts max. A record larger than the byte limit is rejected. A multiline record may exceed a line target. |
+| Convert without splitting | No split produces a direct download. Split results download as a ZIP with a configurable prefix. | Cloud destinations, per-file callbacks, resumable jobs and notifications |
+| Convert to table formats | CSV or common delimiters, XLSX, JSON array, JSONL, flat Parquet, SQLite database and SQL INSERT for a pre-existing table named data. Text output keeps identifiers. | The SQLite path has round-trip tests. MySQL, PostgreSQL and SQL Server scripts still need live database testing. No preservation of original workbook formatting. |
+| Clean and validate | Select an action for column removal, movement, renaming, joining, splitting, literal replacement, email syntax, required fields, numbers and ISO dates. Use the existing duplicate remover for a decision report. | Expressions, range and list validation, conditional failure actions and per-rule failure files |
+| Scale | Import up to 20 files and 20 MiB total. Tables support 100 columns, 100,000 rows and 2 million cells. Excel has separate sheet limits. | Multi-gigabyte processing, 10 million rows, high-cardinality partitioning and recovery after closing the tab |
+| Integration and retention | Computation runs on the device. User-selected downloads are the only persistent file outputs. | Public job API, configurable retention for hosted jobs, webhooks, Zapier and cloud storage. Existing Creem callbacks are only for billing. |
+
+## Datablist
+
+Compared with [CSV editor](https://www.datablist.com/csv-editor), [data editor](https://www.datablist.com/data-editor), [duplicate resolution](https://www.datablist.com/features/duplicates-remover), [tools](https://www.datablist.com/tools), [automation](https://www.datablist.com/features/workflow-automation) and [AI editing](https://www.datablist.com/features/ai-editing).
+
+| Workflow | YepMix entry point and check | Remaining differences |
+| --- | --- | --- |
+| File editing and cleanup | /csv-editor accepts multiple files, aligns columns and optionally records the source file. Search, edit a cell, add or delete rows, sort or filter, undo and redo. View column statistics or group counts. | Persistent collections, custom types, multiple saved views, bulk clipboard operations, team sharing and cloud sync |
+| Diff and merge | /csv-diff supports separate key names, shared fields, case and whitespace handling. See /merge-csv-files, /excel-lookup-merge and /compare-excel-files for related flows. | Multi-key joins, full visual side-by-side conflict review and change history |
+| Deduplication | Choose Duplicates in the editor. Match exact composite fields or a single field with edit distance 1–2. Label groups, keep the first or last, fill blanks, combine values or show duplicates. | Fuzzy grouping compares to first representatives and is limited to 1,500 rows of up to 128 characters each. Pending phonetic, Jaro-Winkler, manual field-level resolution, suppression and AI decisions |
+| Data workflows | Save and replay up to 100 steps locally against matching headers. Undo/redo in the current tab. | Triggers, scheduling, background execution, retries, branching, history and external destinations |
+| Conversion | /json-to-csv handles a nested object array, JSONL and dotted paths. /csv-to-sqlite builds a local database. | Nested Parquet, vCard and custom schema mapping |
+| Local enrichment | /company-name-cleaner removes common suffixes. /phone-number-extractor parses numbers from user-provided text with optional country codes. Other transforms extract links, emails, email names and domains from known values. | Heuristic parsing cannot verify deliverability, find unseen contact information or research companies. |
+| AI and data providers | No network calls for file processing. | Provider-backed research, extraction, classification, personalization, translation, job and lead discovery, CRM and enrichment APIs need independent integrations and verification. |
+
+## Release checks
+
+Run the commands in README.md. The tests in tests/studio.test.mjs exercise record boundaries, round trips, matching, validation and SQL quoting. tests/studio-browser.mjs exercises client workflows and mocks payment status. tests/pricing-browser.mjs intercepts checkout and payment requests. tests/payments.test.mjs runs Worker authorization and signed fixture checks. No production purchase is needed for these tests.
+
+## Provider inventory
+
+Each unchecked item is a distinct public product page listed in the Datablist sitemap. These links describe the remaining integration surface, including overlaps with local transformations. For each provider, verify access, supported data, cost, consent, cancellation, errors and successful results before exposing a connected action. Never forward a file through the existing local-only workflow.
+
+
+### Tools
+
+- Local counterpart at /company-name-cleaner — [company name cleaner](https://www.datablist.com/tools/company-name-cleaner)
+- Local counterpart at /csv-diff — [csv diff](https://www.datablist.com/tools/csv-diff)
+- Local counterpart at /split-csv-by-column (Advanced) — [csv rows splitter](https://www.datablist.com/tools/csv-rows-splitter)
+- Local counterpart at /split-csv-by-column — [csv splitter](https://www.datablist.com/tools/csv-splitter)
+- [ ] [domain finder](https://www.datablist.com/tools/domain-finder)
+- [ ] [email finder](https://www.datablist.com/tools/email-finder)
+- [ ] [impressum scraper](https://www.datablist.com/tools/impressum-scraper)
+- [ ] [instagram follower scraper](https://www.datablist.com/tools/instagram-follower-scraper)
+- [ ] [instagram profile scraper](https://www.datablist.com/tools/instagram-profile-scraper)
+- Local counterpart at /json-to-csv — [json to csv](https://www.datablist.com/tools/json-to-csv)
+- [ ] [linkedin company scraper](https://www.datablist.com/tools/linkedin-company-scraper)
+- [ ] [linkedin profile finder](https://www.datablist.com/tools/linkedin-profile-finder)
+- [ ] [linkedin profile scraper](https://www.datablist.com/tools/linkedin-profile-scraper)
+- Local counterpart at /phone-number-extractor — [phone number extractor](https://www.datablist.com/tools/phone-number-extractor)
+- [ ] [phone number finder](https://www.datablist.com/tools/phone-number-finder)
+
+### Enrichments
+
+- [ ] [ai agent](https://www.datablist.com/enrichments/ai-agent)
+- [ ] [apollo people search csv bulk](https://www.datablist.com/enrichments/apollo-people-search-csv-bulk)
+- [ ] [classification with chatgpt bulk](https://www.datablist.com/enrichments/classification-with-chatgpt-bulk)
+- [ ] [company enrichment bulk](https://www.datablist.com/enrichments/company-enrichment-bulk)
+- [ ] [company name cleaner](https://www.datablist.com/enrichments/company-name-cleaner)
+- [ ] [deepl translator bulk](https://www.datablist.com/enrichments/deepl-translator-bulk)
+- [ ] [detect language text bulk](https://www.datablist.com/enrichments/detect-language-text-bulk)
+- [ ] [email finder](https://www.datablist.com/enrichments/email-finder)
+- [ ] [entity name extractor](https://www.datablist.com/enrichments/entity-name-extractor)
+- [ ] [extract name from email bulk](https://www.datablist.com/enrichments/extract-name-from-email-bulk)
+- [ ] [find domain for company name bulk](https://www.datablist.com/enrichments/find-domain-for-company-name-bulk)
+- [ ] [free email validator bulk](https://www.datablist.com/enrichments/free-email-validator-bulk)
+- [ ] [generate pdfs from list urls](https://www.datablist.com/enrichments/generate-pdfs-from-list-urls)
+- [ ] [google places csv bulk](https://www.datablist.com/enrichments/google-places-csv-bulk)
+- [ ] [google search bulk](https://www.datablist.com/enrichments/google-search-bulk)
+- [ ] [google translate bulk](https://www.datablist.com/enrichments/google-translate-bulk)
+- [ ] [impressum scraper](https://www.datablist.com/enrichments/impressum-scraper)
+- [ ] [instagram profile scraper bulk](https://www.datablist.com/enrichments/instagram-profile-scraper-bulk)
+- [ ] [linkedin company page scraper bulk](https://www.datablist.com/enrichments/linkedin-company-page-scraper-bulk)
+- [ ] [linkedin company pages domain lookup bulk](https://www.datablist.com/enrichments/linkedin-company-pages-domain-lookup-bulk)
+- [ ] [linkedin finder from name](https://www.datablist.com/enrichments/linkedin-finder-from-name)
+- [ ] [linkedin profile scraper bulk](https://www.datablist.com/enrichments/linkedin-profile-scraper-bulk)
+- [ ] [links email scraper webpage bulk](https://www.datablist.com/enrichments/links-email-scraper-webpage-bulk)
+- [ ] [location lookup bulk](https://www.datablist.com/enrichments/location-lookup-bulk)
+- [ ] [meta data urls](https://www.datablist.com/enrichments/meta-data-urls)
+- [ ] [name parser bulk](https://www.datablist.com/enrichments/name-parser-bulk)
+- [ ] [personal email finder bulk](https://www.datablist.com/enrichments/personal-email-finder-bulk)
+- [ ] [phone number extractor bulk](https://www.datablist.com/enrichments/phone-number-extractor-bulk)
+- [ ] [phone numbers cleaner bulk](https://www.datablist.com/enrichments/phone-numbers-cleaner-bulk)
+- [ ] [run anthropic claudeai bulk](https://www.datablist.com/enrichments/run-anthropic-claudeai-bulk)
+- [ ] [run chatgpt bulk](https://www.datablist.com/enrichments/run-chatgpt-bulk)
+- [ ] [run deepseek bulk](https://www.datablist.com/enrichments/run-deepseek-bulk)
+- [ ] [run gemini bulk](https://www.datablist.com/enrichments/run-gemini-bulk)
+- [ ] [run mistral ai bulk](https://www.datablist.com/enrichments/run-mistral-ai-bulk)
+- [ ] [run perplexity ai bulk](https://www.datablist.com/enrichments/run-perplexity-ai-bulk)
+- [ ] [scrape texts linkedin email instagram links webpage bulk](https://www.datablist.com/enrichments/scrape-texts-linkedin-email-instagram-links-webpage-bulk)
+- [ ] [scrape urls css selectors regex bulk](https://www.datablist.com/enrichments/scrape-urls-css-selectors-regex-bulk)
+- [ ] [technologies enrichment bulk](https://www.datablist.com/enrichments/technologies-enrichment-bulk)
+- [ ] [translate with chatgpt bulk](https://www.datablist.com/enrichments/translate-with-chatgpt-bulk)
+- [ ] [waterfall email verifier bulk](https://www.datablist.com/enrichments/waterfall-email-verifier-bulk)
+- [ ] [waterfall people enrichment bulk](https://www.datablist.com/enrichments/waterfall-people-enrichment-bulk)
+- [ ] [waterfall people search bulk](https://www.datablist.com/enrichments/waterfall-people-search-bulk)
+- [ ] [waterfall phone finder](https://www.datablist.com/enrichments/waterfall-phone-finder)
+- [ ] [website alive redirect dead checker](https://www.datablist.com/enrichments/website-alive-redirect-dead-checker)
+
+### Sources
+
+- [ ] [google maps scraper](https://www.datablist.com/sources/google-maps-scraper)
+- [ ] [indeed jobs scraper](https://www.datablist.com/sources/indeed-jobs-scraper)
+- [ ] [instagram followers](https://www.datablist.com/sources/instagram-followers)
+- [ ] [job boards scraper](https://www.datablist.com/sources/job-boards-scraper)
+- [ ] [linkedin search scraper](https://www.datablist.com/sources/linkedin-search-scraper)
+- [ ] [multi google queries scraper](https://www.datablist.com/sources/multi-google-queries-scraper)
+- [ ] [pipedrive crm import](https://www.datablist.com/sources/pipedrive-crm-import)
+- [ ] [sitemap scraper](https://www.datablist.com/sources/sitemap-scraper)
+- [ ] [website ai scraper](https://www.datablist.com/sources/website-ai-scraper)
+- [ ] [welcome to the jungle jobs scraper](https://www.datablist.com/sources/welcome-to-the-jungle-jobs-scraper)
+
+### APIs
+
+- [ ] [ai research agent](https://www.datablist.com/apis/ai-research-agent)
+- [ ] [bulk google search](https://www.datablist.com/apis/bulk-google-search)
+- [ ] [company name cleaner](https://www.datablist.com/apis/company-name-cleaner)
+- [ ] [company name to domain](https://www.datablist.com/apis/company-name-to-domain)
+- [ ] [company to linkedin](https://www.datablist.com/apis/company-to-linkedin)
+- [ ] [impressum scraper](https://www.datablist.com/apis/impressum-scraper)
+- [ ] [instagram followers scraper](https://www.datablist.com/apis/instagram-followers-scraper)
+- [ ] [linkedin company enrichment](https://www.datablist.com/apis/linkedin-company-enrichment)
+- [ ] [linkedin profile finder](https://www.datablist.com/apis/linkedin-profile-finder)
+- [ ] [linkedin profile scraper](https://www.datablist.com/apis/linkedin-profile-scraper)
+- [ ] [sitemap scraper](https://www.datablist.com/apis/sitemap-scraper)
+- [ ] [waterfall email finder](https://www.datablist.com/apis/waterfall-email-finder)
+- [ ] [waterfall personal email finder](https://www.datablist.com/apis/waterfall-personal-email-finder)
+- [ ] [waterfall phone finder](https://www.datablist.com/apis/waterfall-phone-finder)

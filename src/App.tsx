@@ -1,4 +1,5 @@
 import { BatchHint } from './PlanPicker'
+import Studio from './Studio.jsx'
 import { sitePages, SitePage, SupportLinks, SupportEmail, PaymentPrivacy } from './SitePages'
 import { Dropdown } from './Dropdown'
 import { ProAccount } from './ProAccount'
@@ -7,6 +8,10 @@ import { tr, locale, route, languages, type Locale } from './i18n'
 import { checkoutTest } from './mode'
 import { useState, useRef, useEffect } from 'react'
 import {
+  Building2,
+  Braces,
+  Database,
+  Phone,
   ImageOff,
   CopyMinus,
   TableProperties,
@@ -52,6 +57,12 @@ import { FileTools } from './FileTools'
 import { Calculator } from './Calculator'
 
 const icons: Record<Slug, LucideIcon> = {
+  'csv-editor': TableProperties,
+  'csv-diff': FileDiff,
+  'json-to-csv': Braces,
+  'csv-to-sqlite': Database,
+  'company-name-cleaner': Building2,
+  'phone-number-extractor': Phone,
   'image-redactor': ImageOff,
   'split-csv-by-column': Columns2,
   'split-excel-by-column': FileSpreadsheet,
@@ -599,7 +610,9 @@ function Example({ id }: { id: Slug }) {
 function Product({ tool }: { tool: Tool }) {
   const [active, setActive] = useState(false)
   const [advanced, setAdvanced] = useState(false)
-  const hasModes = tool.slug === 'compare-excel-files' || tool.slug === 'merge-csv-files'
+  const splitMode = tool.slug === 'split-csv-by-column' || tool.slug === 'split-excel-by-column'
+  const hasModes =
+    splitMode || tool.slug === 'compare-excel-files' || tool.slug === 'merge-csv-files'
   useEffect(() => {
     saveList('recent', [tool.slug, ...getList('recent').filter((t) => t !== tool.slug)])
   }, [tool.slug])
@@ -638,13 +651,28 @@ function Product({ tool }: { tool: Tool }) {
             {tr('Advanced')}
           </button>
           <span>
-            {tool.slug === 'compare-excel-files'
-              ? tr('Advanced: choose sheets and export a color-coded report.')
-              : tr('Advanced: combine different headers and remove duplicates.')}
+            {splitMode
+              ? tr('Rows per file') +
+                ' · ' +
+                tr('File count') +
+                ' · ' +
+                tr('File size') +
+                ' · JSON · SQLite'
+              : tool.slug === 'compare-excel-files'
+                ? tr('Advanced: choose sheets and export a color-coded report.')
+                : tr('Advanced: combine different headers and remove duplicates.')}
           </span>
         </div>
       )}
-      {tool.slug === 'image-redactor' ? (
+      {(splitMode && advanced) ||
+      tool.slug === 'csv-editor' ||
+      tool.slug === 'csv-diff' ||
+      tool.slug === 'json-to-csv' ||
+      tool.slug === 'csv-to-sqlite' ||
+      tool.slug === 'company-name-cleaner' ||
+      tool.slug === 'phone-number-extractor' ? (
+        <Studio slug={tool.slug} onActive={setActive} />
+      ) : tool.slug === 'image-redactor' ? (
         <ImageRedactor />
       ) : tool.slug === 'split-excel-by-column' ||
         tool.slug === 'remove-duplicates-csv' ||

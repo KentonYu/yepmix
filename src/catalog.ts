@@ -447,6 +447,145 @@ const english = [
       ],
     ],
   },
+  {
+    slug: 'csv-editor',
+    name: 'CSV Editor',
+    title: 'CSV Editor Online',
+    short: 'Edit cells, filter rows and clean or combine multiple tables.',
+    intro: 'Edit cells, filter rows and clean or combine multiple tables.',
+    category: 'data',
+    keywords:
+      'csv editor search replace sort text split validate duplicates fuzzy aggregate clean data tsv',
+    questions: [
+      [
+        'How do I start?',
+        'Import files or paste a table. Choose a column, apply an action and check the table. You can undo changes and save reusable steps as a JSON file.',
+      ],
+      [
+        'What are the limits?',
+        'Use up to 20 MiB total, 100,000 rows, 100 columns and 2 million cells. Excel sheets support 50,000 rows and 500,000 cells.',
+      ],
+      [
+        'Where is my data processed?',
+        'Files and values are processed in this browser. You do not need an account.',
+      ],
+    ],
+  },
+  {
+    slug: 'csv-diff',
+    name: 'Compare CSV Files',
+    title: 'Compare CSV Files Online',
+    short: 'Match two files by ID and export added, removed and changed values.',
+    intro: 'Match two files by ID and export added, removed and changed values.',
+    category: 'data',
+    keywords: 'diff change report compare csv',
+    questions: [
+      [
+        'How do I start?',
+        'Choose the original file first. Each key must be unique and non-empty. Select the two key columns and compare. Changes appear one field per row.',
+      ],
+      [
+        'What are the limits?',
+        'Use up to 20 MiB total, 100,000 rows, 100 columns and 2 million cells. Excel sheets support 50,000 rows and 500,000 cells.',
+      ],
+      [
+        'Where is my data processed?',
+        'Files and values are processed in this browser. You do not need an account.',
+      ],
+    ],
+  },
+  {
+    slug: 'json-to-csv',
+    name: 'JSON to CSV',
+    title: 'JSON to CSV Online',
+    short: 'Turn nested JSON or line-delimited records into a spreadsheet.',
+    intro: 'Turn nested JSON or line-delimited records into a spreadsheet.',
+    category: 'data',
+    keywords: 'ndjson jsonl flatten nested converter',
+    questions: [
+      [
+        'How do I start?',
+        'Use an array of objects or one object per line. For a nested array, enter its path such as data.items. Dots separate object keys. Arrays inside records remain JSON text.',
+      ],
+      [
+        'What are the limits?',
+        'Use up to 20 MiB total, 100,000 rows, 100 columns and 2 million cells. Excel sheets support 50,000 rows and 500,000 cells.',
+      ],
+      [
+        'Where is my data processed?',
+        'Files and values are processed in this browser. You do not need an account.',
+      ],
+    ],
+  },
+  {
+    slug: 'csv-to-sqlite',
+    name: 'CSV to SQLite',
+    title: 'CSV to SQLite Online',
+    short: 'Convert a table into a SQLite database with text columns.',
+    intro: 'Convert a table into a SQLite database with text columns.',
+    category: 'data',
+    keywords: 'db database convert sqlite sql',
+    questions: [
+      [
+        'How do I start?',
+        'Choose a file or paste a table and download SQLite. Open the data table in a SQLite reader. Text columns preserve leading zeros.',
+      ],
+      [
+        'What are the limits?',
+        'Use up to 20 MiB total, 100,000 rows, 100 columns and 2 million cells. Excel sheets support 50,000 rows and 500,000 cells.',
+      ],
+      [
+        'Where is my data processed?',
+        'Files and values are processed in this browser. You do not need an account.',
+      ],
+    ],
+  },
+  {
+    slug: 'company-name-cleaner',
+    name: 'Company Name Cleaner',
+    title: 'Company Name Cleaner Online',
+    short: 'Remove common legal suffixes and extra spaces from company names.',
+    intro: 'Remove common legal suffixes and extra spaces from company names.',
+    category: 'data',
+    keywords: 'leads company name normalization business contacts inc ltd',
+    questions: [
+      [
+        'How do I start?',
+        'Choose the company column, review the new column after applying the action and check names before exporting. Suffix removal is a heuristic.',
+      ],
+      [
+        'What are the limits?',
+        'Use up to 20 MiB total, 100,000 rows, 100 columns and 2 million cells. Excel sheets support 50,000 rows and 500,000 cells.',
+      ],
+      [
+        'Where is my data processed?',
+        'Files and values are processed in this browser. You do not need an account.',
+      ],
+    ],
+  },
+  {
+    slug: 'phone-number-extractor',
+    name: 'Phone Number Extractor',
+    title: 'Phone Number Extractor Online',
+    short: 'Find phone numbers in text and format them as international numbers.',
+    intro: 'Find phone numbers in text and format them as international numbers.',
+    category: 'data',
+    keywords: 'phone number contacts extract normalize e164',
+    questions: [
+      [
+        'How do I start?',
+        'Choose the text column. For national numbers, enter a two-letter country code such as US. Apply the action to add a column. Formatting does not verify that a line is active.',
+      ],
+      [
+        'What are the limits?',
+        'Use up to 20 MiB total, 100,000 rows, 100 columns and 2 million cells. Excel sheets support 50,000 rows and 500,000 cells.',
+      ],
+      [
+        'Where is my data processed?',
+        'Files and values are processed in this browser. You do not need an account.',
+      ],
+    ],
+  },
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>
