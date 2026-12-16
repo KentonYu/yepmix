@@ -28,7 +28,7 @@ const english = [
     intro:
       'Split orders by store, supplier or customer. Check each group and download one ZIP with a CSV for each unique value.',
     keywords:
-      'divide export files zip sales reports big large csv gigabytes rows size bytes lines parts',
+      'divide export files zip sales reports big large csv gigabytes rows size bytes lines parts zeilen lignes filas 行数',
     questions: [
       [
         'How do I split a CSV by store?',
@@ -456,7 +456,7 @@ const english = [
     intro: 'Edit cells, filter rows and clean or combine multiple tables.',
     category: 'data',
     keywords:
-      'csv editor search replace sort text split validate duplicates fuzzy aggregate clean data tsv',
+      'csv editor search replace sort text split validate duplicates fuzzy aggregate clean data tsv vcard vcf contacts javascript script statistics collections column mapping json parquet kontakten contactos 連絡先',
     questions: [
       [
         'How do I start?',

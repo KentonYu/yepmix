@@ -1280,7 +1280,13 @@
     "Return an object or null.": "Geben Sie ein Objekt oder null zurück.",
     "Local only. Scripts cannot access the network or browser storage.": "Lokal. Skripte haben keinen Zugriff auf Netzwerk oder Browserspeicher.",
     "Return an object with existing column names to edit a row, or null to skip it. Use scriptCache across rows and console.log to inspect values.": "Geben Sie ein Objekt mit vorhandenen Spaltennamen zurück oder null, um eine Zeile zu überspringen. scriptCache speichert Werte zwischen Zeilen. console.log zeigt sie an.",
-    "CSV Editor runs scripts offline. Saved scripts stay in this browser profile until you delete them or clear site data.": "Der CSV-Editor führt Skripte offline aus. Gespeicherte Skripte bleiben in diesem Browserprofil, bis Sie die Skripte oder die Websitedaten löschen."
+    "CSV Editor runs scripts offline. Saved scripts stay in this browser profile until you delete them or clear site data.": "Der CSV-Editor führt Skripte offline aus. Gespeicherte Skripte bleiben in diesem Browserprofil, bis Sie die Skripte oder die Websitedaten löschen.",
+    "View table": "Tabelle anzeigen",
+    "Open in a new tab": "In neuem Tab öffnen",
+    "Split CSV files": "CSV-Dateien aufteilen",
+    "Split by row count, file size or column. Preview the files before downloading your ZIP.": "Nach Zeilenzahl, Dateigröße oder Spalte aufteilen. Prüfen Sie die Dateien vor dem ZIP-Download.",
+    "Use Advanced to split by rows, size or file count.": "Für Zeilen, Größe oder Dateianzahl „Erweitert“ wählen.",
+    "This download includes every row.": "Dieser Download enthält alle Zeilen."
   },
   "tools": {
     "split-csv-by-column": {

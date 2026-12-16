@@ -1280,7 +1280,13 @@
     "Return an object or null.": "オブジェクトか null を返してください。",
     "Local only. Scripts cannot access the network or browser storage.": "端末内で実行します。ネットワークやブラウザーの保存領域にはアクセスできません。",
     "Return an object with existing column names to edit a row, or null to skip it. Use scriptCache across rows and console.log to inspect values.": "既存の列名をキーにしたオブジェクトを返すと行を編集できます。スキップするには null を返します。scriptCache で行間の値を保持し、console.log で確認できます。",
-    "CSV Editor runs scripts offline. Saved scripts stay in this browser profile until you delete them or clear site data.": "CSV エディターはスクリプトを端末内で実行します。保存したスクリプトは削除するかサイトデータを消去するまでこのブラウザーのプロファイルに残ります。"
+    "CSV Editor runs scripts offline. Saved scripts stay in this browser profile until you delete them or clear site data.": "CSV エディターはスクリプトを端末内で実行します。保存したスクリプトは削除するかサイトデータを消去するまでこのブラウザーのプロファイルに残ります。",
+    "View table": "表を表示",
+    "Open in a new tab": "新しいタブで開く",
+    "Split CSV files": "CSV ファイルを分割",
+    "Split by row count, file size or column. Preview the files before downloading your ZIP.": "行数、ファイルサイズ、列の値で分割できます。ZIP のダウンロード前にファイルを確認できます。",
+    "Use Advanced to split by rows, size or file count.": "行数、サイズ、ファイル数で分割するには詳細モードを選択してください。",
+    "This download includes every row.": "すべての行がダウンロードされます。"
   },
   "tools": {
     "split-csv-by-column": {

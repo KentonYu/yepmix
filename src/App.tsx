@@ -277,16 +277,39 @@ function Directory() {
         (tab === 'favorites' && favorites.includes(t.slug)) ||
         (tab === 'recent' && recent.includes(t.slug)),
   )
+  function entryFor(t: Tool) {
+    return t.slug === 'csv-editor' && /vcard|vcf|contact|kontakt|連絡先/i.test(search)
+      ? 'vcard'
+      : t.slug === 'csv-editor' && /script/i.test(search)
+        ? 'javascript'
+        : t.slug === 'split-csv-by-column' &&
+            /\b(rows?|size|bytes?|zeilen|lignes|filas)\b|行数/i.test(search)
+          ? 'advanced'
+          : ''
+  }
+  function cardUrl(t: Tool) {
+    const entry = entryFor(t)
+    return route('/' + t.slug) + (entry ? '#' + entry : '')
+  }
   function card(t: Tool) {
+    const entry = entryFor(t)
+    const detail =
+      entry === 'vcard'
+        ? tr('Export') + ' → vCard (.vcf)'
+        : entry === 'javascript'
+          ? tr('Action') + ' → ' + tr('Run JavaScript')
+          : entry === 'advanced'
+            ? [tr('Advanced'), tr('Rows per file'), tr('File count'), tr('File size')].join(' · ')
+            : t.short
     const Icon = icons[t.slug],
       saved = favorites.includes(t.slug)
     return (
       <article className={'card ' + t.category} data-tool={t.slug} key={t.slug}>
-        <a href={route('/' + t.slug)}>
+        <a href={cardUrl(t)}>
           <Icon className="toolIcon" strokeWidth={1.7} />
           <div>
             <h3>{t.name}</h3>
-            <p>{t.short}</p>
+            <p>{detail}</p>
           </div>
         </a>
         <button
@@ -367,8 +390,7 @@ function Directory() {
                 window.scrollTo(0, 0)
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && visible.length === 1)
-                  location.assign(route('/' + visible[0].slug))
+                if (e.key === 'Enter' && visible.length === 1) location.assign(cardUrl(visible[0]))
               }}
             />
             {search ? (
@@ -480,7 +502,10 @@ function Directory() {
   )
 }
 
-function Top({ path }: { path: string }) {
+function priceLink(active: boolean) {
+  return active ? { target: '_blank', rel: 'noopener', title: tr('Open in a new tab') } : {}
+}
+function Top({ path, active }: { path: string; active: boolean }) {
   const dropdown = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     function close(e: Event) {
@@ -523,7 +548,10 @@ function Top({ path }: { path: string }) {
             ))}
           </nav>
         </details>
-        <a href={route('/pricing')}>{tr('Pricing')}</a>
+        <a href={route('/pricing')} {...priceLink(active)}>
+          {tr('Pricing')}
+          {active && ' ↗'}
+        </a>
         <a href={route('/help')}>{tr('Help')}</a>
         <Privacy />
         <Language path={path} />
@@ -608,8 +636,15 @@ function Example({ id }: { id: Slug }) {
     </div>
   )
 }
-function Product({ tool }: { tool: Tool }) {
-  const [active, setActive] = useState(false)
+function Product({
+  tool,
+  active,
+  setActive,
+}: {
+  tool: Tool
+  active: boolean
+  setActive: (value: boolean) => void
+}) {
   const [mode, setMode] = useState<'quick' | 'advanced' | 'large'>('quick')
   const advanced = mode === 'advanced'
   const [largeFile, setLargeFile] = useState<File>()
@@ -622,6 +657,7 @@ function Product({ tool }: { tool: Tool }) {
   const hasModes =
     splitMode || tool.slug === 'compare-excel-files' || tool.slug === 'merge-csv-files'
   useEffect(() => {
+    if (splitMode && location.hash === '#advanced') setMode('advanced')
     saveList('recent', [tool.slug, ...getList('recent').filter((t) => t !== tool.slug)])
   }, [tool.slug])
   const split = tool.slug === 'split-csv-by-column'
@@ -647,8 +683,14 @@ function Product({ tool }: { tool: Tool }) {
           </p>
         </div>
       )}
-      <h1>{tool.name}</h1>
-      <p className="intro">{tool.intro}</p>
+      <h1>{split && advanced ? tr('Split CSV files') : tool.name}</h1>
+      <p className="intro">
+        {split && advanced
+          ? tr(
+              'Split by row count, file size or column. Preview the files before downloading your ZIP.',
+            )
+          : tool.intro}
+      </p>
       {pricing && !active && <BatchHint slug={tool.slug} />}
       {hasModes && !active && (
         <div className="fileModes">
@@ -666,16 +708,18 @@ function Product({ tool }: { tool: Tool }) {
           <span>
             {mode === 'large'
               ? 'CSV · TSV · TXT'
-              : splitMode
-                ? tr('Rows per file') +
-                  ' · ' +
-                  tr('File count') +
-                  ' · ' +
-                  tr('File size') +
-                  ' · JSON · SQLite'
-                : tool.slug === 'compare-excel-files'
-                  ? tr('Advanced: choose sheets and export a color-coded report.')
-                  : tr('Advanced: combine different headers and remove duplicates.')}
+              : split && !advanced
+                ? tr('Use Advanced to split by rows, size or file count.')
+                : splitMode
+                  ? tr('Rows per file') +
+                    ' · ' +
+                    tr('File count') +
+                    ' · ' +
+                    tr('File size') +
+                    ' · JSON · SQLite'
+                  : tool.slug === 'compare-excel-files'
+                    ? tr('Advanced: choose sheets and export a color-coded report.')
+                    : tr('Advanced: combine different headers and remove duplicates.')}
           </span>
         </div>
       )}
@@ -721,7 +765,9 @@ function Product({ tool }: { tool: Tool }) {
             <strong>{tr('Free to use.')}</strong> {tr('No sign-up or subscription.')}{' '}
           </>
         )}{' '}
-        <a href={route('/pricing')}>{tr('Pricing')} →</a>
+        <a href={route('/pricing')} {...priceLink(active)}>
+          {tr('Pricing')} {active ? '↗' : '→'}
+        </a>
       </div>
       <section className="faq">
         <h2>{tr('Frequently asked questions')}</h2>
@@ -880,11 +926,14 @@ function Info({ path }: { path: string }) {
     </main>
   )
 }
-function Footer() {
+function Footer({ active = false } = {}) {
   return (
     <footer>
       <Logo />
-      <a href={route('/pricing')}>{tr('Pricing')}</a>
+      <a href={route('/pricing')} {...priceLink(active)}>
+        {tr('Pricing')}
+        {active && ' ↗'}
+      </a>
       <a href={route('/help')}>{tr('Help')}</a>
       <a href={route('/terms')}>{tr('Terms of Service')}</a>
       <a href={route('/privacy')}>{tr('Privacy')}</a>
@@ -896,19 +945,20 @@ function Footer() {
 }
 export function App({ path }: { path: string }) {
   const tool = toolAt(path)
+  const [active, setActive] = useState(false)
   return path === '/' ? (
     <Directory />
   ) : (
     <>
-      <Top path={path} />
+      <Top path={path} active={active} />
       {tool ? (
-        <Product tool={tool} />
+        <Product {...{ tool, active, setActive }} />
       ) : Object.hasOwn(sitePages, path) ? (
         <SitePage path={path as keyof typeof sitePages} />
       ) : (
         <Info path={path} />
       )}
-      <Footer />
+      <Footer active={active} />
     </>
   )
 }

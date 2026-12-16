@@ -618,7 +618,14 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selecte
     ...(editor
       ? { range: 'all', sorted: true, contacts: guessContacts(shown), offset: '', maxCount: '' }
       : {}),
-    format: slug === 'csv-to-sqlite' ? 'sqlite' : tool === 'excel' ? 'xlsx' : 'csv',
+    format:
+      editor && location.hash === '#vcard'
+        ? 'vcf'
+        : slug === 'csv-to-sqlite'
+          ? 'sqlite'
+          : tool === 'excel'
+            ? 'xlsx'
+            : 'csv',
     delimiter: ',',
     header: data.header,
     method: methods[0],
@@ -686,7 +693,7 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selecte
   )
   const count = plan?.groups.length || 0
   return (
-    <div className="stBox stExport">
+    <div id="download" className="stBox stExport">
       <h2>
         {tr(tool ? 'Split options' : 'Export')}{' '}
         <small>
@@ -802,6 +809,23 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selecte
       </div>
       {editor && (
         <>
+          {opts.range === 'all' &&
+            slice.count === data.count &&
+            (selected.length > 0 || data.total < data.count) && (
+              <div className="stRow stScopeHint">
+                <strong>{tr('This download includes every row.')}</strong>
+                {selected.length > 0 && (
+                  <button className="stLink" onClick={() => set({ ...opts, range: 'selected' })}>
+                    {tr('Selected rows')} · {selected.length} →
+                  </button>
+                )}
+                {data.total > 0 && data.total < data.count && (
+                  <button className="stLink" onClick={() => set({ ...opts, range: 'matches' })}>
+                    {tr('Matching rows')} · {data.total} →
+                  </button>
+                )}
+              </div>
+            )}
           <RowOptions {...{ data, opts, set, selected }} />
           {vcf && (
             <ContactForm
@@ -868,7 +892,7 @@ function actionFor(slug, head) {
           : false,
     ) || head[0]
   return {
-    op: 'Transform',
+    op: slug === 'csv-editor' && location.hash === '#javascript' ? 'Run JavaScript' : 'Transform',
     fn: company ? 'Company name' : phone ? 'Phone numbers' : 'Trim spaces',
     col,
     second: head[1] || col,
@@ -984,7 +1008,7 @@ function Grid({
     setDrawer(null)
   }, [data])
   return (
-    <section className="stGridView" {...keys.handlers}>
+    <section id="records" className="stGridView" {...keys.handlers}>
       {drawer?.kind === 'record' && <RecordForm {...sheet} />}
       {drawer?.kind === 'merge' && <MergeRecords {...sheet} selected={selected} />}
       {drawer?.kind === 'paste' && <PasteRecords {...sheet} />}
@@ -1575,6 +1599,18 @@ export default function Studio({ slug, onActive }) {
                 {tr('Start over')}
               </button>
             </div>
+            {data && slug === 'csv-editor' && (
+              <div className="stRow stJumps">
+                <button onClick={() => document.getElementById('records')?.scrollIntoView()}>
+                  {tr('View table')} · {data.total} ↓
+                </button>
+                {(!collection || data.count > 0) && (
+                  <button onClick={() => document.getElementById('download')?.scrollIntoView()}>
+                    {tr('Export')} ↓
+                  </button>
+                )}
+              </div>
+            )}
             {!data ? (
               <div className="stBox">
                 {slug === 'csv-editor' && (
