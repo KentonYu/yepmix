@@ -10,3 +10,4 @@ document.documentElement.lang = locale
 const app = <App path={pagePath(path)} />
 if (node.hasChildNodes()) hydrateRoot(node, app)
 else createRoot(node).render(app)
+import './extensions.css'

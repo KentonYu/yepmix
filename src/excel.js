@@ -1,0 +1,110 @@
+import { utils, read, write } from '@e965/xlsx'
+import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
+import { table, check } from './data.js'
+
+export function openWorkbook(bytes) {
+  let size = 0
+  unzipSync(bytes, {
+    filter(entry) {
+      size += entry.originalSize
+      check(size <= 80000000, 'Workbook expands beyond 80 MB.')
+      return false
+    },
+  })
+  const book = read(bytes, {
+    type: 'array',
+    dense: true,
+    cellDates: true,
+    cellHTML: false,
+    sheetRows: 50002,
+  })
+  return book.SheetNames.map((name) => {
+    try {
+      const sheet = book.Sheets[name]
+      check(sheet['!ref'], 'Empty sheet.')
+      const { s, e } = utils.decode_range(sheet['!fullref'] || sheet['!ref'])
+      check(
+        e.r <= 50000 && e.c < 100 && (e.r - s.r) * (e.c - s.c + 1) <= 500000,
+        'Use up to 50,000 rows, 100 columns and 500,000 cells per sheet.',
+      )
+      const matrix = []
+      for (let i = s.r; i <= e.r; i++) {
+        const row = []
+        for (let j = s.c; j <= e.c; j++) {
+          const c = sheet['!data']?.[i]?.[j]
+          check(!c?.f || c.v != null, 'Save formulas as values before importing.')
+          if (c?.t === 'd') row.push(utils.format_cell(c))
+          else row.push(c?.w ?? String(c?.v ?? ''))
+        }
+        if (row.some((x) => x !== '')) matrix.push(row)
+      }
+      return { sheet: name, ...table(matrix) }
+    } catch (err) {
+      return { sheet: name, error: err.message }
+    }
+  })
+}
+function makeSheet(t) {
+  const sheet = utils.aoa_to_sheet([t.head, ...t.rows])
+  sheet['!cols'] = t.head.map((h, i) => ({
+    wch: Math.min(60, Math.max(12, h.length, ...t.rows.slice(0, 100).map((r) => r[i].length)) + 2),
+  }))
+  sheet['!autofilter'] = { ref: sheet['!ref'] }
+  return sheet
+}
+export function combinedWorkbook(groups) {
+  const book = utils.book_new()
+  for (const group of groups) {
+    // Numbered names remain unique when Excel truncates long keys.
+    const name = group.name
+      .replace(/[\[\]']/g, '_')
+      .slice(0, 31)
+      .replace(/[\ud800-\udbff]$/, '_')
+    utils.book_append_sheet(book, makeSheet(group), name)
+  }
+  return new Uint8Array(write(book, { bookType: 'xlsx', type: 'array', compression: true }))
+}
+export function workbook(t) {
+  const book = utils.book_new()
+  utils.book_append_sheet(book, makeSheet(t), 'Data')
+  const bytes = new Uint8Array(write(book, { bookType: 'xlsx', type: 'array', compression: true }))
+  return t.counts && t.rows.length ? highlightDifferences(bytes, t.rows.length) : bytes
+}
+
+// Add Excel conditional formatting to our own single-sheet export.
+// Rules follow the status column when the user sorts or filters rows.
+function highlightDifferences(bytes, count) {
+  const archive = unzipSync(bytes)
+  const stylePath = 'xl/styles.xml',
+    sheetPath = 'xl/worksheets/sheet1.xml'
+  const statuses = ['Added', 'Removed', 'Changed']
+  const fills = ['FFD9F5E6', 'FFFFE0E3', 'FFFFF1BD'].map(
+    (color) => '<dxf><fill><patternFill><bgColor rgb="' + color + '"/></patternFill></fill></dxf>',
+  )
+  const rules = statuses.map(
+    (status, i) =>
+      '<cfRule type="expression" dxfId="' +
+      i +
+      '" priority="' +
+      (i + 1) +
+      '"><formula>$A2="' +
+      status +
+      '"</formula></cfRule>',
+  )
+  const formats =
+    '<conditionalFormatting sqref="A2:E' +
+    (count + 1) +
+    '">' +
+    rules.join('') +
+    '</conditionalFormatting>'
+  archive[stylePath] = strToU8(
+    strFromU8(archive[stylePath]).replace(
+      '<dxfs count="0"/>',
+      '<dxfs count="3">' + fills.join('') + '</dxfs>',
+    ),
+  )
+  archive[sheetPath] = strToU8(
+    strFromU8(archive[sheetPath]).replace('<ignoredErrors>', formats + '<ignoredErrors>'),
+  )
+  return zipSync(archive, { level: 1 })
+}

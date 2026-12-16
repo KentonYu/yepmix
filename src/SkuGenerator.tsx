@@ -1,4 +1,4 @@
-import { tr, errorText, locale } from './i18n'
+import { route, tr, errorText, locale } from './i18n'
 import { useState } from 'react'
 import { Download, RotateCcw } from 'lucide-react'
 import { asCsv, type DataTable } from './tables'
@@ -95,6 +95,7 @@ export function SkuGenerator() {
                 </tbody>
               </table>
             </div>
+            <a className="link add" href={route('/bulk-barcode-generator')}>{tr('Print labels from your CSV')} →</a>
           </>
         ) : (
           <p className="alert" role="alert">

@@ -1,5 +1,6 @@
 import { tr, errorText, parseAmount, showAmount } from './i18n'
 import { useState } from 'react'
+import Batch from './Batch.jsx'
 import { RotateCcw } from 'lucide-react'
 import { calculators, calculate, type Calculation } from './calculations'
 
@@ -86,96 +87,101 @@ export function Calculator({ id }: { id: Calculation }) {
     error = (e as Error).message
   }
   return (
-    <div className="calc">
-      <div className="inputs">
-        <div className="rowTop">
-          <h2>
-            {fx
-              ? tr('Exchange quote')
-              : id === 'unit-price-calculator'
-                ? tr('Compare offers')
-                : tr('Enter amounts')}
-          </h2>
-          {!fx && <Currency label={tr('Currency')} value={currency} change={setCurrency} />}
-        </div>
-        {fx && (
-          <div className="fields fx">
-            <label>
-              {' '}
-              {tr('From')}{' '}
-              <Currency
-                label={tr('From currency')}
-                value={currency}
-                change={(c) => changeRateCurrency(c, true)}
-              />
-            </label>
-            <label>
-              {' '}
-              {tr('To')}{' '}
-              <Currency
-                label={tr('To currency')}
-                value={to}
-                change={(c) => changeRateCurrency(c, false)}
-              />
-            </label>
+    <>
+      <div className="calc">
+        <div className="inputs">
+          <div className="rowTop">
+            <h2>
+              {fx
+                ? tr('Exchange quote')
+                : id === 'unit-price-calculator'
+                  ? tr('Compare offers')
+                  : tr('Enter amounts')}
+            </h2>
+            {!fx && <Currency label={tr('Currency')} value={currency} change={setCurrency} />}
           </div>
-        )}
-        <div className="fields">
-          {[...labels, ...(shipping ? [tr('Shipping A'), tr('Shipping B')] : [])].map((name, i) => (
-            <label key={tr(name)}>
-              {tr(name)}
-              <input
-                value={all[i]}
-                inputMode="decimal"
-                autoComplete="off"
-                onFocus={(e) => e.target.select()}
-                onChange={(e) => edit(i, e.target.value)}
-              />
-            </label>
-          ))}
-        </div>
-        {id === 'unit-price-calculator' && (
-          <label className="option">
-            <input
-              type="checkbox"
-              checked={!!shipping}
-              onChange={(e) => setShipping(e.target.checked ? ['0', '0'] : undefined)}
-            />{' '}
-            {tr('Include shipping')}{' '}
-          </label>
-        )}
-        {id === 'sales-tax-calculator' && (
-          <label className="option">
-            <input
-              type="checkbox"
-              checked={inclusive}
-              onChange={(e) => setInclusive(e.target.checked)}
-            />{' '}
-            {tr('Tax included')}{' '}
-          </label>
-        )}
-        {fx && (
-          <p className="fine">{tr('Manual rate only. Replace the example with your quote.')}</p>
-        )}
-        <button className="link" onClick={reset}>
-          <RotateCcw size={14} /> {tr('Reset example')}{' '}
-        </button>
-      </div>
-      <div className="results" aria-live="polite">
-        {error ? (
-          <p role="alert">{errorText(error)}</p>
-        ) : (
-          results.map(([k, v], i) => (
-            <div key={tr(k)}>
-              <span>
-                {tr(k)}
-                {i === 0 && isExample && <small>{tr('Example')}</small>}
-              </span>
-              <strong>{showAmount(v)}</strong>
+          {fx && (
+            <div className="fields fx">
+              <label>
+                {' '}
+                {tr('From')}{' '}
+                <Currency
+                  label={tr('From currency')}
+                  value={currency}
+                  change={(c) => changeRateCurrency(c, true)}
+                />
+              </label>
+              <label>
+                {' '}
+                {tr('To')}{' '}
+                <Currency
+                  label={tr('To currency')}
+                  value={to}
+                  change={(c) => changeRateCurrency(c, false)}
+                />
+              </label>
             </div>
-          ))
-        )}
+          )}
+          <div className="fields">
+            {[...labels, ...(shipping ? [tr('Shipping A'), tr('Shipping B')] : [])].map(
+              (name, i) => (
+                <label key={tr(name)}>
+                  {tr(name)}
+                  <input
+                    value={all[i]}
+                    inputMode="decimal"
+                    autoComplete="off"
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => edit(i, e.target.value)}
+                  />
+                </label>
+              ),
+            )}
+          </div>
+          {id === 'unit-price-calculator' && (
+            <label className="option">
+              <input
+                type="checkbox"
+                checked={!!shipping}
+                onChange={(e) => setShipping(e.target.checked ? ['0', '0'] : undefined)}
+              />{' '}
+              {tr('Include shipping')}{' '}
+            </label>
+          )}
+          {id === 'sales-tax-calculator' && (
+            <label className="option">
+              <input
+                type="checkbox"
+                checked={inclusive}
+                onChange={(e) => setInclusive(e.target.checked)}
+              />{' '}
+              {tr('Tax included')}{' '}
+            </label>
+          )}
+          {fx && (
+            <p className="fine">{tr('Manual rate only. Replace the example with your quote.')}</p>
+          )}
+          <button className="link" onClick={reset}>
+            <RotateCcw size={14} /> {tr('Reset example')}{' '}
+          </button>
+        </div>
+        <div className="results" aria-live="polite">
+          {error ? (
+            <p role="alert">{errorText(error)}</p>
+          ) : (
+            results.map(([k, v], i) => (
+              <div key={tr(k)}>
+                <span>
+                  {tr(k)}
+                  {i === 0 && isExample && <small>{tr('Example')}</small>}
+                </span>
+                <strong>{showAmount(v)}</strong>
+              </div>
+            ))
+          )}
+        </div>
       </div>
-    </div>
+      <Batch id={id} currency={currency} to={to} inclusive={inclusive} shipping={!!shipping} />
+    </>
   )
 }

@@ -34,8 +34,8 @@ def test_site(page, folder):
     page.on("request", lambda r: sent.append(r.method) if r.method != "GET" else None)
     page.set_default_timeout(8000)
     page.goto(base + "/")
-    expect(page.locator(".card")).to_have_count(12)
-    page.get_by_label("Search tools").fill("merge")
+    expect(page.locator(".card")).to_have_count(16)
+    page.get_by_label("Search tools").fill("merge csv files")
     expect(page.locator(".card")).to_have_count(1)
     page.locator(".star").click()
     page.locator('aside a[href="#favorites"]').click()
@@ -95,8 +95,9 @@ def test_site(page, folder):
     expect(page.get_by_label("Open tools menu")).to_be_focused()
     for category in ["finance", "commerce", "pricing", "data"]:
         page.locator(f'.quickNav a[href="#{category}"]').click()
-        expect(page.locator(".card")).to_have_count(3)
-        expect(page.locator(".card."+category)).to_have_count(3)
+        count={"data":6,"commerce":4}.get(category,3)
+        expect(page.locator(".card")).to_have_count(count)
+        expect(page.locator(".card."+category)).to_have_count(count)
     page.goto(base + "/compare-excel-files")
     page.get_by_text("Try a sample").click()
     page.get_by_label("Match rows by").select_option("SKU")
@@ -149,7 +150,7 @@ def test_site(page, folder):
 
 
     paths = ["/", "/help", "/privacy", "/split-csv-by-column", "/compare-excel-files",
-             "/merge-csv-files", "/margin-calculator", "/unit-price-calculator", "/discount-calculator",
+             "/merge-csv-files", "/split-excel-by-column", "/remove-duplicates-csv", "/excel-lookup-merge", "/bulk-barcode-generator", "/margin-calculator", "/unit-price-calculator", "/discount-calculator",
              "/sku-generator", "/marketplace-fee-calculator", "/roas-calculator",
              "/currency-converter", "/sales-tax-calculator", "/break-even-calculator"]
     with page.context.browser.new_context(java_script_enabled=False) as ctx:
@@ -173,7 +174,7 @@ def test_site(page, folder):
             page.set_viewport_size({"width":width, "height":870})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(path,width)
     assert not errors and not sent, (errors,sent)
-    print("PASS 15 pages at 5 widths, no browser exceptions or non-GET requests")
+    print("PASS 19 pages at 5 widths, no browser exceptions or non-GET requests")
 
 
 if __name__=="__main__":

@@ -1,0 +1,250 @@
+.batchTools .workspace .controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+}
+.batchTools .workspace h2 {
+  font-size: 19px;
+}
+.batchTools .workspace select {
+  max-width: 100%;
+}
+.batchTools .workspace .fileRow {
+  flex-wrap: wrap;
+}
+.batchTools .workspace .fileRow > div {
+  min-width: 100px;
+  flex: 1;
+}
+.batchTools .workspace .fileRow > select,
+.batchTools .workspace .groupHeading select {
+  margin: 0;
+  width: auto;
+  max-width: min(100%, 290px);
+}
+.batchTools .workspace .fileRow > button {
+  display: flex;
+  padding: 6px;
+  color: var(--muted);
+}
+.batchTools .workspace .fileRow > button:hover {
+  background: #eff5ff;
+  color: var(--blue);
+}
+.batchTools .workspace .groupHeading {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.batchTools .workspace .groupRow span {
+  overflow-wrap: anywhere;
+}
+.batchTools .workspace .tableWrap td {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 420px;
+}
+.batchTools .workspace .tableWrap p,
+.batchTools .groups > p {
+  margin: 10px;
+}
+.batchTools .workspace .export {
+  flex-wrap: wrap;
+}
+.batchTools .workspace .export .btn + .btn {
+  margin-left: 0;
+  background: white;
+  color: var(--blue);
+  border: 1px solid #bfd3f9;
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 16px 0;
+  align-items: center;
+}
+.checks span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.check {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--blue);
+  flex-shrink: 0;
+}
+.batchTools .workspace fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 14px;
+  margin: 15px 0;
+}
+.batchTools .workspace legend {
+  font-weight: 600;
+  padding: 0 5px;
+}
+.barcodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.barcodes img {
+  width: 100%;
+  height: 104px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  object-fit: contain;
+}
+.bulk {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+}
+.bulk summary {
+  color: #174ca8;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.bulk .actions {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.bulk .btn {
+  cursor: pointer;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.batchTools .workspaceFoot {
+  gap: 10px;
+}
+.batchTools .workspace .hint {
+  margin-bottom: 16px;
+}
+@media (max-width: 570px) {
+  .batchTools .workspace .fileRow > select {
+    order: 5;
+    width: 100%;
+  }
+  .batchTools .workspace .export .btn {
+    width: 100%;
+  }
+  .batchTools .related {
+    gap: 14px;
+  }
+  .batchTools .workspace .fileRow .link {
+    display: block;
+  }
+}
+.paste {
+  margin-top: 16px;
+}
+.paste summary,
+.batchTools .previewToggle,
+.filterRows {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  flex-wrap: wrap;
+  color: var(--blue);
+}
+.paste textarea {
+  width: 100%;
+  min-height: 108px;
+  border: 1px solid var(--line);
+  resize: vertical;
+  padding: 10px;
+  border-radius: 8px;
+  font: 15px/1.5 monospace;
+  margin: 12px 0;
+}
+.batchTools .previewToggle {
+  margin: 15px 0;
+}
+.filterRows {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.checks .link {
+  margin: 0;
+}
+.batchTools .controls input[type='number'] {
+  margin-top: 8px;
+  border: 1px solid #ccd4df;
+  padding: 10px;
+  border-radius: 7px;
+  font-size: 16px;
+  display: block;
+  width: 100%;
+  font-weight: 400;
+}
+.fileModes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 22px;
+}
+.fileModes button {
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 7px;
+  font-weight: 550;
+}
+.fileModes button[aria-pressed='true'] {
+  background: #edf4ff;
+  color: var(--blue);
+}
+.fileModes span {
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: 6px;
+}
+.batchTools .link {
+  white-space: normal;
+}
+.batchTools .actions .link {
+  margin: auto;
+}
+.batchTools .fileRow select {
+  max-width: 100%;
+}
+.batchTools .groupHeading {
+  gap: 10px;
+}
+.batchTools .groupHeading h3 {
+  overflow-wrap: anywhere;
+}
+.batchTools .search {
+  max-width: 100%;
+}
+.batchTools .fileRow h3 {
+  max-width: 100%;
+}
+.bulk .actions .link {
+  margin: 0;
+}
+.skuList .link.add {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.skuList .rowTop {
+  flex-wrap: wrap;
+  gap: 8px;
+}

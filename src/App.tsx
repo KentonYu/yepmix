@@ -2,6 +2,9 @@ import { tr, locale, route, languages, type Locale } from './i18n'
 import { checkoutTest } from './mode'
 import { useState, useRef, useEffect } from 'react'
 import {
+  CopyMinus,
+  TableProperties,
+  ScanBarcode,
   Clock3,
   Star,
   Search,
@@ -37,11 +40,16 @@ import {
 import { tools, categories, tagline, toolAt, type Category, type Tool, type Slug } from './catalog'
 import { SkuGenerator } from './SkuGenerator'
 import Splitter from './Splitter'
+import Files from './Files.jsx'
 import { FileTools } from './FileTools'
 import { Calculator } from './Calculator'
 
 const icons: Record<Slug, LucideIcon> = {
   'split-csv-by-column': Columns2,
+  'split-excel-by-column': FileSpreadsheet,
+  'remove-duplicates-csv': CopyMinus,
+  'excel-lookup-merge': TableProperties,
+  'bulk-barcode-generator': ScanBarcode,
   'compare-excel-files': FileDiff,
   'merge-csv-files': FileOutput,
   'margin-calculator': Percent,
@@ -582,6 +590,8 @@ function Example({ id }: { id: Slug }) {
 }
 function Product({ tool }: { tool: Tool }) {
   const [active, setActive] = useState(false)
+  const [advanced, setAdvanced] = useState(false)
+  const hasModes = tool.slug === 'compare-excel-files' || tool.slug === 'merge-csv-files'
   useEffect(() => {
     saveList('recent', [tool.slug, ...getList('recent').filter((t) => t !== tool.slug)])
   }, [tool.slug])
@@ -605,7 +615,30 @@ function Product({ tool }: { tool: Tool }) {
       )}
       <h1>{tool.name}</h1>
       <p className="intro">{tool.intro}</p>
-      {tool.category === 'data' ? (
+      {hasModes && !active && (
+        <div className="fileModes">
+          <button aria-pressed={!advanced} onClick={() => setAdvanced(false)}>
+            {tr('Quick')}
+          </button>
+          <button aria-pressed={advanced} onClick={() => setAdvanced(true)}>
+            {tr('Advanced')}
+          </button>
+          <span>
+            {tool.slug === 'compare-excel-files'
+              ? tr('Advanced: choose sheets and export a color-coded report.')
+              : tr('Advanced: combine different headers and remove duplicates.')}
+          </span>
+        </div>
+      )}
+      {tool.slug === 'split-excel-by-column' ||
+      tool.slug === 'remove-duplicates-csv' ||
+      tool.slug === 'excel-lookup-merge' ||
+      tool.slug === 'bulk-barcode-generator' ||
+      advanced ? (
+        <div className="batchTools">
+          <Files slug={tool.slug} onActive={setActive} />
+        </div>
+      ) : tool.category === 'data' ? (
         <div className={active ? 'working' : 'task'}>
           {split ? (
             <Splitter onActive={setActive} />

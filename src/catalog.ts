@@ -69,7 +69,7 @@ const english = [
       ],
       [
         'Which Excel features are supported?',
-        'Only the first worksheet is compared. Use a header row and up to 50,000 data rows, 100 columns and 500,000 cells per sheet. The combined file limit is 10 MiB. Formatting is ignored. Formulas are not recalculated. Save copies as values first to avoid stale or empty results. Dates are represented as ISO text.',
+        'Quick mode uses the first worksheet. Advanced mode lets you select other sheets and export a color-coded Excel report. Use a header row and up to 50,000 data rows, 100 columns and 500,000 cells per sheet. The combined file limit is 10 MiB. Formatting is ignored. Formulas are not recalculated. Save copies as values first to avoid stale or empty results. Dates are represented as ISO text.',
       ],
     ],
   },
@@ -93,13 +93,85 @@ const english = [
       ],
       [
         'Are duplicates removed?',
-        'All data rows are retained, including duplicates. Completely empty lines are skipped. Quoted text and leading zeros are preserved. Import identifier columns as Text in Excel.',
+        'Quick mode keeps duplicates. Advanced mode can remove duplicate rows, include extra columns and record source files. Completely empty lines are skipped. Quoted text and leading zeros are preserved. Import identifier columns as Text in Excel.',
       ],
       [
         'What can I merge?',
         'Choose 2–20 UTF-8 files with headers. Comma, tab and semicolon delimiters are detected separately. The combined limits are 10 MiB, 100,000 rows and 2 million data cells, with up to 100 columns.',
       ],
     ],
+  },
+  {
+    slug: 'split-excel-by-column',
+    name: 'Split Excel by Column',
+    category: 'data',
+    short: 'Save each group in a separate Excel workbook.',
+    intro:
+      'Choose a worksheet and split it by store, region or team. Download separate Excel files in a ZIP or one workbook with a tab for each group.',
+    title: 'Split Excel by Column Online',
+    questions: [
+      [
+        'Can I choose a worksheet?',
+        'Yes. Select the worksheet with your headers and data. Blank keys form a separate group. Every sheet repeats the header. Choose By row count to create equal-sized batches with a smaller final batch if needed.',
+      ],
+      [
+        'Will my formulas and formatting carry over?',
+        'Outputs contain displayed values as text, including formatted IDs. Formulas, styles, charts and macros are not copied. Save a copy as values first.',
+      ],
+      [
+        'How large can my file be?',
+        'Use an XLSX file up to 10 MiB, with up to 50,000 rows, 100 columns, 500,000 cells and 200 groups.',
+      ],
+    ],
+    keywords: 'workbooks worksheets split by rows xlsx',
+  },
+  {
+    slug: 'remove-duplicates-csv',
+    name: 'Remove CSV Duplicates',
+    category: 'data',
+    short: 'Find duplicate records by one or more columns.',
+    intro:
+      'Choose which columns define a duplicate. Review the rows to keep and download removed records separately.',
+    title: 'Remove CSV Duplicates Online',
+    questions: [
+      [
+        'How do I remove duplicate emails?',
+        'Select only the email column. Turn on Ignore case and Trim spaces to match addresses with different capitalization or extra spaces.',
+      ],
+      [
+        'Which copy is kept?',
+        'Choose the first or last occurrence, or remove every member of a duplicate group. Download a decision report to see the outcome and group size for every record.',
+      ],
+      [
+        'Can I keep empty IDs?',
+        'Yes. Select Keep blank keys to skip records that have a blank in any selected field.',
+      ],
+    ],
+    keywords: 'clean deduplicate unique records',
+  },
+  {
+    slug: 'excel-lookup-merge',
+    name: 'Excel Lookup & Merge',
+    category: 'data',
+    short: 'Match two tables by ID and append selected fields.',
+    intro:
+      'Join two spreadsheets by matching keys, even when their column names differ. Preview matches and export missing records.',
+    title: 'Excel Lookup & Merge Online',
+    questions: [
+      [
+        'How does this replace VLOOKUP?',
+        'Choose a key in each table, then select the columns to add. The first file sets the row order. Unmatched rows get empty fields unless you choose matched rows only.',
+      ],
+      [
+        'What happens to duplicate lookup keys?',
+        'Repeated keys in the first file are allowed. In the second file, duplicates stop the merge unless you choose the first or last match. Empty keys never match.',
+      ],
+      [
+        'Which formats are supported?',
+        'Combine CSV or XLSX files. Choose one sheet per workbook. Export as text values in XLSX or UTF-8 CSV. Formulas and formatting are not transferred.',
+      ],
+    ],
+    keywords: 'vlookup xlookup join matching columns',
   },
   {
     slug: 'margin-calculator',
@@ -201,6 +273,30 @@ const english = [
         'The UTF-8 CSV contains the SKU, product code, color and size. It supports up to 1,000 combinations with codes up to 64 characters. Internal SKUs do not replace UPCs or GTINs.',
       ],
     ],
+  },
+  {
+    slug: 'bulk-barcode-generator',
+    name: 'Bulk Barcode Generator',
+    category: 'commerce',
+    short: 'Turn product codes into printable labels or SVG files.',
+    intro:
+      'Create Code 128, EAN-13 or UPC-A labels from a spreadsheet. Check each code and download a print-ready PDF or SVG files.',
+    title: 'Bulk Barcode Generator Online',
+    questions: [
+      [
+        'Which barcode should I use?',
+        'Choose Code 128 for internal SKUs. For retail products, supply your assigned 13-digit EAN or 12-digit UPC including its check digit. We do not issue product numbers.',
+      ],
+      [
+        'How can I print multiple copies?',
+        'Choose a quantity column containing positive whole numbers for up to 2,000 labels. Copies apply to PDF only. The ZIP contains one SVG per valid row.',
+      ],
+      [
+        'How do I print labels?',
+        'Choose A4 or Letter. Print at actual size on plain paper and test a scan before printing the full batch. Long codes use a single column.',
+      ],
+    ],
+    keywords: 'barcode labels print upc ean code 128',
   },
   {
     slug: 'marketplace-fee-calculator',
