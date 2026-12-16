@@ -63,9 +63,9 @@ test('Type violations keep original records intact, report is formula-safe and p
     ],
   }
   const opts = { ...option, ids: [0, 1] }
-  const out = transferRows(source, b, opts, true)
+  const out = transferRows(source, b, opts, true, 1000)
   assert.equal(out.summary.ready, 1)
   assert.match(await out.summary.report.text(), /'=X/)
   assert.deepEqual(out.original.rows, [['=X', 'A']])
-  assert.deepEqual(transferRows(source, b, opts).destination, out.destination)
+  assert.deepEqual(transferRows(source, b, opts, false, 1000).destination, out.destination)
 })

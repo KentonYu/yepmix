@@ -89,6 +89,16 @@ export function RecordForm({ data, apply, drawer, ...sheet }) {
         }}
       >
         <div className="stSheetBody">
+          {!creating && data.dates && (
+            <div className="stRecordTime">
+              {data.dates[data.ids.indexOf(row)].map((ms, i) => (
+                <small key={i}>
+                  {tr(i ? 'Updated at' : 'Created at')} ·{' '}
+                  <time dateTime={new Date(ms).toISOString()}>{new Date(ms).toISOString()}</time>
+                </small>
+              ))}
+            </div>
+          )}
           {data.head.map((col, j) => {
             const p = data.properties?.[j],
               type = data.types?.[j],

@@ -235,6 +235,7 @@ export function mergeReviewed(t, o) {
   }
   check(changes.size > 0, 'No groups are ready.')
   return {
+    ...(t.dates ? { origins: t.rows.map((_, i) => i).filter((i) => changes.get(i) !== null) } : {}),
     rows: t.rows.map((r, i) => (changes.has(i) ? changes.get(i) : r)).filter(Boolean),
     lastMerge: { ...plan.summary, changes: changes.size, log: log.finish() },
   }

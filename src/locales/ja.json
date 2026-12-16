@@ -1253,7 +1253,13 @@
     "Move rows": "行を移動",
     "Rows moved": "移動した行",
     "Rows copied": "コピーした行",
-    "Open destination": "転送先を開く"
+    "Open destination": "転送先を開く",
+    "Created at": "作成日時",
+    "Updated at": "更新日時",
+    "Import time": "取り込み日時",
+    "Use ISO dates. Blank or invalid dates use the import time. Invalid dates appear in the report.": "ISO形式の日付を使います。空欄または無効な日付は取り込み日時になり、無効な日付はレポートに表示されます。",
+    "Record dates": "レコードの日時",
+    "Include record dates (UTC)": "レコードの日時を含める（UTC）"
   },
   "tools": {
     "split-csv-by-column": {

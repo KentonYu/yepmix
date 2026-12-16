@@ -41,6 +41,13 @@ import {
   outputName,
 } from './studio.js'
 import { diffPlan, diffView, diffCsv } from './diffRows.js'
+import { startDates, markDates, dateColumns } from './recordDates.js'
+let editor = false
+const times = new WeakMap()
+function timeOf(step) {
+  if (!times.has(step)) times.set(step, Date.now())
+  return times.get(step)
+}
 const entries = timeline()
 let review, cross, comparison
 let prepared,
@@ -78,6 +85,15 @@ function task({ head, rows, types }, scope, step, preview) {
   })
 }
 async function apply(t, step) {
+  const at = timeOf(step)
+  const next = await change(t, step)
+  return markDates(t, next, step, at)
+}
+async function change(t, step) {
+  if (step.op === 'Filter' && step.scope) {
+    const ids = await task(t, step.scope)
+    return { ...t, rows: ids.map((i) => t.rows[i]) }
+  }
   if (!isTableEdit(step)) return applyStep(t, step)
   const out = await task(t, step.scope, step, false)
   carryProperties(t, out, step.op)
@@ -109,6 +125,7 @@ async function show({
   return {
     ...describe(result),
     importSummary: result.importSummary,
+    dates: result.dates && ids.map((i) => result.dates[i]),
     properties: result.properties,
     update: result.updateLog && {
       updated: result.updateLog.updated,
@@ -137,11 +154,17 @@ async function run(opts, steps, at, col) {
   const tables = files.map((s, i) => s[opts.sheets[i]])
   const base = opts.updateBase
   let next = base == null ? processTables(tables, opts, []) : tables[base]
+  if (editor) next = startDates(next, timeOf(opts), opts.mapping)
   for (const [index, step] of steps.slice(0, at).entries()) {
     if (step.op === 'Update from file') {
       if (index !== 0 || tables.length !== 2 || base == null || step.base !== base)
         throw Error('Invalid step')
-      next = validate(updatedTable(next, tables[1 - base], step))
+      next = markDates(
+        next,
+        validate(updatedTable(next, tables[1 - base], step)),
+        step,
+        timeOf(step),
+      )
     } else next = await apply(next, step)
   }
   scope = indexes = undefined
@@ -183,12 +206,14 @@ async function handle(d) {
         ? await readCollection(entry)
         : { table: { head: [d.draft.first.trim()], rows: [] }, saved: [] }
       validate(table)
+      editor = true
       files = [[{ ...table, name: entry.name }]]
       cross = comparison = undefined
       const data = await run({ sheets: [0] }, [], 0, table.head[0])
       return { data, saved, entry }
     }
     case 'load': {
+      editor = !!d.editor
       cross = comparison = undefined
       files = await loadTables(d.files, d.opts)
       return files.map((s) =>
@@ -398,7 +423,14 @@ async function handle(d) {
     }
     case 'export':
       if (!d.split && d.opts.range) {
-        const table = exportRows(result, indexes, scope, d.opts, d.ids)
+        const includeDates = d.opts.includeDates && result.dates && d.opts.format !== 'vcf'
+        const table = exportRows(
+          includeDates ? dateColumns(result) : result,
+          indexes,
+          scope,
+          d.opts,
+          d.ids,
+        )
         return d.opts.format === 'vcf'
           ? contactCards(table, d.opts.contacts)
           : encode(table, d.opts)

@@ -1253,7 +1253,13 @@
     "Move rows": "Déplacer les lignes",
     "Rows moved": "Lignes déplacées",
     "Rows copied": "Lignes copiées",
-    "Open destination": "Ouvrir la destination"
+    "Open destination": "Ouvrir la destination",
+    "Created at": "Date de création",
+    "Updated at": "Dernière modification",
+    "Import time": "Date d’import",
+    "Use ISO dates. Blank or invalid dates use the import time. Invalid dates appear in the report.": "Utilisez des dates ISO. Pour une date vide ou invalide, la date d’import est utilisée. Les dates invalides figurent dans le rapport.",
+    "Record dates": "Dates des enregistrements",
+    "Include record dates (UTC)": "Inclure les dates des enregistrements (UTC)"
   },
   "tools": {
     "split-csv-by-column": {

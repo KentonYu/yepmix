@@ -29,6 +29,7 @@ export function mappedImport(tables, opts, review = false) {
   const issue = mappingIssue(opts)
   check(!issue, issue)
   const ids = activeFields(opts)
+  const creation = ids.indexOf(opts.created)
   const head = ids.map((i) => fields[i].name.trim())
   const types = ids.map((i) => fields[i].type)
   check(
@@ -58,7 +59,8 @@ export function mappedImport(tables, opts, review = false) {
       for (const [j, k] of dest.entries()) {
         if (k === -1) continue
         const raw = record[j]
-        const value = convert(types[k], raw)
+        const invalidDate = k === creation && raw.trim() && dateValue(raw) === undefined
+        const value = invalidDate ? undefined : convert(types[k], raw)
         if (value === undefined) {
           invalid = true
           issues++
@@ -71,7 +73,7 @@ export function mappedImport(tables, opts, review = false) {
               String(index + 1),
               table.head[j],
               head[k],
-              types[k],
+              invalidDate ? 'Created at' : types[k],
               raw,
             ]
             log?.add(entry)

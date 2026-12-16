@@ -6,7 +6,13 @@ import { validate } from './studio.js'
 import { createEntry, commitCollections, readCollection, snapshot } from './localCollections.js'
 
 const bad = 'Check columns'
-export function transferRows(source, dest, { ids, fields, move }, review = false) {
+export function transferRows(
+  source,
+  dest,
+  { ids, fields, move },
+  review = false,
+  now = Date.now(),
+) {
   check(
     ids.length &&
       new Set(ids).size === ids.length &&
@@ -76,17 +82,25 @@ export function transferRows(source, dest, { ids, fields, move }, review = false
     'Use up to 100,000 rows and 2 million cells.',
   )
   const rows = dest.rows.slice()
+  const dates = dest.dates?.slice() || dest.rows.map(() => [now, now])
   for (const id of ready) {
     const row = dest.head.map(() => '')
     indexes.forEach((j, i) => {
       if (j >= 0) row[j] = source.rows[id][i]
     })
     rows.push(row)
+    dates.push(move && source.dates ? source.dates[id] : [now, now])
     if (review && examples.length < 3) examples.push(row.map((s) => s.slice(0, 100)))
   }
   return {
-    destination: validate({ ...dest, rows }),
-    original: move ? { ...source, rows: source.rows.filter((_, i) => !ready.has(i)) } : source,
+    destination: validate({ ...dest, rows, dates }),
+    original: move
+      ? {
+          ...source,
+          ...(source.dates ? { dates: source.dates.filter((_, i) => !ready.has(i)) } : {}),
+          rows: source.rows.filter((_, i) => !ready.has(i)),
+        }
+      : source,
     summary: {
       ready: ready.size,
       blocked: conflicts.size,

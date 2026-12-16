@@ -135,6 +135,13 @@ export function RowOptions({ data, opts, set, selected }) {
           </div>
         </details>
       )}
+      {data.dates && opts.format !== 'vcf' && (
+        <Toggle
+          label="Include record dates (UTC)"
+          on={opts.includeDates}
+          set={(includeDates) => set({ ...opts, includeDates })}
+        />
+      )}
       {csv && data.types?.some((t) => t === 'Date and time' || t === 'Checkbox') && (
         <Toggle
           label="Use TRUE/FALSE and UTC timestamps"

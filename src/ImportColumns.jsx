@@ -68,7 +68,9 @@ export default function ImportColumns({ tables, view, configure, call, clear }) 
   function change(patch) {
     show(null)
     clear()
-    configure({ ...view, mapping: { ...mapping, ...patch } })
+    const next = { ...mapping, ...patch }
+    if (!activeFields(next).includes(next.created)) delete next.created
+    configure({ ...view, mapping: next })
   }
   function assign(j, value) {
     const next = fields.slice()
@@ -163,6 +165,27 @@ export default function ImportColumns({ tables, view, configure, call, clear }) 
           </div>
         )
       })}
+      <div className="stLine stDateMap">
+        <div className="stField">
+          <span>{tr('Created at')}</span>
+          <Dropdown
+            label={tr('Created at')}
+            value={String(mapping.created ?? '')}
+            options={[
+              { value: '', label: tr('Import time') },
+              ...active.map((id) => ({ value: String(id), label: fields[id].name })),
+            ]}
+            onChange={(v) => change({ created: v === '' ? undefined : Number(v) })}
+          />
+        </div>
+        {mapping.created != null && (
+          <small>
+            {tr(
+              'Use ISO dates. Blank or invalid dates use the import time. Invalid dates appear in the report.',
+            )}
+          </small>
+        )}
+      </div>
       {tables.length > 1 && (
         <Toggle label="Source file" on={mapping.source} set={(source) => change({ source })} />
       )}

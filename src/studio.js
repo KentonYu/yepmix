@@ -277,7 +277,13 @@ function duplicates(t, o) {
       )
     } else rows.push(o.rule === 'Keep last' ? t.rows[indexes.at(-1)] : first)
   }
-  return { head: t.head, rows }
+  return {
+    head: t.head,
+    rows,
+    ...(t.dates && ['Combine values', 'Fill blanks'].includes(o.rule)
+      ? { origins: [...groups.values()].map((ids) => ids[0]) }
+      : {}),
+  }
 }
 
 export function applyStep(t, o) {
@@ -354,15 +360,19 @@ export function applyStep(t, o) {
   } else if (op === 'Duplicates') result = duplicates(t, o)
   else if (op === 'Split into rows' || op === 'Split into columns' || op === 'Extract text') {
     const { split: divide, numbers } = textParts(o)
-    const out = []
+    const out = [],
+      origins = []
     let count = 0
-    for (const row of r) {
+    for (const [id, row] of r.entries()) {
       const parts = divide(row[j])
       if (op === 'Split into rows') {
         bounds(out.length + parts.length, h.length)
         count += parts.length * row.reduce((n, x, i) => n + (j === i ? 0 : x.length), 0)
         check(count <= 32000000, 'Output too large')
-        for (const p of parts) out.push(change(row, j, p))
+        for (const p of parts) {
+          out.push(change(row, j, p))
+          if (t.dates) origins.push(id)
+        }
       } else {
         bounds(r.length, h.length + parts.length)
         while (head.length < h.length + parts.length)
@@ -376,7 +386,7 @@ export function applyStep(t, o) {
       }
     }
     for (const row of out) while (row.length < head.length) row.push('')
-    result = { head, rows: out }
+    result = { head, rows: out, ...(origins.length ? { origins } : {}) }
   } else if (op === 'Join columns') {
     const other = h.indexOf(o.second)
     check(other >= 0, 'Check columns')

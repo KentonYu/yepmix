@@ -1295,3 +1295,7 @@
 .stTransferField .stField {flex:1 1 220px}
 .stSheetBody > .stImportIssues {min-width:0}
 .stSheetBody > .tableWrap.stBulkPreview {max-height:240px}
+.stGridView td.stRecordDate {padding:9px 14px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.stRecordTime {display:grid;gap:4px}
+.stDateMap .stField {max-width:330px}
+.stDateMap small {flex:1 1 250px}

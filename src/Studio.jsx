@@ -893,6 +893,8 @@ function Grid({
   saved,
   opened,
 }) {
+  const [showDates, toggleDates] = useState(false)
+  const dated = showDates && data.dates
   const [transfer, notice] = useState()
   const receipt = useRef()
   useEffect(() => {
@@ -1033,6 +1035,7 @@ function Grid({
         >
           {tr('Select cells')}
         </button>
+        {data.dates && <Toggle label="Record dates" on={showDates} set={toggleDates} />}
         {selected.length > 0 && (
           <>
             <button className="stLink" onClick={() => select([])}>
@@ -1084,7 +1087,10 @@ function Grid({
         <table
           style={
             sized
-              ? { tableLayout: 'fixed', width: 100 + cols.reduce((n, c) => n + columnWidth(c), 0) }
+              ? {
+                  tableLayout: 'fixed',
+                  width: 100 + (dated ? 430 : 0) + cols.reduce((n, c) => n + columnWidth(c), 0),
+                }
               : undefined
           }
         >
@@ -1094,6 +1100,12 @@ function Grid({
               {cols.map((c) => (
                 <col key={c.j} style={{ width: columnWidth(c) }} />
               ))}
+              {dated && (
+                <>
+                  <col style={{ width: 215 }} />
+                  <col style={{ width: 215 }} />
+                </>
+              )}
             </colgroup>
           )}
           <thead>
@@ -1136,6 +1148,12 @@ function Grid({
                   <Resize col={h} apply={apply} />
                 </th>
               ))}
+              {dated && (
+                <>
+                  <th>{tr('Created at')} · UTC</th>
+                  <th>{tr('Updated at')} · UTC</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -1213,6 +1231,14 @@ function Grid({
                     </td>
                   )
                 })}
+                {dated &&
+                  data.dates[i].map((ms, j) => (
+                    <td className="stRecordDate" key={'date' + j}>
+                      <time dateTime={new Date(ms).toISOString()}>
+                        {new Date(ms).toISOString().slice(0, -1).replace('T', ' ')}
+                      </time>
+                    </td>
+                  ))}
               </tr>
             ))}
           </tbody>

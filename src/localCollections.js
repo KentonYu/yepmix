@@ -24,7 +24,13 @@ export function locationOf({ name, folder = '' }) {
 export function snapshot(table, saved, copyRows = true, copyFilters = true) {
   const { head, rows, types, properties } = table
   return {
-    table: { head, rows: copyRows ? rows : [], types, properties },
+    table: {
+      head,
+      rows: copyRows ? rows : [],
+      types,
+      properties,
+      ...(table.dates ? { dates: copyRows ? table.dates : [] } : {}),
+    },
     saved: copyFilters ? saved : [],
   }
 }
