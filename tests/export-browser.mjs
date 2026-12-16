@@ -88,6 +88,54 @@ const shot = async (name) => {
     await box.screenshot({ path: process.env.YM_SHOTS + '/' + name + '.png' })
 }
 try {
+  await page
+    .context()
+    .grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin })
+  await open('en', [
+    [
+      'tags.csv',
+      'Tags,Amount,Team\n"Blue;red;blue",0.1,One\nred,0.2,One\n,0,Two\n=SUM(A1),oops,Two',
+    ],
+  ])
+  const calc = scope.locator('.stCalc')
+  await calc.locator('summary').click()
+  const analyze = async (col) => {
+    await calc.getByRole('combobox', { name: 'Analyze column' }).click()
+    await page.getByRole('option', { name: col, exact: true }).click()
+  }
+  await analyze('Tags')
+  await calc.getByRole('textbox').fill(';')
+  await calc.getByRole('checkbox', { name: 'Case sensitive' }).uncheck()
+  await click('Calculate')
+  const readClip = () => page.evaluate(() => navigator.clipboard.readText())
+  await click('Copy values and counts')
+  await calc.getByRole('status').waitFor()
+  assert.deepEqual((await readClip()).split(/\r?\n/), [
+    'blue\t2',
+    'red\t2',
+    '\t1',
+    '"\'=sum(a1)"\t1',
+  ])
+  await click('Copy comma-separated values')
+  await page.waitForFunction(async () =>
+    (await navigator.clipboard.readText()).startsWith('blue,red,'),
+  )
+  await analyze('Amount')
+  await click('Calculate')
+  assert.match(await calc.locator('.stStats').innerText(), /Sum\s+0.3/)
+  const filter = scope.getByRole('searchbox', { name: 'Search', exact: true })
+  await filter.fill('One')
+  await filter.press('Enter')
+  await idle()
+  assert.equal(await calc.locator('.stStats').count(), 0)
+  await click('Calculate')
+  assert.match(await calc.locator('.stStats').innerText(), /Average\s+0.15/)
+  await check(1)
+  assert.equal(await calc.locator('.stStats').count(), 0)
+  await click('Calculate')
+  assert.match(await calc.locator('.stStats').innerText(), /Average\s+0.1\b/)
+  console.log('PASS frequency clipboard, tags, numeric stats, filtering and selected rows')
+
   await open()
   await click('Sort · ID')
   await box.locator('summary').click()
@@ -148,6 +196,11 @@ try {
     await open(lang)
     await select('Format', 'vCard (.vcf)')
     await shot('export-' + lang)
+    await calc.locator('summary').click()
+    await click('Calculate')
+    await calc.locator('.stStats').waitFor()
+    if (process.env.YM_SHOTS)
+      await calc.screenshot({ path: process.env.YM_SHOTS + '/stats-' + lang + '.png' })
     assert.equal((await file('Download')).toString().match(/BEGIN:VCARD/g).length, 3)
     await idle()
   }

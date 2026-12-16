@@ -1,3 +1,4 @@
+import { measureColumn } from './columnStats.js'
 import { recordOps, recordChange } from './recordOps.js'
 import { carryProperties, columnChecks, manageColumns, resizeColumn } from './columnSchema.js'
 import { typedCell } from './convertValues.js'
@@ -411,7 +412,9 @@ export function applyStep(t, o) {
 export function summary(t, col) {
   const index = t.head.indexOf(col)
   const values = t.rows.map((r) => r[index]).filter((x) => x?.trim())
-  const numbers = values.filter(numeric).map(Number)
+  const numbers = measureColumn(t.types?.[index], col, values)
+    ? values.filter(numeric).map(Number)
+    : []
   const sum = numbers.reduce((x, y) => x + y, 0)
   return {
     Empty: t.rows.length - values.length,

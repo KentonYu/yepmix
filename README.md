@@ -52,7 +52,7 @@ Choose **Convert values**, a source column and the desired output. Check a known
 
 ### Filter, sort and edit matching rows
 
-In `/csv-editor`, choose **Filter**, select a column and comparison, then use **Add condition** or **Add group**. Each group can match all or any conditions. Set how groups combine. For example, match Country in France or Germany and Role in Founder or CEO. **Show matches** leaves the table intact. Click the arrows on a column heading to sort the view ascending, descending or in original order. **Export matches** downloads the displayed subset as CSV, including matches on other pages. The main download still uses the whole table. **Apply** keeps just the matching rows, and Undo restores the previous table.
+In `/csv-editor`, choose **Filter**, select a column and comparison, then use **Add condition** or **Add group**. Each group can match all or any conditions. Set how groups combine. For example, match Country in France or Germany and Role in Founder or CEO. **Show matches** leaves the table intact. Click the arrows on a column heading to sort the view ascending, descending or in original order. **Export matches** downloads the displayed subset as CSV, including matches on other pages. The main download defaults to the whole table in view order. In **Export**, choose matching or selected rows and turn off **Keep current sort order** to restore source order. **Apply** keeps just the matching rows, and Undo restores the previous table.
 
 Open **Saved filters** to name, update, rename, download, reload or delete conditions. Named filters live in the current editor session. Download the JSON to keep them after closing the tab. The file includes column names and filter values. Review it before sharing.
 

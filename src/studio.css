@@ -981,3 +981,55 @@
 .stExport [role="alert"] {
   color: #b42318;
 }
+
+.stCalc summary {
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 550;
+  font-size: 13px;
+}
+.stCalc summary, .stSlices summary {
+  justify-content: flex-start;
+  padding: 6px 0;
+}
+.stCalc summary svg, .stSlices summary svg {
+  flex-shrink: 0;
+}
+.stCalc[open], .stSlices[open] {
+  padding-bottom: 12px;
+}
+.stCalc > .stRuleBlock {
+  margin-top: 12px;
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 10px;
+}
+.stFrequencies {
+  max-height: 285px;
+  overflow: auto;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.stFrequencies table {
+  table-layout: fixed;
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.stFrequencies :is(td, th) {
+  padding: 7px 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border-bottom: 1px solid var(--line);
+}
+.stFrequencies th {
+  position: sticky;
+  top: 0;
+  background: #f4f6f9;
+}
+.stFrequencies :is(td, th):last-child {
+  text-align: right;
+  width: min(40%, 150px);
+}

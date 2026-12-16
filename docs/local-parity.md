@@ -15,7 +15,7 @@ This snapshot groups gaps by user task, once across both products and all langua
 
 - [ ] 07 [Import mapping](https://www.datablist.com/docs/import-data). Go beyond automatic header alignment. Choose destination columns and types, skip columns and check rejected rows before modifying the table.
 - [x] 08 [Export scope](https://www.datablist.com/docs/export-data). Unify full, filtered and selected CSV and Excel downloads. Verify sort order, visible columns, typed values and full CSV offset and count against consecutive slices.
-- [ ] 09 [Column calculations](https://www.datablist.com/docs/calculations). Prefer checked rows, then filtered results, then all rows. Test text counts, numeric aggregates, distinct terms, case handling and copied frequencies.
+- [x] 09 [Column calculations](https://www.datablist.com/docs/calculations). Prefer checked rows, then filtered results, then all rows. Test text counts, numeric aggregates, distinct terms, case handling and copied frequencies.
 - [ ] 10 [Merge text](https://www.datablist.com/docs/merge-text-properties). Preview three or more ordered sources with blanks, repeated values and a custom separator in the chosen scope.
 - [ ] 11 [Split text](https://www.datablist.com/docs/split-text-properties). Inspect the distribution of terms, preview destination columns and generate one column per distinct term.
 - [ ] 12 [Extract data](https://www.datablist.com/docs/extract-data). Add mentions and tags, handle multiple hits and preserve existing destinations when nothing matches.

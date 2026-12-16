@@ -1093,7 +1093,21 @@
     "Reset": "リセット",
     "Use TRUE/FALSE and UTC timestamps": "TRUE/FALSE と UTC 日時を使用",
     "Choose which rows to download in Export.": "エクスポートでダウンロードする行を選択します。",
-    "No rows in this range. Choose another set of rows.": "範囲内に行がありません。別の範囲を選択してください。"
+    "No rows in this range. Choose another set of rows.": "範囲内に行がありません。別の範囲を選択してください。",
+    "Column statistics": "列の統計",
+    "Analyze column": "集計する列",
+    "Split values by": "値の区切り文字",
+    "Keep whole cells": "セル全体を使用",
+    "Calculate": "集計",
+    "Filled": "入力済み",
+    "Numbers": "数値の個数",
+    "Copy values and counts": "値と出現回数をコピー",
+    "Copy comma-separated values": "カンマ区切りで値をコピー",
+    "Copy manually": "手動でコピー",
+    "Only the 10,000 most frequent values are shown and copied.": "表示とコピーの対象は出現回数の上位 10,000 件です。",
+    "Too many terms. Filter the rows or use a different separator.": "値が多すぎます。行を絞り込むか、区切り文字を変更してください。",
+    "Min": "最小",
+    "Max": "最大"
   },
   "tools": {
     "split-csv-by-column": {

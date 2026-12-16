@@ -2,7 +2,7 @@ import { tr } from './i18n'
 import { Dropdown } from './Dropdown'
 import { Field, Patch, Toggle } from './StudioFields.jsx'
 import { contactFields } from './contactCards.js'
-import { Plus, X } from 'lucide-react'
+import { ChevronDown, Plus, X } from 'lucide-react'
 
 export function ContactForm({ head, map, change }) {
   const field = (label, value, set) => (
@@ -110,6 +110,7 @@ export function RowOptions({ data, opts, set, selected }) {
                 ' ' +
                 (opts.maxCount || '∞')
               : ''}
+            <ChevronDown size={16} />
           </summary>
           <div className="stLine">
             <Patch

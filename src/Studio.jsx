@@ -1,3 +1,4 @@
+import ColumnStats from './ColumnStats.jsx'
 import { ContactForm, RowOptions } from './ExportControls.jsx'
 import { guessContacts, mappingError } from './contactCards.js'
 import { exportWindow } from './exportWindow.js'
@@ -1527,14 +1528,11 @@ export default function Studio({ slug, onActive }) {
                 <UpdateLog info={data.update} call={call} />
                 <MergeLog merge={data.merge} call={call} />
                 <Reports reports={data.reports} call={call} />
-                <div className="stRow stStats">
-                  <strong>{action.col}</strong>
-                  {Object.entries(data.stats).map(([key, n]) => (
-                    <span key={key}>
-                      {tr(key)} <b>{Number(n.toPrecision(12))}</b>
-                    </span>
-                  ))}
-                </div>
+                <ColumnStats
+                  key={JSON.stringify([revision, action.col])}
+                  col={action.col}
+                  {...{ data, selected, call }}
+                />
                 <Grid
                   {...{
                     data,

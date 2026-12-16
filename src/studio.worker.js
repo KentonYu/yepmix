@@ -7,6 +7,7 @@ import {
 } from './columnSchema.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
 import { recordOps, pastePreview, mergeOptions, selectedTable } from './recordOps.js'
+import { columnStats } from './columnStats.js'
 import { exportRows } from './exportRows.js'
 import { contactCards } from './contactCards.js'
 import { rowIds } from './filterRows.js'
@@ -110,6 +111,7 @@ async function show({
     ids,
     rows: ids.map((i) => result.rows[i]),
     total: indexes.length,
+    statsCol: result.head.includes(col) ? col : result.head[0],
     stats: summary(result, result.head.includes(col) ? col : result.head[0]),
     cursor,
     steps: history.map((s) => s.op),
@@ -191,6 +193,8 @@ async function handle(d) {
       return run(d.view, d.update ? [d.update] : [], d.update ? 1 : 0, d.col)
     case 'previewEdit':
       return task(result, d.step.scope, d.step, true)
+    case 'columnStats':
+      return columnStats(result, indexes, d)
     case 'viewIds':
       return indexes
     case 'filteredCSV': {

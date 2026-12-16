@@ -56,6 +56,15 @@ Compared with [CSV editor](https://www.datablist.com/csv-editor), [data editor](
 | Local enrichment | /company-name-cleaner removes common suffixes. /phone-number-extractor parses numbers from user-provided text with optional country codes. Other transforms extract links, emails, email names and domains from known values. | Heuristic parsing cannot verify deliverability, find unseen contact information or research companies. |
 | AI and data providers | No network calls for file processing. | Provider-backed research, extraction, classification, personalization, translation, job and lead discovery, CRM and enrichment APIs need independent integrations and verification. |
 
+## Column statistics
+
+See the public [calculation examples](https://www.datablist.com/docs/calculations). In /csv-editor or an advanced table, open Column statistics above the grid. Choose a visible column and select Calculate. Checked rows take precedence over the filtered or searched results. With neither, the calculation spans all pages. Changes to the scope or options clear the detailed result.
+
+- Counts include empty and filled cells. Character totals use UTF-16 length after trimming and removing line breaks. The word counter uses whitespace-separated segments containing letters or digits and counts a punctuation-only cell once. Language-specific tokenization can vary.
+- Decimal values contribute to numeric totals, including zero. Untyped ID and code columns or values with leading zeros are treated as text. Explicit Number columns override this inference.
+- Split values by a literal separator to count repeated occurrences within a cell. Empty terms go into the empty bucket. The distinct count is complete. As in the reference, display and clipboard output are limited to the 10,000 most frequent values. Tab-separated output includes counts. The comma-separated list omits blank values. Clipboard output escapes formula-like values. If clipboard access is denied, select and copy the fallback text manually. Calculations stop above one million terms.
+- Run node --test tests/stats.test.mjs and node tests/export-browser.mjs with the built site on port 4173. Check the contents of both clipboard formats, selection priority, changing filters, mobile layouts and five languages.
+
 ## Editor exports
 
 See the public [export guide](https://www.datablist.com/docs/export-data) and [CSV to vCard mapping](https://www.datablist.com/learn/csv/convert-csv-vcard-vcf).

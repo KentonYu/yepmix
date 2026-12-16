@@ -1093,7 +1093,21 @@
     "Reset": "Restablecer",
     "Use TRUE/FALSE and UTC timestamps": "Usar TRUE/FALSE y fechas y horas en UTC",
     "Choose which rows to download in Export.": "Elige las filas que quieres descargar en la sección de exportación.",
-    "No rows in this range. Choose another set of rows.": "Este intervalo está vacío. Elige otras filas."
+    "No rows in this range. Choose another set of rows.": "Este intervalo está vacío. Elige otras filas.",
+    "Column statistics": "Estadísticas de columna",
+    "Analyze column": "Columna que se analizará",
+    "Split values by": "Separar valores por",
+    "Keep whole cells": "Celdas completas",
+    "Calculate": "Calcular",
+    "Filled": "Con datos",
+    "Numbers": "Números",
+    "Copy values and counts": "Copiar valores y frecuencias",
+    "Copy comma-separated values": "Copiar valores separados por comas",
+    "Copy manually": "Copiar manualmente",
+    "Only the 10,000 most frequent values are shown and copied.": "Solo se muestran y copian los 10 000 valores más frecuentes.",
+    "Too many terms. Filter the rows or use a different separator.": "Hay demasiados términos. Filtra las filas o cambia el separador.",
+    "Min": "Mínimo",
+    "Max": "Máximo"
   },
   "tools": {
     "split-csv-by-column": {
