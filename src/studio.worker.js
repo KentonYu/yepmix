@@ -1,8 +1,12 @@
+import { rowIds } from './filterRows.js'
+import { editTable } from './bulkEdit.js'
+import { usesPattern, isTableEdit } from './editOptions.js'
 import { crossPlan, crossView, crossCSV } from './crossMatch.js'
-import { browse, reviewPlan, rowSpecific, groupCSV } from './duplicateReview.js'
+import { csvFile, browse, reviewPlan, rowSpecific, groupCSV } from './duplicateReview.js'
 import { matchGroups } from './duplicateMatch.js'
 import { validateRows, validationCSV } from './validation.js'
 import {
+  validate,
   loadTables,
   processTables,
   parts,
@@ -22,16 +26,57 @@ let prepared,
 function describe(t) {
   return { head: t.head, count: t.rows.length, header: t.header !== false }
 }
-function show({ query = '', page = 0, col }) {
-  const q = query.toLowerCase()
-  const indexes = []
-  for (const [i, row] of result.rows.entries())
-    if (!q || row.some((s) => s.toLowerCase().includes(q))) indexes.push(i)
+let indexes, scope
+function task({ head, rows }, scope, step, preview) {
+  const table = { head, rows }
+  if (!usesPattern(scope, step))
+    return step ? editTable(table, step, preview) : rowIds(table, scope)
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./edit.worker.js', import.meta.url), { type: 'module' })
+    const done = ({ error, output }) => {
+      clearTimeout(timer)
+      worker.terminate()
+      if (error) reject(Error(error))
+      else resolve(output)
+    }
+    const timer = setTimeout(
+      () => done({ error: 'Pattern took too long. Try a simpler expression.' }),
+      8000,
+    )
+    worker.onmessage = ({ data }) => done(data)
+    worker.onerror = (e) => {
+      e.preventDefault()
+      done({ error: 'Check the regular expression.' })
+    }
+    worker.postMessage({ table, scope, step, preview })
+  })
+}
+async function apply(t, step) {
+  if (!isTableEdit(step)) return applyStep(t, step)
+  return validate({ ...t, ...(await task(t, step.scope, step, false)) })
+}
+function manual(step) {
+  return rowSpecific(step) || !!step.scope?.ids || ['Edit cell', 'Delete rows'].includes(step.op)
+}
+async function show({
+  query = scope?.query ?? '',
+  page = 0,
+  col,
+  filter = scope?.filter,
+  order = scope?.order,
+  refresh = false,
+}) {
+  if (refresh || !indexes || scope.query !== query) {
+    const next = { query, filter, order, asOf: Date.now() }
+    indexes = await task(result, next)
+    scope = next
+  }
   const current = Math.min(page, Math.max(0, Math.ceil(indexes.length / 25) - 1))
   const ids = indexes.slice(current * 25, current * 25 + 25)
   return {
     ...describe(result),
-    manual: history.slice(0, cursor).some(rowSpecific),
+    manual: history.slice(0, cursor).some(manual),
+    scope,
     merge: result.lastMerge && {
       removed: result.lastMerge.removed,
       changes: result.lastMerge.changes,
@@ -47,9 +92,11 @@ function show({ query = '', page = 0, col }) {
     steps: history.map((s) => s.op),
   }
 }
-function run(opts, steps, at, col) {
+async function run(opts, steps, at, col) {
   const tables = files.map((s, i) => s[opts.sheets[i]])
-  const next = processTables(tables, opts, steps.slice(0, at))
+  let next = processTables(tables, opts, [])
+  for (const step of steps.slice(0, at)) next = await apply(next, step)
+  scope = indexes = undefined
   prepared = undefined
   review = undefined
   result = next
@@ -82,6 +129,15 @@ async function handle(d) {
     case 'start':
       cross = undefined
       return run(d.view, [], 0, d.col)
+    case 'previewEdit':
+      return task(result, d.step.scope, d.step, true)
+    case 'viewIds':
+      return indexes
+    case 'filteredCSV': {
+      const out = csvFile(result.head)
+      for (const id of indexes) out.add(result.rows[id])
+      return out.finish()
+    }
     case 'show':
       return show(d)
     case 'review': {
@@ -114,7 +170,8 @@ async function handle(d) {
       return validationCSV(result.validations, d.index)
     case 'step': {
       if (cursor >= 100) throw Error('100 steps')
-      result = applyStep(result, d.step)
+      result = await apply(result, d.step)
+      scope = indexes = undefined
       review = undefined
       prepared = undefined
       history = [...history.slice(0, cursor), d.step]
@@ -124,11 +181,13 @@ async function handle(d) {
     case 'go':
       return run(view, history, d.at, d.col)
     case 'save': {
-      if (history.slice(0, cursor).some(rowSpecific)) throw Error('Invalid step')
+      if (history.slice(0, cursor).some(manual)) throw Error('Invalid step')
       const recipe = {
         version: 1,
         headers: files.map((s, i) => s[view.sheets[i]].head),
-        steps: history.slice(0, cursor),
+        steps: history
+          .slice(0, cursor)
+          .map((s) => (s.scope ? { ...s, scope: { ...s.scope, asOf: undefined } } : s)),
       }
       const file = new Blob([JSON.stringify(recipe)], { type: 'application/json' })
       if (file.size > 1024 ** 2)
@@ -147,12 +206,14 @@ async function handle(d) {
         JSON.stringify(recipe.headers) !==
           JSON.stringify(files.map((s, i) => s[view.sheets[i]].head)) ||
         !Array.isArray(recipe.steps) ||
-        recipe.steps.some(
-          (s) => !s || rowSpecific(s) || ['Edit cell', 'Delete rows'].includes(s.op),
-        )
+        recipe.steps.some((s) => !s || manual(s))
       )
         throw Error('Check columns')
-      return run(view, recipe.steps, recipe.steps.length, d.col)
+      if (recipe.steps.length > 100) throw Error('100 steps')
+      // Freeze relative cutoffs for undo and redo within this import.
+      const asOf = Date.now()
+      const steps = recipe.steps.map((s) => (s.scope ? { ...s, scope: { ...s.scope, asOf } } : s))
+      return run(view, steps, steps.length, d.col)
     }
     case 'plan': {
       const groups = parts(result, d.opts)

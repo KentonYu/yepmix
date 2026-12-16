@@ -1,3 +1,5 @@
+import { editTable } from './bulkEdit.js'
+import { isTableEdit } from './editOptions.js'
 import { company } from './company.js'
 export { company }
 import { mergeReviewed } from './duplicateReview.js'
@@ -15,7 +17,7 @@ const limit = 'Use up to 100,000 rows and 2 million cells.'
 function bounds(n, w) {
   check(n <= 100000 && w <= 100 && n * w <= 2000000, limit)
 }
-function validate(t) {
+export function validate(t) {
   bounds(t.rows.length, t.head.length)
   check(
     t.head.length &&
@@ -290,7 +292,8 @@ export function applyStep(t, o) {
     head = h.slice()
   const change = (row, index, value) => row.map((x, k) => (index === k ? value : x))
   const rewrite = (fn) => r.map((row) => change(row, j, fn(row[j])))
-  if (op === 'Review duplicates') result = mergeReviewed(t, o)
+  if (isTableEdit(o)) result = editTable(t, o)
+  else if (op === 'Review duplicates') result = mergeReviewed(t, o)
   else if (op === 'Data validation') result = validateRows(t, o)
   else if (op === 'Edit cell') {
     check(rows[o.row] && typeof v === 'string', 'Check rows')

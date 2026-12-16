@@ -1,9 +1,24 @@
+import Filters from './Filters.jsx'
+import BulkEdit from './BulkEdit.jsx'
 import CrossMatch from './CrossMatch.jsx'
 import DuplicateReview, { MergeLog } from './DuplicateReview.jsx'
 import { textParts, examples, separators as splitChars } from './textParts.js'
 import { PartList } from './PartList'
 import { useState, useRef, useEffect, useContext } from 'react'
-import { FileUp, Download, ArrowRight, Check, Undo2, Redo2, Search, X, Plus } from 'lucide-react'
+import {
+  ArrowUpDown,
+  ArrowDown,
+  ArrowUp,
+  FileUp,
+  Download,
+  ArrowRight,
+  Check,
+  Undo2,
+  Redo2,
+  Search,
+  X,
+  Plus,
+} from 'lucide-react'
 import { tr, errorText } from './i18n'
 import { Select, Field, Toggle, Patch } from './StudioFields'
 import { Validation, Reports, defaultRule } from './Validation.jsx'
@@ -22,6 +37,7 @@ const methods = [
 const operations = [
   'Transform',
   'Filter',
+  'Bulk edit',
   'Data validation',
   'Sort',
   'Find and replace',
@@ -56,18 +72,6 @@ const functions = [
   'Validate number',
   'Validate date',
   'Required',
-]
-const conditions = [
-  'Contains',
-  'Equals',
-  'Not equal',
-  'Starts with',
-  'Ends with',
-  'Is empty',
-  'Is not empty',
-  'Greater than',
-  'Less than',
-  'Invalid email',
 ]
 const separators = { ',': ',  CSV', ';': ';', '\t': 'Tab', '|': '|', ':': ':' }
 const sampleCSV =
@@ -351,9 +355,10 @@ function TextOptions({ data, action, set }) {
   )
 }
 
-function Actions({ data, action, set, apply, call, revision }) {
+function Actions({ data, action, set, apply, call, revision, selected, saved, store }) {
   const { head } = data
-  const { op, fn, test, col } = action
+  const { op, fn, col } = action
+  const bulk = op === 'Bulk edit' || op === 'Find and replace'
   const f = { state: action, set }
   const matching = action.keys || [col]
   const reviewing = op === 'Duplicates' && action.rule === 'Review and merge'
@@ -377,7 +382,7 @@ function Actions({ data, action, set, apply, call, revision }) {
             })
           }
         />
-        {op !== 'Add row' && op !== 'Add column' && (
+        {!['Add row', 'Add column', 'Filter', 'Find and replace'].includes(op) && (
           <Select
             label="Column"
             items={head}
@@ -400,22 +405,7 @@ function Actions({ data, action, set, apply, call, revision }) {
             {toggle('New column', 'append')}
           </>
         )}
-        {op === 'Filter' && (
-          <>
-            <Patch {...f} prop="test" label="Condition" items={conditions} />
-            {!['Is empty', 'Is not empty', 'Invalid email'].includes(test) && (
-              <Patch {...f} prop="value" label="Value" />
-            )}
-            {toggle('Ignore case', 'fold')}
-          </>
-        )}
         {op === 'Sort' && toggle('Descending', 'desc')}
-        {op === 'Find and replace' && (
-          <>
-            <Patch {...f} prop="value" label="Find" />
-            <Patch {...f} prop="other" label="Replace with" />
-          </>
-        )}
         {op === 'Duplicates' && (
           <>
             <Patch
@@ -470,7 +460,7 @@ function Actions({ data, action, set, apply, call, revision }) {
           <Patch {...f} prop="value" label="Column name" />
         )}
         {op === 'Add column' && <Patch {...f} prop="other" label="Value" />}
-        {op !== 'Data validation' && !reviewing && (
+        {op !== 'Data validation' && !reviewing && !bulk && op !== 'Filter' && (
           <button
             className="btn"
             disabled={op === 'Duplicates' && !matching.length}
@@ -481,6 +471,15 @@ function Actions({ data, action, set, apply, call, revision }) {
           </button>
         )}
       </div>
+      {op === 'Filter' && (
+        <Filters key={revision} {...{ data, action, apply, call, saved, store }} />
+      )}
+      {bulk && (
+        <BulkEdit
+          key={JSON.stringify([op, revision, col])}
+          {...{ data, action, selected, call, apply }}
+        />
+      )}
       {op === 'Data validation' && <Validation key={revision} {...{ action, set, apply, call }} />}
       {['Split into columns', 'Split into rows', 'Extract text'].includes(op) && (
         <TextOptions data={data} action={action} set={set} />
@@ -720,14 +719,40 @@ function actionFor(slug, head) {
     fold: true,
   }
 }
-function Grid({ data, call, apply, action, set }) {
+function Grid({ data, call, apply, action, set, selected, select }) {
+  const anchor = useRef()
   const [term, search] = useState(data.query),
-    [selected, select] = useState([]),
     [edit, editing] = useState(null)
   const { query, page, total, rows, head, ids } = data
   const show = (q, p) => call({ type: 'show', query: q, page: p, col: action.col })
+  const { order } = data.scope
+  function sort(col) {
+    const next = order?.col !== col ? { col, desc: false } : order.desc ? null : { col, desc: true }
+    call({ type: 'show', order: next, refresh: true })
+  }
+  const checked = new Set(selected)
+  function choose(id, on, range) {
+    const last = anchor.current
+    anchor.current = id
+    function toggle(items) {
+      const result = new Set(selected)
+      for (const i of items)
+        if (on) result.add(i)
+        else result.delete(i)
+      select([...result])
+    }
+    if (range && last != null)
+      call({ type: 'viewIds' }, (items) => {
+        const a = items.indexOf(last),
+          b = items.indexOf(id)
+        toggle(a >= 0 && b >= 0 ? items.slice(Math.min(a, b), Math.max(a, b) + 1) : [id])
+      })
+    else toggle([id])
+  }
   useEffect(() => {
-    select([])
+    anchor.current = undefined
+  }, [data.scope.asOf])
+  useEffect(() => {
     search(data.query)
     editing(null)
   }, [data])
@@ -764,6 +789,25 @@ function Grid({ data, call, apply, action, set }) {
           {tr('Add row')}
         </button>
       </div>
+      <div className="stRow stSelection">
+        <button
+          className="stLink"
+          disabled={!total}
+          onClick={() => call({ type: 'viewIds' }, (items) => select(items))}
+        >
+          {tr('Select all matches')}
+        </button>
+        {selected.length > 0 && (
+          <>
+            <button className="stLink" onClick={() => select([])}>
+              {tr('Clear selection')}
+            </button>
+            <button className="stBtn" onClick={() => set({ ...action, op: 'Bulk edit' })}>
+              {tr('Bulk edit')} ({selected.length})
+            </button>
+          </>
+        )}
+      </div>
       {edit && (
         <div className="stRow stCell">
           <label>
@@ -789,27 +833,43 @@ function Grid({ data, call, apply, action, set }) {
             <tr>
               <th>#</th>
               {head.map((h) => (
-                <th key={h} className={action.col === h ? 'highlight' : ''}>
-                  <button onClick={() => set({ ...action, col: h, keys: [h] })}>{h}</button>
+                <th
+                  key={h}
+                  className={action.col === h ? 'highlight' : ''}
+                  aria-sort={
+                    order?.col === h ? (order.desc ? 'descending' : 'ascending') : undefined
+                  }
+                >
+                  <div className="stSortHead">
+                    <button onClick={() => set({ ...action, col: h, keys: [h] })}>{h}</button>
+                    <button
+                      className="stSort"
+                      onClick={() => sort(h)}
+                      aria-label={tr('Sort') + ' · ' + h}
+                      title={tr('Sort view')}
+                    >
+                      {order?.col !== h ? (
+                        <ArrowUpDown size={14} />
+                      ) : order.desc ? (
+                        <ArrowDown size={14} />
+                      ) : (
+                        <ArrowUp size={14} />
+                      )}
+                    </button>
+                  </div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={ids[i]} className={selected.includes(ids[i]) ? 'highlight' : ''}>
+              <tr key={ids[i]} className={checked.has(ids[i]) ? 'highlight' : ''}>
                 <td>
                   <label>
                     <input
                       type="checkbox"
-                      checked={selected.includes(ids[i])}
-                      onChange={(e) =>
-                        select(
-                          e.target.checked
-                            ? [...selected, ids[i]]
-                            : selected.filter((n) => n !== ids[i]),
-                        )
-                      }
+                      checked={checked.has(ids[i])}
+                      onChange={(e) => choose(ids[i], e.target.checked, e.nativeEvent.shiftKey)}
                     />
                     {ids[i] + 1}
                   </label>
@@ -833,7 +893,7 @@ function Grid({ data, call, apply, action, set }) {
         </table>
       </div>
       <div className="stRow stPager">
-        <small>{tr('Click a cell to edit. Search only changes the preview.')}</small>
+        <small>{tr('Click a cell to edit. Shift-click a checkbox to select a range.')}</small>
         <button className="stBtn" disabled={!page} onClick={() => show(query, page - 1)}>
           ←
         </button>
@@ -865,6 +925,8 @@ export default function Studio({ slug, onActive }) {
     [busy, wait] = useState(false)
   const [revision, bump] = useState(0)
   const [cross, setCross] = useState(false)
+  const [selected, selectRows] = useState([])
+  const [saved, store] = useState([])
   useEffect(() => () => worker.current?.terminate(), [])
   useEffect(() => {
     onActive(Boolean(files))
@@ -873,11 +935,14 @@ export default function Studio({ slug, onActive }) {
     worker.current?.terminate()
     worker.current = null
     list(null)
+    store([])
+    selectRows([])
     display(null)
     fail('')
     wait(false)
   }
   function update(next, request) {
+    if (request.type !== 'show' || request.refresh || data?.query !== next.query) selectRows([])
     display(next)
     const fallback = actionFor(slug, next.head)
     if (!action || !next.head.includes(action.col) || request.type === 'start') set(fallback)
@@ -1141,7 +1206,39 @@ export default function Studio({ slug, onActive }) {
                     }}
                   />
                 </div>
-                <Actions {...{ data, action, set: select, apply, call, revision }} />
+                {(data.scope.filter || data.query || data.scope.order) && (
+                  <div className="stRow stViewNotice">
+                    <strong>
+                      {tr('Matching rows')} · {data.total} / {data.count}
+                    </strong>
+                    <button
+                      className="stBtn"
+                      onClick={() =>
+                        call({ type: 'show', filter: null, order: null, query: '', refresh: true })
+                      }
+                    >
+                      {tr('Clear view')}
+                    </button>
+                    {slug === 'csv-editor' && (
+                      <button
+                        className="stBtn"
+                        disabled={!data.total}
+                        onClick={() =>
+                          call({ type: 'filteredCSV' }, (out) =>
+                            save('yepmix-filtered.csv', out, 'text/csv;charset=utf-8'),
+                          )
+                        }
+                      >
+                        <Download size={14} />
+                        {tr('Export matches')}
+                      </button>
+                    )}
+                    <small>{tr('The main download still includes all rows.')}</small>
+                  </div>
+                )}
+                <Actions
+                  {...{ data, action, set: select, apply, call, revision, selected, saved, store }}
+                />
                 <MergeLog merge={data.merge} call={call} />
                 <Reports reports={data.reports} call={call} />
                 <div className="stRow stStats">
@@ -1152,7 +1249,9 @@ export default function Studio({ slug, onActive }) {
                     </span>
                   ))}
                 </div>
-                <Grid {...{ data, call, apply, action, set: select }} />
+                <Grid
+                  {...{ data, call, apply, action, set: select, selected, select: selectRows }}
+                />
                 {!tool && <Output key={revision} {...{ data, call, slug, sample, tool }} />}
               </>
             )}

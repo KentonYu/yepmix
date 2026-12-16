@@ -22,9 +22,17 @@ The eight calculators also accept CSVs based on a downloadable template. Their b
 
 ## Table editor and advanced splitting
 
-See [the feature comparison](docs/data-tools.md) for limits and coverage. The six new table tools share a local worker and the two existing splitters expose the same editor under Advanced. Use Save steps to download a JSON recipe for tables with matching headers. Recipes can contain literals such as search terms and replacement values. Cell edits and selected row deletions are bound to positions and cannot be saved as reusable steps. Search narrows the preview only. Use Filter before exporting a subset.
+See [the feature comparison](docs/data-tools.md) for limits and coverage. The six new table tools share a local worker and the two existing splitters expose the same editor under Advanced. Use Save steps to download a JSON recipe for tables with matching headers. Recipes can contain literals such as search terms and replacement values. Direct cell edits, selected row deletions and edits to specific row numbers cannot be saved as reusable steps. A search or view filter narrows the displayed rows and sets the default scope for Bulk edit and Find and replace. Other table actions still process the full table. Use Filter → Apply to restrict the input for those actions.
 
 In the editor, choose Split into columns to apply several separators at once. For example, with comma and space selected, enable Merge consecutive separators and set Column count to 2. The value `Boston, MA USA` becomes `Boston` and `MA USA`. Uncheck part 1 to keep just the second new column alongside the source. Extract text supports `LEFT(value, 3)`, `RIGHT(value, 3)` and `MID(value, 2, 3)`. The latter starts at the second Unicode code point and takes up to three.
+
+### Filter, sort and edit matching rows
+
+In `/csv-editor`, choose **Filter**, select a column and comparison, then use **Add condition** or **Add group**. Each group can match all or any conditions. Set how groups combine. For example, match Country in France or Germany and Role in Founder or CEO. **Show matches** leaves the table intact. Click the arrows on a column heading to sort the view ascending, descending or in original order. **Export matches** downloads the displayed subset as CSV, including matches on other pages. The main download still uses the whole table. **Apply** keeps just the matching rows, and Undo restores the previous table.
+
+Open **Saved filters** to name, update, rename, download, reload or delete conditions. Named filters live in the current editor session. Download the JSON to keep them after closing the tab. The file includes column names and filter values. Review it before sharing.
+
+**Bulk edit** and **Find and replace** target checked rows first, then the current view, then all rows. Shift-click a checkbox to extend a selection across pages. Search or filter changes clear the selection. Click **Preview changes** to inspect affected counts and examples before applying. A new preview is required if any option changes. Set value supports templates such as `Hello {{Name}}`. Regular expressions support numbered and named captures. The expression runs in an isolated local worker with an eight-second time limit.
 
 ### Inspect and merge duplicate rows
 
@@ -89,6 +97,7 @@ node tests/dropdowns.mjs
 node tests/site-pages.mjs
 node tests/pricing-browser.mjs
 node tests/studio-browser.mjs
+node tests/edit-browser.mjs
 node tests/validation-browser.mjs
 node tests/duplicates-browser.mjs
 node tests/cross-browser.mjs

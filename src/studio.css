@@ -546,3 +546,54 @@
   gap: 14px;
   grid-template-columns: minmax(0, 1fr);
 }
+.stRuleBlock,
+.stViewNotice {
+  padding: 14px;
+  border-radius: 10px;
+  background: #f6f9fe;
+}
+.stRuleBlock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.stRuleBlock .stField,
+.stLine .stField {
+  min-width: 0;
+}
+.stRuleBlock .stField {
+  flex-basis: 170px;
+}
+.stSelection {
+  font-size: 13px;
+  gap: 18px;
+}
+.stBulkPreview {
+  max-height: 360px;
+}
+.stBulkPreview td {
+  white-space: pre-wrap;
+  min-width: 110px;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+.stSortHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.stGridView th button.stSort {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.stGridView th[aria-sort] .stSort,
+.stGridView th button.stSort:hover {
+  color: var(--blue);
+  background: #e8f1ff;
+}
