@@ -19,7 +19,7 @@ This snapshot groups gaps by user task, once across both products and all langua
 - [x] 10 [Merge text](https://www.datablist.com/docs/merge-text-properties). Preview three or more ordered sources with blanks, repeated values and a custom separator in the chosen scope.
 - [x] 11 [Split text](https://www.datablist.com/docs/split-text-properties). Inspect the distribution of terms, preview destination columns and generate one column per distinct term.
 - [x] 12 [Extract data](https://www.datablist.com/docs/extract-data). Add mentions and tags, handle multiple hits and preserve existing destinations when nothing matches.
-- [ ] 13 [CSV comparison](https://www.datablist.com/tools/csv-diff). Map renamed fields, use composite keys or full rows, test full, left and inner joins, and check status filters and side-by-side values against copied and downloaded differences.
+- [x] 13 [CSV comparison](https://www.datablist.com/tools/csv-diff). Map renamed fields, use composite keys or full rows, test full, left and inner joins, and check status filters and side-by-side values against copied and downloaded differences.
 - [ ] 14 [Cell ranges](https://www.datablist.com/docs/keyboard-shortcuts). Select and copy a rectangular range, paste into a grid and check navigation, edits and undo independently of whole-row selection.
 - [ ] 15 [Change history](https://www.datablist.com/docs/undo-redo). Show times and descriptions. Undo and redo an independent edit while keeping later unrelated changes and blocking conflicting reversals.
 - [x] 16 [Duplicate matching](https://www.datablist.com/docs/find-duplicates). Configure a separate distance cutoff per field and verify borderline matches independently of overall review and auto-merge thresholds.

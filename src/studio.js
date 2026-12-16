@@ -1,3 +1,4 @@
+import { diffPlan, diffTable } from './diffRows.js'
 import { measureColumn } from './columnStats.js'
 import { recordOps, recordChange } from './recordOps.js'
 import { carryProperties, columnChecks, manageColumns, resizeColumn } from './columnSchema.js'
@@ -432,7 +433,10 @@ export function summary(t, col) {
 export function processTables(tables, opts, steps) {
   check(Array.isArray(steps) && steps.length <= 100, '100 steps')
   let t = tables[0]
-  if (opts.diff) {
+  if (opts.diff && opts.comparison) {
+    const [a, b] = opts.reverse ? [tables[1], tables[0]] : tables
+    t = diffTable(diffPlan(a, b, opts.comparison), opts.output)
+  } else if (opts.diff) {
     const [a, b] = tables
     check(a.head.includes(opts.a) && b?.head.includes(opts.b), 'Check columns')
     t = compare(a, b, a.head.indexOf(opts.a), b.head.indexOf(opts.b), opts)

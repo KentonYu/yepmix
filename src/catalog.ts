@@ -483,7 +483,7 @@ const english = [
     questions: [
       [
         'How do I start?',
-        'Choose the original file first. Each key must be unique and non-empty. Select the two key columns and compare. Changes appear one field per row.',
+        'Choose the original file first, then the updated file. Map renamed columns and select one or more fields that identify each row. You can also compare entire rows. Filter the results, then copy or download a summary, cell changes or a side-by-side report.',
       ],
       [
         'What are the limits?',

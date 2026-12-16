@@ -154,15 +154,18 @@ export function browse(t, plan, view = {}) {
 }
 
 // Bound each chunk and protect formula-like CSV cells using the standard exporter.
-export function csvFile(head) {
+export function csvFile(head, delimiter = ',') {
   let size = 0,
     batch = [],
     units = 0
-  const chunks = [csv({ head, rows: [] })]
+  const chunks = [csv({ head, rows: [] }, true, delimiter)]
   size = new Blob(chunks).size
   function flush() {
     if (!batch.length) return
-    const part = new Blob(['\r\n', csv({ head: batch[0], rows: batch.slice(1) }).slice(1)])
+    const part = new Blob([
+      '\r\n',
+      csv({ head: batch[0], rows: batch.slice(1) }, true, delimiter).slice(1),
+    ])
     size += part.size
     check(size <= limit, 'Output too large')
     chunks.push(part)

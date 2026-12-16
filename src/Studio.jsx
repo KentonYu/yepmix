@@ -1,3 +1,4 @@
+import CsvDiff from './CsvDiff.jsx'
 import TextColumns from './TextColumns.jsx'
 import ColumnStats from './ColumnStats.jsx'
 import { ContactForm, RowOptions } from './ExportControls.jsx'
@@ -1256,12 +1257,7 @@ export default function Studio({ slug, onActive }) {
       const view = {
         diff,
         sheets: info.map(() => 0),
-        a: info[0][0].head[0],
-        b: info[1]?.[0].head[0],
         source: false,
-        shared: false,
-        trim: false,
-        fold: false,
       }
       configure(view)
       if (!diff && info.length === 1 && info[0].length === 1)
@@ -1314,7 +1310,9 @@ export default function Studio({ slug, onActive }) {
         ) : (
           <>
             <div className="stRow stTitle">
-              <strong>{files.map((s) => s[0].name).join(' + ')}</strong>
+              <strong>
+                {diff && !data ? tr('Compare CSV Files') : files.map((s) => s[0].name).join(' + ')}
+              </strong>
               {data && (files.length > 1 || files[0].length > 1) && (
                 <button className="stBtn" onClick={back}>
                   {tr('Import settings')}
@@ -1347,43 +1345,43 @@ export default function Studio({ slug, onActive }) {
                     ))}
                   </div>
                 )}
-                {files.map((s, i) => (
-                  <div className="stLine" key={i}>
-                    <strong>
-                      {i + 1}. {s[0].name}
-                    </strong>
-                    {s.length > 1 && (
-                      <Select
-                        label="Sheet"
-                        items={s.map((x) => x.sheet)}
-                        raw
-                        value={s[view.sheets[i]].sheet}
-                        set={(v) => {
-                          const idx = s.findIndex((x) => x.sheet === v)
-                          configure({
-                            ...view,
-                            sheets: view.sheets.map((n, j) => (i === j ? idx : n)),
-                            [i ? 'b' : 'a']: s[idx].head[0],
-                          })
-                        }}
-                      />
-                    )}
-                    {diff && (
-                      <Patch
-                        state={view}
-                        set={configure}
-                        prop={i ? 'b' : 'a'}
-                        label={i ? 'Updated' : 'Original'}
-                        items={s[view.sheets[i]].head}
-                        raw
-                      />
-                    )}
-                    <small>
-                      {s[view.sheets[i]].count} {tr('Rows')}
-                    </small>
-                  </div>
-                ))}
-                {importMode === 'Update from file' ? (
+                {files.map((s, i) =>
+                  diff && s.length === 1 ? null : (
+                    <div className="stLine" key={i}>
+                      <strong>
+                        {i + 1}. {s[0].name}
+                      </strong>
+                      {s.length > 1 && (
+                        <Select
+                          label="Sheet"
+                          items={s.map((x) => x.sheet)}
+                          raw
+                          value={s[view.sheets[i]].sheet}
+                          set={(v) => {
+                            const idx = s.findIndex((x) => x.sheet === v)
+                            configure({
+                              ...view,
+                              sheets: view.sheets.map((n, j) => (i === j ? idx : n)),
+                              comparison: undefined,
+                              output: undefined,
+                            })
+                          }}
+                        />
+                      )}
+                      <small>
+                        {s[view.sheets[i]].count} {tr('Rows')}
+                      </small>
+                    </div>
+                  ),
+                )}
+                {diff ? (
+                  <CsvDiff
+                    key={view.sheets.join(',')}
+                    tables={files.map((s, i) => s[view.sheets[i]])}
+                    {...{ call, view, configure }}
+                    clear={() => fail('')}
+                  />
+                ) : importMode === 'Update from file' ? (
                   <UpdateFile
                     key={view.sheets.join(',')}
                     tables={files.map((s, i) => s[view.sheets[i]])}
@@ -1399,21 +1397,11 @@ export default function Studio({ slug, onActive }) {
                   />
                 ) : (
                   <div className="stRow">
-                    {(diff
-                      ? [
-                          ['shared', 'Compare shared fields only'],
-                          ['trim', 'Trim spaces'],
-                          ['fold', 'Ignore case'],
-                        ]
-                      : [['source', 'Source file']]
-                    ).map(([k, label]) => (
-                      <Toggle
-                        key={k}
-                        label={label}
-                        on={view[k]}
-                        set={(v) => configure({ ...view, [k]: v })}
-                      />
-                    ))}
+                    <Toggle
+                      label="Source file"
+                      on={view.source}
+                      set={(source) => configure({ ...view, source })}
+                    />
                     <button
                       className="btn"
                       onClick={() =>
@@ -1424,7 +1412,7 @@ export default function Studio({ slug, onActive }) {
                         })
                       }
                     >
-                      {tr(diff ? 'Compare' : 'Import')}
+                      {tr('Import')}
                       <ArrowRight size={16} />
                     </button>
                   </div>

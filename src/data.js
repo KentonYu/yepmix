@@ -35,14 +35,14 @@ export function readCSV(text) {
   )
   return table(parsed.data)
 }
-export function csv({ head, rows }, safe = true) {
+export function csv({ head, rows }, safe = true, delimiter = ',') {
   const protect = (v) =>
     safe && /^(?:[\t\r\n]|[\s\uFEFF]*[=+@-])/.test(v) && !/^[-+]?\d+(\.\d+)?$/.test(v) ? "'" + v : v
   return (
     '\uFEFF' +
     Papa.unparse(
       [head, ...rows].map((row) => row.map(protect)),
-      { newline: '\r\n' },
+      { newline: '\r\n', delimiter },
     )
   )
 }

@@ -28,7 +28,8 @@ import {
   applyStep,
   outputName,
 } from './studio.js'
-let review, cross
+import { diffPlan, diffView, diffCsv } from './diffRows.js'
+let review, cross, comparison
 let prepared,
   files,
   result,
@@ -141,10 +142,20 @@ async function handle(d) {
   if (d.type === 'load' || d.type === 'plan') prepared = undefined
   switch (d.type) {
     case 'load': {
-      cross = undefined
+      cross = comparison = undefined
       files = await loadTables(d.files, d.opts)
       return files.map((s) => s.map((t) => ({ ...describe(t), sheet: t.sheet, name: t.name })))
     }
+    case 'diff': {
+      const sources = files.map((s, i) => s[d.sheets[i]])
+      if (d.reverse) sources.reverse()
+      comparison = diffPlan(sources[0], sources[1], d.opts)
+      return diffView(comparison, d)
+    }
+    case 'diffPage':
+      return diffView(comparison, d)
+    case 'diffCsv':
+      return diffCsv(comparison, d.output)
     case 'cross': {
       const next = crossPlan(
         files.map((s, i) => s[d.sheets[i]]),
