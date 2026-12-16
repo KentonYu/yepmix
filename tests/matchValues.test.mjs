@@ -238,3 +238,29 @@ test('reject unsupported, reordered or malformed rules and keep exact matches sc
     [[0, 9999]],
   )
 })
+test('distance cutoffs gate each link independently before combined review and automatic thresholds', () => {
+  const pairs = {
+    head,
+    rows: [
+      ['A', 'Alpha', '1'],
+      ['A', 'Alphi', '1'],
+    ],
+  }
+  const opts = (minimum) => rule('Exact', { method: 'Levenshtein', minimum }, 'Number')
+  assert.equal(matchGroups(pairs, opts('80')).length, 1)
+  assert.equal(matchGroups(pairs, opts(81)).length, 0)
+  assert.equal(matchGroups(pairs, { ...opts(80), threshold: 94 }).length, 0)
+  assert.equal(reviewPlan(pairs, opts(80)).items[0].low, true)
+  assert.equal(reviewPlan(pairs, { ...opts(80), auto: 90 }).items[0].low, false)
+  assert.equal(
+    matchGroups(pairs, rule('Exact', { method: 'Jaro-Winkler', minimum: 100 }, 'Number')).length,
+    0,
+  )
+  assert.equal(
+    matchGroups(pairs, rule('Exact', { method: 'Jaro-Winkler', minimum: 90 }, 'Number')).length,
+    1,
+  )
+  for (const n of [null, {}, false, 49, 101, 70.5, '60.3', '', NaN])
+    assert.throws(() => matchGroups(pairs, opts(n)))
+  assert.throws(() => matchGroups(pairs, rule({ method: 'Exact', minimum: 90 })))
+})

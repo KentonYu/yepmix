@@ -3,6 +3,7 @@ import { Check, Download, Search, X } from 'lucide-react'
 import { Select, Field, Toggle } from './StudioFields'
 import {
   algorithms,
+  distances,
   methods,
   settings,
   usesScores,
@@ -49,8 +50,25 @@ export function ColumnRules({ step, reset }) {
               label={tr('Matching') + ' · ' + r.key}
               value={r.method}
               items={methods}
-              set={(method) => change({ key: r.key, method })}
+              set={(method) =>
+                change({
+                  key: r.key,
+                  method,
+                  ...(distances.includes(method) ? { minimum: '90' } : {}),
+                })
+              }
             />
+            {distances.includes(r.method) && (
+              <Field
+                label={tr('Column minimum (%)') + ' · ' + r.key}
+                type="number"
+                min="50"
+                max="100"
+                step="1"
+                value={r.minimum ?? ''}
+                set={(minimum) => change({ ...r, minimum })}
+              />
+            )}
             {settings(r.method, multiple).map(([key, label]) => (
               <Toggle
                 key={key}
@@ -68,6 +86,11 @@ export function ColumnRules({ step, reset }) {
           on={step.partial}
           set={(partial) => reset({ partial })}
         />
+      )}
+      {step.rules.some((r) => distances.includes(r.method)) && (
+        <small>
+          {tr('Each column must meet its minimum (50–100%) before the combined score is checked.')}
+        </small>
       )}
       {step.rules.some((r) => r.empty) && (
         <small>
@@ -123,6 +146,7 @@ function Group({ head, item, step, decide, run }) {
               {[
                 r.key,
                 tr(r.method),
+                ...(r.minimum !== undefined ? ['≥ ' + r.minimum + '%'] : []),
                 ...settings(r.method, step.rules.length > 1)
                   .filter(([k]) => r[k])
                   .map(([, v]) => tr(v)),

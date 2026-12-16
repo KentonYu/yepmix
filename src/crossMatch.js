@@ -195,6 +195,7 @@ function description(step) {
       [
         step.maps.map((m) => m[j]).join(' ↔ '),
         r.method,
+        ...(r.minimum !== undefined ? ['minimum ' + r.minimum + '%'] : []),
         ...settings(r.method, step.rules.length > 1)
           .filter(([key]) => r[key])
           .map(([, name]) => name),

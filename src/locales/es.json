@@ -1129,7 +1129,9 @@
     "Spaces around each part are trimmed. The source column stays unchanged.": "Se quitan los espacios de los extremos. La columna de origen no cambia.",
     "Parts per row": "Partes por fila",
     "Only nonempty results replace existing values.": "Solo los resultados no vacíos sustituyen valores existentes.",
-    "No matches": "Sin coincidencias"
+    "No matches": "Sin coincidencias",
+    "Column minimum (%)": "Mínimo de columna (%)",
+    "Each column must meet its minimum (50–100%) before the combined score is checked.": "Cada columna debe alcanzar su mínimo (50–100 %) antes de evaluar la puntuación global."
   },
   "tools": {
     "split-csv-by-column": {

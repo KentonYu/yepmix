@@ -1129,7 +1129,9 @@
     "Spaces around each part are trimmed. The source column stays unchanged.": "Leerzeichen an den Rändern werden entfernt. Die Quellspalte bleibt unverändert.",
     "Parts per row": "Teile pro Zeile",
     "Only nonempty results replace existing values.": "Nur nicht leere Ergebnisse ersetzen vorhandene Werte.",
-    "No matches": "Keine Treffer"
+    "No matches": "Keine Treffer",
+    "Column minimum (%)": "Spaltenminimum (%)",
+    "Each column must meet its minimum (50–100%) before the combined score is checked.": "Vor dem Gesamtvergleich muss jede Spalte ihren Mindestwert (50–100 %) erreichen."
   },
   "tools": {
     "split-csv-by-column": {

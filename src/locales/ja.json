@@ -1129,7 +1129,9 @@
     "Spaces around each part are trimmed. The source column stays unchanged.": "前後の空白を除去し、元の列はそのまま残します。",
     "Parts per row": "行ごとの項目数",
     "Only nonempty results replace existing values.": "結果が空のときは既存の値を保持します。",
-    "No matches": "一致する項目なし"
+    "No matches": "一致する項目なし",
+    "Column minimum (%)": "列の下限 (%)",
+    "Each column must meet its minimum (50–100%) before the combined score is checked.": "総合スコアの判定前に各列の下限（50～100%）を満たす必要があります。"
   },
   "tools": {
     "split-csv-by-column": {

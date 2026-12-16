@@ -167,3 +167,17 @@ test('large one-to-many checks page locally, count all pairs and bound generated
   assert.throws(() => crossCSV(plan, {}, 0, 'pairs'), /Too many pairs/)
   assert.throws(() => crossPlan([f, f, f], setup([f, f, f], 'Exact')), /100,000/)
 })
+test('per-column minimum applies across files and reports retain actual transitive pair scores', async () => {
+  const files = [table('a', ['Key'], ['ABCDE']), table('b', ['Key'], ['ABCXY'], ['ABCDY'])]
+  const opts = setup(files, 'Levenshtein')
+  opts.rules[0].minimum = '80'
+  const plan = crossPlan(files, opts)
+  const pairs = await report(plan, 0, 'pairs')
+  assert.deepEqual(
+    pairs.map((r) => r['Pair similarity (%)']),
+    ['60.00', '80.00'],
+  )
+  assert.match(pairs[0]['Match reason'], /minimum 80%/)
+  opts.rules[0].minimum = '81'
+  assert.equal(crossView(crossPlan(files, opts), {}).total, 0)
+})

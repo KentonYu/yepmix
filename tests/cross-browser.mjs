@@ -88,6 +88,16 @@ async function inspect() {
   await group.waitFor()
 }
 try {
+  await open('en', [
+    ['one.csv', 'Key,Team\nAlpha,X'],
+    ['two.csv', 'Key,Team\nAlphi,X'],
+  ])
+  await select('Matching · Key', 'Levenshtein')
+  await scope.getByLabel('Column minimum (%) · Key', { exact: true }).fill('80')
+  await click('Find overlaps')
+  await group.waitFor()
+  assert.match((await csv('Match crosswalk (1)'))[0]['Match reason'], /Levenshtein · minimum 80%/)
+  console.log('PASS field cutoff in local cross-file reports')
   await open()
   await scope.getByRole('checkbox', { name: 'City' }).check()
   assert.ok(await btn('Find overlaps').isDisabled())

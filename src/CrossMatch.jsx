@@ -163,6 +163,7 @@ function Inspect({ tables, step, item, choice, decide, exclude, move, draft, edi
             {[
               step.maps.map((m) => m[j]).join(' ↔ '),
               tr(r.method),
+              ...(r.minimum !== undefined ? ['≥ ' + r.minimum + '%'] : []),
               ...settings(r.method, step.keys.length > 1)
                 .filter(([k]) => r[k])
                 .map(([, v]) => tr(v)),

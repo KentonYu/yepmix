@@ -94,6 +94,7 @@ function tree(values, algorithm, rules) {
       if (used[v] || best[v] === 100) continue
       let sum = 0
       const scores = []
+      let eligible = true
       for (let j = 0; j < values[u].parts.length; j++) {
         const a = values[u].parts[j],
           b = values[v].parts[j]
@@ -106,10 +107,16 @@ function tree(values, algorithm, rules) {
         const part = rules
           ? fieldScore(a, b, rules[j], similarity)
           : similarity(a, b, algorithm) * 100
+        // The minimum gates direct links only. Pair reports still show the
+        // measured similarity of indirect members of a transitive group.
+        if (rules?.[j].minimum !== undefined && part + 1e-10 < Number(rules[j].minimum)) {
+          eligible = false
+          break
+        }
         scores.push(part)
         sum += part
       }
-      const score = sum / scores.length
+      const score = eligible ? sum / scores.length : 0
       if (score > best[v]) {
         best[v] = score
         links[v] = { from: values[u].i, to: values[v].i, score, scores }

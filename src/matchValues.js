@@ -15,10 +15,25 @@ export function checkRules({ rules, keys, partial }) {
   )
   rules.forEach((rule, j) => {
     check(rule && rule.key === keys[j] && methods.includes(rule.method), 'Invalid step')
+    if (Object.hasOwn(rule, 'minimum')) {
+      const n = rule.minimum
+      check(
+        distances.includes(rule.method) &&
+          (typeof n === 'number' || (typeof n === 'string' && /^\d+$/.test(n))) &&
+          Number.isInteger(Number(n)) &&
+          Number(n) >= 50 &&
+          Number(n) <= 100,
+        'Check the matching thresholds.',
+      )
+    }
     const flags = settings(rule.method, keys.length > 1).map(([key]) => key)
     check(
       Object.keys(rule).every(
-        (k) => k === 'key' || k === 'method' || (flags.includes(k) && typeof rule[k] === 'boolean'),
+        (k) =>
+          k === 'key' ||
+          k === 'method' ||
+          k === 'minimum' ||
+          (flags.includes(k) && typeof rule[k] === 'boolean'),
       ),
       'Invalid step',
     )
