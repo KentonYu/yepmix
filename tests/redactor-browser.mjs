@@ -24,6 +24,11 @@ try {
   const go = async (path = '') => {
     const response = await page.goto(base + path + '/image-redactor')
     assert.equal(response.status(), 200)
+    // The translated HTML can arrive before the locale module and click handlers.
+    await page.waitForFunction(() => {
+      const sample = document.querySelector('.redactExample canvas')
+      return sample && sample.getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255
+    })
   }
   const button = (name) => page.getByRole('button', { name, exact: true })
   const click = (name) => button(name).click()
