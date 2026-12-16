@@ -1,4 +1,4 @@
-import { isTool, offers, type ToolId } from '../src/offers.ts'
+import { dayCents, type Plan, isTool, offers, type ToolId } from '../src/offers.ts'
 import type { D1Database } from '@cloudflare/workers-types'
 
 export type Env = {
@@ -10,6 +10,11 @@ export type Env = {
   CREEM_EXCEL_PRODUCT_ID?: string
   CREEM_LOOKUP_PRODUCT_ID?: string
   CREEM_BARS_PRODUCT_ID?: string
+  CREEM_SINGLE_CSV?: string
+  CREEM_SINGLE_EXCEL?: string
+  CREEM_SINGLE_LOOKUP?: string
+  CREEM_SINGLE_BARS?: string
+  CREEM_DAY_PRODUCT_ID?: string
   CREEM_WEBHOOK_SECRET: string
   CHECKOUT_ENABLED: string
   TEST_INVITE?: string
@@ -59,10 +64,22 @@ const day = 86400000
 const idOf = (value: Identity) => (typeof value === 'string' ? value : value?.id)
 const timestamp = () => Date.now()
 
-// Keep legacy CSV UUIDs intact. The other tools use namespaced batch keys so the
-// existing owner/batch unique index isolates orders without rewriting payment history.
-function product(env: Env, row: Pick<Row, 'batch'>) {
-  const key = row.batch.includes(':') ? row.batch.split(':')[0] : 'csv'
+// Version the price in the server-owned scope so old checkouts still settle at the quoted amount.
+const passKey = 'v2:day'
+function product(env: Env, { batch }: Pick<Row, 'batch'>) {
+  if (batch === passKey) return { key: 'day', id: env.CREEM_DAY_PRODUCT_ID, cents: dayCents }
+  const [first, second] = batch.split(':')
+  if (first === 'v2') {
+    if (!isTool(second)) throw Error('product')
+    const id = {
+      csv: env.CREEM_SINGLE_CSV,
+      excel: env.CREEM_SINGLE_EXCEL,
+      lookup: env.CREEM_SINGLE_LOOKUP,
+      bars: env.CREEM_SINGLE_BARS,
+    }[second]
+    return { key: second, id, cents: offers[second].cents }
+  }
+  const key = second ? first : 'csv'
   if (!isTool(key)) throw Error('product')
   const id = {
     csv: env.CREEM_PRODUCT_ID,
@@ -70,7 +87,7 @@ function product(env: Env, row: Pick<Row, 'batch'>) {
     lookup: env.CREEM_LOOKUP_PRODUCT_ID,
     bars: env.CREEM_BARS_PRODUCT_ID,
   }[key]
-  return { key, id, ...offers[key] }
+  return { key, id, cents: key === 'csv' || key === 'excel' ? 399 : 499 }
 }
 
 function matches(env: Env, row: Row, checkout: Checkout) {
@@ -216,21 +233,21 @@ async function provider(env: Env, row: Row, siteBase: string) {
   }
 }
 
-export async function order(
+async function scopedOrder(
   env: Env,
   owner: string,
   batch: string,
   create: boolean,
   siteBase: string,
-  tool: ToolId = 'csv',
 ) {
-  if (tool !== 'csv') batch = tool + ':' + batch
   if (!product(env, { batch }).id) return { state: 'paused' }
   const db = env.DB,
     now = timestamp()
   const find = () =>
     db
-      .prepare('SELECT * FROM orders WHERE owner=? AND batch=? ORDER BY created DESC LIMIT 1')
+      .prepare(
+        'SELECT * FROM orders WHERE owner=? AND batch=? ORDER BY created DESC, rowid DESC LIMIT 1',
+      )
       .bind(owner, batch)
       .first<Row>()
   let row = await find()
@@ -241,7 +258,7 @@ export async function order(
       .run()
     row = await find()
   }
-  if (create && (!row || row.state === 'expired')) {
+  if (create && (!row || row.state === 'expired' || row.state === 'revoked')) {
     if (env.CHECKOUT_ENABLED !== 'true') return { state: 'paused' }
     // The unique partial index serializes simultaneous starts across tabs.
     await db
@@ -273,4 +290,37 @@ export async function order(
     expires: row.expires,
     url: row.state === 'pending' && env.CHECKOUT_ENABLED === 'true' ? row.url : undefined,
   }
+}
+
+export async function order(
+  env: Env,
+  owner: string,
+  batch: string,
+  create: boolean,
+  siteBase: string,
+  tool: ToolId = 'csv',
+  plan: Plan = 'single',
+) {
+  const legacy = tool === 'csv' ? batch : tool + ':' + batch
+  const single = 'v2:' + tool + ':' + batch
+  // A confirmed grant takes precedence over any pending checkout, even across tabs.
+  const active = await env.DB.prepare(
+    `SELECT batch,id,expires FROM orders WHERE owner=? AND batch IN (?,?,?)
+      AND state='paid' AND expires>? ORDER BY (batch=?) DESC LIMIT 1`,
+  )
+    .bind(owner, legacy, single, passKey, timestamp(), passKey)
+    .first<Pick<Row, 'batch' | 'id' | 'expires'>>()
+  if (active)
+    return {
+      state: 'paid',
+      reference: active.id,
+      expires: active.expires,
+      plan: active.batch === passKey ? 'day' : 'single',
+      url: undefined,
+    }
+
+  // Check a pending pass even on a fresh tool, in case its webhook was delayed.
+  const pass = await scopedOrder(env, owner, passKey, plan === 'day' && create, siteBase)
+  if (plan === 'day' || pass.state === 'paid') return { ...pass, plan: 'day' }
+  return { ...(await scopedOrder(env, owner, single, create, siteBase)), plan: 'single' }
 }

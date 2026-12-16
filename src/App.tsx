@@ -745,6 +745,11 @@ function Info({ path }: { path: string }) {
           {checkoutTest ? (
             <>
               <p>{tr('Test checkout · No real charges')}</p>
+              <p>
+                {tr('24-hour pass')} ·{' '}
+                {tr('All tools and batches in this browser for 24 hours. No automatic renewal.')}{' '}
+                {tr('Keep cookies enabled. Clearing them removes access to your pass.')}
+              </p>
               {tools
                 .filter((t) => batchPricing(t.slug))
                 .map((t) => (

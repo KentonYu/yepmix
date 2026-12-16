@@ -445,7 +445,12 @@
     "Downloads unlocked": "Téléchargements débloqués",
     "One payment unlocks all formats for this batch. Files stay in your browser.": "Un seul paiement pour tous les formats de ce lot. Vos fichiers restent dans le navigateur.",
     "Use test data only. Never enter real payment details.": "Utilisez uniquement des données de test. Ne saisissez jamais de vraies coordonnées bancaires.",
-    "Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.": "Gardez cet onglet ouvert. Restaurez vos téléchargements pendant 24 h dans ce navigateur avec les mêmes fichiers et réglages."
+    "Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.": "Gardez cet onglet ouvert. Restaurez vos téléchargements pendant 24 h dans ce navigateur avec les mêmes fichiers et réglages.",
+    "One batch": "Un lot",
+    "24-hour pass": "Pass 24 h",
+    "All tools and batches in this browser for 24 hours. No automatic renewal.": "Tous les outils et tous les lots pendant 24 h dans ce navigateur. Aucun renouvellement automatique.",
+    "All tools unlocked in this browser until": "Tous les outils sont déverrouillés dans ce navigateur jusqu’au",
+    "Keep cookies enabled. Clearing them removes access to your pass.": "Gardez les cookies activés. Leur suppression entraîne la perte de votre pass."
   },
   "tools": {
     "split-csv-by-column": {

@@ -58,12 +58,14 @@ The invite-only test build uses the following one-time USD prices. Production ke
 
 | Tool | Free allowance | Larger batch | Test product binding |
 | --- | --- | --- | --- |
-| Split CSV | 3 groups | $3.99 | CREEM_PRODUCT_ID |
-| Split Excel | 3 groups or row chunks | $3.99 | CREEM_EXCEL_PRODUCT_ID |
-| Excel lookup | 500 main table data rows | $4.99 | CREEM_LOOKUP_PRODUCT_ID |
-| Bulk barcodes | 20 valid label copies | $4.99 | CREEM_BARS_PRODUCT_ID |
+| Split CSV | 3 groups | $1.99 | CREEM_SINGLE_CSV |
+| Split Excel | 3 groups or row chunks | $1.99 | CREEM_SINGLE_EXCEL |
+| Excel lookup | 500 main table data rows | $1.99 | CREEM_SINGLE_LOOKUP |
+| Bulk barcodes | 20 valid label copies | $1.99 | CREEM_SINGLE_BARS |
 
-The included samples remain free. One payment unlocks every output format for a batch. Use the same browser, input data, sheet selection and processing settings to recover an order for 24 hours. Changing paper size or CSV formula protection does not change the batch. Files and salted fingerprints stay local. The Worker accepts a random batch ID and an allowlisted tool identifier. It uses separate D1 batch namespaces and verifies the product, amount and payment status with Creem. Existing CSV batch IDs are unchanged.
+The $3.99 pass (CREEM_DAY_PRODUCT_ID) unlocks all four tools across batches for 24 hours from payment confirmation in the same browser. Both options are one-time purchases. There is no automatic renewal. Clearing the session cookie loses access. The server checks active grants before creating an order and before each download. A refund or dispute revokes the affected order.
+
+The included samples remain free. A single purchase unlocks every output format for a batch. Use the same browser, input data, sheet selection and processing settings to recover an order for 24 hours. Changing paper size or CSV formula protection does not change the batch. Files and salted fingerprints stay local. The Worker accepts a random batch ID, a tool identifier and a plan (single or day). It uses separate D1 batch namespaces and verifies the product, amount and payment status with Creem. New orders use `v2:<tool>:<batch>` or `v2:day` per signed session. Keep the previous CREEM_PRODUCT_ID, CREEM_EXCEL_PRODUCT_ID, CREEM_LOOKUP_PRODUCT_ID and CREEM_BARS_PRODUCT_ID bindings to verify existing orders at their original prices.
 
 Run `npm run build:checkout` and `node tests/checkout-browser.mjs` for Chromium checks with simulated order responses. The test server listens only on localhost. Run `node --test --test-isolation=none tests/*.test.mjs` for Worker and tool tests. The browser tests do not complete an external card payment.
 

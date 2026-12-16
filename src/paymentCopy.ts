@@ -15,7 +15,13 @@ export function batchPricing(slug: string) {
     '. ' +
     tr('Larger batches') +
     ' · ' +
+    tr('One batch') +
+    ' ' +
     price(key) +
+    ' · ' +
+    tr('24-hour pass') +
+    ' ' +
+    price(key, 'day') +
     ' (' +
     tr('Test payment') +
     ').'

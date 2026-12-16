@@ -445,7 +445,12 @@
     "Downloads unlocked": "ダウンロードできます",
     "One payment unlocks all formats for this batch. Files stay in your browser.": "このバッチの全形式を一度の支払いで取得できます。ファイルはブラウザ内に留まります。",
     "Use test data only. Never enter real payment details.": "テストデータのみ使用し、実際の決済情報は入力しないでください。",
-    "Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.": "このタブを開いたままにしてください。同じブラウザで同じファイルと設定を使えば、24 時間以内にダウンロードを復元できます。"
+    "Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.": "このタブを開いたままにしてください。同じブラウザで同じファイルと設定を使えば、24 時間以内にダウンロードを復元できます。",
+    "One batch": "1バッチ",
+    "24-hour pass": "24時間パス",
+    "All tools and batches in this browser for 24 hours. No automatic renewal.": "このブラウザですべてのツールを24時間、何回でも使えます。自動更新はありません。",
+    "All tools unlocked in this browser until": "このブラウザですべてのツールを利用できる期限",
+    "Keep cookies enabled. Clearing them removes access to your pass.": "Cookieを有効にしてください。削除するとパスが使えなくなります。"
   },
   "tools": {
     "split-csv-by-column": {

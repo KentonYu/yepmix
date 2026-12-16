@@ -1,4 +1,4 @@
-import { offers, price, type ToolId } from './offers'
+import { offers, price, type Plan, type ToolId } from './offers'
 import { locale, tr } from './i18n'
 import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Download, ExternalLink, LockKeyhole, RefreshCw } from 'lucide-react'
@@ -6,6 +6,7 @@ import { localBatch } from './batches'
 
 type Result = {
   state: 'new' | 'expired' | 'creating' | 'pending' | 'paid' | 'revoked' | 'paused'
+  plan: Plan
   reference?: string
   expires?: number
   url?: string
@@ -24,11 +25,16 @@ type Props = {
   onDownload?: () => void
 }
 
-async function request(action: 'start' | 'status', batch: string, tool: ToolId): Promise<Result> {
+async function request(
+  action: 'start' | 'status',
+  batch: string,
+  tool: ToolId,
+  plan: Plan,
+): Promise<Result> {
   const response = await fetch('/api/payments/' + action, {
     method: 'POST',
     headers: { 'X-YepMix-Language': locale, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ batch, tool }),
+    body: JSON.stringify({ batch, tool, plan }),
     signal: AbortSignal.timeout(20000),
     cache: 'no-store',
     redirect: 'error',
@@ -48,6 +54,7 @@ export function Checkout({
   tool = 'csv',
   children,
 }: Props) {
+  const [plan, setPlan] = useState<Plan>('single')
   const [result, setResult] = useState<Result>()
   const [batch, setBatch] = useState<Batch>()
   const [working, setWorking] = useState(false)
@@ -67,13 +74,14 @@ export function Checkout({
     action: 'start' | 'status',
     download = false,
     popup?: Window | null,
+    selected: Plan = plan,
   ) {
     if (lock.current) return
     lock.current = true
     const manual = action === 'start' || download
     if (manual) setWorking(true)
     try {
-      const next = await request(action, current.id, tool)
+      const next = await request(action, current.id, tool, selected)
       if (!alive.current) {
         popup?.close()
         return
@@ -81,7 +89,7 @@ export function Checkout({
       setResult(next)
       setMessage('')
       if (next.state === 'paid' && next.expires) {
-        void current.remember(next.expires).catch(() => {})
+        if (next.plan !== 'day') void current.remember(next.expires).catch(() => {})
         if (download && zip) {
           const a = document.createElement('a')
           const url = URL.createObjectURL(zip)
@@ -143,7 +151,15 @@ export function Checkout({
       clearInterval(timer)
       window.removeEventListener('focus', refresh)
     }
-  }, [state, batch, started])
+  }, [state, batch, started, plan])
+
+  function selectPlan(next: Plan) {
+    if (!batch || lock.current || next === plan) return
+    setResult(undefined)
+    setPlan(next)
+    setStarted(Date.now())
+    void sync(batch, 'status', false, undefined, next)
+  }
 
   function check() {
     if (!batch) {
@@ -167,6 +183,23 @@ export function Checkout({
   return (
     <>
       <section className="checkout" aria-label={tr('Batch checkout')}>
+        {!paid && batch && (
+          <div className="plans" role="radiogroup" aria-label={tr('Pricing')}>
+            {(['single', 'day'] as const).map((option) => (
+              <label key={option}>
+                <input
+                  type="radio"
+                  name="checkout-plan"
+                  checked={plan === option}
+                  disabled={working}
+                  onChange={() => selectPlan(option)}
+                />
+                {tr(option === 'day' ? '24-hour pass' : 'One batch')}
+                <b>{price(tool, option)}</b>
+              </label>
+            ))}
+          </div>
+        )}
         <div className="purchase">
           <div aria-live="polite">
             <strong>
@@ -187,26 +220,34 @@ export function Checkout({
                         ' ' +
                         tr(offers[tool].unit) +
                         ' · ' +
-                        price(tool)}
+                        price(tool, plan)}
             </strong>
             <p>
-              {paid
-                ? tr(
-                    'Payment confirmed. Download this batch again in this browser for 24 hours after payment.',
-                  )
-                : waiting
-                  ? tr('Finish checkout in the Creem tab. If it closed, resume the same order.')
-                  : state === 'revoked'
-                    ? tr('This payment was refunded or disputed.')
-                    : state === 'paused'
-                      ? tr('New payments are unavailable. Check again later.')
-                      : state === 'expired'
-                        ? tr('The previous order expired. A new checkout is required.')
-                        : tr(
-                            zip
-                              ? 'One payment for this ZIP. No subscription. Your file stays in your browser.'
-                              : 'One payment unlocks all formats for this batch. Files stay in your browser.',
-                          )}
+              {paid && result?.plan === 'day' && result.expires
+                ? tr('All tools unlocked in this browser until') +
+                  ' ' +
+                  new Date(result.expires).toLocaleString(locale)
+                : paid
+                  ? tr(
+                      'Payment confirmed. Download this batch again in this browser for 24 hours after payment.',
+                    )
+                  : waiting
+                    ? tr('Finish checkout in the Creem tab. If it closed, resume the same order.')
+                    : state === 'revoked'
+                      ? tr('This payment was refunded or disputed.')
+                      : state === 'paused'
+                        ? tr('New payments are unavailable. Check again later.')
+                        : state === 'expired'
+                          ? tr('The previous order expired. A new checkout is required.')
+                          : plan === 'day'
+                            ? tr(
+                                'All tools and batches in this browser for 24 hours. No automatic renewal.',
+                              )
+                            : tr(
+                                zip
+                                  ? 'One payment for this ZIP. No subscription. Your file stays in your browser.'
+                                  : 'One payment unlocks all formats for this batch. Files stay in your browser.',
+                              )}
             </p>
           </div>
           <div className="payActions">
@@ -226,15 +267,18 @@ export function Checkout({
                 {tr('Resume checkout')} <ExternalLink size={16} />
               </a>
             ) : (
-              (state === 'new' || state === 'expired' || state === 'creating') && (
+              (state === 'new' ||
+                state === 'expired' ||
+                state === 'creating' ||
+                state === 'revoked') && (
                 <button className="btn primary" disabled={!accepted || working} onClick={start}>
                   {working
                     ? tr('Opening checkout…')
                     : state === 'creating'
                       ? tr('Resume checkout')
                       : isTest
-                        ? tr('Test payment') + ' · ' + price(tool)
-                        : tr('Pay') + ' ' + price(tool)}{' '}
+                        ? tr('Test payment') + ' · ' + price(tool, plan)
+                        : tr('Pay') + ' ' + price(tool, plan)}{' '}
                   <ExternalLink size={16} />
                 </button>
               )
@@ -258,7 +302,12 @@ export function Checkout({
             {tr('Order reference ·')} {result.reference}
           </p>
         )}
-        {!paid && state !== 'revoked' && (
+        {!paid && plan === 'day' && (
+          <p className="recovery">
+            {tr('Keep cookies enabled. Clearing them removes access to your pass.')}
+          </p>
+        )}
+        {!paid && plan === 'single' && state !== 'revoked' && (
           <p className="recovery">
             {tr(
               zip

@@ -65,6 +65,28 @@ const genericReturn = {
     'ツールを開く',
   ],
 }
+const dayReturn = {
+  en: [
+    'After confirmation, all tools are unlocked for 24 hours in this browser. No automatic renewal.',
+    'All tools',
+  ],
+  de: [
+    'Nach Bestätigung sind alle Tools in diesem Browser 24 Stunden lang freigeschaltet. Keine automatische Verlängerung.',
+    'Alle Tools',
+  ],
+  fr: [
+    'Après confirmation, tous les outils sont accessibles pendant 24 h dans ce navigateur. Aucun renouvellement automatique.',
+    'Tous les outils',
+  ],
+  es: [
+    'Tras la confirmación, tendrás acceso a todas las herramientas durante 24 horas en este navegador. Sin renovación automática.',
+    'Todas las herramientas',
+  ],
+  ja: [
+    '支払い確認後、このブラウザですべてのツールを24時間利用できます。自動更新はありません。',
+    'すべてのツール',
+  ],
+}
 function language(value: string | null) {
   return value && Object.hasOwn(returnCopy, value) ? (value as keyof typeof returnCopy) : 'en'
 }
@@ -109,25 +131,26 @@ async function session(req: Request, env: Env) {
   )
     return owner
 }
-async function enter(env: Env, owner?: string, target = '/split-csv-by-column') {
+async function sessionCookie(env: Env, owner?: string) {
   const value = (owner || crypto.randomUUID()) + '.' + (Date.now() + day * 7000)
   const mac = hex(
     await crypto.subtle.sign('HMAC', await key(env.SESSION_SECRET), encoder.encode(value)),
   )
+  return (
+    cookieName +
+    '=' +
+    value +
+    '.' +
+    mac +
+    '; Max-Age=' +
+    7 * day +
+    '; Path=/; HttpOnly; SameSite=Lax; Secure'
+  )
+}
+async function enter(env: Env, owner?: string, target = '/split-csv-by-column') {
   return new Response(null, {
     status: 303,
-    headers: {
-      location: target,
-      'Set-Cookie':
-        cookieName +
-        '=' +
-        value +
-        '.' +
-        mac +
-        '; Max-Age=' +
-        7 * day +
-        '; Path=/; HttpOnly; SameSite=Lax; Secure',
-    },
+    headers: { location: target, 'Set-Cookie': await sessionCookie(env, owner) },
   })
 }
 async function read(req: Request, limit: number) {
@@ -159,20 +182,24 @@ async function route(req: Request, env: Env) {
   if (req.method === 'GET' && test && env.TEST_INVITE && pathname === '/try/' + env.TEST_INVITE)
     return enter(env, owner)
   if (pathname === '/robots.txt' && test) return new Response('User-agent: *\nDisallow: /\n')
-  const returned = /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/(excel|lookup|bars))?$/.exec(
+  const returned = /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/(excel|lookup|bars|day))?$/.exec(
     pathname,
   )
   if (req.method === 'GET' && returned) {
     const lang = language(returned[1])
     const tool = isTool(returned[2]) ? returned[2] : 'csv'
-    const [title, confirm, recover, back] = tool === 'csv' ? returnCopy[lang] : genericReturn[lang]
+    const pass = returned[2] === 'day'
+    const [title, confirm, ...details] =
+      !pass && tool === 'csv' ? returnCopy[lang] : genericReturn[lang]
+    const [recover, back] = pass ? dayReturn[lang] : details
+    const target = pass ? prefix(lang) || '/' : prefix(lang) + '/' + offers[tool].slug
     // Never authorize a download based on a redirect. The original tab polls the API.
     return new Response(
       `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" href="/mark.svg"><title>${title} | YepMix</title><link rel="stylesheet" href="/return.css">
     <main><img src="/mark.svg" alt="" width="40"><b>YepMix</b>
     <h1>${title}</h1><p>${confirm}</p><p>${recover}</p>
-    <a href="${prefix(lang)}/${offers[tool].slug}">${back}</a></main></html>`,
+    <a href="${target}">${back}</a></main></html>`,
       {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
@@ -200,24 +227,31 @@ async function route(req: Request, env: Env) {
     } catch {
       return fail(400)
     }
+    const plan = body?.plan === undefined ? 'single' : body.plan
     const tool = body?.tool === undefined ? 'csv' : body.tool
     if (
+      (plan !== 'single' && plan !== 'day') ||
       !isTool(tool) ||
       typeof body?.batch !== 'string' ||
       !uuid.test(body.batch) ||
-      Object.keys(body).some((k) => k !== 'batch' && k !== 'tool')
+      Object.keys(body).some((k) => k !== 'batch' && k !== 'tool' && k !== 'plan')
     )
       return fail(400)
-    return json(
+    const start = pathname.endsWith('/start')
+    const response = json(
       await order(
         env,
         owner,
         body.batch,
-        pathname.endsWith('/start'),
+        start,
         origin + prefix(language(req.headers.get('X-YepMix-Language'))),
         tool,
+        plan,
       ),
     )
+    // A purchase near the end of the session still needs a full day of access.
+    if (start) response.headers.set('Set-Cookie', await sessionCookie(env, owner))
+    return response
   }
   if (
     !test &&

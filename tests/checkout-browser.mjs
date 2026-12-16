@@ -20,14 +20,18 @@ try {
   await page.route('**/api/payments/*', async (route) => {
     const req = route.request(),
       data = req.postDataJSON()
-    assert.deepEqual(Object.keys(data).sort(), ['batch', 'tool'])
+    assert.deepEqual(Object.keys(data).sort(), ['batch', 'plan', 'tool'])
     assert.match(data.batch, /^[a-f0-9-]{36}$/)
     requests++
     last = data
-    const key = data.tool + data.batch
+    const key = data.plan === 'day' || orders.get('day') === 'paid' ? 'day' : data.tool + data.batch
     if (req.url().endsWith('/start')) orders.set(key, 'pending')
     await route.fulfill({
-      json: { state: orders.get(key) || 'new', expires: Date.now() + 86400000 },
+      json: {
+        plan: key === 'day' ? 'day' : 'single',
+        state: orders.get(key) || 'new',
+        expires: Date.now() + 86400000,
+      },
     })
   })
   const button = (name) => page.getByRole('button', { name, exact: true })
@@ -117,6 +121,27 @@ try {
     assert.equal(await button(output[tool][0]).count(), 0)
     console.log('PASS', tool, 'free limit, paywall, all formats, restore, revocation')
   }
+  await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
+  await upload(inputs.excel(8))
+  await button('Test payment · $1.99').waitFor()
+  const choosePass = page.getByRole('radio', { name: /24-hour pass/ })
+  await choosePass.check()
+  await button('Test payment · $3.99').click()
+  await page.getByText('Waiting for payment', { exact: true }).waitFor()
+  assert.equal(last.plan, 'day')
+  orders.set('day', 'paid')
+  await button('Check again').click()
+  await page.getByText(/All tools unlocked in this browser until/).waitFor()
+  await page.goto('http://127.0.0.1:4192/' + offers.bars.slug)
+  await upload(inputs.bars(33))
+  await button('Download PDF').waitFor()
+  await page.getByText(/All tools unlocked in this browser until/).waitFor()
+  assert.equal(await page.locator('.plans').count(), 0)
+  orders.set('day', 'revoked')
+  await button('Download PDF').click()
+  await button('Test payment · $1.99').waitFor()
+  assert.equal(await button('Download PDF').count(), 0)
+  console.log('PASS day pass, cross-tool restore, expiration or refund blocks download')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

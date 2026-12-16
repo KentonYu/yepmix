@@ -12,6 +12,11 @@
     "CREEM_EXCEL_PRODUCT_ID": "prod_yBi4ijJRI3g0rU4Cj1GJ",
     "CREEM_LOOKUP_PRODUCT_ID": "prod_iK9YYjMLhLTmSOeUGvHLJ",
     "CREEM_BARS_PRODUCT_ID": "prod_3oyB0NlDEDjOhwuwuLPg38",
+    "CREEM_SINGLE_CSV": "prod_CWUrsjeLAaK6W5jRHTqXy",
+    "CREEM_SINGLE_EXCEL": "prod_5VKW3jAyh24b5l0eDkL3VO",
+    "CREEM_SINGLE_LOOKUP": "prod_77MaDApepXiScaQSLqK3fq",
+    "CREEM_SINGLE_BARS": "prod_42V9rIizwY1DdRxdnN0dNG",
+    "CREEM_DAY_PRODUCT_ID": "prod_8WYXhzhlcGZ4bq3qUhquS",
     "CHECKOUT_ENABLED": "true"
   },
   "d1_databases": [{

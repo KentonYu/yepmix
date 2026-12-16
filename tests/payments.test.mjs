@@ -28,6 +28,11 @@ async function suite(t) {
     CREEM_EXCEL_PRODUCT_ID: 'prod_excel',
     CREEM_LOOKUP_PRODUCT_ID: 'prod_lookup',
     CREEM_BARS_PRODUCT_ID: 'prod_bars',
+    CREEM_SINGLE_CSV: 'prod_v2_csv',
+    CREEM_SINGLE_EXCEL: 'prod_v2_excel',
+    CREEM_SINGLE_LOOKUP: 'prod_v2_lookup',
+    CREEM_SINGLE_BARS: 'prod_v2_bars',
+    CREEM_DAY_PRODUCT_ID: 'prod_day',
     CREEM_WEBHOOK_SECRET: 'webhook',
     SESSION_SECRET: 'session',
     TEST_INVITE: 'invite',
@@ -38,12 +43,12 @@ async function suite(t) {
   const enter = async () => (await send('/try/invite')).headers.get('Set-Cookie').split(';')[0]
   const cookie = await enter()
   const batch = crypto.randomUUID()
-  const request = async (action = 'status', user = cookie, key = batch, tool) =>
+  const request = async (action = 'status', user = cookie, key = batch, tool, plan) =>
     (
       await send(path + action, {
         method: 'POST',
         headers: { origin, cookie: user, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ batch: key, tool }),
+        body: JSON.stringify({ batch: key, tool, plan }),
       })
     ).json()
   let successURL,
@@ -78,9 +83,9 @@ async function suite(t) {
         mode: 'test',
         type: 'onetime',
         currency: 'USD',
-        amount: 399,
-        amount_due: 399,
-        amount_paid: 399,
+        amount: c.product === 'prod_day' ? 399 : 199,
+        amount_due: c.product === 'prod_day' ? 399 : 199,
+        amount_paid: c.product === 'prod_day' ? 399 : 199,
       },
     },
   })
@@ -93,6 +98,7 @@ async function suite(t) {
   }
   return {
     env,
+    batch,
     sql,
     enter,
     send,
@@ -208,10 +214,10 @@ test('free limits include the boundary and sample batches', () => {
 test('all four products use distinct checkouts for the same browser and batch', async (t) => {
   const { request, webhook, event, send, returnURL, calls } = await suite(t)
   for (const [key, product, cents] of [
-    ['csv', 'prod_fixture', 399],
-    ['excel', 'prod_excel', 399],
-    ['lookup', 'prod_lookup', 499],
-    ['bars', 'prod_bars', 499],
+    ['csv', 'prod_v2_csv', 199],
+    ['excel', 'prod_v2_excel', 199],
+    ['lookup', 'prod_v2_lookup', 199],
+    ['bars', 'prod_v2_bars', 199],
   ]) {
     const start = await request('start', undefined, undefined, key)
     assert.equal(start.state, 'pending', key + JSON.stringify(start))
@@ -220,11 +226,10 @@ test('all four products use distinct checkouts for the same browser and batch', 
     const html = await (await send(new URL(returnURL()).pathname)).text()
     assert.ok(html.includes('href="/' + offers[key].slug + '"'))
     const receipt = event(calls())
-    if (cents === 499) assert.equal(await webhook(receipt), 400)
+    assert.equal(receipt.object.order.amount, cents)
     const other = structuredClone(receipt)
     other.object.product = key === 'bars' ? 'prod_lookup' : 'prod_bars'
     assert.equal(await webhook(other), 400)
-    Object.assign(receipt.object.order, { amount: cents, amount_due: cents, amount_paid: cents })
     assert.equal(await webhook(receipt), 200)
     assert.equal((await request('status', undefined, undefined, key)).state, 'paid')
   }
@@ -243,9 +248,93 @@ test('all four products use distinct checkouts for the same browser and batch', 
 })
 test('unconfigured and unsupported products cannot create an order', async (t) => {
   const { env, request, calls } = await suite(t)
-  delete env.CREEM_BARS_PRODUCT_ID
+  delete env.CREEM_SINGLE_BARS
   assert.equal((await request('start', undefined, undefined, 'bars')).state, 'paused')
   for (const key of ['unknown', 'constructor', '__proto__', null])
     assert.ok((await request('start', undefined, undefined, key)).error)
+  assert.equal(calls(), 0)
+})
+
+test('a day pass is shared across tools and batches for one session and expires once', async (t) => {
+  const { request, enter, calls, event, webhook, sql, returnURL, send } = await suite(t)
+  const start = (tool) => request('start', undefined, crypto.randomUUID(), tool, 'day')
+  await Promise.all([start('bars'), start('excel')])
+  const pass = await start('csv')
+  assert.equal(pass.state, 'pending')
+  assert.equal(calls(), 1)
+  assert.equal(returnURL(), origin + '/checkout/return/day')
+  const html = await (await send('/ja/checkout/return/day')).text()
+  assert.match(html, /24時間/)
+  assert.ok(html.includes('href="/ja"'))
+  const paid = event()
+  assert.equal(paid.object.product, 'prod_day')
+  const wrong = structuredClone(paid)
+  Object.assign(wrong.object.order, { amount: 199, amount_paid: 199, amount_due: 199 })
+  assert.equal(await webhook(wrong), 400)
+  const before = Date.now()
+  assert.equal(await webhook(paid), 200)
+  const grant = await request()
+  assert.ok(grant.expires >= before + 86400000 && grant.expires <= Date.now() + 86400000)
+  assert.equal(grant.plan, 'day')
+  assert.equal(grant.state, 'paid')
+  assert.equal(grant.reference, pass.reference)
+  await webhook(paid)
+  for (const key of Object.keys(offers)) {
+    assert.deepEqual(await request('start', undefined, crypto.randomUUID(), key, 'single'), grant)
+  }
+  assert.equal((await request('status', await enter())).state, 'new')
+  assert.equal(calls(), 1)
+  sql.exec('UPDATE orders SET expires=1')
+  assert.equal((await request()).state, 'new')
+  assert.equal((await request('status', undefined, undefined, 'csv', 'day')).state, 'expired')
+  assert.equal((await start('lookup')).state, 'pending')
+  assert.equal(calls(), 2)
+})
+test('a missed day webhook is recovered on another tool, refund removes the pass only', async (t) => {
+  const { request, settle, sql, event, webhook, calls } = await suite(t)
+  await request('start')
+  await webhook(event())
+  assert.equal((await request('start', undefined, undefined, 'csv', 'day')).plan, 'single')
+  assert.equal(calls(), 1)
+  const next = crypto.randomUUID()
+  await request('start', undefined, next, 'excel', 'day')
+  settle()
+  sql.exec('UPDATE orders SET checked=0')
+  assert.equal((await request('status', undefined, next, 'bars')).plan, 'day')
+  await webhook({
+    id: 'evt_ref',
+    eventType: 'refund.created',
+    object: { transaction: { mode: 'test', order: 'ord_2' } },
+  })
+  assert.equal((await request('status', undefined, next, 'bars')).state, 'new')
+  assert.equal((await request('status', undefined, next, 'bars', 'day')).state, 'revoked')
+  assert.equal((await request()).plan, 'single')
+  assert.equal((await request()).state, 'paid')
+})
+test('legacy orders verify the old product and total, then restore without a new purchase', async (t) => {
+  const { request, sql, event, webhook, calls, batch } = await suite(t)
+  for (const [tool, id, cents] of [
+    ['csv', 'prod_fixture', 399],
+    ['bars', 'prod_bars', 499],
+  ]) {
+    const start = await request('start', undefined, batch, tool)
+    sql
+      .prepare('UPDATE orders SET batch=? WHERE id=?')
+      .run(tool === 'csv' ? batch : tool + ':' + batch, start.reference)
+    const e = event(calls())
+    e.object.product = e.object.order.product = id
+    assert.equal(await webhook(e), 400)
+    Object.assign(e.object.order, { amount: cents, amount_paid: cents, amount_due: cents })
+    assert.equal(await webhook(e), 200)
+    const paid = await request('start', undefined, batch, tool)
+    assert.equal(paid.state, 'paid')
+    assert.equal(paid.reference, start.reference)
+  }
+  assert.equal(calls(), 2)
+})
+test('unsupported plans never start a checkout', async (t) => {
+  const { request, calls } = await suite(t)
+  for (const value of [null, 'month', 'constructor', {}, ''])
+    assert.ok((await request('start', undefined, undefined, 'csv', value)).error)
   assert.equal(calls(), 0)
 })
