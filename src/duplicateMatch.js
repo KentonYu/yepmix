@@ -1,7 +1,8 @@
+import { checkRules, fieldValue, fieldScore } from './matchValues.js'
+import { algorithms, usesScores } from './duplicateOptions.js'
 import { check } from './data.js'
 const tooLarge = 'Use fewer or shorter values for fuzzy matching.'
 const bad = 'Check the matching thresholds.'
-export const algorithms = ['Exact', 'Levenshtein', 'Jaro-Winkler']
 
 function levenshtein(a, b) {
   const row = Array.from({ length: b.length + 1 }, (_, i) => i)
@@ -49,7 +50,7 @@ function similarity(a, b, algorithm) {
 
 // Prim's maximum spanning tree retains only n-1 links. Cutting links below
 // the threshold produces the same connected groups as storing every pair.
-function tree(values, algorithm) {
+function tree(values, algorithm, rules) {
   const n = values.length
   const used = new Uint8Array(n)
   const best = new Float64Array(n).fill(-1)
@@ -66,9 +67,15 @@ function tree(values, algorithm) {
       for (let j = 0; j < values[u].parts.length; j++) {
         const a = values[u].parts[j],
           b = values[v].parts[j]
-        work += a === b ? 1 : (1 + a.length) * (1 + b.length)
+        work += rules
+          ? (1 + values[u].sizes[j]) * (1 + values[v].sizes[j])
+          : a === b
+            ? 1
+            : (1 + a.length) * (1 + b.length)
         check(work <= 250000000, tooLarge)
-        const part = similarity(a, b, algorithm) * 100
+        const part = rules
+          ? fieldScore(a, b, rules[j], similarity)
+          : similarity(a, b, algorithm) * 100
         scores.push(part)
         sum += part
       }
@@ -82,6 +89,40 @@ function tree(values, algorithm) {
   return links.slice(1)
 }
 
+// Index all distinct combinations for exact lists. One edge to the first
+// owner of a tuple suffices to connect each subsequent matching row.
+function listIndex(width) {
+  const scores = Array(width).fill(100)
+  const first = new Map(),
+    edges = []
+  let count = 0,
+    units = 0
+  return {
+    edges,
+    add(i, parts) {
+      const combinations = parts.reduce((n, tokens) => n * tokens.length, 1)
+      count += combinations
+      units +=
+        combinations *
+        parts.reduce((sum, tokens) => sum + Math.max(...tokens.map((s) => s.length)) + 3, 0)
+      check(count <= 500000 && units <= 50000000, 'Too many values for matching.')
+      const seen = new Set()
+      for (let k = 0; k < combinations; k++) {
+        let x = k
+        const key = JSON.stringify(
+          parts.map((tokens) => {
+            const token = tokens[x % tokens.length]
+            x = Math.floor(x / tokens.length)
+            return token
+          }),
+        )
+        if (!first.has(key)) first.set(key, i)
+        else seen.add(first.get(key))
+      }
+      for (const from of seen) edges.push({ from, to: i, score: 100, scores })
+    },
+  }
+}
 export function matchGroups(t, options) {
   const { keys, algorithm, fold, skip, omit = [] } = options
   check(algorithms.includes(algorithm), 'Invalid step')
@@ -103,7 +144,11 @@ export function matchGroups(t, options) {
     'Check rows',
   )
   const excluded = new Set(omit)
-  const exact = algorithm === 'Exact'
+  const custom = algorithm === 'Per column'
+  if (custom) checkRules(options)
+  const rules = custom ? options.rules : undefined
+  const exact = !usesScores(options)
+  const indexed = exact && rules?.some((r) => r.list) ? listIndex(keys.length) : null
   let threshold = 100
   if (!exact) {
     check(n <= 1500, tooLarge)
@@ -122,6 +167,27 @@ export function matchGroups(t, options) {
     values = []
   for (const [i, row] of t.rows.entries()) {
     if (excluded.has(i)) continue
+    if (custom) {
+      const fields = columns.map((j, k) => fieldValue(row[j], rules[k], !exact))
+      if (fields.some((x) => !x) || fields.every((x) => !x.length)) continue
+      if (indexed) {
+        indexed.add(i, fields)
+        values.push({ i })
+        continue
+      }
+      if (!exact) {
+        values.push({
+          i,
+          parts: fields,
+          sizes: fields.map((tokens) => tokens.reduce((n, s) => n + s.length + 1, 0)),
+        })
+        continue
+      }
+      const key = JSON.stringify(fields.map((x) => x[0]))
+      if (!buckets.has(key)) buckets.set(key, [])
+      buckets.get(key).push(i)
+      continue
+    }
     const parts = columns.map((j) =>
       fold ? row[j].normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase() : row[j],
     )
@@ -138,11 +204,11 @@ export function matchGroups(t, options) {
       values.push({ i, parts })
     }
   }
-  if (exact)
+  if (exact && !indexed)
     return [...buckets.values()]
       .filter((ids) => ids.length > 1)
       .map((ids) => ({ ids, score: 100, edges: [] }))
-  const edges = tree(values, algorithm).filter((e) => e.score >= threshold)
+  const edges = indexed?.edges ?? tree(values, algorithm, rules).filter((e) => e.score >= threshold)
   const parent = Int32Array.from({ length: n }, (_, i) => i)
   function root(x) {
     while (parent[x] !== x) {
@@ -151,13 +217,20 @@ export function matchGroups(t, options) {
     }
     return x
   }
-  for (const e of edges) parent[root(e.to)] = root(e.from)
+  const links = []
+  for (const edge of edges) {
+    const a = root(edge.from),
+      b = root(edge.to)
+    if (a === b) continue
+    parent[b] = a
+    links.push(edge)
+  }
   for (const { i } of values) {
     const id = root(i)
     if (!buckets.has(id)) buckets.set(id, { ids: [], score: 100, edges: [] })
     buckets.get(id).ids.push(i)
   }
-  for (const edge of edges) {
+  for (const edge of links) {
     const group = buckets.get(root(edge.from))
     group.score = Math.min(group.score, edge.score)
     group.edges.push(edge)

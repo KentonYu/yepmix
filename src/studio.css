@@ -493,3 +493,19 @@
     min-width: 115px;
   }
 }
+.stRules {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stRules .stRow {
+  align-items: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  column-gap: 18px;
+  row-gap: 4px;
+}
+.stRules .stField {
+  max-width: 320px;
+  flex-basis: 240px;
+}

@@ -480,13 +480,15 @@ function Actions({ data, action, set, apply, call, revision }) {
       )}
       {op === 'Duplicates' && (
         <>
-          <div className="stRow">
-            {toggle('Trim and ignore case', 'fold')}
-            {toggle('Skip blanks', 'skip')}
-            {!reviewing && Number(action.distance) > 0 && (
-              <small>{tr('Fuzzy matching · 1 column · 1,500 rows')}</small>
-            )}
-          </div>
+          {!reviewing && (
+            <div className="stRow">
+              {toggle('Trim and ignore case', 'fold')}
+              {toggle('Skip blanks', 'skip')}
+              {Number(action.distance) > 0 && (
+                <small>{tr('Fuzzy matching · 1 column · 1,500 rows')}</small>
+              )}
+            </div>
+          )}
           <div className="stRow">
             <Toggle
               label="All columns"
@@ -509,12 +511,7 @@ function Actions({ data, action, set, apply, call, revision }) {
               </label>
             ))}
           </div>
-          {reviewing && (
-            <DuplicateReview
-              key={JSON.stringify([revision, col, matching, action.skip, action.fold])}
-              {...{ head, action, call, apply }}
-            />
-          )}
+          {reviewing && <DuplicateReview key={revision} {...{ head, action, call, apply }} />}
         </>
       )}
     </section>

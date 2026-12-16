@@ -1,8 +1,15 @@
 import { useState } from 'react'
 import { Check, Download, Search, X } from 'lucide-react'
-import { Select, Field } from './StudioFields'
-import { algorithms } from './duplicateMatch.js'
-import { destinations, fieldRules, rowSpecific } from './duplicateReview.js'
+import { Select, Field, Toggle } from './StudioFields'
+import {
+  algorithms,
+  methods,
+  settings,
+  usesScores,
+  destinations,
+  fieldRules,
+  rowSpecific,
+} from './duplicateOptions.js'
 import { save } from './data.js'
 import { tr, locale } from './i18n'
 
@@ -26,6 +33,61 @@ export function MergeLog({ merge, call }) {
   )
 }
 
+function ColumnRules({ step, reset }) {
+  const multiple = step.rules.length > 1
+  return (
+    <div className="stRules">
+      <small>
+        {tr('Rules only affect matching. Blank or invalid keys are skipped unless allowed.')}
+      </small>
+      {step.rules.map((r, j) => {
+        const change = (next) =>
+          reset({ rules: step.rules.map((rule, i) => (i === j ? next : rule)) })
+        return (
+          <div key={r.key} className="stRow" role="group" aria-label={r.key}>
+            <Select
+              label={tr('Matching') + ' · ' + r.key}
+              value={r.method}
+              items={methods}
+              set={(method) => change({ key: r.key, method })}
+            />
+            {settings(r.method, multiple).map(([key, label]) => (
+              <Toggle
+                key={key}
+                label={label}
+                on={r[key]}
+                set={(on) => change({ ...r, [key]: on })}
+              />
+            ))}
+          </div>
+        )
+      })}
+      {multiple && !usesScores({ ...step, partial: false }) && (
+        <Toggle
+          label="Use a combined score"
+          on={step.partial}
+          set={(partial) => reset({ partial })}
+        />
+      )}
+      {step.rules.some((r) => r.empty) && (
+        <small>
+          {tr(
+            'One missing value scores 75%. Two missing values score 100%. Entirely blank rows are skipped.',
+          )}
+        </small>
+      )}
+      {step.rules.some((r) => r.method === 'Email') && (
+        <small>{tr('Ignores plus aliases for all emails and dots in Gmail usernames.')}</small>
+      )}
+      {step.rules.some((r) => r.method === 'Checkbox') && (
+        <small>{tr('Blank checkboxes count as unchecked.')}</small>
+      )}
+      {step.rules.some((r) => r.method === 'Double Metaphone') && (
+        <small>{tr('Shared phonetic codes score 80%. Check these names before merging.')}</small>
+      )}
+    </div>
+  )
+}
 function Group({ head, item, step, decide, run }) {
   const { id, dest, rows, result, pending, low, status, offset, count, links } = item
   const decision = step.decisions[id] ?? {}
@@ -55,11 +117,25 @@ function Group({ head, item, step, decide, run }) {
       </div>
       <details className="stMatch">
         <summary>{tr('Why matched')}</summary>
-        <p>
-          {step.keys.join(' · ')} · {tr(step.algorithm)}
-          {step.fold ? ' · ' + tr('Trim and ignore case') : ''}
-        </p>
-        {step.algorithm !== 'Exact' && (
+        {step.algorithm === 'Per column' ? (
+          step.rules.map((r) => (
+            <p key={r.key}>
+              {[
+                r.key,
+                tr(r.method),
+                ...settings(r.method, step.rules.length > 1)
+                  .filter(([k]) => r[k])
+                  .map(([, v]) => tr(v)),
+              ].join(' · ')}
+            </p>
+          ))
+        ) : (
+          <p>
+            {step.keys.join(' · ')} · {tr(step.algorithm)}
+            {step.fold ? ' · ' + tr('Trim and ignore case') : ''}
+          </p>
+        )}
+        {links.length > 0 && (
           <>
             <p>
               {tr(
@@ -202,6 +278,15 @@ function Group({ head, item, step, decide, run }) {
   )
 }
 
+function mapRules(keys, rules = []) {
+  return keys.map((key) => {
+    const current = rules.find((r) => r.key === key)
+    if (!current) return { key, method: 'Exact' }
+    const next = { ...current }
+    if (keys.length === 1) delete next.empty
+    return next
+  })
+}
 export default function DuplicateReview({ head, action, call, apply }) {
   const keys = action.keys ?? [action.col]
   const [step, update] = useState({
@@ -211,6 +296,7 @@ export default function DuplicateReview({ head, action, call, apply }) {
     skip: action.skip,
     fold: action.fold,
     algorithm: 'Exact',
+    rules: mapRules(keys),
     threshold: '80',
     auto: '95',
     destination: 'Most complete',
@@ -249,13 +335,35 @@ export default function DuplicateReview({ head, action, call, apply }) {
   }
   function reset(patch) {
     show(undefined)
-    const rematch = ['algorithm', 'threshold', 'omit'].some((k) => Object.hasOwn(patch, k))
+    const rematch = [
+      'algorithm',
+      'threshold',
+      'omit',
+      'rules',
+      'partial',
+      'fold',
+      'skip',
+      'keys',
+    ].some((k) => Object.hasOwn(patch, k))
     update({ ...step, ...patch, decisions: rematch ? {} : step.decisions })
     move(defaultView)
     write('')
   }
   const summary = result?.summary
-  const fuzzy = step.algorithm !== 'Exact'
+  if (
+    step.col !== action.col ||
+    step.keys.length !== keys.length ||
+    keys.some((k, i) => k !== step.keys[i])
+  ) {
+    reset({
+      keys,
+      col: action.col,
+      rules: mapRules(keys, step.rules),
+      partial: keys.length > 1 && step.partial,
+      omit: [],
+    })
+  }
+  const fuzzy = usesScores(step)
   const needsBy = ['Newest', 'Oldest', 'Highest', 'Lowest', 'Matching value'].includes(
     step.destination,
   )
@@ -319,6 +427,14 @@ export default function DuplicateReview({ head, action, call, apply }) {
           />
         )}
       </div>
+      {step.algorithm === 'Per column' ? (
+        <ColumnRules {...{ step, reset }} />
+      ) : (
+        <div className="stRow">
+          <Toggle label="Trim and ignore case" on={step.fold} set={(fold) => reset({ fold })} />
+          <Toggle label="Skip blanks" on={step.skip} set={(skip) => reset({ skip })} />
+        </div>
+      )}
       {fuzzy && <small>{tr('Fuzzy matching · 1,500 rows · 128 characters per key')}</small>}
       {step.omit.length > 0 && (
         <div className="stRow">

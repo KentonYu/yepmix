@@ -69,8 +69,18 @@ async function handle(d) {
     case 'show':
       return show(d)
     case 'review': {
-      const { keys, algorithm, skip, fold, threshold, auto, omit } = d.step
-      const signature = JSON.stringify([keys, algorithm, skip, fold, threshold, auto, omit])
+      const { keys, algorithm, skip, fold, threshold, auto, omit, rules, partial } = d.step
+      const signature = JSON.stringify([
+        keys,
+        algorithm,
+        skip,
+        fold,
+        threshold,
+        auto,
+        omit,
+        rules,
+        partial,
+      ])
       const groups = review?.signature === signature ? review.groups : matchGroups(result, d.step)
       const plan = reviewPlan(result, d.step, groups)
       review = { groups, plan, signature }
