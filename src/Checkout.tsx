@@ -1,10 +1,11 @@
+import { ProLinks, ProTerms, proStatus, type ProResult } from './ProAccount'
 import { offers, price, type Plan, type ToolId } from './offers'
 import { locale, tr } from './i18n'
 import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Download, ExternalLink, LockKeyhole, RefreshCw } from 'lucide-react'
 import { localBatch } from './batches'
 
-type Result = {
+type Result = ProResult & {
   state: 'new' | 'expired' | 'creating' | 'pending' | 'paid' | 'revoked' | 'paused'
   plan: Plan
   reference?: string
@@ -89,7 +90,7 @@ export function Checkout({
       setResult(next)
       setMessage('')
       if (next.state === 'paid' && next.expires) {
-        if (next.plan !== 'day') void current.remember(next.expires).catch(() => {})
+        if (next.plan === 'single') void current.remember(next.expires).catch(() => {})
         if (download && zip) {
           const a = document.createElement('a')
           const url = URL.createObjectURL(zip)
@@ -185,7 +186,7 @@ export function Checkout({
       <section className="checkout" aria-label={tr('Batch checkout')}>
         {!paid && batch && (
           <div className="plans" role="radiogroup" aria-label={tr('Pricing')}>
-            {(['single', 'day'] as const).map((option) => (
+            {(['single', 'day', 'month'] as const).map((option) => (
               <label key={option}>
                 <input
                   type="radio"
@@ -194,12 +195,16 @@ export function Checkout({
                   disabled={working}
                   onChange={() => selectPlan(option)}
                 />
-                {tr(option === 'day' ? '24-hour pass' : 'One batch')}
-                <b>{price(tool, option)}</b>
+                {option === 'month' ? 'Pro' : tr(option === 'day' ? '24-hour pass' : 'One batch')}
+                <b>
+                  {price(tool, option)}
+                  {option === 'month' && tr('/month')}
+                </b>
               </label>
             ))}
           </div>
         )}
+        {!paid && plan === 'month' && <ProTerms />}
         <div className="purchase">
           <div aria-live="polite">
             <strong>
@@ -223,31 +228,35 @@ export function Checkout({
                         price(tool, plan)}
             </strong>
             <p>
-              {paid && result?.plan === 'day' && result.expires
-                ? tr('All tools unlocked in this browser until') +
-                  ' ' +
-                  new Date(result.expires).toLocaleString(locale)
-                : paid
-                  ? tr(
-                      'Payment confirmed. Download this batch again in this browser for 24 hours after payment.',
-                    )
-                  : waiting
-                    ? tr('Finish checkout in the Creem tab. If it closed, resume the same order.')
-                    : state === 'revoked'
-                      ? tr('This payment was refunded or disputed.')
-                      : state === 'paused'
-                        ? tr('New payments are unavailable. Check again later.')
-                        : state === 'expired'
-                          ? tr('The previous order expired. A new checkout is required.')
-                          : plan === 'day'
-                            ? tr(
-                                'All tools and batches in this browser for 24 hours. No automatic renewal.',
-                              )
-                            : tr(
-                                zip
-                                  ? 'One payment for this ZIP. No subscription. Your file stays in your browser.'
-                                  : 'One payment unlocks all formats for this batch. Files stay in your browser.',
-                              )}
+              {result?.plan === 'month' && result.renewal
+                ? proStatus(result)
+                : paid && result?.plan === 'day' && result.expires
+                  ? tr('All tools unlocked in this browser until') +
+                    ' ' +
+                    new Date(result.expires).toLocaleString(locale)
+                  : paid
+                    ? tr(
+                        'Payment confirmed. Download this batch again in this browser for 24 hours after payment.',
+                      )
+                    : waiting
+                      ? tr('Finish checkout in the Creem tab. If it closed, resume the same order.')
+                      : state === 'revoked'
+                        ? tr('This payment was refunded or disputed.')
+                        : state === 'paused'
+                          ? tr('New payments are unavailable. Check again later.')
+                          : state === 'expired'
+                            ? tr('The previous order expired. A new checkout is required.')
+                            : plan === 'month'
+                              ? tr('Test checkout · No real charges')
+                              : plan === 'day'
+                                ? tr(
+                                    'All tools and batches in this browser for 24 hours. No automatic renewal.',
+                                  )
+                                : tr(
+                                    zip
+                                      ? 'One payment for this ZIP. No subscription. Your file stays in your browser.'
+                                      : 'One payment unlocks all formats for this batch. Files stay in your browser.',
+                                  )}
             </p>
           </div>
           <div className="payActions">
@@ -277,7 +286,10 @@ export function Checkout({
                     : state === 'creating'
                       ? tr('Resume checkout')
                       : isTest
-                        ? tr('Test payment') + ' · ' + price(tool, plan)
+                        ? (plan === 'month' ? tr('Test subscription') : tr('Test payment')) +
+                          ' · ' +
+                          price(tool, plan) +
+                          (plan === 'month' ? tr('/month') : '')
                         : tr('Pay') + ' ' + price(tool, plan)}{' '}
                   <ExternalLink size={16} />
                 </button>
@@ -291,6 +303,9 @@ export function Checkout({
             )}
           </div>
         </div>
+        {(!paid || result?.plan === 'month') && (
+          <ProLinks onChange={check} active={paid && result?.plan === 'month'} />
+        )}
         {message && (
           <p className="payError" role="alert">
             {message}

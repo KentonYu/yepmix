@@ -9,6 +9,7 @@ const origin = 'https://checkout-test.yepmix.com'
 async function suite(t) {
   const sql = new DatabaseSync(':memory:')
   sql.exec(readFileSync('payments/migrations/0001_orders.sql', 'utf8'))
+  sql.exec(readFileSync('payments/migrations/0002_pro.sql', 'utf8'))
   const DB = {
     prepare(s) {
       const stmt = sql.prepare(s)
@@ -32,6 +33,7 @@ async function suite(t) {
     CREEM_SINGLE_EXCEL: 'prod_v2_excel',
     CREEM_SINGLE_LOOKUP: 'prod_v2_lookup',
     CREEM_SINGLE_BARS: 'prod_v2_bars',
+    CREEM_MONTH_PRODUCT_ID: 'prod_pro',
     CREEM_DAY_PRODUCT_ID: 'prod_day',
     CREEM_WEBHOOK_SECRET: 'webhook',
     SESSION_SECRET: 'session',
@@ -54,7 +56,37 @@ async function suite(t) {
   let successURL,
     c,
     calls = 0
+  const end = Date.now() + 30 * 86400000
+  const sub = {
+    id: 'sub_test',
+    mode: 'test',
+    customer: 'cust_test',
+    product: 'prod_pro',
+    status: 'active',
+    current_period_end_date: new Date(end).toISOString(),
+    last_transaction: {
+      id: 'tran_1',
+      subscription: 'sub_test',
+      mode: 'test',
+      status: 'paid',
+      amount: 699,
+      amount_paid: 699,
+      currency: 'USD',
+      period_end: end,
+      order: 'ord_1',
+    },
+  }
+  const account = async (action, user = cookie, fields = {}) =>
+    (
+      await send(path + 'pro', {
+        method: 'POST',
+        headers: { origin, cookie: user, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...fields }),
+      })
+    ).json()
   t.mock.method(globalThis, 'fetch', async (url, opt) => {
+    if (url === 'https://test-api.creem.io/v1/subscriptions?subscription_id=sub_test')
+      return Response.json(sub)
     if (opt.method === 'POST') {
       calls++
       successURL = JSON.parse(opt.body).success_url
@@ -98,6 +130,8 @@ async function suite(t) {
   }
   return {
     env,
+    account,
+    sub,
     batch,
     sql,
     enter,
@@ -107,8 +141,8 @@ async function suite(t) {
     webhook,
     calls: () => calls,
     returnURL: () => successURL,
-    settle: () => {
-      c = event().object
+    settle: (object = event().object) => {
+      c = object
     },
   }
 }
@@ -334,7 +368,160 @@ test('legacy orders verify the old product and total, then restore without a new
 })
 test('unsupported plans never start a checkout', async (t) => {
   const { request, calls } = await suite(t)
-  for (const value of [null, 'month', 'constructor', {}, ''])
+  for (const value of [null, 'year', 'constructor', {}, ''])
     assert.ok((await request('start', undefined, undefined, 'csv', value)).error)
   assert.equal(calls(), 0)
+})
+
+const credentials = { email: 'test@example.com', license: 'ABCDE-FGHIJ-KLMNO-PQRST-UVWXY' }
+async function proFixture(t) {
+  const api = await suite(t)
+  const { account, event, webhook, sub } = api
+  const first = await account('start')
+  assert.equal(first.state, 'pending')
+  const paid = event()
+  Object.assign(paid.object.order, {
+    type: 'recurring',
+    amount: 699,
+    amount_paid: 699,
+    amount_due: 699,
+  })
+  Object.assign(paid.object, {
+    customer: { id: 'cust_test', email: credentials.email },
+    subscription: sub.id,
+    license_keys: [
+      { mode: 'test', product_id: 'prod_pro', status: 'inactive', key: credentials.license },
+    ],
+  })
+  const notify = (kind) =>
+    webhook({
+      id: crypto.randomUUID(),
+      eventType: 'subscription.' + kind,
+      object: { id: sub.id, mode: sub.mode, product: sub.product },
+    })
+  return { ...api, first, paid, notify }
+}
+test('monthly checkout recovers across tools and devices without storing the email or license', async (t) => {
+  const { first, request, returnURL, send, enter, account, calls, paid, webhook, sql, sub } =
+    await proFixture(t)
+  assert.equal(returnURL(), origin + '/checkout/return/month')
+  assert.match(await (await send('/fr/checkout/return/month')).text(), /fr\/help#pro/)
+  assert.equal(
+    (await request('start', undefined, crypto.randomUUID(), 'bars', 'month')).reference,
+    first.reference,
+  )
+  assert.equal(await webhook(paid), 200)
+  const grant = await request('start', undefined, crypto.randomUUID(), 'excel', 'day')
+  assert.equal(grant.state, 'paid')
+  assert.equal(grant.expires, sub.last_transaction.period_end)
+  assert.equal(grant.plan, 'month')
+  assert.equal(calls(), 1)
+  const user = await enter()
+  assert.equal((await request('status', user)).state, 'new')
+  assert.ok((await account('restore', user, { ...credentials, email: 'other@example.com' })).error)
+  assert.ok((await account('restore', user, { ...credentials, license: 'invalid' })).error)
+  assert.equal((await account('restore', user, credentials)).state, 'paid')
+  assert.deepEqual(await request('status', user), grant)
+  assert.equal((await account('logout', user)).state, 'new')
+  assert.equal((await account('logout')).state, 'new')
+  assert.equal(await webhook(paid), 200)
+  assert.equal((await request()).state, 'new')
+  const stored = JSON.stringify(sql.prepare('SELECT * FROM pro_subscriptions').get())
+  assert.ok(!stored.includes(credentials.email) && !stored.includes(credentials.license))
+})
+test('subscription events refresh verified invoices, not callback claims, and refund revokes the renewed term', async (t) => {
+  const { sub, notify, account, webhook, paid, calls } = await proFixture(t)
+  await notify('paid')
+  await webhook(paid)
+  const invoice = sub.last_transaction
+  const end = invoice.period_end + 31 * 86400000
+  sub.current_period_end_date = new Date(end).toISOString()
+  await notify('active')
+  assert.equal((await account('status')).expires, invoice.period_end)
+  Object.assign(invoice, { period_end: end, order: 'ord_renewal', id: 'tran_renewal' })
+  await notify('paid')
+  assert.equal((await account('status')).expires, end)
+  sub.status = 'scheduled_cancel'
+  await notify('scheduled_cancel')
+  const member = await account('status')
+  assert.equal(member.state, 'paid')
+  assert.equal(member.renewal, 'scheduled_cancel')
+  sub.status = 'past_due'
+  await notify('past_due')
+  assert.equal((await account('start')).state, 'paused')
+  assert.equal(calls(), 1)
+  sub.status = 'active'
+  await notify('paid')
+  assert.equal((await account('status')).state, 'paid')
+  await webhook({
+    id: 'evt_ref',
+    eventType: 'refund.created',
+    object: { transaction: { mode: 'test', id: 'tran_renewal', order: 'ord_renewal' } },
+  })
+  await notify('paid')
+  assert.equal((await account('status')).state, 'paused')
+  await webhook(paid)
+  assert.equal((await account('status')).state, 'paused')
+  sub.status = 'canceled'
+  await notify('canceled')
+  await notify('paid')
+  assert.equal((await account('status')).state, 'expired')
+})
+test('monthly checks reject wrong orders, bad invoices and expired billing periods', async (t) => {
+  const { paid, sub, notify, account, webhook, request, settle, sql } = await proFixture(t)
+  for (const mismatch of [
+    { type: 'onetime' },
+    { amount: 199 },
+    { amount_paid: 0 },
+    { currency: 'EUR' },
+  ]) {
+    const bad = structuredClone(paid)
+    Object.assign(bad.object.order, mismatch)
+    assert.equal(await webhook(bad), 400)
+  }
+  const wrong = structuredClone(paid)
+  wrong.object.license_keys[0].product_id = 'prod_bad'
+  assert.equal(await webhook(wrong), 400)
+  sub.last_transaction.amount_paid = 0
+  settle(paid.object)
+  sql.exec('UPDATE orders SET checked=0')
+  assert.equal((await account('status')).state, 'paused')
+  sub.last_transaction.amount_paid = 699
+  await notify('paid')
+  assert.equal((await request()).state, 'paid')
+  sub.last_transaction.period_end = Date.now() - 1
+  sql.exec('UPDATE pro_subscriptions SET checked=0')
+  assert.equal((await request()).state, 'new')
+  assert.equal((await account('status')).state, 'paused')
+})
+
+test('Pro pending orders are shared, cancellations keep only the remaining term and allow resubscribing', async (t) => {
+  const { request, account, calls, webhook, notify, paid, sub, sql } = await proFixture(t)
+  await Promise.all([
+    account('start'),
+    request('start', undefined, crypto.randomUUID(), 'excel', 'month'),
+  ])
+  assert.equal(calls(), 1)
+  sub.status = 'scheduled_cancel'
+  await webhook(paid)
+  assert.equal((await account('status')).state, 'paid')
+  sub.current_period_end_date = new Date(Date.now() - 1).toISOString()
+  sql.exec('UPDATE pro_subscriptions SET checked=0')
+  assert.notEqual((await account('status')).state, 'paid')
+  sub.status = 'canceled'
+  await notify('canceled')
+  assert.equal((await account('start')).state, 'pending')
+  assert.equal((await account('status')).state, 'pending')
+  assert.equal(calls(), 2)
+})
+test('disputed monthly payments cannot grant access even if the checkout arrives late', async (t) => {
+  const { request, account, webhook, paid } = await proFixture(t)
+  await webhook({
+    id: 'evt_early',
+    eventType: 'dispute.created',
+    object: { transaction: { mode: 'test', id: 'tran_1' } },
+  })
+  await webhook(paid)
+  assert.equal((await account('status')).state, 'paused')
+  assert.equal((await request()).state, 'new')
 })

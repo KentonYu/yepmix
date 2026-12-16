@@ -450,7 +450,23 @@
     "24-hour pass": "Pase de 24 horas",
     "All tools and batches in this browser for 24 hours. No automatic renewal.": "Todas las herramientas y lotes durante 24 horas en este navegador. Sin renovación automática.",
     "All tools unlocked in this browser until": "Todas las herramientas están disponibles en este navegador hasta el",
-    "Keep cookies enabled. Clearing them removes access to your pass.": "Mantén las cookies activadas. Si las borras, perderás el acceso a tu pase."
+    "Keep cookies enabled. Clearing them removes access to your pass.": "Mantén las cookies activadas. Si las borras, perderás el acceso a tu pase.",
+    "/month": "/mes",
+    "Manage or restore Pro": "Gestionar o recuperar Pro",
+    "Test subscription": "Suscripción de prueba",
+    "Ends on": "Finaliza el",
+    "Paid through": "Pagado hasta el",
+    "Subscription ended": "Suscripción finalizada",
+    "Pro is inactive. Check billing in Creem.": "Pro está inactivo. Revisa la facturación en Creem.",
+    "All tools and batches. Renews monthly until canceled in Creem.": "Todas las herramientas y lotes. Se renueva cada mes hasta que canceles en Creem.",
+    "Creem · Email sign-in, invoices and cancellation": "Creem · Acceso por correo, facturas y cancelación",
+    "Sign out on this device": "Cerrar sesión en este dispositivo",
+    "Restore Pro": "Recuperar Pro",
+    "Sign in to Creem with your purchase email and copy your YepMix Pro license key.": "Entra en Creem con tu correo de compra y copia la clave de licencia de YepMix Pro.",
+    "Purchase email": "Correo de compra",
+    "License key": "Clave de licencia",
+    "Could not verify your account. Check the email and key and try again.": "No se pudo verificar la cuenta. Comprueba el correo y la clave e inténtalo de nuevo.",
+    "For Pro, we store subscription identifiers, billing status and a hash of your purchase email and license key for recovery.": "Para Pro guardamos los identificadores de suscripción, el estado de pago y una huella del correo de compra y la clave de licencia para recuperar el acceso."
   },
   "tools": {
     "split-csv-by-column": {

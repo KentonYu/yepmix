@@ -450,7 +450,23 @@
     "24-hour pass": "Pass 24 h",
     "All tools and batches in this browser for 24 hours. No automatic renewal.": "Tous les outils et tous les lots pendant 24 h dans ce navigateur. Aucun renouvellement automatique.",
     "All tools unlocked in this browser until": "Tous les outils sont déverrouillés dans ce navigateur jusqu’au",
-    "Keep cookies enabled. Clearing them removes access to your pass.": "Gardez les cookies activés. Leur suppression entraîne la perte de votre pass."
+    "Keep cookies enabled. Clearing them removes access to your pass.": "Gardez les cookies activés. Leur suppression entraîne la perte de votre pass.",
+    "/month": "/mois",
+    "Manage or restore Pro": "Gérer ou rétablir Pro",
+    "Test subscription": "Abonnement test",
+    "Ends on": "Se termine le",
+    "Paid through": "Payé jusqu’au",
+    "Subscription ended": "Abonnement terminé",
+    "Pro is inactive. Check billing in Creem.": "Pro est inactif. Vérifiez la facturation dans Creem.",
+    "All tools and batches. Renews monthly until canceled in Creem.": "Tous les outils et lots. Renouvellement automatique chaque mois jusqu’à résiliation sur Creem.",
+    "Creem · Email sign-in, invoices and cancellation": "Creem · Connexion par e-mail, factures et résiliation",
+    "Sign out on this device": "Se déconnecter sur cet appareil",
+    "Restore Pro": "Rétablir Pro",
+    "Sign in to Creem with your purchase email and copy your YepMix Pro license key.": "Connectez-vous à Creem avec votre adresse d’achat et copiez votre clé de licence YepMix Pro.",
+    "Purchase email": "E-mail d’achat",
+    "License key": "Clé de licence",
+    "Could not verify your account. Check the email and key and try again.": "Vérification impossible. Vérifiez l’adresse et la clé, puis réessayez.",
+    "For Pro, we store subscription identifiers, billing status and a hash of your purchase email and license key for recovery.": "Pour Pro, nous conservons les identifiants d’abonnement, l’état de facturation et une empreinte de l’adresse d’achat et de la clé de licence pour la récupération."
   },
   "tools": {
     "split-csv-by-column": {

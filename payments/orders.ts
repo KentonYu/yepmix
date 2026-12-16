@@ -1,4 +1,5 @@
-import { dayCents, type Plan, isTool, offers, type ToolId } from '../src/offers.ts'
+import { linkSubscription, membership, monthKey, onSubscription } from './pro.ts'
+import { monthCents, dayCents, type Plan, isTool, offers, type ToolId } from '../src/offers.ts'
 import type { D1Database } from '@cloudflare/workers-types'
 
 export type Env = {
@@ -15,6 +16,7 @@ export type Env = {
   CREEM_SINGLE_LOOKUP?: string
   CREEM_SINGLE_BARS?: string
   CREEM_DAY_PRODUCT_ID?: string
+  CREEM_MONTH_PRODUCT_ID?: string
   CREEM_WEBHOOK_SECRET: string
   CHECKOUT_ENABLED: string
   TEST_INVITE?: string
@@ -24,6 +26,7 @@ type Row = {
   batch: string
   id: string
   state: 'creating' | 'pending' | 'paid' | 'expired' | 'revoked'
+  receipt: string | null
   checkout: string | null
   url: string | null
   created: number
@@ -31,7 +34,10 @@ type Row = {
   expires: number | null
 }
 type Identity = string | { id: string }
-type Checkout = {
+export type Checkout = {
+  subscription?: Identity
+  customer?: string | { id: string; email?: string }
+  license_keys?: { mode: string; key: string; status: string; product_id: string }[]
   mode: string
   id: string
   request_id: string
@@ -57,7 +63,7 @@ export type EventBody = {
   id: string
   eventType: string
   object: Checkout & {
-    transaction?: { order: string; mode: string }
+    transaction?: { id?: string; order?: string; mode: string }
   }
 }
 const day = 86400000
@@ -67,6 +73,7 @@ const timestamp = () => Date.now()
 // Version the price in the server-owned scope so old checkouts still settle at the quoted amount.
 const passKey = 'v2:day'
 function product(env: Env, { batch }: Pick<Row, 'batch'>) {
+  if (batch === monthKey) return { key: 'month', id: env.CREEM_MONTH_PRODUCT_ID, cents: monthCents }
   if (batch === passKey) return { key: 'day', id: env.CREEM_DAY_PRODUCT_ID, cents: dayCents }
   const [first, second] = batch.split(':')
   if (first === 'v2') {
@@ -111,7 +118,7 @@ async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
     c.status !== 'completed' ||
     !o ||
     o.status !== 'paid' ||
-    o.type !== 'onetime' ||
+    o.type !== (row.batch === monthKey ? 'recurring' : 'onetime') ||
     o.mode !== env.CREEM_MODE ||
     !o.id ||
     idOf(o.product) !== id ||
@@ -123,6 +130,7 @@ async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
     (o.fx_currency && o.fx_currency !== 'USD')
   )
     return false
+  if (row.batch === monthKey) return linkSubscription(env, c)
   const db = env.DB
   const now = timestamp()
   const update = db
@@ -152,15 +160,26 @@ export async function deliver(env: Env, event: EventBody) {
     const row = await env.DB.prepare('SELECT * FROM orders WHERE id=?')
       .bind(c.request_id)
       .first<Row>()
+    if (row && row.batch === 'pro:' + row.id)
+      return row.checkout === c.id && row.receipt === c.order?.id
     return !row || accept(env, row, c, id)
+  }
+  if (kind.startsWith('subscription.')) {
+    if (c.mode !== env.CREEM_MODE || !c.id?.startsWith('sub_')) return false
+    if (env.CREEM_MONTH_PRODUCT_ID && idOf(c.product) === env.CREEM_MONTH_PRODUCT_ID)
+      await onSubscription(env, c.id)
+    return true
   }
   if (kind === 'refund.created' || kind === 'dispute.created') {
     if (kind === 'refund.created' && ['failed', 'canceled'].includes(c.status)) return true
-    const receipt = c.transaction?.order
+    const receipt = c.transaction?.order || c.transaction?.id
     if (!receipt || c.transaction?.mode !== env.CREEM_MODE) return false
     // Keep a reversal even if the completion event has not arrived yet.
     await env.DB.batch([
       record(env.DB, id, kind, receipt),
+      ...(c.transaction.id && c.transaction.order
+        ? [record(env.DB, id + ':tx', kind, c.transaction.id)]
+        : []),
       env.DB.prepare(
         "UPDATE orders SET state='revoked',url=NULL WHERE receipt=? AND state='paid'",
       ).bind(receipt),
@@ -282,7 +301,9 @@ async function scopedOrder(
       .bind(creating ? now + 20000 : now, row.id, creating ? now : now - 8000)
       .run()
     if (lock.meta.changes) await provider(env, row, siteBase)
-    row = (await find())!
+    row = await find()
+    if (!row && batch === monthKey) return { state: 'settled' }
+    if (!row) throw Error('persist')
   }
   return {
     state: row.state,
@@ -301,6 +322,10 @@ export async function order(
   tool: ToolId = 'csv',
   plan: Plan = 'single',
 ) {
+  if (env.CREEM_MONTH_PRODUCT_ID || plan === 'month') {
+    const monthly = await monthlyOrder(env, owner, plan === 'month' && create, siteBase)
+    if (plan === 'month' || monthly.state === 'paid') return monthly
+  }
   const legacy = tool === 'csv' ? batch : tool + ':' + batch
   const single = 'v2:' + tool + ':' + batch
   // A confirmed grant takes precedence over any pending checkout, even across tabs.
@@ -323,4 +348,18 @@ export async function order(
   const pass = await scopedOrder(env, owner, passKey, plan === 'day' && create, siteBase)
   if (plan === 'day' || pass.state === 'paid') return { ...pass, plan: 'day' }
   return { ...(await scopedOrder(env, owner, single, create, siteBase)), plan: 'single' }
+}
+
+export async function monthlyOrder(env: Env, owner: string, create: boolean, siteBase: string) {
+  if (!env.CREEM_MONTH_PRODUCT_ID) return { plan: 'month', state: 'paused', url: undefined }
+  const member = await membership(env, owner)
+  if (member && member.state !== 'expired') return member
+  const monthly = await scopedOrder(env, owner, monthKey, create, siteBase)
+  if (member && monthly.state === 'new') return member
+  if (monthly.state === 'settled') {
+    const recovered = await membership(env, owner)
+    if (!recovered) throw Error('payment')
+    return recovered
+  }
+  return { ...monthly, plan: 'month' }
 }

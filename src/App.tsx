@@ -1,3 +1,4 @@
+import { ProAccount } from './ProAccount'
 import { batchPricing } from './paymentCopy'
 import { tr, locale, route, languages, type Locale } from './i18n'
 import { checkoutTest } from './mode'
@@ -608,6 +609,7 @@ function Product({ tool }: { tool: Tool }) {
       {pricing && (
         <div className="sandboxNotice">
           <strong>{tr('Test checkout · No real charges')}</strong>
+          {' · '}<a href={route('/help#pro')}>{tr('Manage or restore Pro')}</a>
           <p>
             {tr(
               !split
@@ -721,6 +723,7 @@ function Info({ path }: { path: string }) {
           {checkoutTest && (
             <>
               <h2>{tr('Test payments')}</h2>
+              <p>{tr('For Pro, we store subscription identifiers, billing status and a hash of your purchase email and license key for recovery.')}</p>
               <p>
                 {tr('Creem handles test checkout details under its')}{' '}
                 <a href="https://www.creem.io/privacy">{tr('privacy policy')}</a>
@@ -750,6 +753,7 @@ function Info({ path }: { path: string }) {
                 {tr('All tools and batches in this browser for 24 hours. No automatic renewal.')}{' '}
                 {tr('Keep cookies enabled. Clearing them removes access to your pass.')}
               </p>
+              <ProAccount />
               {tools
                 .filter((t) => batchPricing(t.slug))
                 .map((t) => (

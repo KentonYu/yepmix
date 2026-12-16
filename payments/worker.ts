@@ -1,5 +1,6 @@
+import { restore } from './pro.ts'
 import { isTool, offers, offerFor } from '../src/offers.ts'
-import { deliver, order, type Env, type EventBody } from './orders.ts'
+import { deliver, order, monthlyOrder, type Env, type EventBody } from './orders.ts'
 
 const returnCopy = {
   en: [
@@ -86,6 +87,13 @@ const dayReturn = {
     '支払い確認後、このブラウザですべてのツールを24時間利用できます。自動更新はありません。',
     'すべてのツール',
   ],
+}
+const proReturn = {
+  en: 'After confirmation, Pro renews monthly until canceled. Sign in to Creem with your purchase email to manage billing or find your recovery key.',
+  de: 'Nach Bestätigung verlängert sich Pro monatlich bis zur Kündigung. Melden Sie sich mit Ihrer Kauf-E-Mail bei Creem an, um das Abo zu verwalten oder Ihren Lizenzschlüssel abzurufen.',
+  fr: 'Après confirmation, Pro est renouvelé chaque mois jusqu’à résiliation. Connectez-vous à Creem avec votre e-mail d’achat pour gérer votre abonnement ou retrouver votre clé.',
+  es: 'Tras la confirmación, Pro se renueva cada mes hasta que lo canceles. Entra en Creem con el correo de compra para gestionar la suscripción o recuperar la clave.',
+  ja: '確認後、Pro は解約するまで毎月自動更新されます。購入時のメールアドレスで Creem にログインし、契約の管理やライセンスキーの確認ができます。',
 }
 function language(value: string | null) {
   return value && Object.hasOwn(returnCopy, value) ? (value as keyof typeof returnCopy) : 'en'
@@ -182,17 +190,25 @@ async function route(req: Request, env: Env) {
   if (req.method === 'GET' && test && env.TEST_INVITE && pathname === '/try/' + env.TEST_INVITE)
     return enter(env, owner)
   if (pathname === '/robots.txt' && test) return new Response('User-agent: *\nDisallow: /\n')
-  const returned = /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/(excel|lookup|bars|day))?$/.exec(
-    pathname,
-  )
+  const returned =
+    /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/(excel|lookup|bars|day|month))?$/.exec(pathname)
   if (req.method === 'GET' && returned) {
     const lang = language(returned[1])
     const tool = isTool(returned[2]) ? returned[2] : 'csv'
-    const pass = returned[2] === 'day'
+    const monthly = returned[2] === 'month'
+    const pass = returned[2] === 'day' || monthly
     const [title, confirm, ...details] =
       !pass && tool === 'csv' ? returnCopy[lang] : genericReturn[lang]
-    const [recover, back] = pass ? dayReturn[lang] : details
-    const target = pass ? prefix(lang) || '/' : prefix(lang) + '/' + offers[tool].slug
+    const [recover, back] = monthly
+      ? [proReturn[lang], 'YepMix Pro']
+      : pass
+        ? dayReturn[lang]
+        : details
+    const target = monthly
+      ? prefix(lang) + '/help#pro'
+      : pass
+        ? prefix(lang) || '/'
+        : prefix(lang) + '/' + offers[tool].slug
     // Never authorize a download based on a redirect. The original tab polls the API.
     return new Response(
       `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -218,6 +234,31 @@ async function route(req: Request, env: Env) {
       req.headers.get('content-type')?.split(';')[0] !== 'application/json'
     )
       return fail(403)
+    if (pathname === '/api/payments/pro' && env.CREEM_MONTH_PRODUCT_ID) {
+      const raw = await read(req, 512)
+      if (!raw) return fail(400)
+      let input
+      try {
+        input = JSON.parse(new TextDecoder().decode(raw))
+      } catch {
+        return fail(400)
+      }
+      if (input?.action === 'restore') {
+        if (!(await restore(env, owner, input.email, input.license))) return fail(403)
+      } else if (input?.action === 'logout') {
+        await env.DB.prepare('DELETE FROM pro_devices WHERE owner=?').bind(owner).run()
+      } else if (input?.action !== 'status' && input?.action !== 'start') return fail(400)
+      const member = await monthlyOrder(
+        env,
+        owner,
+        input.action === 'start',
+        origin + prefix(language(req.headers.get('X-YepMix-Language'))),
+      )
+      const response = json(member)
+      if (member.state !== 'new')
+        response.headers.set('Set-Cookie', await sessionCookie(env, owner))
+      return response
+    }
     if (!['/api/payments/start', '/api/payments/status'].includes(pathname)) return fail(404)
     const data = await read(req, 128)
     if (!data) return fail(400)
@@ -230,7 +271,7 @@ async function route(req: Request, env: Env) {
     const plan = body?.plan === undefined ? 'single' : body.plan
     const tool = body?.tool === undefined ? 'csv' : body.tool
     if (
-      (plan !== 'single' && plan !== 'day') ||
+      (plan !== 'single' && plan !== 'day' && plan !== 'month') ||
       !isTool(tool) ||
       typeof body?.batch !== 'string' ||
       !uuid.test(body.batch) ||
@@ -238,19 +279,19 @@ async function route(req: Request, env: Env) {
     )
       return fail(400)
     const start = pathname.endsWith('/start')
-    const response = json(
-      await order(
-        env,
-        owner,
-        body.batch,
-        start,
-        origin + prefix(language(req.headers.get('X-YepMix-Language'))),
-        tool,
-        plan,
-      ),
+    const result = await order(
+      env,
+      owner,
+      body.batch,
+      start,
+      origin + prefix(language(req.headers.get('X-YepMix-Language'))),
+      tool,
+      plan,
     )
-    // A purchase near the end of the session still needs a full day of access.
-    if (start) response.headers.set('Set-Cookie', await sessionCookie(env, owner))
+    const response = json(result)
+    // Keep active Pro devices signed in while the member is using the tools.
+    if (start || (result.plan === 'month' && result.state === 'paid'))
+      response.headers.set('Set-Cookie', await sessionCookie(env, owner))
     return response
   }
   if (

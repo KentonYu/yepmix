@@ -20,15 +20,39 @@ try {
   await page.route('**/api/payments/*', async (route) => {
     const req = route.request(),
       data = req.postDataJSON()
+    if (req.url().endsWith('/pro')) {
+      if (data.action === 'logout') orders.delete('month')
+      if (data.action === 'restore') {
+        assert.equal(data.email, 'test@example.com')
+        assert.equal(data.license, 'ABCDE-FGHIJ-KLMNO-PQRST-UVWXY')
+        orders.set('month', 'paid')
+      }
+      return route.fulfill({
+        json: orders.has('month')
+          ? {
+              plan: 'month',
+              state: 'paid',
+              renewal: 'scheduled_cancel',
+              expires: Date.now() + 86400000,
+            }
+          : { state: 'new' },
+      })
+    }
     assert.deepEqual(Object.keys(data).sort(), ['batch', 'plan', 'tool'])
     assert.match(data.batch, /^[a-f0-9-]{36}$/)
     requests++
     last = data
-    const key = data.plan === 'day' || orders.get('day') === 'paid' ? 'day' : data.tool + data.batch
+    const key =
+      data.plan === 'month' || orders.get('month') === 'paid'
+        ? 'month'
+        : data.plan === 'day' || orders.get('day') === 'paid'
+          ? 'day'
+          : data.tool + data.batch
     if (req.url().endsWith('/start')) orders.set(key, 'pending')
     await route.fulfill({
       json: {
-        plan: key === 'day' ? 'day' : 'single',
+        renewal: key === 'month' && orders.get(key) === 'paid' ? 'active' : undefined,
+        plan: key === 'month' ? 'month' : key === 'day' ? 'day' : 'single',
         state: orders.get(key) || 'new',
         expires: Date.now() + 86400000,
       },
@@ -142,6 +166,42 @@ try {
   await button('Test payment · $1.99').waitFor()
   assert.equal(await button('Download PDF').count(), 0)
   console.log('PASS day pass, cross-tool restore, expiration or refund blocks download')
+  await page.getByRole('radio', { name: /Pro/ }).check()
+  await page.getByText(/Renews monthly until canceled/).waitFor()
+  await button('Test subscription · $6.99/month').click()
+  await page.getByText('Waiting for payment', { exact: true }).waitFor()
+  assert.equal(last.plan, 'month')
+  orders.set('month', 'paid')
+  await button('Check again').click()
+  await page.getByText(/Pro · Paid through/).waitFor()
+  await button('Download PDF').waitFor()
+  await button('Sign out on this device').click()
+  await button('Test subscription · $6.99/month').waitFor()
+  await page.goto('http://127.0.0.1:4192/help#pro')
+  await button('Test subscription').waitFor()
+  await page.locator('#pro summary').click()
+  await page.getByLabel('Purchase email').fill('test@example.com')
+  await page.getByLabel('License key').fill('ABCDE-FGHIJ-KLMNO-PQRST-UVWXY')
+  await button('Restore Pro').click()
+  await page.getByText(/Pro · Ends on/).waitFor()
+  assert.match(
+    await page.locator('.proLinks a').getAttribute('href'),
+    /^https:\/\/creem.io\/portal\/login$/,
+  )
+  await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
+  await upload(inputs.excel(11))
+  await button('Download ZIP').waitFor()
+  for (const lang of ['', 'ja/', 'de/', 'es/', 'fr/']) {
+    await page.goto('http://127.0.0.1:4192/' + lang + 'help#pro')
+    await page.locator('#pro .proLinks button.link').waitFor()
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      lang + ' mobile overflow',
+    )
+  }
+  console.log(
+    'PASS Pro pricing, renewal disclosure, sign-out, recovery, cancellation, all five locales',
+  )
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

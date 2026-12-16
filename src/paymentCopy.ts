@@ -22,6 +22,9 @@ export function batchPricing(slug: string) {
     tr('24-hour pass') +
     ' ' +
     price(key, 'day') +
+    ' · Pro ' +
+    price(key, 'month') +
+    tr('/month') +
     ' (' +
     tr('Test payment') +
     ').'

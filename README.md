@@ -54,7 +54,7 @@ For an authorized release, verify the build and tests, run `wrangler deploy --dr
 
 ## Creem test checkout
 
-The invite-only test build uses the following one-time USD prices. Production keeps its prior download behavior.
+The invite-only test build offers one-time USD purchases and an optional monthly subscription. Production keeps its prior download behavior.
 
 | Tool | Free allowance | Larger batch | Test product binding |
 | --- | --- | --- | --- |
@@ -65,13 +65,21 @@ The invite-only test build uses the following one-time USD prices. Production ke
 
 The $3.99 pass (CREEM_DAY_PRODUCT_ID) unlocks all four tools across batches for 24 hours from payment confirmation in the same browser. Both options are one-time purchases. There is no automatic renewal. Clearing the session cookie loses access. The server checks active grants before creating an order and before each download. A refund or dispute revokes the affected order.
 
-The included samples remain free. A single purchase unlocks every output format for a batch. Use the same browser, input data, sheet selection and processing settings to recover an order for 24 hours. Changing paper size or CSV formula protection does not change the batch. Files and salted fingerprints stay local. The Worker accepts a random batch ID, a tool identifier and a plan (single or day). It uses separate D1 batch namespaces and verifies the product, amount and payment status with Creem. New orders use `v2:<tool>:<batch>` or `v2:day` per signed session. Keep the previous CREEM_PRODUCT_ID, CREEM_EXCEL_PRODUCT_ID, CREEM_LOOKUP_PRODUCT_ID and CREEM_BARS_PRODUCT_ID bindings to verify existing orders at their original prices.
+The included samples remain free. A single purchase unlocks every output format for a batch. Use the same browser, input data, sheet selection and processing settings to recover an order for 24 hours. Changing paper size or CSV formula protection does not change the batch. Files and salted fingerprints stay local. The Worker accepts a random batch ID, a tool identifier and a plan (single, day or month). It uses separate D1 batch namespaces and verifies the product, amount and payment status with Creem. One-time orders use `v2:<tool>:<batch>` or `v2:day` per signed session. Keep the previous CREEM_PRODUCT_ID, CREEM_EXCEL_PRODUCT_ID, CREEM_LOOKUP_PRODUCT_ID and CREEM_BARS_PRODUCT_ID bindings to verify existing orders at their original prices.
+
+### Pro Monthly in the sandbox
+
+The optional $6.99/month product (`CREEM_MONTH_PRODUCT_ID`) is recurring, billed every month in USD with tax included and a license key feature. Apply migration `0002_pro.sql` before deploying. The four checkout panels and `/help#pro` offer Pro. The customer signs into [Creem](https://creem.io/portal/login) by email to review invoices, change billing details, cancel or retrieve a license key. Restore on another invited browser using the original email and key. Only a digest of the pair is stored. Signing out removes this browser's link and leaves the subscription and one-time grants intact.
+
+The Worker verifies a recurring paid checkout and reads the current subscription from Creem. Access requires the expected product, customer, paid USD 699-cent invoice and an unexpired billing period. A scheduled cancellation keeps access through the paid term. Paused, unpaid, past-due, canceled and expired subscriptions do not grant Pro. Configure checkout, refund and dispute events plus `subscription.paid`, `subscription.active`, `subscription.update`, `subscription.scheduled_cancel`, `subscription.canceled`, `subscription.expired`, `subscription.paused`, `subscription.past_due` and `subscription.unpaid`. An event invalidates cached status. Reconcile on demand after 60 seconds or at expiry. The D1 database stores subscription, order, customer and payment IDs, status, timestamps and browser links. Never log emails, keys or raw event bodies.
+
+### Verification and deployment
 
 Run `npm run build:checkout` and `node tests/checkout-browser.mjs` for Chromium checks with simulated order responses. The test server listens only on localhost. Run `node --test --test-isolation=none tests/*.test.mjs` for Worker and tool tests. The browser tests do not complete an external card payment.
 
 
 The public build and wrangler.jsonc keep checkout disabled. Use npm run build:checkout for the separate dist-test build and wrangler.checkout.jsonc for the invite-only test Worker. It uses a dedicated D1 database with the migrations under payments/migrations. Run wrangler d1 migrations apply yepmix-checkout-test --config wrangler.checkout.jsonc --remote on initial setup. Deploy with wrangler deploy --config wrangler.checkout.jsonc after configuring Worker secrets CREEM_API_KEY (test only), CREEM_WEBHOOK_SECRET, SESSION_SECRET (random), and TEST_INVITE (random URL-safe). Keep secrets outside the repo and Vite. Rotate TEST_INVITE to stop new access with old links. Rotate SESSION_SECRET only if you intend to invalidate all recovery cookies.
 
-Open /try/<TEST_INVITE> on the test host to set a secure browser session. Select Test a paid batch, then Store. Use the official Creem test card only. Expect a pending order, confirmation and download, then restore in the same browser after reselecting the file. Creem sends checkout.completed, refund.created and dispute.created to /api/payments/webhook. Store only order identifiers and timestamps. Never log incoming payloads. Turn CHECKOUT_ENABLED off to pause new checkouts while retaining verification. Test data is isolated and requires manual cleanup after testing.
+Open /try/<TEST_INVITE> on the test host to set a secure browser session. Select Test a paid batch, then Store. Use the official Creem test card only. Expect a pending order, confirmation and download, then restore in the same browser after reselecting the file. Creem sends checkout.completed, refund.created and dispute.created to /api/payments/webhook. Never log incoming payloads. Turn CHECKOUT_ENABLED off to pause new checkouts while retaining verification. Test data is isolated and requires manual cleanup after testing.
 
 The paywall controls the provided UI. Local processing cannot prevent a technically inclined visitor from implementing their own ZIP export. Real payments require a separate approved merchant, product, database, verified domain, secrets, live webhook, customer support and a production release.

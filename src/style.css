@@ -1994,3 +1994,42 @@ aside a small {
     flex-wrap: wrap;
   }
 }
+.checkout .proTerms {
+  margin: 5px 0 12px;
+}
+.proLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.proLinks details {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.proLinks summary, .proLinks a {
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 600;
+}
+.proLinks .link {
+  white-space: normal;
+}
+.restoreFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px,100%),1fr));
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.restoreFields input {
+  margin-top: 5px;
+  width: 100%;
+  padding: 10px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #b6c6de;
+  font-size: 16px;
+}

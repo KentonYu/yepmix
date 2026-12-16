@@ -450,7 +450,23 @@
     "24-hour pass": "24-Stunden-Pass",
     "All tools and batches in this browser for 24 hours. No automatic renewal.": "Alle Tools und beliebig viele Aufträge in diesem Browser für 24 Stunden. Keine automatische Verlängerung.",
     "All tools unlocked in this browser until": "Alle Tools in diesem Browser freigeschaltet bis",
-    "Keep cookies enabled. Clearing them removes access to your pass.": "Lassen Sie Cookies aktiviert. Wenn Sie sie löschen, verlieren Sie den Zugriff auf Ihren Pass."
+    "Keep cookies enabled. Clearing them removes access to your pass.": "Lassen Sie Cookies aktiviert. Wenn Sie sie löschen, verlieren Sie den Zugriff auf Ihren Pass.",
+    "/month": "/Monat",
+    "Manage or restore Pro": "Pro verwalten oder wiederherstellen",
+    "Test subscription": "Testabo",
+    "Ends on": "Endet am",
+    "Paid through": "Bezahlt bis",
+    "Subscription ended": "Abo beendet",
+    "Pro is inactive. Check billing in Creem.": "Pro ist inaktiv. Prüfen Sie die Abrechnung bei Creem.",
+    "All tools and batches. Renews monthly until canceled in Creem.": "Alle Tools und Aufträge. Automatische monatliche Verlängerung bis zur Kündigung bei Creem.",
+    "Creem · Email sign-in, invoices and cancellation": "Creem · E-Mail-Anmeldung, Rechnungen und Kündigung",
+    "Sign out on this device": "Auf diesem Gerät abmelden",
+    "Restore Pro": "Pro wiederherstellen",
+    "Sign in to Creem with your purchase email and copy your YepMix Pro license key.": "Melden Sie sich bei Creem mit Ihrer Kauf-E-Mail an und kopieren Sie Ihren YepMix Pro-Lizenzschlüssel.",
+    "Purchase email": "E-Mail-Adresse beim Kauf",
+    "License key": "Lizenzschlüssel",
+    "Could not verify your account. Check the email and key and try again.": "Die Verifizierung ist fehlgeschlagen. Prüfen Sie E-Mail und Schlüssel und versuchen Sie es erneut.",
+    "For Pro, we store subscription identifiers, billing status and a hash of your purchase email and license key for recovery.": "Für Pro speichern wir Abo-Kennungen, Zahlungsstatus und zur Wiederherstellung einen Hash aus Kauf-E-Mail und Lizenzschlüssel."
   },
   "tools": {
     "split-csv-by-column": {

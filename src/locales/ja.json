@@ -450,7 +450,23 @@
     "24-hour pass": "24時間パス",
     "All tools and batches in this browser for 24 hours. No automatic renewal.": "このブラウザですべてのツールを24時間、何回でも使えます。自動更新はありません。",
     "All tools unlocked in this browser until": "このブラウザですべてのツールを利用できる期限",
-    "Keep cookies enabled. Clearing them removes access to your pass.": "Cookieを有効にしてください。削除するとパスが使えなくなります。"
+    "Keep cookies enabled. Clearing them removes access to your pass.": "Cookieを有効にしてください。削除するとパスが使えなくなります。",
+    "/month": "/月",
+    "Manage or restore Pro": "Pro の管理・復元",
+    "Test subscription": "テスト購読",
+    "Ends on": "終了日",
+    "Paid through": "有効期限",
+    "Subscription ended": "契約は終了しました",
+    "Pro is inactive. Check billing in Creem.": "Pro は無効です。Creem でお支払い状況をご確認ください。",
+    "All tools and batches. Renews monthly until canceled in Creem.": "すべてのツールとバッチが対象です。Creem で解約するまで毎月自動更新されます。",
+    "Creem · Email sign-in, invoices and cancellation": "Creem · メールログイン・請求書・解約",
+    "Sign out on this device": "この端末でログアウト",
+    "Restore Pro": "Pro を復元",
+    "Sign in to Creem with your purchase email and copy your YepMix Pro license key.": "購入時のメールアドレスで Creem にログインし、YepMix Pro のライセンスキーをコピーしてください。",
+    "Purchase email": "購入時のメールアドレス",
+    "License key": "ライセンスキー",
+    "Could not verify your account. Check the email and key and try again.": "認証できませんでした。メールアドレスとキーを確認して再試行してください。",
+    "For Pro, we store subscription identifiers, billing status and a hash of your purchase email and license key for recovery.": "Pro では、契約識別子と請求状況、復元用に購入時のメールアドレスとライセンスキーを組み合わせたハッシュ値を保存します。"
   },
   "tools": {
     "split-csv-by-column": {
