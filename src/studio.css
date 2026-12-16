@@ -1230,3 +1230,39 @@
 .stGridView td[data-in-range]:focus-within {background:#bde7db}
 .stCellTools {padding:8px 12px; border-radius:8px;background:#f0f8f6}
 .stCellTools .stLink {margin-left:auto}
+.stChanges {
+  border-top:1px solid var(--line);
+  font-size:13px;
+}
+.stChanges[open] > summary svg {transform:none}
+.stChanges summary {
+  display:flex;
+  justify-content:flex-start;
+  gap:8px;
+  cursor:pointer;
+  align-items:center;
+  padding:10px 0;
+  font-weight:550;
+}
+.stChanges summary::-webkit-details-marker {display:none}
+.stChanges summary::after {
+  content:'';
+  width:7px;
+  height:7px;
+  border-right:1.5px solid;
+  border-bottom:1.5px solid;
+  transform:translateY(-2px) rotate(45deg);
+  margin-left:4px;
+}
+.stChanges[open] summary::after {transform:translateY(2px) rotate(225deg)}
+.stChange {
+  display:grid;
+  align-items:center;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;
+  border-top:1px solid var(--line);
+  padding:10px 0;
+}
+.stChanges>small {display:block;padding-bottom:12px}
+.stChange small {display:block}
+.stChange button {max-width:145px}

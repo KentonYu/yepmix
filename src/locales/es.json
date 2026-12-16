@@ -1191,7 +1191,14 @@
     "Click to edit. Drag across cells to select a range. Shift-click checkboxes to select rows.": "Haz clic para editar y arrastra para seleccionar un rango. Usa Mayús + clic en las casillas para seleccionar filas.",
     "The pasted cells do not fit. Select the same size or a single starting cell on this page.": "Las celdas no caben. Selecciona un rango del mismo tamaño o una sola celda inicial en esta página.",
     "Paste a matching rectangle or one value to fill the selection. This replaces existing cells.": "Pega un rango del mismo tamaño o un valor para toda la selección. Se reemplazarán los valores actuales.",
-    "Replace cells": "Reemplazar celdas"
+    "Replace cells": "Reemplazar celdas",
+    "Changes": "Cambios",
+    "Undone": "Deshecho",
+    "Reverse the dependent changes first.": "Revierte primero los cambios relacionados.",
+    "This change is over five minutes old. Continue?": "Este cambio tiene más de cinco minutos. ¿Continuar?",
+    "Undo or redo one change. A new edit clears the redo list.": "Deshaz o rehace un cambio. Una nueva edición borra la lista de cambios que puedes rehacer.",
+    "Show latest 10": "Ver los 10 últimos",
+    "Show all changes": "Ver todos los cambios"
   },
   "tools": {
     "split-csv-by-column": {

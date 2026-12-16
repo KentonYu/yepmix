@@ -1,3 +1,4 @@
+import Changes from './Changes.jsx'
 import ImportColumns, { ImportSummary } from './ImportColumns.jsx'
 import CsvDiff from './CsvDiff.jsx'
 import TextColumns from './TextColumns.jsx'
@@ -1551,6 +1552,7 @@ export default function Studio({ slug, onActive }) {
                     }}
                   />
                 </div>
+                <Changes entries={data.changes} call={call} />
                 {(data.scope.filter || data.query || data.scope.order) && (
                   <div className="stRow stViewNotice">
                     <strong>

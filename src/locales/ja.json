@@ -1191,7 +1191,14 @@
     "Click to edit. Drag across cells to select a range. Shift-click checkboxes to select rows.": "クリックで編集、ドラッグで範囲選択。Shift を押しながらチェックボックスをクリックすると複数行を選択できます。",
     "The pasted cells do not fit. Select the same size or a single starting cell on this page.": "貼り付ける範囲が合いません。このページ内で同じ大きさの範囲か、開始セルを1つ選択してください。",
     "Paste a matching rectangle or one value to fill the selection. This replaces existing cells.": "同じ大きさの範囲か、選択範囲全体に適用する値を貼り付けます。現在の値は上書きされます。",
-    "Replace cells": "セルを置換"
+    "Replace cells": "セルを置換",
+    "Changes": "変更履歴",
+    "Undone": "取り消し済み",
+    "Reverse the dependent changes first.": "関連する変更を先に戻してください。",
+    "This change is over five minutes old. Continue?": "この変更から5分以上経過しています。続けますか？",
+    "Undo or redo one change. A new edit clears the redo list.": "変更を個別に取り消したり、やり直したりできます。新たに編集すると、やり直しの履歴は消えます。",
+    "Show latest 10": "最新の10件を表示",
+    "Show all changes": "すべての変更を表示"
   },
   "tools": {
     "split-csv-by-column": {

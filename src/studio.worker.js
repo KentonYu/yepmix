@@ -5,6 +5,7 @@ import {
   manageColumns,
   suggestions,
 } from './columnSchema.js'
+import { timeline, reverseAction } from './changeHistory.js'
 import { mappedImport } from './importMapping.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
 import { recordOps, pastePreview, mergeOptions, selectedTable } from './recordOps.js'
@@ -30,6 +31,7 @@ import {
   outputName,
 } from './studio.js'
 import { diffPlan, diffView, diffCsv } from './diffRows.js'
+const entries = timeline()
 let review, cross, comparison
 let prepared,
   files,
@@ -118,6 +120,7 @@ async function show({
     stats: summary(result, result.head.includes(col) ? col : result.head[0]),
     cursor,
     steps: history.map((s) => s.op),
+    changes: entries(history, cursor),
   }
 }
 async function run(opts, steps, at, col) {
@@ -288,6 +291,10 @@ async function handle(d) {
       history = [...history.slice(0, cursor), d.step]
       cursor++
       return show({ col: d.col, page: d.page })
+    }
+    case 'reverse': {
+      const next = reverseAction(history, cursor, d.index)
+      return run(view, next.steps, next.cursor, d.col)
     }
     case 'go':
       return run(view, history, d.at, d.col)
