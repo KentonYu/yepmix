@@ -6,6 +6,7 @@ export const categories = {
   pricing: tr('Purchasing & Pricing'),
   commerce: tr('E-commerce'),
   finance: tr('Finance'),
+  images: tr('Images & Privacy'),
 }
 export type Category = keyof typeof categories
 type Definition = {
@@ -420,6 +421,35 @@ const english = [
       ],
     ],
   },
+  {
+    slug: 'image-redactor',
+    category: 'images',
+    name: 'Image Redactor',
+    title: 'Free Image Redactor – Hide Text in Screenshots and Photos',
+    short: 'Hide private details in screenshots and photos with opaque masks.',
+    intro:
+      'Cover sensitive text with a random mosaic, solid black or stripes. Check the result and save a clean PNG without uploading your image.',
+    keywords:
+      'redact image photo screenshot privacy mosaic pixelate mask censor hide sensitive information text email number AI OCR EXIF GPS metadata 打码 马赛克 图片脱敏',
+    questions: [
+      [
+        'Can AI read the covered text?',
+        'Each mask replaces the selected pixels with an opaque pattern or solid color. The mosaic is generated independently of your image. Visible clues may still reveal what was hidden. Cover the full text with a margin and review each exported image.',
+      ],
+      [
+        'How do I find sensitive information?',
+        'Select a text language and scan for email addresses, phone numbers, long card numbers and IDs. Choose All text to find other labels. Tap individual highlighted lines or cover them all. Scan again to check the edited pixels. OCR can miss small, rotated or low-contrast text.',
+      ],
+      [
+        'What gets saved?',
+        'Each download is a flattened PNG with a neutral file name and no original metadata, including EXIF and GPS. Transparency becomes white. Animated files produce a single still image. Multiple PNGs download together in a ZIP.',
+      ],
+      [
+        'Do my images leave my device?',
+        'No. Images and detected text stay in this browser. The first scan downloads OCR software and language data from YepMix. You can redact manually without loading OCR.',
+      ],
+    ],
+  },
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>
@@ -429,7 +459,8 @@ type PickCategory<T extends Definition> = T extends Definition
 export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
-  const limited = item.category === 'data' || item.slug === 'sku-generator'
+  const limited =
+    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator'
   return {
     ...item,
     name: local.name,

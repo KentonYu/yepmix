@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 base=os.getenv('YEPMIX_URL','http://127.0.0.1:4173').rstrip('/')
 def check(page):
     urls=[e.text.removeprefix('https://yepmix.com') for e in ET.parse('dist/sitemap.xml').iterfind('.//{*}loc')]
-    assert len(set(urls))==95
+    assert len(set(urls))==100
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:errors.append(m.text[:120]) if m.type=='error' else None)
@@ -60,7 +60,7 @@ def check(page):
     page.locator('select.language').select_option('ja')
     page.wait_for_url(base+'/ja/merge-csv-files')
     assert not errors, errors[:20]
-    print('PASS 76 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
+    print('PASS 80 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/chromium"))

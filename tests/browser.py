@@ -34,7 +34,7 @@ def test_site(page, folder):
     page.on("request", lambda r: sent.append(r.method) if r.method != "GET" else None)
     page.set_default_timeout(8000)
     page.goto(base + "/")
-    expect(page.locator(".card")).to_have_count(16)
+    expect(page.locator(".card")).to_have_count(17)
     page.get_by_label("Search tools").fill("merge csv files")
     expect(page.locator(".card")).to_have_count(1)
     page.locator(".star").click()
@@ -93,9 +93,9 @@ def test_site(page, folder):
     expect(page.get_by_label("Close sidebar")).to_be_focused()
     page.keyboard.press("Escape")
     expect(page.get_by_label("Open tools menu")).to_be_focused()
-    for category in ["finance", "commerce", "pricing", "data"]:
+    for category in ["finance", "commerce", "pricing", "data", "images"]:
         page.locator(f'.quickNav a[href="#{category}"]').click()
-        count={"data":6,"commerce":4}.get(category,3)
+        count={"data":6,"commerce":4,"images":1}.get(category,3)
         expect(page.locator(".card")).to_have_count(count)
         expect(page.locator(".card."+category)).to_have_count(count)
     page.goto(base + "/compare-excel-files")
@@ -152,7 +152,7 @@ def test_site(page, folder):
     paths = ["/", "/help", "/privacy", "/split-csv-by-column", "/compare-excel-files",
              "/merge-csv-files", "/split-excel-by-column", "/remove-duplicates-csv", "/excel-lookup-merge", "/bulk-barcode-generator", "/margin-calculator", "/unit-price-calculator", "/discount-calculator",
              "/sku-generator", "/marketplace-fee-calculator", "/roas-calculator",
-             "/currency-converter", "/sales-tax-calculator", "/break-even-calculator"]
+             "/currency-converter", "/sales-tax-calculator", "/break-even-calculator","/image-redactor"]
     with page.context.browser.new_context(java_script_enabled=False) as ctx:
         raw = ctx.new_page()
         for path in paths:
@@ -174,7 +174,7 @@ def test_site(page, folder):
             page.set_viewport_size({"width":width, "height":870})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(path,width)
     assert not errors and not sent, (errors,sent)
-    print("PASS 19 pages at 5 widths, no browser exceptions or non-GET requests")
+    print("PASS 20 pages at 5 widths, no browser exceptions or non-GET requests")
 
 
 if __name__=="__main__":

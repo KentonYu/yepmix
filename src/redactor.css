@@ -1,0 +1,204 @@
+.images .toolIcon {
+  color: #167768;
+}
+.redactExample canvas {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 18px 0 12px;
+  box-shadow: 0 4px 14px #25365909;
+}
+.redactExample p,
+.redactor p {
+  font-size: 14px;
+}
+.redactor {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 28px 0;
+  font-size: 14px;
+  overflow: hidden;
+}
+.redactor fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.redRow,
+.redSegment,
+.redExport span,
+.redRow button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.redRow {
+  flex-wrap: wrap;
+  padding: 12px 18px;
+}
+.redRow svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.redRow button:not(.btn) {
+  padding: 8px 10px;
+  font-weight: 540;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.redRow button:not(.btn):hover:not(:disabled),
+.redRow button[aria-pressed='true'] {
+  background: #eaf1ff;
+  color: #1354ce;
+}
+.redFiles {
+  border-bottom: 1px solid var(--line);
+}
+.redName {
+  flex: 1 1 140px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.redactor small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.redBar {
+  padding-bottom: 4px;
+}
+.redBar input {
+  width: 90px;
+  accent-color: var(--blue);
+}
+.redSegment {
+  border: 1px solid #dce1eb;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.redZoom {
+  margin-left: auto;
+}
+.redRow .swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: #111;
+}
+.redRow .Stripes {
+  background: repeating-linear-gradient(45deg, #263346 0 3px, #657997 3px 6px);
+}
+.redRow .Mosaic {
+  background: conic-gradient(#2c3b55 25%, #9aa9c0 0 50%, #465778 0 75%, #6b7890 0) 0 0/10px 10px;
+}
+.redGuide {
+  padding: 6px 18px 12px;
+}
+.redViewport {
+  max-height: 64vh;
+  overflow: auto;
+  background: #edf0f5;
+  border-block: 1px solid var(--line);
+  padding: 15px;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.redViewport canvas {
+  margin: auto;
+  width: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: 0 1px 5px #14193018;
+}
+.redViewport .locked {
+  cursor: grab;
+  touch-action: auto;
+}
+.redScan {
+  padding: 4px 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.redScan .redRow {
+  padding: 10px 0 6px;
+}
+.redScan button:not(.btn) {
+  color: #1758cd;
+  border: 1px solid #bfd2f9;
+  background: #f6f9ff;
+}
+.redScan select {
+  margin-top: 0;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  padding: 8px 30px 8px 10px;
+}
+.redScan p,
+.redGuide {
+  font-size: 13px;
+}
+.redExport {
+  padding-block: 16px;
+}
+.redExport span {
+  margin-right: auto;
+  font-weight: 570;
+}
+.redExport span svg {
+  color: #167768;
+}
+.redBusy {
+  background: #eef4ff;
+  color: #174cc6;
+}
+.redError {
+  padding: 14px;
+  color: #aa2929;
+  background: #fff1f1;
+}
+@media (max-width: 760px) {
+  .redRow {
+    padding: 10px;
+  }
+  .redSegment {
+    max-width: 100%;
+  }
+  .redRow button:not(.btn) {
+    padding: 7px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .redRow .swatch {
+    width: 12px;
+    height: 12px;
+  }
+  .redScan,
+  .redGuide {
+    padding-inline: 10px;
+  }
+  .redScan select {
+    font-size: 16px;
+    width: 100%;
+  }
+  .redExport .btn {
+    width: 100%;
+  }
+  .redViewport {
+    padding: 5px;
+    scrollbar-gutter: auto;
+  }
+  .redFiles .redName {
+    flex-basis: 100%;
+    order: -1;
+  }
+}

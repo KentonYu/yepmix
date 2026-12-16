@@ -4,6 +4,7 @@ import { tr, locale, route, languages, type Locale } from './i18n'
 import { checkoutTest } from './mode'
 import { useState, useRef, useEffect } from 'react'
 import {
+  ImageOff,
   CopyMinus,
   TableProperties,
   ScanBarcode,
@@ -40,6 +41,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { tools, categories, tagline, toolAt, type Category, type Tool, type Slug } from './catalog'
+import { ImageRedactor } from './ImageRedactor'
 import { SkuGenerator } from './SkuGenerator'
 import Splitter from './Splitter'
 import Files from './Files.jsx'
@@ -47,6 +49,7 @@ import { FileTools } from './FileTools'
 import { Calculator } from './Calculator'
 
 const icons: Record<Slug, LucideIcon> = {
+  'image-redactor': ImageOff,
   'split-csv-by-column': Columns2,
   'split-excel-by-column': FileSpreadsheet,
   'remove-duplicates-csv': CopyMinus,
@@ -126,6 +129,7 @@ const tabIcons: Record<Tab, LucideIcon> = {
   pricing: Tags,
   commerce: ShoppingBag,
   finance: Wallet,
+  images: ShieldCheck,
 }
 
 function matches(t: Tool, query: string) {
@@ -609,7 +613,8 @@ function Product({ tool }: { tool: Tool }) {
       {pricing && (
         <div className="sandboxNotice">
           <strong>{tr('Test checkout · No real charges')}</strong>
-          {' · '}<a href={route('/help#pro')}>{tr('Manage or restore Pro')}</a>
+          {' · '}
+          <a href={route('/help#pro')}>{tr('Manage or restore Pro')}</a>
           <p>
             {tr(
               !split
@@ -636,11 +641,13 @@ function Product({ tool }: { tool: Tool }) {
           </span>
         </div>
       )}
-      {tool.slug === 'split-excel-by-column' ||
-      tool.slug === 'remove-duplicates-csv' ||
-      tool.slug === 'excel-lookup-merge' ||
-      tool.slug === 'bulk-barcode-generator' ||
-      advanced ? (
+      {tool.slug === 'image-redactor' ? (
+        <ImageRedactor />
+      ) : tool.slug === 'split-excel-by-column' ||
+        tool.slug === 'remove-duplicates-csv' ||
+        tool.slug === 'excel-lookup-merge' ||
+        tool.slug === 'bulk-barcode-generator' ||
+        advanced ? (
         <div className="batchTools">
           <Files slug={tool.slug} onActive={setActive} />
         </div>
@@ -684,19 +691,21 @@ function Product({ tool }: { tool: Tool }) {
           </details>
         ))}
       </section>
-      <section>
-        <h2 className="categoryName">{tr('Related tools')}</h2>
-        <div className="related">
-          {tools
-            .filter((t) => t.category === tool.category && t.slug !== tool.slug)
-            .map((t) => (
-              <a key={t.slug} href={route('/' + t.slug)}>
-                {t.name}
-                <ArrowRight size={16} />
-              </a>
-            ))}
-        </div>
-      </section>
+      {tool.category !== 'images' && (
+        <section>
+          <h2 className="categoryName">{tr('Related tools')}</h2>
+          <div className="related">
+            {tools
+              .filter((t) => t.category === tool.category && t.slug !== tool.slug)
+              .map((t) => (
+                <a key={t.slug} href={route('/' + t.slug)}>
+                  {t.name}
+                  <ArrowRight size={16} />
+                </a>
+              ))}
+          </div>
+        </section>
+      )}
     </main>
   )
 }
@@ -713,6 +722,11 @@ function Info({ path }: { path: string }) {
               'YepMix reads spreadsheets and creates downloads in your browser. Your file contents, file names, values and calculations are not sent to our servers. Close the tab or start over to release the working copy. Downloaded files stay on your device.',
             )}{' '}
           </p>
+          <p>
+            {tr(
+              'Images and detected text stay in your browser. Scanning downloads OCR software and language data from YepMix.',
+            )}
+          </p>
           <h2>{tr('Browser settings')}</h2>
           <p>
             {' '}
@@ -723,7 +737,11 @@ function Info({ path }: { path: string }) {
           {checkoutTest && (
             <>
               <h2>{tr('Test payments')}</h2>
-              <p>{tr('For Pro, we store subscription identifiers, billing status and a hash of your purchase email and license key for recovery.')}</p>
+              <p>
+                {tr(
+                  'For Pro, we store subscription identifiers, billing status and a hash of your purchase email and license key for recovery.',
+                )}
+              </p>
               <p>
                 {tr('Creem handles test checkout details under its')}{' '}
                 <a href="https://www.creem.io/privacy">{tr('privacy policy')}</a>

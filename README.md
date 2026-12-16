@@ -1,6 +1,6 @@
 # YepMix
 
-A static multilingual directory of browser tools for spreadsheets, purchasing, e-commerce and finance. Node 24 and npm are used to build the site.
+A static multilingual directory of browser tools for spreadsheets, purchasing, e-commerce, finance and image privacy. Node 24 and npm are used to build the site.
 
 ## Development
 
@@ -12,7 +12,7 @@ npm run build
 npm run preview
 ```
 
-`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, sixteen tool pages, help, privacy and a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
+`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, seventeen tool pages, help, privacy and a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
 Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. Public Split CSV downloads are limited to three groups. The three newer tools remain free on the public site. The built-in sample can always be exported. The public site has no checkout or analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
@@ -20,11 +20,17 @@ The browser imports spreadsheet files in a worker. Excel splitting accepts a gro
 
 The eight calculators also accept CSVs based on a downloadable template. Their batch outputs use the same decimal calculation functions and settings as the individual tools. Pricing calculations use decimal arithmetic. The currency converter uses a manually entered quote and clears it when either currency changes. Other currency selectors set the display unit. The marketplace fee calculator uses one percentage plus a fixed charge. SKU generation supports up to 1,000 variants and exports CSV.
 
+## Image Redactor
+
+The free `/image-redactor` works entirely in the browser. Use a rectangle or brush to cover content with an opaque black fill, stripes or a random tile pattern independent of source pixels. Review each image. Download a flattened PNG or a ZIP of PNGs with generic names. Only IHDR, IDAT and IEND PNG chunks are retained. Transparent areas flatten to white and animated inputs yield a single frame. Limits are 10 images, 12 MiB and 16 megapixels each, 8192 pixels per side and 24 megapixels per batch.
+
+The optional OCR scan reads the currently rendered pixels. It suggests full lines with email addresses, phone numbers or long IDs, or all detected text. It may miss text. Cover extra space and check visible context. No recognizer can certify anonymity. Tesseract.js, its WebAssembly core and the six compact language models are copied from locked npm packages by `scripts/ocr.mjs` during dev and build. The OCR worker has its own same-origin CSP. Keep the general public page policy at `connect-src 'none'`. No images, names or OCR results are sent to a server.
+
 ## Languages
 
 English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 95 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 100 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 ## Validation
 
@@ -42,6 +48,7 @@ wrangler dev --local --port 4173
 python3 tests/browser.py
 python3 tests/locales.py
 node tests/p0-browser.js
+node tests/redactor-browser.mjs
 ```
 
 The tests use generated examples. To check a deployed build set YEPMIX_URL to its HTTPS origin. Never use real customer spreadsheets as test data.
