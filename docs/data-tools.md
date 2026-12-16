@@ -2,6 +2,8 @@
 
 This is a working inventory of publicly documented functions. Status refers to the source tree. A local implementation does not imply production deployment. Paid or private dashboards have not been audited. The current scope covers workflows that can run locally in a browser. Cloud destinations, hosted jobs, webhooks, account sync, external research and provider APIs are deferred. They are retained below for reference and do not count toward local acceptance. YepMix pricing and free allowances apply throughout.
 
+See the [remaining browser workflows and acceptance checks](local-parity.md) for the current release.
+
 ## Split CSV
 
 Compared with [split settings](https://www.splitcsv.com/options.html), [transforms](https://www.splitcsv.com/enhance.html), [delivery](https://www.splitcsv.com/output.html), [pricing](https://www.splitcsv.com/pricing.html) and [integrations](https://www.splitcsv.com/developers/).
