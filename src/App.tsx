@@ -776,6 +776,11 @@ function Info({ path }: { path: string }) {
               'If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.',
             )}
           </p>
+          <p>
+            {tr(
+              'CSV Editor runs scripts offline. Saved scripts stay in this browser profile until you delete them or clear site data.',
+            )}
+          </p>
           <h2>{tr('Browser settings')}</h2>
           <p>
             {' '}

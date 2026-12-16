@@ -1299,3 +1299,71 @@
 .stRecordTime {display:grid;gap:4px}
 .stDateMap .stField {max-width:330px}
 .stDateMap small {flex:1 1 250px}
+
+.stScript,
+.stScriptResult {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.stScript textarea,
+.stScript pre {
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  background: #f8fafc;
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.stScript pre,
+.stScriptFields {
+  max-height: 160px;
+  overflow: auto;
+}
+.stScript pre {
+  padding: 12px;
+}
+.stScript button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.stScriptResult {
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+  font-size: 13px;
+}
+.stScriptResult > div {
+  display: grid;
+  grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
+  white-space: pre-wrap;
+}
+.stScriptResult > div > div {
+  grid-column: 2;
+}
+.stScriptResult del {
+  color: #91413d;
+}
+.stScriptResult ins {
+  color: #127652;
+  text-decoration: none;
+}
+.stScript details > * {
+  margin-block: 10px;
+}
+.stScript summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.scriptWait {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 10px 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #13274424;
+}

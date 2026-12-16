@@ -1,3 +1,4 @@
+import ScriptAction from './ScriptAction.jsx'
 import Transfer from './Transfer.jsx'
 import Collections from './Collections.jsx'
 import Changes from './Changes.jsx'
@@ -56,6 +57,7 @@ const operations = [
   'Transform',
   'Filter',
   'Bulk edit',
+  'Run JavaScript',
   'Convert values',
   'Data validation',
   'Sort',
@@ -403,6 +405,7 @@ function Actions({
   saved,
   store,
   actionPanel,
+  update,
 }) {
   const { head } = data
   const { op, fn, col } = action
@@ -423,10 +426,12 @@ function Actions({
         <Select
           label="Action"
           value={op}
-          items={operations}
+          items={data.dates ? operations : operations.filter((x) => x !== 'Run JavaScript')}
           set={(op) => set(switchAction(action, op))}
         />
-        {!['Add row', 'Add column', 'Filter', 'Find and replace'].includes(op) && (
+        {!['Run JavaScript', 'Add row', 'Add column', 'Filter', 'Find and replace'].includes(
+          op,
+        ) && (
           <Select
             label="Column"
             items={head}
@@ -502,7 +507,8 @@ function Actions({
           <Patch {...f} prop="value" label="Column name" />
         )}
         {op === 'Add column' && <Patch {...f} prop="other" label="Value" />}
-        {op !== 'Data validation' &&
+        {op !== 'Run JavaScript' &&
+          op !== 'Data validation' &&
           !reviewing &&
           !mapping &&
           !bulk &&
@@ -518,6 +524,7 @@ function Actions({
             </button>
           )}
       </div>
+      {op === 'Run JavaScript' && <ScriptAction {...{ data, selected, call, revision, update }} />}
       {op === 'Filter' && (
         <Filters key={revision} {...{ data, action, apply, call, saved, store }} />
       )}
@@ -1407,7 +1414,7 @@ export default function Studio({ slug, onActive }) {
         type: 'module',
       })
     const w = worker.current
-    wait(true)
+    wait(request.type === 'script' ? 'script' : true)
     fail('')
     w.onmessage = ({ data: { output, error } }) => {
       wait(false)
@@ -1476,9 +1483,16 @@ export default function Studio({ slug, onActive }) {
   return (
     <div className="studio">
       {busy && (
-        <div className="stRow" role="status">
+        <div className={busy === 'script' ? 'stRow scriptWait' : 'stRow'} role="status">
           {tr('Processing…')}{' '}
-          <button className="stBtn" onClick={reset}>
+          <button
+            className="stBtn"
+            onClick={
+              busy === 'script'
+                ? () => worker.current?.postMessage({ type: 'cancelScript' })
+                : reset
+            }
+          >
             {tr('Cancel')}
           </button>
         </div>
@@ -1488,7 +1502,7 @@ export default function Studio({ slug, onActive }) {
           {error}
         </div>
       )}
-      <fieldset disabled={busy}>
+      <fieldset disabled={!!busy}>
         {slug === 'csv-editor' && (!files || data) && (
           <Collections
             active={collection}
@@ -1781,6 +1795,7 @@ export default function Studio({ slug, onActive }) {
                   <>
                     <Actions
                       actionPanel={actionPanel}
+                      update={update}
                       {...{
                         data,
                         action,

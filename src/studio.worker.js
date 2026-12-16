@@ -84,12 +84,53 @@ function task({ head, rows, types }, scope, step, preview) {
     worker.postMessage({ table, scope, step, preview })
   })
 }
+let cancelScript
+function scriptTask({ code, preview, ids }) {
+  if (!editor || !indexes.length || !code || code.length > 64000) throw Error('Invalid step')
+  const selected = ids?.length ? new Set(ids) : null
+  const active = selected ? indexes.filter((id) => selected.has(id)) : indexes
+  if (!active.length || (selected && active.length !== selected.size)) throw Error('Invalid step')
+  const target = preview ? active.slice(0, 5) : active
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./script.worker.js', import.meta.url), { type: 'module' })
+    const done = ({ error, output }) => {
+      clearTimeout(timer)
+      cancelScript = undefined
+      worker.terminate()
+      if (error) reject(Error(error))
+      else resolve(output)
+    }
+    const timer = setTimeout(() => done({ error: 'Script timed out.' }), preview ? 8000 : 25000)
+    cancelScript = () => done({ error: 'Script canceled.' })
+    worker.onerror = (event) => {
+      event.preventDefault()
+      done({ error: 'Script failed.' })
+    }
+    worker.onmessage = ({ data }) => done(data)
+    worker.postMessage({
+      head: result.head,
+      types: result.types,
+      rows: target.map((i) => result.rows[i]),
+      ids: target,
+      code,
+      preview,
+    })
+  })
+}
 async function apply(t, step) {
   const at = timeOf(step)
   const next = await change(t, step)
   return markDates(t, next, step, at)
 }
 async function change(t, step) {
+  if (step.op === 'Run JavaScript') {
+    const rows = t.rows.slice()
+    for (const [id, changes] of step.patches) {
+      rows[id] = rows[id].slice()
+      for (const [j, text] of changes) rows[id][j] = text
+    }
+    return validate({ ...t, rows })
+  }
   if (step.op === 'Filter' && step.scope) {
     const ids = await task(t, step.scope)
     return { ...t, rows: ids.map((i) => t.rows[i]) }
@@ -104,7 +145,7 @@ function manual(step) {
     recordOps.includes(step.op) ||
     rowSpecific(step) ||
     !!step.scope?.ids ||
-    ['Edit cell', 'Delete rows'].includes(step.op)
+    ['Run JavaScript', 'Edit cell', 'Delete rows'].includes(step.op)
   )
 }
 async function show({
@@ -307,6 +348,16 @@ async function handle(d) {
     case 'start':
       cross = undefined
       return run(d.view, d.update ? [d.update] : [], d.update ? 1 : 0, d.col)
+    case 'script': {
+      const { patches, ...summary } = await scriptTask(d)
+      if (!d.preview && patches.length)
+        summary.next = await handle({
+          type: 'step',
+          step: { op: 'Run JavaScript', patches },
+          col: d.col,
+        })
+      return summary
+    }
     case 'previewEdit':
       return task(result, d.step.scope, d.step, true)
     case 'columnStats':
@@ -441,6 +492,10 @@ async function handle(d) {
   }
 }
 self.onmessage = async ({ data }) => {
+  if (data.type === 'cancelScript') {
+    cancelScript?.()
+    return
+  }
   try {
     const output = await handle(data)
     postMessage({ output }, output instanceof Uint8Array ? [output.buffer] : [])

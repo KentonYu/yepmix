@@ -9,7 +9,7 @@ This snapshot groups gaps by user task, once across both products and all langua
 - [x] 03 [Move between collections](https://www.datablist.com/docs/move-items). Map selected rows to another local schema, copy or move them and keep unresolved unique-key conflicts in the source.
 - [x] 04 [Record timestamps](https://www.datablist.com/docs/properties). Map an imported creation date and verify creation and last-edit dates after row and bulk edits.
 - [x] 05 [Command launcher](https://www.datablist.com/docs/keyboard-shortcuts). Open with Ctrl/Cmd+K, search and run a local action, and create an empty table without intercepting typing.
-- [ ] 06 [Local script actions](https://www.datablist.com/docs/run-javascript). Isolate user-authored code from network and app storage. Preview, cancel, inspect logs, apply to a scope and reuse saved code. No external API calls.
+- [x] 06 [Local script actions](https://www.datablist.com/docs/run-javascript). Isolate user-authored code from network and app storage. Preview, cancel, inspect logs, apply to a scope and reuse saved code. No external API calls.
 
 ## Originally partial workflows
 
