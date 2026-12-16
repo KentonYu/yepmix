@@ -9,6 +9,7 @@
 }
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 body,
 h1,
@@ -21,14 +22,12 @@ body {
   min-width: 320px;
 }
 button,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
 }
 button,
-summary,
-select {
+summary {
   cursor: pointer;
 }
 button {
@@ -57,12 +56,26 @@ a:hover,
 summary:hover {
   color: var(--blue);
 }
-:focus-visible {
-  outline: 3px solid #85a8ff;
-  outline-offset: 4px;
+:focus {
+  outline: none;
 }
-button:disabled,
-select:disabled {
+:root[data-keyboard] :focus-visible {
+  outline: 2px solid #555b63;
+  outline-offset: 3px;
+}
+:root[data-keyboard] :is(.toolSearch, .search) input:focus {
+  outline: none;
+}
+:root[data-keyboard] :is(.toolSearch, .search):has(input:focus-visible) {
+  outline: 2px solid #555b63;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  :root :focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
@@ -181,7 +194,7 @@ details p {
   font-weight: 600;
   min-width: 0;
 }
-select,
+.dropdown,
 .search {
   appearance: none;
   width: 100%;
@@ -192,16 +205,99 @@ select,
   background: white;
   box-shadow: 0 2px 3px #152b5a08;
 }
-select {
-  display: block;
-  margin-top: 8px;
-  padding: 0 34px 0 12px;
+.dropdown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   height: 44px;
-  background: no-repeat right 14px center/15px
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23475569' stroke-width='1.8' viewBox='0 0 16 16'%3E%3Cpath d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+  margin-top: 8px;
+  padding: 0 12px;
+  text-align: left;
+  border-color: #cdd3dc;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
-select:hover {
-  border-color: #588afa;
+.dropdown:hover:not(:disabled),
+.dropdown[aria-expanded='true'] {
+  border-color: #a0a7b2;
+  background-color: #fafbfc;
+  color: #1d2532;
+}
+.dropdown[aria-expanded='true'] {
+  box-shadow: 0 2px 5px #171e2e0a;
+}
+.dropdown .dropdownText {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dropdownChevron {
+  margin-left: auto;
+  color: #586273;
+  transition: transform 0.15s;
+}
+.dropdown[aria-expanded='true'] .dropdownChevron {
+  transform: rotate(180deg);
+}
+.dropdownGlobe {
+  color: #657081;
+}
+.dropdownMenu {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 20px));
+  padding: 5px;
+  border: 1px solid #dfe3e9;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 10px 30px #18263c17, 0 2px 6px #18263c0a;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c4cbd6 transparent;
+  font-size: 14px;
+  color: #273141;
+  user-select: none;
+}
+.dropdownMenu [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  min-height: 38px;
+  cursor: pointer;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.dropdownMenu [role='option'][aria-disabled='true'] {
+  color: #838994;
+  cursor: not-allowed;
+}
+.dropdownMenu [role='option'][aria-selected='true'] {
+  background: #edf4ff;
+  color: #1656c9;
+  font-weight: 570;
+}
+.dropdownMenu [role='option']:hover:not([aria-disabled='true'], [aria-selected='true']),
+.dropdownMenu [role='option'][data-active]:not([aria-selected='true']) {
+  background: #f1f3f6;
+}
+:root[data-keyboard] .dropdownMenu [role='option'][data-active] {
+  box-shadow: inset 0 0 0 1px #747b85;
+}
+@media (pointer: coarse) {
+  .dropdownMenu [role='option'] {
+    min-height: 44px;
+  }
 }
 .previewToggle {
   margin: 14px 0;
@@ -266,8 +362,9 @@ td {
   padding: 9px 12px;
   gap: 7px;
 }
-.search:focus-within {
-  outline: 2px solid #85a8ff;
+.search:focus-within,
+.toolSearch:focus-within {
+  border-color: #969da8;
 }
 .search input {
   background: none;
@@ -510,9 +607,6 @@ aside a svg,
   padding: 0 12px;
   color: #606875;
 }
-.toolSearch:focus-within {
-  outline: 2px solid #abc6f6;
-}
 .toolSearch input {
   font-size: 14px;
   padding: 0;
@@ -614,8 +708,8 @@ h1 {
 }
 .card a:hover,
 .card a:focus-visible {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 1px var(--blue);
+  border-color: #bfc6d0;
+  box-shadow: 0 4px 14px #1c273911;
   color: inherit;
 }
 .toolIcon {
@@ -778,8 +872,8 @@ footer {
 }
 .drop:hover,
 .drop.dragging {
-  background: #f3f7ff;
-  border-color: var(--blue);
+  background: #f4f6f9;
+  border-color: #818b99;
 }
 .drop > svg {
   color: var(--blue);
@@ -982,7 +1076,7 @@ footer img {
 .workspace > .add:last-child {
   margin-bottom: 20px;
 }
-.inputs select {
+.inputs .dropdown {
   margin: 0;
   width: 106px;
   font-size: 14px;
@@ -1242,10 +1336,9 @@ footer img {
     gap: 8px;
     font-size: 13px;
   }
-  select {
-    padding-left: 8px;
-    background-position: right 7px center;
-    padding-right: 23px;
+  .dropdown {
+    padding-inline: 9px;
+    gap: 5px;
   }
   .export {
     padding: 12px;
@@ -1486,7 +1579,7 @@ aside a small {
 .fields label {
   min-width: 0;
 }
-.fields select {
+.fields .dropdown {
   margin-top: 8px;
   width: 100%;
   height: 48px;
@@ -1554,7 +1647,7 @@ aside a small {
   grid-column: 2;
 }
 .sku .fields input,
-.sku .fields select {
+.sku .fields .dropdown {
   font-size: 16px;
   height: 45px;
 }
@@ -1591,8 +1684,8 @@ aside a small {
   }
   .quickNav a[aria-current='page'] {
     color: #114ac4;
-    border-color: #aac7ff;
-    background: #f2f6ff;
+    border-color: transparent;
+    background: #e8f0ff;
   }
   .toolTop nav {
     left: -80px;
@@ -1617,7 +1710,7 @@ aside a small {
     padding: 7px;
   }
   .inputs input,
-  select,
+  .dropdown,
   .toolSearch input,
   .search input {
     font-size: 16px;
@@ -1777,8 +1870,8 @@ aside a small {
   font-size: 14px;
 }
 .checkout .plans label:has(:checked) {
-  border-color: #2764d6;
-  box-shadow: inset 0 0 0 1px #2764d6;
+  border-color: #a1adc0;
+  background: #f8faff;
 }
 .checkout .plans input {
   margin: 0;
@@ -1835,10 +1928,11 @@ aside a small {
 .language {
   font-size: 14px;
   margin: 0;
-  width: 112px;
-  min-width: 97px;
-  padding: 8px 26px 8px 10px;
-  background-position: right 7px center;
+  width: 134px;
+  min-width: 124px;
+  padding: 0 11px;
+  flex-shrink: 0;
+  height: 40px;
 }
 .directory header .privacy {
   margin-left: auto;
@@ -1913,7 +2007,13 @@ aside a small {
   }
   .language {
     font-size: 13px;
-    width: 98px;
+    width: 102px;
+    min-width: 96px;
+    padding-inline: 9px;
+    height: 38px;
+  }
+  .dropdownGlobe {
+    display: none;
   }
   .directory header .privacy {
     font-size: 12px;
@@ -1938,7 +2038,7 @@ aside a small {
     font-size: 12px;
   }
   .toolTop .language {
-    width: 90px;
+    width: 95px;
     min-width: 85px;
     padding-left: 6px;
   }
@@ -1967,7 +2067,7 @@ aside a small {
     margin-left: 6px;
   }
   .fields input,
-  .fields select {
+  .fields .dropdown {
     min-width: 0;
   }
   .fileRow .link {

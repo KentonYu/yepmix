@@ -12,6 +12,11 @@ from playwright.sync_api import sync_playwright, expect
 base = os.environ.get("YEPMIX_URL", "http://127.0.0.1:4173").rstrip("/")
 
 
+def choose(page, label, option):
+    page.get_by_role("combobox", name=label, exact=True).click()
+    page.get_by_role("option", name=option, exact=True).click()
+
+
 def workbook(folder, name, rows):
     path = folder / name
     book = Workbook()
@@ -55,9 +60,9 @@ def test_site(page, folder):
     a = workbook(folder, "original.xlsx", [["SKU","Stock"],["001",30],["002",40],["003",50]])
     b = workbook(folder, "updated.xlsx", [["Stock","SKU"],[40,"002"],[31,"001"],[100,"004"]])
     page.locator("input[type=file]").set_input_files([a,b])
-    page.locator(".key select, .alert").first.wait_for()
+    page.locator(".key .dropdown, .alert").first.wait_for()
     assert not page.locator(".alert").count(), page.locator(".alert").all_inner_texts()
-    page.get_by_label("Match rows by").select_option("SKU")
+    choose(page, "Match rows by", "SKU")
     assert download(page)[1:] == [
         ["Changed","001","Stock","30","31"],
         ["Removed","003","","",""],
@@ -100,7 +105,7 @@ def test_site(page, folder):
         expect(page.locator(".card."+category)).to_have_count(count)
     page.goto(base + "/compare-excel-files")
     page.get_by_text("Try a sample").click()
-    page.get_by_label("Match rows by").select_option("SKU")
+    choose(page, "Match rows by", "SKU")
     row = page.locator(".diffTable tbody tr").first
     expect(row.locator('td').nth(3)).to_have_text("12")
     expect(row.locator('td').nth(4)).to_have_text("15")
@@ -110,7 +115,7 @@ def test_site(page, folder):
     print("PASS view preference, search by task, keyboard, mobile nav and Excel before/after")
 
     page.goto(base + "/sku-generator")
-    page.get_by_label("Separator").select_option("_")
+    choose(page, "Separator", "Underscore (_)")
     with page.expect_download() as pending:
         page.get_by_role("button", name="Download CSV").click()
     rows = list(csv.reader(io.StringIO(pending.value.path().read_bytes().decode("utf-8-sig"))))
@@ -128,9 +133,9 @@ def test_site(page, folder):
         page.goto(base + "/" + slug + "-calculator")
         page.locator(".fields input").first.fill(value)
         expect(result).to_have_text(expected)
-        page.get_by_label("Currency", exact=True).select_option("GBP")
+        choose(page, "Currency", "GBP")
         page.get_by_text("Reset example").click()
-        expect(page.get_by_label("Currency", exact=True)).to_have_value("USD")
+        expect(page.get_by_role("combobox", name="Currency", exact=True)).to_have_text("USD")
     page.goto(base + "/unit-price-calculator")
     page.get_by_label("Include shipping").check()
     page.get_by_label("Shipping B").fill("6")
@@ -141,7 +146,7 @@ def test_site(page, folder):
     expect(result).to_have_text("USD 100.00")
     page.goto(base + "/currency-converter")
     expect(result).to_have_text("GBP 79.20")
-    page.get_by_label("To currency").select_option("EUR")
+    choose(page, "To currency", "EUR")
     rate = page.get_by_label("EUR per 1 USD")
     expect(rate).to_have_value("")
     rate.fill("0.92")

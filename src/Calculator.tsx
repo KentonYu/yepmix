@@ -1,3 +1,4 @@
+import { Dropdown } from './Dropdown'
 import { tr, errorText, parseAmount, showAmount } from './i18n'
 import { useState } from 'react'
 import Batch from './Batch.jsx'
@@ -29,11 +30,12 @@ function Currency({
   change: (c: string) => void
 }) {
   return (
-    <select aria-label={label} value={value} onChange={(e) => change(e.target.value)}>
-      {currencies.map((c) => (
-        <option key={c}>{c}</option>
-      ))}
-    </select>
+    <Dropdown
+      label={label}
+      value={value}
+      onChange={change}
+      options={currencies.map((c) => ({ value: c, label: c }))}
+    />
   )
 }
 

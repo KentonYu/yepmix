@@ -4,7 +4,7 @@
 .batchTools .workspace h2 {
   font-size: 19px;
 }
-.batchTools .workspace select {
+.batchTools .workspace .dropdown {
   max-width: 100%;
 }
 .batchTools .workspace .fileRow {
@@ -14,18 +14,18 @@
   min-width: 100px;
   flex: 1;
 }
-.batchTools .workspace .fileRow > select,
-.batchTools .workspace .groupHeading select {
+.batchTools .workspace .fileRow > .dropdown,
+.batchTools .workspace .groupHeading .dropdown {
   margin: 0;
   width: auto;
   max-width: min(100%, 290px);
 }
-.batchTools .workspace .fileRow > button {
+.batchTools .workspace .fileRow > button:not(.dropdown) {
   display: flex;
   padding: 6px;
   color: var(--muted);
 }
-.batchTools .workspace .fileRow > button:hover {
+.batchTools .workspace .fileRow > button:not(.dropdown):hover {
   background: #eff5ff;
   color: var(--blue);
 }
@@ -136,7 +136,7 @@
   margin-bottom: 16px;
 }
 @media (max-width: 570px) {
-  .batchTools .workspace .fileRow > select {
+  .batchTools .workspace .fileRow > .dropdown {
     order: 5;
     width: 100%;
   }
@@ -222,7 +222,7 @@
 .batchTools .actions .link {
   margin: auto;
 }
-.batchTools .fileRow select {
+.batchTools .fileRow .dropdown {
   max-width: 100%;
 }
 .batchTools .groupHeading {

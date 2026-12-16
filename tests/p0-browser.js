@@ -23,6 +23,10 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 860 },
   })
+  async function choose(label, option) {
+    await page.getByRole('combobox', { name: label, exact: true }).click()
+    await page.getByRole('option', { name: option, exact: true }).click()
+  }
   page.setDefaultTimeout(15000)
   const errors = []
   page.on('pageerror', (e) => {
@@ -103,18 +107,18 @@ try {
       sheet,
     )
   await upload(file('cities.xlsx', write(wb, { type: 'buffer', bookType: 'xlsx' })))
-  await page.getByLabel('Worksheet 1').selectOption('1')
-  await page.getByLabel('Split by').selectOption('1')
+  await choose('Worksheet 1', 'Second')
+  await choose('Split by', 'City')
   const entries = unzipSync(await download('Download ZIP'))
   assert.equal(openWorkbook(entries['001-Second.xlsx'])[0].rows[0][0], '001')
-  await page.getByLabel('Split method').selectOption('rows')
+  await choose('Split method', 'By row count')
   await page.getByLabel('Rows per file').fill('1')
   assert.equal(openWorkbook(await download('One workbook')).length, 2)
   await go('bulk-barcode-generator')
   await page.locator('.paste summary').click()
   await page.locator('textarea').fill('4006381333931\n4006381333930')
   await click('Generate labels')
-  await page.getByLabel('Barcode type').selectOption('EAN13')
+  await choose('Barcode type', 'EAN-13')
   await page.getByText(/1 label · 1 invalid row/).waitFor()
   await go('margin-calculator')
   await page.getByLabel('Cost per item').fill('45')

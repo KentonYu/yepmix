@@ -45,7 +45,8 @@ def check(page):
             if slug=='split-csv-by-column':
                 page.set_viewport_size({'width':375,'height':845})
                 page.get_by_text(tr['Try a sample'],exact=True).click()
-                page.get_by_label(tr['Split by column']).select_option('1')
+                page.get_by_role('combobox',name=tr['Split by column'],exact=True).click()
+                page.get_by_role('option',name='Store',exact=True).click()
                 page.get_by_text(tr['Prepare ZIP'],exact=True).click()
                 expect(page.locator('a[download]')).to_be_visible()
                 if os.getenv('YM_SHOTS'): page.screenshot(path='/tmp/ym-split-'+lang+'.png',full_page=True)
@@ -53,11 +54,13 @@ def check(page):
                 expect(page.get_by_role('alert')).to_have_text(tr['Give each column a unique, non-empty header.'])
             if slug=='compare-excel-files':
                 page.get_by_text(tr['Try a sample'],exact=True).click()
-                page.locator('.key select').select_option('SKU')
+                page.locator('.key .dropdown').click()
+                page.get_by_role('option',name='SKU',exact=True).click()
                 expect(page.locator('.diffTable tbody td').first).to_have_text(tr['Changed'])
         print(lang,'checked',errors[:6])
     page.goto(base+'/de/merge-csv-files')
-    page.locator('select.language').select_option('ja')
+    page.locator('.dropdown.language').click()
+    page.get_by_role('option',name='日本語',exact=True).click()
     page.wait_for_url(base+'/ja/merge-csv-files')
     assert not errors, errors[:20]
     print('PASS 80 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')

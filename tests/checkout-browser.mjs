@@ -14,6 +14,10 @@ try {
   const errors = [],
     orders = new Map()
   page.on('pageerror', (e) => errors.push(e.message))
+  async function choose(label, option) {
+    await page.getByRole('combobox', { name: label, exact: true }).click()
+    await page.getByRole('option', { name: option, exact: true }).click()
+  }
   page.setDefaultTimeout(12000)
   let last,
     requests = 0
@@ -99,7 +103,7 @@ try {
       await page.goto('http://127.0.0.1:4192/' + spec.slug)
       await page.locator('.sandboxNotice').waitFor()
       await upload(inputs[tool](n))
-      if (tool === 'csv') await page.getByLabel('Split by column').selectOption('1')
+      if (tool === 'csv') await choose('Split by column', 'Group')
     }
     const before = requests
     await open(spec.limit)
@@ -129,14 +133,14 @@ try {
     await button(output[tool][0]).waitFor()
     assert.equal(last.batch, original)
     if (tool === 'excel') {
-      await page.getByLabel('Split by').selectOption('1')
+      await choose('Split by', 'Group')
       await pay.waitFor()
       assert.notEqual(last.batch, original)
-      await page.getByLabel('Split by').selectOption('0')
+      await choose('Split by', 'ID')
       await button('Download ZIP').waitFor()
     }
     if (tool === 'bars') {
-      await page.getByLabel('Paper').selectOption('Letter')
+      await choose('Paper', 'US Letter')
       await button('Download PDF').waitFor()
     }
     orders.set(key, 'revoked')

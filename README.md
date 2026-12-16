@@ -48,6 +48,7 @@ wrangler dev --local --port 4173
 python3 tests/browser.py
 python3 tests/locales.py
 node tests/p0-browser.js
+node tests/dropdowns.mjs
 node tests/redactor-browser.mjs
 ```
 

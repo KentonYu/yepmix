@@ -1,3 +1,4 @@
+import { Dropdown } from './Dropdown'
 import { ProAccount } from './ProAccount'
 import { batchPricing } from './paymentCopy'
 import { tr, locale, route, languages, type Locale } from './i18n'
@@ -78,18 +79,13 @@ function Logo() {
 }
 function Language({ path = '/' }: { path?: string }) {
   return (
-    <select
-      className="language"
-      aria-label={tr('Language')}
+    <Dropdown
+      language
+      label={tr('Language')}
       value={locale}
-      onChange={(e) => location.assign(route(path, e.target.value as Locale) + location.hash)}
-    >
-      {Object.entries(languages).map(([id, label]) => (
-        <option key={id} value={id} lang={id}>
-          {label}
-        </option>
-      ))}
-    </select>
+      options={Object.entries(languages).map(([value, label]) => ({ value, label, lang: value }))}
+      onChange={(next) => location.assign(route(path, next as Locale) + location.hash)}
+    />
   )
 }
 function Privacy() {

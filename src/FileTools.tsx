@@ -1,3 +1,4 @@
+import { Dropdown } from './Dropdown'
 import { tr, errorText, locale } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowDown, Download, FileSpreadsheet, ShieldCheck, X } from 'lucide-react'
@@ -208,25 +209,23 @@ export function FileTools({
             <label className="key">
               {' '}
               {tr('Match rows by')}{' '}
-              <select
+              <Dropdown
+                label={tr('Match rows by')}
                 disabled={busy}
                 value={key}
-                onChange={(e) => {
+                onChange={(v) => {
                   clearOutput()
-                  setKey(e.target.value)
-                  if (e.target.value) {
+                  setKey(v)
+                  if (v) {
                     setBusy(true)
-                    worker.current?.postMessage({ key: e.target.value })
+                    worker.current?.postMessage({ key: v })
                   }
                 }}
-              >
-                <option value="">{tr('Choose a unique ID column')}</option>
-                {keys.map((k) => (
-                  <option key={k} value={k}>
-                    {k}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: '', label: tr('Choose a unique ID column') },
+                  ...keys.map((k) => ({ value: k, label: k })),
+                ]}
+              />
             </label>
           )}
           {busy && (

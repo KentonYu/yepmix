@@ -1,3 +1,4 @@
+import { Dropdown } from './Dropdown'
 import { route, tr, errorText, locale } from './i18n'
 import { useState } from 'react'
 import { Download, RotateCcw } from 'lucide-react'
@@ -42,13 +43,15 @@ export function SkuGenerator() {
           <label>
             {' '}
             {tr('Separator')}{' '}
-            <select
+            <Dropdown
+              label={tr('Separator')}
               value={divider}
-              onChange={(e) => setDivider(e.target.value === '-' ? '-' : '_')}
-            >
-              <option value="-">{tr('Hyphen (−)')}</option>
-              <option value="_">{tr('Underscore (_)')}</option>
-            </select>
+              onChange={(v) => setDivider(v === '-' ? '-' : '_')}
+              options={[
+                { value: '-', label: tr('Hyphen (−)') },
+                { value: '_', label: tr('Underscore (_)') },
+              ]}
+            />
           </label>
         </div>
         <p className="fine">
@@ -95,7 +98,9 @@ export function SkuGenerator() {
                 </tbody>
               </table>
             </div>
-            <a className="link add" href={route('/bulk-barcode-generator')}>{tr('Print labels from your CSV')} →</a>
+            <a className="link add" href={route('/bulk-barcode-generator')}>
+              {tr('Print labels from your CSV')} →
+            </a>
           </>
         ) : (
           <p className="alert" role="alert">

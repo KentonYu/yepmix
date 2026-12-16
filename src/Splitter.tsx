@@ -1,3 +1,4 @@
+import { Dropdown } from './Dropdown'
 import { requiresPayment } from './offers'
 import { tr, errorText, locale } from './i18n'
 import { useRef, useState } from 'react'
@@ -355,33 +356,33 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
               <label>
                 {' '}
                 {tr('Delimiter')}{' '}
-                <select
+                <Dropdown
+                  label={tr('Delimiter')}
                   disabled={preparing}
                   value={sep}
-                  onChange={(e) => read(file, demo, e.target.value)}
-                >
-                  <option value="">{tr('Auto-detect')}</option>
-                  <option value=",">{tr('Comma (,)')}</option>
-                  <option value=";">{tr('Semicolon (;)')}</option>
-                  <option value={'\t'}>{tr('Tab')}</option>
-                </select>
+                  onChange={(v) => read(file, demo, v)}
+                  options={[
+                    { value: '', label: tr('Auto-detect') },
+                    { value: ',', label: tr('Comma (,)') },
+                    { value: ';', label: tr('Semicolon (;)') },
+                    { value: '\t', label: tr('Tab') },
+                  ]}
+                />
               </label>
               {sheet && (
                 <label>
                   {' '}
                   {tr('Split by column')}{' '}
-                  <select
+                  <Dropdown
+                    label={tr('Split by column')}
                     disabled={preparing}
-                    value={column}
-                    onChange={(e) => changeColumn(Number(e.target.value))}
-                  >
-                    <option value={-1}>{tr('Choose a column')}</option>
-                    {sheet.header.map((name, i) => (
-                      <option value={i} key={i}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
+                    value={String(column)}
+                    onChange={(v) => changeColumn(Number(v))}
+                    options={[
+                      { value: '-1', label: tr('Choose a column') },
+                      ...sheet.header.map((label, i) => ({ value: String(i), label })),
+                    ]}
+                  />
                 </label>
               )}
             </div>

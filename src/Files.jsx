@@ -1,3 +1,4 @@
+import { Dropdown } from './Dropdown'
 import { Checkout, VerifyExport } from './Checkout'
 import { checkoutTest } from './mode'
 import { requiresPayment } from './offers'
@@ -412,20 +413,18 @@ export default function Files({ slug, onActive }) {
             </span>
           </div>
           {b.sheets.length > 1 && (
-            <select
-              aria-label={'Worksheet ' + (i + 1)}
-              value={b.index}
-              onChange={(e) =>
-                change(books.map((v, j) => (i === j ? { ...b, index: +e.target.value } : v)))
+            <Dropdown
+              label={'Worksheet ' + (i + 1)}
+              value={String(b.index)}
+              onChange={(value) =>
+                change(books.map((v, j) => (i === j ? { ...b, index: Number(value) } : v)))
               }
-            >
-              {b.sheets.map((s, k) => (
-                <option key={k} value={k} disabled={!!s.error}>
-                  {s.sheet}
-                  {s.error ? ' — ' + s.error : ''}
-                </option>
-              ))}
-            </select>
+              options={b.sheets.map((s, k) => ({
+                value: String(k),
+                label: s.sheet + (s.error ? ' — ' + s.error : ''),
+                disabled: !!s.error,
+              }))}
+            />
           )}
           {i > 0 && (
             <button aria-label={'Move file ' + (i + 1) + ' up'} onClick={() => move(i, i - 1)}>
@@ -588,21 +587,15 @@ function Workspace({ files, spec, sample }) {
     return (
       <label>
         {tr(label)}
-        <select
-          value={opts[key] ?? ''}
-          onChange={(e) =>
-            update(
-              key,
-              indexed ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value,
-            )
-          }
-        >
-          {values.map(([v, title]) => (
-            <option key={v} value={v}>
-              {indexed && v !== '' ? title : tr(title)}
-            </option>
-          ))}
-        </select>
+        <Dropdown
+          label={tr(label)}
+          value={String(opts[key] ?? '')}
+          onChange={(v) => update(key, indexed ? (v === '' ? null : Number(v)) : v)}
+          options={values.map(([v, title]) => ({
+            value: String(v),
+            label: indexed && v !== '' ? title : tr(title),
+          }))}
+        />
       </label>
     )
   }
@@ -875,16 +868,19 @@ function Workspace({ files, spec, sample }) {
                 : ''}
             </h3>
             {(extra || result.counts) && (
-              <select aria-label="Preview rows" value={view} onChange={(e) => show(e.target.value)}>
-                <option value="all">{tr('All results')}</option>
-                {extra && <option value="other">{tr(label)}</option>}
-                {result.counts &&
-                  Object.entries(result.counts).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {k} ({v})
-                    </option>
-                  ))}
-              </select>
+              <Dropdown
+                label="Preview rows"
+                value={view}
+                onChange={show}
+                options={[
+                  { value: 'all', label: tr('All results') },
+                  ...(extra ? [{ value: 'other', label: tr(label) }] : []),
+                  ...Object.entries(result.counts ?? {}).map(([k, v]) => ({
+                    value: k,
+                    label: k + ' (' + v + ')',
+                  })),
+                ]}
+              />
             )}
           </div>
           <div className="filterRows">

@@ -43,7 +43,7 @@
   height: 17px;
   flex-shrink: 0;
 }
-.redRow button:not(.btn) {
+.redRow button:not(.btn, .dropdown) {
   padding: 8px 10px;
   font-weight: 540;
   justify-content: center;
@@ -51,7 +51,7 @@
   border-radius: 6px;
   font-size: 14px;
 }
-.redRow button:not(.btn):hover:not(:disabled),
+.redRow button:not(.btn, .dropdown):hover:not(:disabled),
 .redRow button[aria-pressed='true'] {
   background: #eaf1ff;
   color: #1354ce;
@@ -130,18 +130,18 @@
 .redScan .redRow {
   padding: 10px 0 6px;
 }
-.redScan button:not(.btn) {
+.redScan button:not(.btn, .dropdown) {
   color: #1758cd;
   border: 1px solid #bfd2f9;
   background: #f6f9ff;
 }
-.redScan select {
+.redScan .dropdown {
   margin-top: 0;
   width: auto;
   max-width: 100%;
   min-width: 0;
   font-size: 14px;
-  padding: 8px 30px 8px 10px;
+  padding: 8px 10px;
 }
 .redScan p,
 .redGuide {
@@ -173,7 +173,7 @@
   .redSegment {
     max-width: 100%;
   }
-  .redRow button:not(.btn) {
+  .redRow button:not(.btn, .dropdown) {
     padding: 7px;
     font-size: 13px;
     gap: 5px;
@@ -186,7 +186,7 @@
   .redGuide {
     padding-inline: 10px;
   }
-  .redScan select {
+  .redScan .dropdown {
     font-size: 16px;
     width: 100%;
   }

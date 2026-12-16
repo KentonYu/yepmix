@@ -1,3 +1,4 @@
+import { Dropdown } from './Dropdown'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import {
   Hand,
@@ -682,32 +683,28 @@ export function ImageRedactor() {
         />
         <div className="redScan">
           <div className="redRow">
-            <select
-              aria-label={tr('Text language')}
+            <Dropdown
+              label={tr('Text language')}
               value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-            >
-              {Object.entries({
+              onChange={setLanguage}
+              options={Object.entries({
                 eng: 'English',
                 deu: 'Deutsch',
                 spa: 'Español',
                 fra: 'Français',
                 jpn: '日本語',
                 chi_sim: '简体中文',
-              }).map(([k, v]) => (
-                <option value={k} key={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={tr('Detection mode')}
+              }).map(([value, label]) => ({ value, label }))}
+            />
+            <Dropdown
+              label={tr('Detection mode')}
               value={allText ? 'all' : 'private'}
-              onChange={(e) => setAllText(e.target.value === 'all')}
-            >
-              <option value="private">{tr('Emails, phones and IDs')}</option>
-              <option value="all">{tr('All text')}</option>
-            </select>
+              onChange={(v) => setAllText(v === 'all')}
+              options={[
+                { value: 'private', label: tr('Emails, phones and IDs') },
+                { value: 'all', label: tr('All text') },
+              ]}
+            />
             <button onClick={scan}>
               <ScanText />
               {tr(multi ? 'Scan all images' : 'Scan image')}
