@@ -1,3 +1,4 @@
+import { asBoolean } from './columnTypes.js'
 import Decimal from 'decimal.js'
 import { check } from './data.js'
 import { dateReader, dateWriter } from './calendarFormat.js'
@@ -168,12 +169,11 @@ export function convertValues(t, o, ids, preview) {
 
 // Text that Excel or JSON would round, or that was edited to a noncanonical value,
 // stays text. Columns without explicit conversion are never inferred on export.
-export function typedCell(value, type, excel = false) {
+export function typedCell(value, type, excel = false, aliases = false) {
   if (!type) return value
   if (value === '') return null
   if (type === 'Checkbox') {
-    if (value === 'TRUE') return true
-    if (value === 'FALSE') return false
+    return asBoolean(value, aliases) ?? value
   }
   if (type === 'Number' && value.length <= 512 && /^-?(0|[1-9]\d*)(\.\d+)?$/.test(value)) {
     const n = Number(value)

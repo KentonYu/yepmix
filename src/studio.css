@@ -623,3 +623,152 @@
   accent-color: var(--blue);
   cursor: pointer;
 }
+
+.stManageLayout {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr);
+  gap: 18px;
+}
+.stColumnList {
+  max-height: 365px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+.stColumnRow,
+.stCellText {
+  display: flex;
+  align-items: center;
+}
+.stColumnRow {
+  gap: 3px;
+  padding: 5px;
+  font-size: 13px;
+  color: #46556b;
+}
+.stColumnRow + .stColumnRow {
+  border-top: 1px solid var(--line);
+}
+.stColumnRow.active,
+.stMini:hover {
+  background: #ebf3ff;
+  color: #1b55bb;
+}
+.stColumnRow.active .stName {
+  font-weight: 600;
+}
+.stMini,
+.stGrip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.stGrip {
+  cursor: grab;
+  flex-basis: 20px;
+}
+.stName,
+.stHeading {
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.stName {
+  padding: 7px 2px;
+}
+.stManager small {
+  overflow-wrap: anywhere;
+}
+.stColumnRow > svg,
+.stSortHead > svg,
+.stGridView th button.stSort {
+  flex-shrink: 0;
+}
+.stSortHead small {
+  font-weight: 450;
+  color: var(--muted);
+  max-width: 45%;
+}
+.stCellText button {
+  min-width: 0;
+}
+.stCellText a {
+  margin-right: 6px;
+  color: var(--blue);
+}
+.stResize {
+  width: 8px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  border-right: 1px solid var(--line);
+  cursor: col-resize;
+  touch-action: none;
+}
+.stResize:hover,
+.stResize:active {
+  border-right: 2px solid var(--blue);
+}
+.stNote {
+  display: flex;
+}
+.stNote button {
+  flex-basis: 18px;
+}
+.stNote > div {
+  display: none;
+  position: absolute;
+  top: calc(100% - 8px);
+  left: 4px;
+  padding: 12px;
+  width: 220px;
+  max-height: 190px;
+  overflow: auto;
+  white-space: pre-wrap;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 430;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px #1022411c;
+}
+.stNote strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.stNote a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.stNote:hover > div,
+.stNote:focus-within > div {
+  display: block;
+}
+.stGridView th:has(.stNote:hover),
+.stGridView th:has(.stNote:focus-within) {
+  z-index: 2;
+}
+.stCalendar {
+  border: 1px solid var(--line);
+  padding: 9px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 8px;
+  font: inherit;
+}
+@media (max-width: 800px) {
+  .stManageLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stColumnList {
+    max-height: 200px;
+  }
+}

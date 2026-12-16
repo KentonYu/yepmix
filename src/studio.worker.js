@@ -1,3 +1,10 @@
+import {
+  carryProperties,
+  exportColumns,
+  columnChecks,
+  manageColumns,
+  suggestions,
+} from './columnSchema.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
 import { rowIds } from './filterRows.js'
 import { editTable } from './bulkEdit.js'
@@ -54,7 +61,9 @@ function task({ head, rows, types }, scope, step, preview) {
 }
 async function apply(t, step) {
   if (!isTableEdit(step)) return applyStep(t, step)
-  return validate({ ...t, ...(await task(t, step.scope, step, false)) })
+  const out = await task(t, step.scope, step, false)
+  carryProperties(t, out, step.op)
+  return validate({ ...t, ...out })
 }
 function manual(step) {
   return rowSpecific(step) || !!step.scope?.ids || ['Edit cell', 'Delete rows'].includes(step.op)
@@ -76,6 +85,7 @@ async function show({
   const ids = indexes.slice(current * 25, current * 25 + 25)
   return {
     ...describe(result),
+    properties: result.properties,
     update: result.updateLog && {
       updated: result.updateLog.updated,
       added: result.updateLog.added,
@@ -138,6 +148,10 @@ async function handle(d) {
       return crossView(cross, d.state)
     case 'crossCSV':
       return crossCSV(cross, d.state, d.source, d.kind)
+    case 'suggestions':
+      return suggestions(result)
+    case 'checkColumns':
+      return columnChecks(manageColumns(result, d.columns), true)
     case 'previewUpdate': {
       const t = files.map((s, i) => s[d.sheets[i]])
       const base = d.step.base
@@ -158,8 +172,9 @@ async function handle(d) {
     case 'viewIds':
       return indexes
     case 'filteredCSV': {
-      const out = csvFile(result.head)
-      for (const id of indexes) out.add(result.rows[id])
+      const selected = exportColumns(result, d)
+      const out = csvFile(selected.head)
+      for (const id of indexes) out.add(selected.rows[id])
       return out.finish()
     }
     case 'show':
@@ -195,7 +210,7 @@ async function handle(d) {
     case 'step': {
       if (cursor >= 100) throw Error('100 steps')
       result = await apply(result, d.step)
-      scope = indexes = undefined
+      if (d.step.op !== 'Resize column') scope = indexes = undefined
       review = undefined
       prepared = undefined
       history = [...history.slice(0, cursor), d.step]
@@ -242,23 +257,24 @@ async function handle(d) {
       return run(view, steps, steps.length, d.col)
     }
     case 'plan': {
-      const groups = parts(result, d.opts)
+      const source = exportColumns(result, d.opts)
+      const groups = parts(source, d.opts)
       // Validate and prepare every output before exposing any checkout.
-      prepared = new Blob([await archive(result, d.opts, groups)], { type: 'application/zip' })
+      prepared = new Blob([await archive(source, d.opts, groups)], { type: 'application/zip' })
       return {
         groups: groups.map((g) => ({ name: outputName(g, d.opts), count: g.rows.length })),
         snapshot: new Blob([
           JSON.stringify([
-            result.prefix,
-            result.head,
-            result.rows,
-            ...(result.types ? [result.types] : []),
+            source.prefix,
+            source.head,
+            source.rows,
+            ...(source.types ? [source.types] : []),
           ]),
         ]),
       }
     }
     case 'export':
-      if (!d.split) return encode(result, d.opts)
+      if (!d.split) return encode(exportColumns(result, d.opts), d.opts)
       if (!prepared) throw Error('Preview files')
       return prepared
   }

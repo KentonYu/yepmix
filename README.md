@@ -26,6 +26,12 @@ See [the feature comparison](docs/data-tools.md) for limits and coverage. The si
 
 In the editor, choose Split into columns to apply several separators at once. For example, with comma and space selected, enable Merge consecutive separators and set Column count to 2. The value `Boston, MA USA` becomes `Boston` and `MA USA`. Uncheck part 1 to keep just the second new column alongside the source. Extract text supports `LEFT(value, 3)`, `RIGHT(value, 3)` and `MID(value, 2, 3)`. The latter starts at the second Unicode code point and takes up to three.
 
+### Manage columns
+
+Open **Manage columns** in the editor. Choose a column to rename it, add a note, set a type or require unique values. Type suggestions use the first 100 rows. Keep SKUs and postal codes as Text. Enable **Enforce data type** for ongoing validation. Click **Check all rows** to review conflicts and download any issues. Resolve conflicts before saving. **Save steps** includes names, descriptions and rules for reuse on matching tables.
+
+Drag the grip to reorder columns or use the arrow buttons. Drag a header border to resize it. The eye hides a column without deleting its values. Hidden columns are included in downloads by default. Enable **Export visible columns only** to omit them from the main download and filtered CSV. Check diagnostic files separately before sharing.
+
 ### Update a table from a second file
 
 In `/csv-editor`, choose both files together and select **Update from file**. Choose the base file, then match one or more ID columns. Review the destination of each incoming column. **Fill empty fields** keeps existing values. To refresh prices, for example, use **Replace with non-empty values**. Enable **Add unmatched rows** only if you want new IDs added. **Preview changes** shows samples and offers a complete change log. Resolve any duplicate or missing IDs before applying.
@@ -109,6 +115,7 @@ node tests/pricing-browser.mjs
 node tests/studio-browser.mjs
 node tests/edit-browser.mjs
 node tests/update-browser.mjs
+node tests/columns-browser.mjs
 node tests/validation-browser.mjs
 node tests/duplicates-browser.mjs
 node tests/cross-browser.mjs

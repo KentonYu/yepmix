@@ -1,3 +1,6 @@
+import ManageColumns, { ColumnNote, Resize, CellEditor } from './ManageColumns.jsx'
+import { visible, asBoolean, linkFor } from './columnTypes.js'
+import { KeyRound, ExternalLink } from 'lucide-react'
 import ConvertValues from './ConvertValues.jsx'
 import UpdateFile, { UpdateLog } from './UpdateFile.jsx'
 import Filters from './Filters.jsx'
@@ -557,7 +560,8 @@ function ExportButton({ download, label }) {
     </button>
   )
 }
-function Output({ data, call, slug, sample, tool }) {
+function Output({ data, call, slug, sample, tool, visibleOnly, restrict }) {
+  const shown = data.head.filter((_, j) => visible(data, j))
   const [opts, change] = useState({
     format: slug === 'csv-to-sqlite' ? 'sqlite' : tool === 'excel' ? 'xlsx' : 'csv',
     delimiter: ',',
@@ -567,7 +571,8 @@ function Output({ data, call, slug, sample, tool }) {
     quotes: false,
     amount: '1000',
     prefix: '',
-    col: data.head[0],
+    col: visibleOnly ? shown[0] : data.head[0],
+    visibleOnly,
   })
   const split = !!tool && opts.method !== 'No split'
   const [plan, setPlan] = useState()
@@ -577,6 +582,7 @@ function Output({ data, call, slug, sample, tool }) {
       o.amount = ['1000', '2', '1048576', '', '1000', ''][methods.indexOf(o.method)]
       if (['File size', 'Lines per file'].includes(o.method)) o.format = 'csv'
     }
+    restrict(o.visibleOnly)
     change(o)
   }
   const fields = { state: opts, set }
@@ -592,12 +598,37 @@ function Output({ data, call, slug, sample, tool }) {
           {data.count.toLocaleString()} {tr('Rows')}
         </small>
       </h2>
+      {shown.length < data.head.length && (
+        <div className="stRow">
+          <Toggle
+            label="Export visible columns only"
+            on={opts.visibleOnly}
+            set={(visibleOnly) =>
+              set({
+                ...opts,
+                visibleOnly,
+                col: visibleOnly && !shown.includes(opts.col) ? shown[0] : opts.col,
+              })
+            }
+          />
+          <small>
+            {tr('Columns')} · {opts.visibleOnly ? shown.length : data.head.length} /{' '}
+            {data.head.length}
+          </small>
+        </div>
+      )}
       <div className="stLine">
         {tool && (
           <>
             <Patch {...fields} prop="method" label="Split by" items={methods} />
             {!split ? null : opts.method === 'Split by column' ? (
-              <Patch {...fields} prop="col" label="Split by column" items={data.head} raw />
+              <Patch
+                {...fields}
+                prop="col"
+                label="Split by column"
+                items={opts.visibleOnly ? shown : data.head}
+                raw
+              />
             ) : (
               <Patch
                 {...fields}
@@ -737,6 +768,11 @@ function Grid({ data, call, apply, action, set, selected, select }) {
   const [term, search] = useState(data.query),
     [edit, editing] = useState(null)
   const { query, page, total, rows, head, ids } = data
+  const cols = head
+    .map((name, j) => ({ name, j, prop: data.properties?.[j] ?? {}, type: data.types?.[j] }))
+    .filter((c) => visible(data, c.j))
+  const sized = cols.some((c) => c.prop.width)
+  const columnWidth = (c) => c.prop.width || 190
   const show = (q, p) => call({ type: 'show', query: q, page: p, col: action.col })
   const { order } = data.scope
   function sort(col) {
@@ -822,30 +858,28 @@ function Grid({ data, call, apply, action, set, selected, select }) {
         )}
       </div>
       {edit && (
-        <div className="stRow stCell">
-          <label>
-            {edit.col} · {edit.row + 1}
-          </label>
-          <textarea
-            autoFocus
-            aria-label={tr('Edit cell')}
-            value={edit.value}
-            onChange={(e) => editing({ ...edit, value: e.target.value })}
-          />
-          <button className="btn" onClick={() => apply(edit)}>
-            {tr('Apply')}
-          </button>
-          <button className="stBtn" onClick={() => editing(null)}>
-            {tr('Cancel')}
-          </button>
-        </div>
+        <CellEditor {...{ edit, editing, apply }} type={data.types?.[head.indexOf(edit.col)]} />
       )}
       <div className="tableWrap">
-        <table>
+        <table
+          style={
+            sized
+              ? { tableLayout: 'fixed', width: 72 + cols.reduce((n, c) => n + columnWidth(c), 0) }
+              : undefined
+          }
+        >
+          {sized && (
+            <colgroup>
+              <col style={{ width: 72 }} />
+              {cols.map((c) => (
+                <col key={c.j} style={{ width: columnWidth(c) }} />
+              ))}
+            </colgroup>
+          )}
           <thead>
             <tr>
               <th>#</th>
-              {head.map((h, j) => (
+              {cols.map(({ name: h, j, prop }) => (
                 <th
                   key={h}
                   className={action.col === h ? 'highlight' : ''}
@@ -854,7 +888,15 @@ function Grid({ data, call, apply, action, set, selected, select }) {
                   }
                 >
                   <div className="stSortHead">
-                    <button onClick={() => set({ ...action, col: h, keys: [h] })}>{h}</button>
+                    <button
+                      className="stHeading"
+                      title={h}
+                      onClick={() => set({ ...action, col: h, keys: [h] })}
+                    >
+                      {h}
+                    </button>
+                    {prop.unique && <KeyRound size={14} aria-label={tr('Unique values')} />}
+                    {prop.description && <ColumnNote name={h} note={prop.description} />}
                     {data.types?.[j] && <small>{tr(data.types[j])}</small>}
                     <button
                       className="stSort"
@@ -871,6 +913,7 @@ function Grid({ data, call, apply, action, set, selected, select }) {
                       )}
                     </button>
                   </div>
+                  <Resize col={h} apply={apply} />
                 </th>
               ))}
             </tr>
@@ -888,39 +931,57 @@ function Grid({ data, call, apply, action, set, selected, select }) {
                     {ids[i] + 1}
                   </label>
                 </td>
-                {r.map((x, j) => (
-                  <td key={j}>
-                    {data.types?.[j] === 'Checkbox' && ['', 'TRUE', 'FALSE'].includes(x) ? (
-                      <input
-                        className="stBoolean"
-                        type="checkbox"
-                        aria-label={head[j] + ' ' + (ids[i] + 1)}
-                        checked={x === 'TRUE'}
-                        ref={(el) => {
-                          if (el) el.indeterminate = x === ''
-                        }}
-                        onChange={(e) =>
-                          apply({
-                            op: 'Edit cell',
-                            row: ids[i],
-                            col: head[j],
-                            value: e.target.checked ? 'TRUE' : 'FALSE',
-                          })
-                        }
-                      />
-                    ) : (
-                      <button
-                        title={tr('Edit cell')}
-                        aria-label={head[j] + ' ' + (ids[i] + 1)}
-                        onClick={() =>
-                          editing({ op: 'Edit cell', row: ids[i], col: head[j], value: x })
-                        }
-                      >
-                        {x || ' '}
-                      </button>
-                    )}
-                  </td>
-                ))}
+                {cols.map(({ j, type, prop }) => {
+                  const x = r[j],
+                    href = linkFor(type, x),
+                    checkedValue = type === 'Checkbox' ? asBoolean(x, !!prop.aliases) : undefined
+                  return (
+                    <td key={j}>
+                      {type === 'Checkbox' && (!x.trim() || checkedValue !== undefined) ? (
+                        <input
+                          className="stBoolean"
+                          type="checkbox"
+                          aria-label={head[j] + ' ' + (ids[i] + 1)}
+                          checked={checkedValue === true}
+                          ref={(el) => {
+                            if (el) el.indeterminate = !x.trim()
+                          }}
+                          onChange={(e) =>
+                            apply({
+                              op: 'Edit cell',
+                              row: ids[i],
+                              col: head[j],
+                              value: e.target.checked ? 'TRUE' : 'FALSE',
+                            })
+                          }
+                        />
+                      ) : (
+                        <div className="stCellText">
+                          <button
+                            title={tr('Edit cell')}
+                            aria-label={head[j] + ' ' + (ids[i] + 1)}
+                            onClick={() =>
+                              editing({ op: 'Edit cell', row: ids[i], col: head[j], value: x })
+                            }
+                          >
+                            {x || ' '}
+                          </button>
+                          {href && (
+                            <a
+                              className="stMini"
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={tr('Open link') + ' · ' + head[j] + ' ' + (ids[i] + 1)}
+                            >
+                              <ExternalLink size={14} />
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -961,6 +1022,7 @@ export default function Studio({ slug, onActive }) {
   const [importMode, setImportMode] = useState('Stack rows')
   const [selected, selectRows] = useState([])
   const [saved, store] = useState([])
+  const [visibleOnly, restrict] = useState(false)
   useEffect(() => () => worker.current?.terminate(), [])
   useEffect(() => {
     onActive(Boolean(files))
@@ -976,6 +1038,7 @@ export default function Studio({ slug, onActive }) {
     wait(false)
   }
   function update(next, request) {
+    if (!next.properties?.some((p) => p?.hidden)) restrict(false)
     if (request.type !== 'show' || request.refresh || data?.query !== next.query) selectRows([])
     display(next)
     const fallback = actionFor(slug, next.head)
@@ -1012,6 +1075,7 @@ export default function Studio({ slug, onActive }) {
       fail(tr('Choose original, then updated.'))
       return
     }
+    restrict(false)
     setImportMode('Stack rows')
     mark(sample)
     call({ type: 'load', files, opts }, (info) => {
@@ -1038,9 +1102,11 @@ export default function Studio({ slug, onActive }) {
       page:
         step.op === 'Add row'
           ? Math.floor(data.count / 25)
-          : step.op === 'Edit cell'
-            ? Math.floor(step.row / 25)
-            : 0,
+          : step.op === 'Resize column'
+            ? data.page
+            : step.op === 'Edit cell'
+              ? Math.floor(step.row / 25)
+              : 0,
     })
   const select = (next) => {
     set(next)
@@ -1194,7 +1260,12 @@ export default function Studio({ slug, onActive }) {
               </div>
             ) : (
               <>
-                {tool && <Output key={revision} {...{ data, call, slug, sample, tool }} />}
+                {tool && (
+                  <Output
+                    key={revision}
+                    {...{ data, call, slug, sample, tool, visibleOnly, restrict }}
+                  />
+                )}
                 <div className="stRow">
                   <button
                     className="stBtn"
@@ -1263,7 +1334,7 @@ export default function Studio({ slug, onActive }) {
                         className="stBtn"
                         disabled={!data.total}
                         onClick={() =>
-                          call({ type: 'filteredCSV' }, (out) =>
+                          call({ type: 'filteredCSV', visibleOnly }, (out) =>
                             save('yepmix-filtered.csv', out, 'text/csv;charset=utf-8'),
                           )
                         }
@@ -1273,8 +1344,14 @@ export default function Studio({ slug, onActive }) {
                       </button>
                     )}
                     <small>{tr('The main download still includes all rows.')}</small>
+                    {data.properties?.some((p) => p?.hidden) && (
+                      <small>
+                        {tr(visibleOnly ? 'Export visible columns only' : 'All columns')}
+                      </small>
+                    )}
                   </div>
                 )}
+                <ManageColumns key={'columns-' + revision} {...{ data, call, apply }} />
                 <Actions
                   {...{ data, action, set: select, apply, call, revision, selected, saved, store }}
                 />
@@ -1292,7 +1369,12 @@ export default function Studio({ slug, onActive }) {
                 <Grid
                   {...{ data, call, apply, action, set: select, selected, select: selectRows }}
                 />
-                {!tool && <Output key={revision} {...{ data, call, slug, sample, tool }} />}
+                {!tool && (
+                  <Output
+                    key={revision}
+                    {...{ data, call, slug, sample, tool, visibleOnly, restrict }}
+                  />
+                )}
               </>
             )}
           </>

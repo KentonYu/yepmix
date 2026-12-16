@@ -1,3 +1,4 @@
+import { carryProperties, columnChecks, manageColumns, resizeColumn } from './columnSchema.js'
 import { typedCell } from './convertValues.js'
 import { editTable } from './bulkEdit.js'
 import { isTableEdit } from './editOptions.js'
@@ -34,6 +35,7 @@ export function validate(t) {
     }
     check(size <= 32000000, 'Output too large')
   }
+  columnChecks(t)
   return t
 }
 export function jsonTable(text, path = '') {
@@ -282,6 +284,7 @@ export function applyStep(t, o) {
       typeof (o.other ?? '') === 'string',
     'Invalid step',
   )
+  if (o.op === 'Manage columns') return validate(manageColumns(t, o.columns))
   const { head: h, rows: r } = t
   const j = h.indexOf(o.col),
     v = o.value ?? '',
@@ -293,7 +296,8 @@ export function applyStep(t, o) {
     head = h.slice()
   const change = (row, index, value) => row.map((x, k) => (index === k ? value : x))
   const rewrite = (fn) => r.map((row) => change(row, j, fn(row[j])))
-  if (isTableEdit(o)) result = editTable(t, o)
+  if (op === 'Resize column') result = resizeColumn(t, j, o.width)
+  else if (isTableEdit(o)) result = editTable(t, o)
   else if (op === 'Review duplicates') result = mergeReviewed(t, o)
   else if (op === 'Data validation') result = validateRows(t, o)
   else if (op === 'Edit cell') {
@@ -396,6 +400,7 @@ export function applyStep(t, o) {
         ? [t.types[j], 'Number']
         : out.head.map((name) => t.types[h.indexOf(name)] ?? null)
   }
+  carryProperties(t, out, op)
   return validate({ ...t, ...out })
 }
 export function summary(t, col) {
@@ -554,7 +559,12 @@ export async function encode(t, o) {
         t.rows
           .map((r) =>
             JSON.stringify(
-              Object.fromEntries(t.head.map((k, j) => [k, typedCell(r[j], t.types?.[j])])),
+              Object.fromEntries(
+                t.head.map((k, j) => [
+                  k,
+                  typedCell(r[j], t.types?.[j], false, t.properties?.[j]?.aliases),
+                ]),
+              ),
             ),
           )
           .join('\n'),
@@ -563,7 +573,12 @@ export async function encode(t, o) {
       return strToU8(
         JSON.stringify(
           t.rows.map((r) =>
-            Object.fromEntries(t.head.map((k, j) => [k, typedCell(r[j], t.types?.[j])])),
+            Object.fromEntries(
+              t.head.map((k, j) => [
+                k,
+                typedCell(r[j], t.types?.[j], false, t.properties?.[j]?.aliases),
+              ]),
+            ),
           ),
           null,
           2,
@@ -579,7 +594,9 @@ export async function encode(t, o) {
       if (t.types) {
         const start = rows.length - t.rows.length
         for (let i = start; i < rows.length; i++)
-          rows[i] = rows[i].map((v, j) => typedCell(v, t.types[j], true))
+          rows[i] = rows[i].map((v, j) =>
+            typedCell(v, t.types[j], true, t.properties?.[j]?.aliases),
+          )
       }
       const wb = utils.book_new()
       utils.book_append_sheet(wb, utils.aoa_to_sheet(rows), 'Data')
