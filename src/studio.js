@@ -1,3 +1,4 @@
+import { mergeReviewed } from './duplicateReview.js'
 import { validateRows } from './validation.js'
 import { textParts } from './textParts.js'
 import { shortName } from './zipName.js'
@@ -299,7 +300,8 @@ export function applyStep(t, o) {
     head = h.slice()
   const change = (row, index, value) => row.map((x, k) => (index === k ? value : x))
   const rewrite = (fn) => r.map((row) => change(row, j, fn(row[j])))
-  if (op === 'Data validation') result = validateRows(t, o)
+  if (op === 'Review duplicates') result = mergeReviewed(t, o)
+  else if (op === 'Data validation') result = validateRows(t, o)
   else if (op === 'Edit cell') {
     check(rows[o.row] && typeof v === 'string', 'Check rows')
     rows[o.row] = change(rows[o.row], j, v)

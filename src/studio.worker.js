@@ -1,3 +1,5 @@
+import { browse, reviewPlan, rowSpecific, groupCSV } from './duplicateReview.js'
+import { matchGroups } from './duplicateMatch.js'
 import { validateRows, validationCSV } from './validation.js'
 import {
   loadTables,
@@ -9,6 +11,7 @@ import {
   applyStep,
   outputName,
 } from './studio.js'
+let review
 let prepared,
   files,
   result,
@@ -27,6 +30,11 @@ function show({ query = '', page = 0, col }) {
   const ids = indexes.slice(current * 25, current * 25 + 25)
   return {
     ...describe(result),
+    manual: history.slice(0, cursor).some(rowSpecific),
+    merge: result.lastMerge && {
+      removed: result.lastMerge.removed,
+      changes: result.lastMerge.changes,
+    },
     reports: result.validations?.map((r) => r.summary) ?? [],
     query,
     page: current,
@@ -42,6 +50,7 @@ function run(opts, steps, at, col) {
   const tables = files.map((s, i) => s[opts.sheets[i]])
   const next = processTables(tables, opts, steps.slice(0, at))
   prepared = undefined
+  review = undefined
   result = next
   view = opts
   history = steps
@@ -59,6 +68,20 @@ async function handle(d) {
       return run(d.view, [], 0, d.col)
     case 'show':
       return show(d)
+    case 'review': {
+      const { keys, algorithm, skip, fold, threshold, auto, omit } = d.step
+      const signature = JSON.stringify([keys, algorithm, skip, fold, threshold, auto, omit])
+      const groups = review?.signature === signature ? review.groups : matchGroups(result, d.step)
+      const plan = reviewPlan(result, d.step, groups)
+      review = { groups, plan, signature }
+      return browse(result, plan, d.view)
+    }
+    case 'groups':
+      if (!review) throw Error('Check columns')
+      return groupCSV(result, review.plan)
+    case 'changes':
+      if (!result.lastMerge) throw Error('Check rows')
+      return result.lastMerge.log
     case 'check':
       return validateRows(result, d.step, true)
     case 'report':
@@ -66,6 +89,7 @@ async function handle(d) {
     case 'step': {
       if (cursor >= 100) throw Error('100 steps')
       result = applyStep(result, d.step)
+      review = undefined
       prepared = undefined
       history = [...history.slice(0, cursor), d.step]
       cursor++
@@ -74,6 +98,7 @@ async function handle(d) {
     case 'go':
       return run(view, history, d.at, d.col)
     case 'save': {
+      if (history.slice(0, cursor).some(rowSpecific)) throw Error('Invalid step')
       const recipe = {
         version: 1,
         headers: files.map((s, i) => s[view.sheets[i]].head),
@@ -96,7 +121,9 @@ async function handle(d) {
         JSON.stringify(recipe.headers) !==
           JSON.stringify(files.map((s, i) => s[view.sheets[i]].head)) ||
         !Array.isArray(recipe.steps) ||
-        recipe.steps.some((s) => !s || ['Edit cell', 'Delete rows'].includes(s.op))
+        recipe.steps.some(
+          (s) => !s || rowSpecific(s) || ['Edit cell', 'Delete rows'].includes(s.op),
+        )
       )
         throw Error('Check columns')
       return run(view, recipe.steps, recipe.steps.length, d.col)

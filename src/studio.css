@@ -374,3 +374,122 @@
   font-size: 12px;
   min-height: 34px;
 }
+
+.stGroup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.stMergeLog {
+  background: #f3faf7;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+.stMergeLog strong {
+  margin-right: auto;
+}
+.stTag {
+  font-size: 12px;
+  padding: 4px 9px;
+  background: #fff3db;
+  color: #875115;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.stTag.isReady {
+  background: #e2f5ed;
+  color: #096740;
+}
+.stMatch {
+  font-size: 13px;
+}
+.stMatch summary {
+  display: list-item;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 550;
+}
+.stMatch p {
+  margin-top: 6px;
+}
+.stMatchGrid {
+  max-height: 450px;
+}
+.stMatchGrid th,
+.stMatchGrid td {
+  padding: 8px 10px;
+  min-width: 145px;
+}
+.stMatchGrid thead th {
+  z-index: 2;
+}
+.stMatchGrid tbody th {
+  top: auto;
+  left: 0;
+  min-width: 96px;
+  max-width: 156px;
+  z-index: 1;
+}
+.stMatchGrid thead th:first-child {
+  left: 0;
+  min-width: 96px;
+  z-index: 3;
+}
+.stMatchGrid .stBtn {
+  min-height: 34px;
+  padding: 6px 9px;
+}
+.stMatchGrid .stBtn[aria-pressed='true'],
+.stPick[aria-pressed='true'] {
+  color: #1248c5;
+  background: #e8f1ff;
+  border-color: #97bafa;
+}
+.stMatchGrid .stRow {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.stMatchGrid .stField > span {
+  display: none;
+}
+.stMatchGrid .dropdown {
+  min-width: 153px;
+  width: 100%;
+}
+.stPick {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  display: block;
+  text-align: left;
+  padding: 7px;
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 140px;
+  overflow: auto;
+}
+.stPick:hover {
+  border-color: #a5b8d0;
+}
+.stUnresolved {
+  background: #fff7e6;
+  color: #7f4507;
+}
+.stResolved {
+  background: #edf9f4;
+  color: #0b684d;
+}
+@media (max-width: 550px) {
+  .stMatchGrid tbody th,
+  .stMatchGrid thead th:first-child {
+    left: auto;
+    min-width: 78px;
+  }
+  .stMatchGrid th,
+  .stMatchGrid td {
+    padding: 6px;
+    min-width: 115px;
+  }
+}

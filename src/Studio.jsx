@@ -1,3 +1,4 @@
+import DuplicateReview, { MergeLog } from './DuplicateReview.jsx'
 import { textParts, examples, separators as splitChars } from './textParts.js'
 import { PartList } from './PartList'
 import { useState, useRef, useEffect, useContext } from 'react'
@@ -348,6 +349,7 @@ function Actions({ data, action, set, apply, call, revision }) {
   const { op, fn, test, col } = action
   const f = { state: action, set }
   const matching = action.keys || [col]
+  const reviewing = op === 'Duplicates' && action.rule === 'Review and merge'
   const toggle = (label, key) => (
     <Toggle label={label} on={action[key]} set={(value) => set({ ...action, [key]: value })} />
   )
@@ -414,6 +416,7 @@ function Actions({ data, action, set, apply, call, revision }) {
               prop="rule"
               label="Action on matches"
               items={[
+                'Review and merge',
                 'Label duplicates',
                 'Duplicates only',
                 'Keep first',
@@ -422,12 +425,14 @@ function Actions({ data, action, set, apply, call, revision }) {
                 'Combine values',
               ]}
             />
-            <Patch
-              {...f}
-              prop="distance"
-              label="Matching"
-              labels={{ 0: 'Exact', 1: '± 1', 2: '± 2' }}
-            />
+            {!reviewing && (
+              <Patch
+                {...f}
+                prop="distance"
+                label="Matching"
+                labels={{ 0: 'Exact', 1: '± 1', 2: '± 2' }}
+              />
+            )}
           </>
         )}
         {op === 'Join columns' && (
@@ -458,7 +463,7 @@ function Actions({ data, action, set, apply, call, revision }) {
           <Patch {...f} prop="value" label="Column name" />
         )}
         {op === 'Add column' && <Patch {...f} prop="other" label="Value" />}
-        {op !== 'Data validation' && (
+        {op !== 'Data validation' && !reviewing && (
           <button
             className="btn"
             disabled={op === 'Duplicates' && !matching.length}
@@ -478,11 +483,16 @@ function Actions({ data, action, set, apply, call, revision }) {
           <div className="stRow">
             {toggle('Trim and ignore case', 'fold')}
             {toggle('Skip blanks', 'skip')}
-            {Number(action.distance) > 0 && (
+            {!reviewing && Number(action.distance) > 0 && (
               <small>{tr('Fuzzy matching · 1 column · 1,500 rows')}</small>
             )}
           </div>
           <div className="stRow">
+            <Toggle
+              label="All columns"
+              on={matching.length === head.length}
+              set={(on) => set({ ...action, keys: on ? head : [] })}
+            />
             {head.map((c) => (
               <label key={c} className="stToggle">
                 <input
@@ -499,6 +509,12 @@ function Actions({ data, action, set, apply, call, revision }) {
               </label>
             ))}
           </div>
+          {reviewing && (
+            <DuplicateReview
+              key={JSON.stringify([revision, col, matching, action.skip, action.fold])}
+              {...{ head, action, call, apply }}
+            />
+          )}
         </>
       )}
     </section>
@@ -694,7 +710,7 @@ function actionFor(slug, head) {
     append: true,
     value: '',
     other: '',
-    rule: 'Label duplicates',
+    rule: 'Review and merge',
     distance: '0',
     skip: true,
     fold: true,
@@ -932,6 +948,7 @@ export default function Studio({ slug, onActive }) {
   }
   const reusable =
     data &&
+    !data.manual &&
     !data.steps.slice(0, data.cursor).some((op) => op === 'Edit cell' || op === 'Delete rows')
   return (
     <div className="studio">
@@ -1088,6 +1105,7 @@ export default function Studio({ slug, onActive }) {
                   />
                 </div>
                 <Actions {...{ data, action, set: select, apply, call, revision }} />
+                <MergeLog merge={data.merge} call={call} />
                 <Reports reports={data.reports} call={call} />
                 <div className="stRow stStats">
                   <strong>{action.col}</strong>

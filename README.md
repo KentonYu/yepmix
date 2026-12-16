@@ -26,6 +26,14 @@ See [the feature comparison](docs/data-tools.md) for limits and coverage. The si
 
 In the editor, choose Split into columns to apply several separators at once. For example, with comma and space selected, enable Merge consecutive separators and set Column count to 2. The value `Boston, MA USA` becomes `Boston` and `MA USA`. Uncheck part 1 to keep just the second new column alongside the source. Extract text supports `LEFT(value, 3)`, `RIGHT(value, 3)` and `MID(value, 2, 3)`. The latter starts at the second Unicode code point and takes up to three.
 
+### Inspect and merge duplicate rows
+
+In `/csv-editor` or either Advanced splitter, choose **Duplicates → Review and merge**. Check the columns that identify a record. Exact matching is the default. For approximate matches, choose Levenshtein or Jaro-Winkler and set a candidate threshold and a higher automatic threshold. Select **Find duplicates** to see a read-only preview. Expand **Why matched** for the selected keys and connecting scores.
+
+Merge records fills missing fields from complementary rows. Conflicting values stay pending until you choose a field rule for all groups or click a source cell for just this group. Click a row number to choose the destination. The × button excludes the row from matching while retaining it in the table. Remove duplicates keeps the destination as it is, discarding other matched rows in ready groups. Use Skip group for records that must stay separate.
+
+Download groups exports the entire match set before processing. Apply ready groups affects all ready groups, including groups hidden by search and filters. Review and skipped groups remain intact. Download changes exports the last batch with original and destination values. Use Undo and Redo to revisit changes. Saved steps can reuse field rules. Per-row choices, skips, match confirmations and exclusions bind the operation to the current table and disable Save steps. Review reports before sharing them.
+
 ### Check a column and export errors
 
 In `/csv-editor` or the Advanced CSV and Excel splitters, select **Data validation** from **Action**. Select a column, choose a type, and set a condition. For example, to check quantities, choose Whole number, At least, and enter 1. Select Preview changes to count affected rows and review up to five original values. The rule checks the full table, including rows hidden by search. Use Filter first to restrict the input.
@@ -72,6 +80,7 @@ node tests/site-pages.mjs
 node tests/pricing-browser.mjs
 node tests/studio-browser.mjs
 node tests/validation-browser.mjs
+node tests/duplicates-browser.mjs
 node tests/large-csv-browser.mjs
 node tests/redactor-browser.mjs
 ```
