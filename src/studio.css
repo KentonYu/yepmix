@@ -961,3 +961,23 @@
   border-radius: 7px;
   font: inherit;
 }
+
+.stContactFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+.stContactFields > div {
+  min-width: 0;
+}
+.stSlices summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 550;
+}
+.stSlices .stLine {
+  margin-top: 12px;
+}
+.stExport [role="alert"] {
+  color: #b42318;
+}

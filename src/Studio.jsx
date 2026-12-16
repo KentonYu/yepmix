@@ -1,3 +1,6 @@
+import { ContactForm, RowOptions } from './ExportControls.jsx'
+import { guessContacts, mappingError } from './contactCards.js'
+import { exportWindow } from './exportWindow.js'
 import { RecordForm, PasteRecords, SelectionTools, MergeRecords } from './Records.jsx'
 import { useGridKeys } from './gridKeys.js'
 import { PanelRightOpen, ClipboardPaste } from 'lucide-react'
@@ -542,13 +545,13 @@ function Actions({ data, action, set, apply, call, revision, selected, saved, st
     </section>
   )
 }
-function ExportButton({ download, label }) {
+function ExportButton({ download, label, disabled }) {
   const verify = useContext(VerifyExport)
   const [working, set] = useState(false)
   return (
     <button
       className="btn"
-      disabled={working}
+      disabled={working || disabled}
       onClick={async () => {
         set(true)
         try {
@@ -563,9 +566,14 @@ function ExportButton({ download, label }) {
     </button>
   )
 }
-function Output({ data, call, slug, sample, tool, visibleOnly, restrict }) {
+function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selected }) {
+  const editor = slug === 'csv-editor'
+  const [problem, report] = useState('')
   const shown = data.head.filter((_, j) => visible(data, j))
   const [opts, change] = useState({
+    ...(editor
+      ? { range: 'all', sorted: true, contacts: guessContacts(shown), offset: '', maxCount: '' }
+      : {}),
     format: slug === 'csv-to-sqlite' ? 'sqlite' : tool === 'excel' ? 'xlsx' : 'csv',
     delimiter: ',',
     header: data.header,
@@ -581,6 +589,14 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict }) {
   const [plan, setPlan] = useState()
   function set(o) {
     setPlan(null)
+    report('')
+    if (editor && o.visibleOnly && !opts.visibleOnly) {
+      const contacts = { ...o.contacts }
+      for (const k of Object.keys(contacts))
+        if (k !== 'custom' && !shown.includes(contacts[k])) contacts[k] = ''
+      contacts.custom = contacts.custom.filter((c) => shown.includes(c.column))
+      o.contacts = contacts
+    }
     if (o.method !== opts.method) {
       o.amount = ['1000', '2', '1048576', '', '1000', ''][methods.indexOf(o.method)]
       if (['File size', 'Lines per file'].includes(o.method)) o.format = 'csv'
@@ -590,15 +606,47 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict }) {
   }
   const fields = { state: opts, set }
   const file = split ? 'yepmix.zip' : 'yepmix.' + opts.format
-  const download = () => call({ type: 'export', opts, split }, (bytes) => save(file, bytes))
-  const button = <ExportButton label={split ? 'Download ZIP' : 'Download'} download={download} />
+  const vcf = opts.format === 'vcf'
+  const head = opts.visibleOnly ? shown : data.head
+  const rowCount =
+    opts.range === 'selected'
+      ? selected.length
+      : opts.range === 'matches'
+        ? data.scope.filter || data.query
+          ? data.total
+          : 0
+        : data.count
+  useEffect(() => report(''), [data.scope.asOf, selected])
+  const slice =
+    editor && opts.format === 'csv' && opts.range === 'all' && (opts.offset || opts.maxCount)
+      ? exportWindow(data.count, opts)
+      : { count: rowCount }
+  const issue =
+    slice.error ||
+    (editor && !rowCount && 'No rows in this range. Choose another set of rows.') ||
+    (vcf && mappingError(head, opts.contacts))
+  const download = () => {
+    report('')
+    call(
+      { type: 'export', opts, split, ids: opts.range === 'selected' ? selected : undefined },
+      (bytes) => save(file, bytes, vcf ? 'text/vcard;charset=utf-8' : undefined),
+      editor ? report : undefined,
+    )
+  }
+  const button = (
+    <ExportButton
+      disabled={!!issue}
+      label={split ? 'Download ZIP' : 'Download'}
+      download={download}
+    />
+  )
   const count = plan?.groups.length || 0
   return (
     <div className="stBox stExport">
       <h2>
         {tr(tool ? 'Split options' : 'Export')}{' '}
         <small>
-          {data.count.toLocaleString()} {tr('Rows')}
+          {(slice.count ?? 0).toLocaleString()} {tr('Rows')}
         </small>
       </h2>
       {shown.length < data.head.length && (
@@ -660,6 +708,7 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict }) {
             labels={{
               csv: 'CSV',
               xlsx: 'Excel',
+              ...(editor ? { vcf: 'vCard (.vcf)' } : {}),
               json: 'JSON',
               jsonl: 'JSONL',
               parquet: 'Parquet',
@@ -703,10 +752,33 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict }) {
             {tr('Preview files')}
             <ArrowRight size={16} />
           </button>
-        ) : (
+        ) : editor ? null : (
           button
         )}
       </div>
+      {editor && (
+        <>
+          <RowOptions {...{ data, opts, set, selected }} />
+          {vcf && (
+            <ContactForm
+              head={head}
+              map={opts.contacts}
+              change={(contacts) => set({ ...opts, contacts })}
+            />
+          )}
+          {issue ? (
+            <small>{tr(issue)}</small>
+          ) : problem ? (
+            <small role="alert">{problem}</small>
+          ) : null}
+          <div className="stRow">
+            {button}
+            <small>
+              {slice.count ?? 0} {tr('Rows')}
+            </small>
+          </div>
+        </>
+      )}
       {opts.format === 'csv' && <small>{tr('CSV formula protection')}</small>}
       {opts.method === 'Lines per file' && (
         <small>{tr('Records stay together even if a field spans multiple lines.')}</small>
@@ -1139,7 +1211,7 @@ export default function Studio({ slug, onActive }) {
       })
     if (request.type !== 'show') bump((n) => n + 1)
   }
-  function call(request, done = update) {
+  function call(request, done = update, onError = fail) {
     if (!worker.current)
       worker.current = new Worker(new URL('./studio.worker.js', import.meta.url), {
         type: 'module',
@@ -1149,7 +1221,7 @@ export default function Studio({ slug, onActive }) {
     fail('')
     w.onmessage = ({ data: { output, error } }) => {
       wait(false)
-      if (error) fail(errorText(error))
+      if (error) onError(errorText(error))
       else done(output, request)
     }
     w.onerror = () => {
@@ -1350,7 +1422,7 @@ export default function Studio({ slug, onActive }) {
                 {tool && (
                   <Output
                     key={revision}
-                    {...{ data, call, slug, sample, tool, visibleOnly, restrict }}
+                    {...{ data, call, slug, sample, tool, visibleOnly, restrict, selected }}
                   />
                 )}
                 <div className="stRow">
@@ -1430,7 +1502,13 @@ export default function Studio({ slug, onActive }) {
                         {tr('Export matches')}
                       </button>
                     )}
-                    <small>{tr('The main download still includes all rows.')}</small>
+                    <small>
+                      {tr(
+                        slug === 'csv-editor'
+                          ? 'Choose which rows to download in Export.'
+                          : 'The main download still includes all rows.',
+                      )}
+                    </small>
                     {data.properties?.some((p) => p?.hidden) && (
                       <small>
                         {tr(visibleOnly ? 'Export visible columns only' : 'All columns')}
@@ -1475,7 +1553,7 @@ export default function Studio({ slug, onActive }) {
                 {!tool && (
                   <Output
                     key={revision}
-                    {...{ data, call, slug, sample, tool, visibleOnly, restrict }}
+                    {...{ data, call, slug, sample, tool, visibleOnly, restrict, selected }}
                   />
                 )}
               </>

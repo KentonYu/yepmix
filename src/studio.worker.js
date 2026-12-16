@@ -7,6 +7,8 @@ import {
 } from './columnSchema.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
 import { recordOps, pastePreview, mergeOptions, selectedTable } from './recordOps.js'
+import { exportRows } from './exportRows.js'
+import { contactCards } from './contactCards.js'
 import { rowIds } from './filterRows.js'
 import { editTable } from './bulkEdit.js'
 import { usesPattern, isTableEdit } from './editOptions.js'
@@ -294,6 +296,12 @@ async function handle(d) {
       }
     }
     case 'export':
+      if (!d.split && d.opts.range) {
+        const table = exportRows(result, indexes, scope, d.opts, d.ids)
+        return d.opts.format === 'vcf'
+          ? contactCards(table, d.opts.contacts)
+          : encode(table, d.opts)
+      }
       if (!d.split) return encode(exportColumns(result, d.opts), d.opts)
       if (!prepared) throw Error('Preview files')
       return prepared
