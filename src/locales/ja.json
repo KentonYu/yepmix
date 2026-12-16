@@ -1165,7 +1165,22 @@
     "Updated contains a blank key.": "更新後のファイルのキーが空欄です。",
     "Original has duplicate keys. Choose another key or resolve duplicates.": "元のファイルのキーが重複しています。別のキーを選ぶか、重複を解消してください。",
     "Updated has duplicate keys. Choose another key or resolve duplicates.": "更新後のファイルのキーが重複しています。別のキーを選ぶか、重複を解消してください。",
-    "Compare CSV Files": "CSV ファイルを比較"
+    "Compare CSV Files": "CSV ファイルを比較",
+    "Review columns before import": "取り込み前に列を確認",
+    "Return to the original files and discard your edits?": "変更を破棄して元のファイルに戻りますか？",
+    "Quick import": "クイック取り込み",
+    "Accepted rows": "取り込み対象の行",
+    "Rows with issues": "要確認の行",
+    "Skipped rows": "除外した行",
+    "Types are suggested from the first 100 rows. Keep IDs and postal codes as text.": "先頭100行から型を推定します。IDや郵便番号はテキストのままにしてください。",
+    "Map to": "取り込み先",
+    "Shared column name": "共通の列名",
+    "Skip rows with invalid values": "無効な値を含む行を除外",
+    "Values that do not match their type stay as text.": "型と一致しない値はテキストのまま保持します。",
+    "Preview import": "取り込み内容を確認",
+    "Invalid values": "無効な値",
+    "Row": "行",
+    "Choose at least one column per file.": "ファイルごとに1列以上選択してください。"
   },
   "tools": {
     "split-csv-by-column": {

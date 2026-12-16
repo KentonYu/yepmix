@@ -1,3 +1,4 @@
+import ImportColumns, { ImportSummary } from './ImportColumns.jsx'
 import CsvDiff from './CsvDiff.jsx'
 import TextColumns from './TextColumns.jsx'
 import ColumnStats from './ColumnStats.jsx'
@@ -193,7 +194,7 @@ function Import({ slug, load: send }) {
               type="file"
               hidden
               multiple
-              accept=".csv,.tsv,.txt,.xlsx,.json,.ndjson,.jsonl,.parquet"
+              accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsb,.xlsm,.ods,.json,.ndjson,.jsonl,.parquet"
               onClick={(e) => e.stopPropagation()}
               onChange={(e) => {
                 read([...e.target.files])
@@ -215,7 +216,7 @@ function Import({ slug, load: send }) {
               </button>
             )}
             <button className="btn">{tr('Choose files')}</button>
-            <small>CSV · TSV · TXT · XLSX · JSON · JSONL · Parquet</small>
+            <small>CSV · TSV · TXT · XLSX · XLS · XLSB · XLSM · ODS · JSON · JSONL · Parquet</small>
           </div>
         )}
         <button className="stLink" onClick={() => load(demo(slug), true)}>
@@ -224,6 +225,13 @@ function Import({ slug, load: send }) {
       </div>
       <div className="stBox">
         <h2>{tr('Import settings')}</h2>
+        {slug === 'csv-editor' && (
+          <Toggle
+            label="Review columns before import"
+            on={opts.reviewColumns}
+            set={(reviewColumns) => set({ ...opts, reviewColumns })}
+          />
+        )}
         <div className="stGrid">
           <Patch
             {...field}
@@ -265,7 +273,7 @@ function Import({ slug, load: send }) {
       files,
       sample,
       sample
-        ? { json }
+        ? { json, reviewColumns: opts.reviewColumns }
         : { ...opts, delimiter: opts.delimiter === 'custom' ? opts.custom || '"' : opts.delimiter },
     )
   }
@@ -1250,9 +1258,9 @@ export default function Studio({ slug, onActive }) {
       return
     }
     restrict(false)
-    setImportMode('Stack rows')
+    setImportMode(opts.reviewColumns ? 'Map columns' : 'Stack rows')
     mark(sample)
-    call({ type: 'load', files, opts }, (info) => {
+    call({ type: 'load', files, opts, editor: slug === 'csv-editor' }, (info) => {
       list(info)
       const view = {
         diff,
@@ -1260,7 +1268,7 @@ export default function Studio({ slug, onActive }) {
         source: false,
       }
       configure(view)
-      if (!diff && info.length === 1 && info[0].length === 1)
+      if (!diff && !opts.reviewColumns && info.length === 1 && info[0].length === 1)
         call({ type: 'start', view, col: actionFor(slug, info[0][0].head).col })
     })
   }
@@ -1282,6 +1290,12 @@ export default function Studio({ slug, onActive }) {
       call({ type: 'show', query: data.query, page: data.page, col: next.col }, display)
   }
   const back = () => {
+    if (
+      data.steps.length &&
+      !window.confirm(tr('Return to the original files and discard your edits?'))
+    )
+      return
+    if (slug === 'csv-editor' && files.length === 1) setImportMode('Map columns')
     display(null)
     fail('')
   }
@@ -1311,9 +1325,13 @@ export default function Studio({ slug, onActive }) {
           <>
             <div className="stRow stTitle">
               <strong>
-                {diff && !data ? tr('Compare CSV Files') : files.map((s) => s[0].name).join(' + ')}
+                {diff && !data
+                  ? tr('Compare CSV Files')
+                  : !data && slug === 'csv-editor'
+                    ? tr('Import settings')
+                    : files.map((s) => s[0].name).join(' + ')}
               </strong>
-              {data && (files.length > 1 || files[0].length > 1) && (
+              {data && (slug === 'csv-editor' || files.length > 1 || files[0].length > 1) && (
                 <button className="stBtn" onClick={back}>
                   {tr('Import settings')}
                 </button>
@@ -1325,16 +1343,20 @@ export default function Studio({ slug, onActive }) {
             </div>
             {!data ? (
               <div className="stBox">
-                {slug === 'csv-editor' && files.length > 1 && (
+                {slug === 'csv-editor' && (
                   <div className="stTabs">
                     {[
-                      'Stack rows',
-                      'Match across files',
+                      files.length > 1 ? 'Stack rows' : 'Quick import',
+                      'Map columns',
+                      ...(files.length > 1 ? ['Match across files'] : []),
                       ...(files.length === 2 ? ['Update from file'] : []),
                     ].map((mode) => (
                       <button
                         key={mode}
-                        aria-pressed={importMode === mode}
+                        aria-pressed={
+                          importMode === mode ||
+                          (mode === 'Quick import' && importMode === 'Stack rows')
+                        }
                         onClick={() => {
                           setImportMode(mode)
                           fail('')
@@ -1346,7 +1368,8 @@ export default function Studio({ slug, onActive }) {
                   </div>
                 )}
                 {files.map((s, i) =>
-                  diff && s.length === 1 ? null : (
+                  (diff || (importMode === 'Map columns' && files.length > 1)) &&
+                  s.length === 1 ? null : (
                     <div className="stLine" key={i}>
                       <strong>
                         {i + 1}. {s[0].name}
@@ -1362,6 +1385,7 @@ export default function Studio({ slug, onActive }) {
                             configure({
                               ...view,
                               sheets: view.sheets.map((n, j) => (i === j ? idx : n)),
+                              mapping: undefined,
                               comparison: undefined,
                               output: undefined,
                             })
@@ -1381,6 +1405,13 @@ export default function Studio({ slug, onActive }) {
                     {...{ call, view, configure }}
                     clear={() => fail('')}
                   />
+                ) : importMode === 'Map columns' ? (
+                  <ImportColumns
+                    key={view.sheets.join(',')}
+                    tables={files.map((s, i) => s[view.sheets[i]])}
+                    {...{ view, configure, call }}
+                    clear={() => fail('')}
+                  />
                 ) : importMode === 'Update from file' ? (
                   <UpdateFile
                     key={view.sheets.join(',')}
@@ -1397,17 +1428,19 @@ export default function Studio({ slug, onActive }) {
                   />
                 ) : (
                   <div className="stRow">
-                    <Toggle
-                      label="Source file"
-                      on={view.source}
-                      set={(source) => configure({ ...view, source })}
-                    />
+                    {files.length > 1 && (
+                      <Toggle
+                        label="Source file"
+                        on={view.source}
+                        set={(source) => configure({ ...view, source })}
+                      />
+                    )}
                     <button
                       className="btn"
                       onClick={() =>
                         call({
                           type: 'start',
-                          view,
+                          view: { ...view, mapping: undefined },
                           col: actionFor(slug, files[0][view.sheets[0]].head).col,
                         })
                       }
@@ -1420,6 +1453,7 @@ export default function Studio({ slug, onActive }) {
               </div>
             ) : (
               <>
+                <ImportSummary summary={data.importSummary} />
                 {tool && (
                   <Output
                     key={revision}

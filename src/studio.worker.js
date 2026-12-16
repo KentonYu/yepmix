@@ -5,6 +5,7 @@ import {
   manageColumns,
   suggestions,
 } from './columnSchema.js'
+import { mappedImport } from './importMapping.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
 import { recordOps, pastePreview, mergeOptions, selectedTable } from './recordOps.js'
 import { columnStats } from './columnStats.js'
@@ -95,6 +96,7 @@ async function show({
   const ids = indexes.slice(current * 25, current * 25 + 25)
   return {
     ...describe(result),
+    importSummary: result.importSummary,
     properties: result.properties,
     update: result.updateLog && {
       updated: result.updateLog.updated,
@@ -144,7 +146,40 @@ async function handle(d) {
     case 'load': {
       cross = comparison = undefined
       files = await loadTables(d.files, d.opts)
-      return files.map((s) => s.map((t) => ({ ...describe(t), sheet: t.sheet, name: t.name })))
+      return files.map((s) =>
+        s.map((t) => ({
+          ...describe(t),
+          sheet: t.sheet,
+          name: t.name,
+          ...(d.editor
+            ? {
+                guesses: suggestions(t),
+                samples: t.head.map((_, j) =>
+                  t.rows
+                    .slice(0, 3)
+                    .map((r) => r[j].slice(0, 50))
+                    .filter(Boolean)
+                    .join(' · '),
+                ),
+              }
+            : {}),
+        })),
+      )
+    }
+    case 'importIssues':
+      return mappedImport(
+        files.map((s, i) => s[d.sheets[i]]),
+        d.mapping,
+        'report',
+      ).preview.report
+    case 'previewImport': {
+      const { table, preview } = mappedImport(
+        files.map((s, i) => s[d.sheets[i]]),
+        d.mapping,
+        true,
+      )
+      validate(table)
+      return preview
     }
     case 'diff': {
       const sources = files.map((s, i) => s[d.sheets[i]])
@@ -261,6 +296,7 @@ async function handle(d) {
       const recipe = {
         version: 1,
         updateBase: view.updateBase,
+        mapping: view.mapping,
         headers: files.map((s, i) => s[view.sheets[i]].head),
         steps: history
           .slice(0, cursor)
@@ -281,6 +317,7 @@ async function handle(d) {
       if (
         recipe?.version !== 1 ||
         recipe.updateBase !== view.updateBase ||
+        JSON.stringify(recipe.mapping) !== JSON.stringify(view.mapping) ||
         JSON.stringify(recipe.headers) !==
           JSON.stringify(files.map((s, i) => s[view.sheets[i]].head)) ||
         !Array.isArray(recipe.steps) ||

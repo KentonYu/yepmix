@@ -1165,7 +1165,22 @@
     "Updated contains a blank key.": "Leerer Schlüssel in der neuen Datei.",
     "Original has duplicate keys. Choose another key or resolve duplicates.": "Doppelter Schlüssel im Original. Anderen Schlüssel wählen oder Duplikate beheben.",
     "Updated has duplicate keys. Choose another key or resolve duplicates.": "Doppelter Schlüssel in der neuen Datei. Anderen Schlüssel wählen oder Duplikate beheben.",
-    "Compare CSV Files": "CSV-Dateien vergleichen"
+    "Compare CSV Files": "CSV-Dateien vergleichen",
+    "Review columns before import": "Spalten vor dem Import prüfen",
+    "Return to the original files and discard your edits?": "Zu den Originaldateien zurückkehren und Änderungen verwerfen?",
+    "Quick import": "Schnellimport",
+    "Accepted rows": "Übernommene Zeilen",
+    "Rows with issues": "Fehlerhafte Zeilen",
+    "Skipped rows": "Übersprungene Zeilen",
+    "Types are suggested from the first 100 rows. Keep IDs and postal codes as text.": "Die ersten 100 Zeilen bestimmen die Typvorschläge. IDs und Postleitzahlen als Text belassen.",
+    "Map to": "Zielspalte",
+    "Shared column name": "Gemeinsamer Spaltenname",
+    "Skip rows with invalid values": "Zeilen mit ungültigen Werten überspringen",
+    "Values that do not match their type stay as text.": "Werte, die nicht zum Typ passen, bleiben als Text erhalten.",
+    "Preview import": "Importvorschau",
+    "Invalid values": "Ungültige Werte",
+    "Row": "Zeile",
+    "Choose at least one column per file.": "Pro Datei mindestens eine Spalte wählen."
   },
   "tools": {
     "split-csv-by-column": {

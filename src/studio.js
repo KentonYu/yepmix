@@ -1,3 +1,4 @@
+import { mappedImport } from './importMapping.js'
 import { diffPlan, diffTable } from './diffRows.js'
 import { measureColumn } from './columnStats.js'
 import { recordOps, recordChange } from './recordOps.js'
@@ -127,8 +128,8 @@ export async function loadTables(files, opt) {
     let sheets
     if (/\.parquet$/i.test(file.name)) {
       sheets = [{ sheet: 'Parquet', ...(await readParquet(buffer.buffer)) }]
-    } else if (/\.xlsx$/i.test(file.name)) {
-      sheets = (await import('./excel.js')).openWorkbook(buffer).filter((t) => !t.error)
+    } else if (/\.(?:xlsx|xls|xlsb|xlsm|ods)$/i.test(file.name)) {
+      sheets = (await import('./excel.js')).openWorkbook(buffer, opt).filter((t) => !t.error)
       check(sheets.length, 'No usable worksheets.')
     } else {
       let text
@@ -433,7 +434,8 @@ export function summary(t, col) {
 export function processTables(tables, opts, steps) {
   check(Array.isArray(steps) && steps.length <= 100, '100 steps')
   let t = tables[0]
-  if (opts.diff && opts.comparison) {
+  if (opts.mapping) t = mappedImport(tables, opts.mapping).table
+  else if (opts.diff && opts.comparison) {
     const [a, b] = opts.reverse ? [tables[1], tables[0]] : tables
     t = diffTable(diffPlan(a, b, opts.comparison), opts.output)
   } else if (opts.diff) {

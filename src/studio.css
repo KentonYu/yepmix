@@ -1186,3 +1186,40 @@
   .stDiffReview .stTitle button {max-width: 100%;}
   .stDiffReview .stDiffPair {grid-template-columns: repeat(3, minmax(0,1fr));}
 }
+
+.stImportMap {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0,1fr);
+}
+.stImportMap > .btn {justify-self:start}
+.stMapItem {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 12px;
+  align-items:center;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.stMapItem small {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.stImportCounts {
+  padding: 12px 14px;
+  background: #f4f7fa;
+  border-radius: 8px;
+}
+@media(max-width:900px) {
+ .stMapItem {grid-template-columns: repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px) {
+ .stMapItem {grid-template-columns: minmax(0,1fr);gap:8px}
+ .stImportMap > .btn {justify-self:stretch}
+}
+.stImportMap .stToggle, .stStart .stToggle {flex-wrap:nowrap}
+.stImportMap .stToggle input,.stStart .stToggle input {flex-shrink:0}
+.stImportIssues {background:#fff9ef; border:1px solid #f1dfc1; border-radius:8px;padding:0 12px}
+.stImportIssues > div {display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:baseline;padding:10px 0}
+.stImportIssues > div + div {border-top:1px solid #f1dfc1}
+.stImportIssues strong {white-space:pre-wrap;color:#944611}
+@media(max-width:660px){
+  .stImportIssues > div {grid-template-columns:minmax(0,1fr);gap:4px}
+}

@@ -2,15 +2,23 @@ import { utils, read, write } from '@e965/xlsx'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import { table, check } from './data.js'
 
-export function openWorkbook(bytes) {
+export function openWorkbook(bytes, { headers = 1, skip = 0 } = {}) {
+  const count = Number(headers)
+  check(
+    headers !== '' && Number.isInteger(count) && count >= 0 && count <= 100,
+    'Check header count',
+  )
+  check(Number.isInteger(Number(skip)) && Number(skip) >= 0, 'Check rows')
+  const binary = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((v, i) => bytes[i] === v)
   let size = 0
-  unzipSync(bytes, {
-    filter(entry) {
-      size += entry.originalSize
-      check(size <= 80000000, 'Workbook expands beyond 80 MB.')
-      return false
-    },
-  })
+  if (!binary)
+    unzipSync(bytes, {
+      filter(entry) {
+        size += entry.originalSize
+        check(size <= 80000000, 'Workbook expands beyond 80 MB.')
+        return false
+      },
+    })
   const book = read(bytes, {
     type: 'array',
     dense: true,
@@ -38,7 +46,19 @@ export function openWorkbook(bytes) {
         }
         if (row.some((x) => x !== '')) matrix.push(row)
       }
-      return { sheet: name, ...table(matrix) }
+      const data = matrix.slice(Number(skip))
+      check(data.length > count, 'Check header count')
+      if (!count)
+        return {
+          sheet: name,
+          header: false,
+          ...table([data[0].map((_, j) => 'Column ' + (j + 1)), ...data]),
+        }
+      return {
+        sheet: name,
+        ...table(data.slice(count - 1)),
+        ...(count > 1 ? { prefix: data.slice(0, count - 1) } : {}),
+      }
     } catch (err) {
       return { sheet: name, error: err.message }
     }
