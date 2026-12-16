@@ -1,3 +1,4 @@
+import { PartList } from './PartList'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { FileUp, Download, ArrowRight, Check, Undo2, Redo2, Search, X, Plus } from 'lucide-react'
 import { tr, errorText } from './i18n'
@@ -547,19 +548,7 @@ function Output({ data, call, slug, sample, tool }) {
       )}
       {plan && (
         <>
-          <div className="stFiles">
-            <strong>
-              {count} {tr('files')}
-            </strong>
-            {plan.groups.map((g) => (
-              <div key={g.name}>
-                {g.name}{' '}
-                <span>
-                  {g.count} {tr('Rows')}
-                </span>
-              </div>
-            ))}
-          </div>
+          <PartList groups={plan.groups} />
           {requiresPayment(tool, count, sample) ? (
             <Checkout
               key={JSON.stringify(opts)}

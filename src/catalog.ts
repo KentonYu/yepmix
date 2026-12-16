@@ -27,7 +27,8 @@ const english = [
     title: 'Split CSV by Column Value Online',
     intro:
       'Split orders by store, supplier or customer. Check each group and download one ZIP with a CSV for each unique value.',
-    keywords: 'divide export files zip sales reports',
+    keywords:
+      'divide export files zip sales reports big large csv gigabytes rows size bytes lines parts',
     questions: [
       [
         'How do I split a CSV by store?',
@@ -39,7 +40,7 @@ const english = [
       ],
       [
         'What are the file limits?',
-        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. The limits are 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Download up to three groups for free. ' +
+        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. Quick mode accepts 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Large CSV reads UTF-8 in blocks and preserves original records. Split into up to 25,000 groups by column or 10,000 files by records, lines, bytes or file count. The input and output limits are 16 GiB each, including repeated headers. Download up to three groups for free. ' +
           'Larger batches require a single purchase, a 24-hour pass or Pro.',
       ],
       [

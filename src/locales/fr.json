@@ -690,14 +690,28 @@
     "Lines per file": "Lignes de texte par fichier",
     "No split": "Sans division",
     "Quote all fields": "Mettre tous les champs entre guillemets",
-    "Records stay together even if a field spans multiple lines.": "Les enregistrements sur plusieurs lignes restent entiers."
+    "Records stay together even if a field spans multiple lines.": "Les enregistrements sur plusieurs lignes restent entiers.",
+    "Large CSV": "CSV volumineux",
+    "Use up to 10,000 files": "Jusqu’à 10 000 fichiers en sortie",
+    "Split multi-gigabyte files locally. The ZIP preserves original values and uses no compression.": "Divisez localement des fichiers de plusieurs Go. Le ZIP conserve les valeurs d’origine sans compression.",
+    "Headers repeat in every file. Set to 0 for data without headers.": "Les en-têtes sont repris dans chaque fichier. Indiquez 0 s’il n’y en a pas.",
+    "The byte limit includes the header and line endings.": "La limite en octets inclut les en-têtes et les fins de ligne.",
+    "Keep the source file unchanged until the download finishes.": "Ne modifiez pas le fichier source pendant le téléchargement.",
+    "Use up to 25,000 files": "Jusqu’à 25 000 fichiers en sortie",
+    "Column number": "Numéro de colonne",
+    "Count columns from 1. Group values appear in file names.": "Les colonnes commencent à 1. Les valeurs de regroupement figurent dans les noms des fichiers.",
+    "Group values must fit in 4 KiB.": "Chaque valeur de regroupement est limitée à 4 Kio.",
+    "Too many alternating groups. Sort by the split column first.": "Les groupes alternent trop souvent. Triez d’abord selon la colonne choisie.",
+    "Use up to 16 GiB, including repeated headers.": "Jusqu’à 16 Gio, en-têtes répétés compris.",
+    "Next page": "Page suivante",
+    "Previous page": "Page précédente"
   },
   "tools": {
     "split-csv-by-column": {
       "name": "Diviser un CSV par colonne",
       "short": "Créer un fichier CSV par valeur distincte et récupérer une archive ZIP.",
       "how": "Choisissez la colonne Store pour regrouper dans un fichier les commandes de chaque magasin.",
-      "example": "UTF-8 avec en-têtes, 10 Mio, 100 000 lignes et 200 groupes. ZIP gratuit jusqu’à trois groupes."
+      "example": "Mode rapide avec en-tête, 10 Mio, 100 000 lignes et 200 groupes. Pour les grands CSV UTF-8, jusqu’à 16 Gio et 25 000 groupes par colonne ou 10 000 fichiers par taille, nombre de lignes, d’enregistrements ou de fichiers. Trois fichiers gratuits."
     },
     "compare-excel-files": {
       "name": "Comparer deux fichiers Excel",

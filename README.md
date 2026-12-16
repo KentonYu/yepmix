@@ -24,6 +24,12 @@ The eight calculators also accept CSVs based on a downloadable template. Their b
 
 See [the feature comparison](docs/data-tools.md) for limits and coverage. The six new table tools share a local worker and the two existing splitters expose the same editor under Advanced. Use Save steps to download a JSON recipe for tables with matching headers. Recipes can contain literals such as search terms and replacement values. Cell edits and selected row deletions are bound to positions and cannot be saved as reusable steps. Search narrows the preview only. Use Filter before exporting a subset.
 
+## Large CSV
+
+Use Large CSV on `/split-csv-by-column` for a single UTF-8 CSV, TSV or delimited text file. Files over 10 MiB selected in Quick mode open here automatically. Choose records, physical lines, bytes, file count or a column. Enter the number of records to skip and the number of headers to repeat. Headerless files use a 1-based column number. A record stays intact even if it spans several lines. The ZIP stores the original record bytes without compression, including potential spreadsheet formulas. Review warnings and group names before sharing or opening files. Keep the source unchanged until the download finishes.
+
+The input and total output data limits are each 16 GiB. Column mode supports 25,000 groups, other modes support 10,000 files. Device capacity can limit practical size. See [large CSV verification](docs/data-tools.md#large-csv-verification) for memory, storage and test requirements. Up to three files are free. A local digest of block hashes and settings identifies a paid batch in this browser. Only the random batch ID, tool and plan go to the payment status endpoint. File contents, filenames, hashes and grouping values stay local. Repeating the same split with a different filename prefix retains its batch ID.
+
 ## Image Redactor
 
 The free `/image-redactor` works entirely in the browser. Use a rectangle or brush to cover content with an opaque black fill, stripes or a random tile pattern independent of source pixels. Review each image. Download a flattened PNG or a ZIP of PNGs with generic names. Only IHDR, IDAT and IEND PNG chunks are retained. Transparent areas flatten to white and animated inputs yield a single frame. Limits are 10 images, 12 MiB and 16 megapixels each, 8192 pixels per side and 24 megapixels per batch.
@@ -57,6 +63,7 @@ node tests/dropdowns.mjs
 node tests/site-pages.mjs
 node tests/pricing-browser.mjs
 node tests/studio-browser.mjs
+node tests/large-csv-browser.mjs
 node tests/redactor-browser.mjs
 ```
 

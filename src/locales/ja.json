@@ -690,14 +690,28 @@
     "Lines per file": "ファイルあたりのテキスト行数",
     "No split": "分割しない",
     "Quote all fields": "全項目を引用符で囲む",
-    "Records stay together even if a field spans multiple lines.": "複数行にまたがるレコードは途中で分割しません。"
+    "Records stay together even if a field spans multiple lines.": "複数行にまたがるレコードは途中で分割しません。",
+    "Large CSV": "大容量 CSV",
+    "Use up to 10,000 files": "最大10,000ファイルまで出力",
+    "Split multi-gigabyte files locally. The ZIP preserves original values and uses no compression.": "数 GB のファイルを端末内で分割します。元の値を保持し、無圧縮の ZIP にまとめます。",
+    "Headers repeat in every file. Set to 0 for data without headers.": "見出しを各ファイルに付けます。見出しがない場合は 0 を指定してください。",
+    "The byte limit includes the header and line endings.": "バイト数には見出しと改行を含みます。",
+    "Keep the source file unchanged until the download finishes.": "ダウンロードが完了するまで元のファイルを変更しないでください。",
+    "Use up to 25,000 files": "最大25,000ファイルまで出力",
+    "Column number": "列番号",
+    "Count columns from 1. Group values appear in file names.": "列番号は 1 から始まります。グループの値がファイル名に含まれます。",
+    "Group values must fit in 4 KiB.": "グループの値は 4 KiB 以内にしてください。",
+    "Too many alternating groups. Sort by the split column first.": "グループの切り替えが多すぎます。分割対象の列で並べ替えてからお試しください。",
+    "Use up to 16 GiB, including repeated headers.": "繰り返しのヘッダーを含めて最大 16 GiB です。",
+    "Next page": "次のページ",
+    "Previous page": "前のページ"
   },
   "tools": {
     "split-csv-by-column": {
       "name": "CSVを列ごとに分割",
       "short": "指定列の値ごとにCSVを作り、ZIPにまとめます。",
       "how": "Store列を選ぶと店舗ごとに注文をまとめたCSVができます。",
-      "example": "見出し付きUTF-8、10 MiB、10万行、200グループまで。3グループまでZIPは無料です。"
+      "example": "クイックモードはヘッダー付きで 10 MiB、10 万行、200 グループまで。大容量 CSV は UTF-8 で最大 16 GiB。列の値ごとに最大 25,000 グループ、行数、レコード数、サイズ、ファイル数の指定では最大 10,000 ファイルに分割できます。3 ファイルまで無料です。"
     },
     "compare-excel-files": {
       "name": "Excelファイルを比較",

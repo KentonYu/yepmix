@@ -58,7 +58,7 @@ export function normalize(v, opt) {
   if (opt.fold) v = v.toLowerCase()
   return v
 }
-export function split(t, col, opt) {
+export function split(t, col, opt, limit = 200) {
   if (opt.method === 'rows') {
     const size = Number(opt.size)
     check(Number.isInteger(size) && size > 0, 'Enter a positive whole number of rows per file.')
@@ -80,14 +80,19 @@ export function split(t, col, opt) {
     const key = normalize(row[col], opt)
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(row)
-    check(groups.size <= 200, 'More than 200 groups. Choose another column or a smaller file.')
+    check(
+      groups.size <= limit,
+      limit === 200
+        ? 'More than 200 groups. Choose another column or a smaller file.'
+        : 'Use up to 25,000 files',
+    )
   }
   return [...groups].map(([value, rows], i) => ({
     value,
     rows,
     head: t.head,
     name:
-      String(i + 1).padStart(3, '0') +
+      String(i + 1).padStart(Math.max(3, String(groups.size).length), '0') +
       '-' +
       (value
         .trim()

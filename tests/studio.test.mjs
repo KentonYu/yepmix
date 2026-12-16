@@ -216,3 +216,27 @@ test('SQL text exports escape quotes and preserve string values', async () => {
   assert.deepEqual(Object.values(db.prepare('select * from data').get()), t.rows[0])
   db.close()
 })
+test('25,000 text partitions remain distinct, numbered and readable, binary limits stay bounded', async () => {
+  const rows = Array.from({ length: 25000 }, (_, i) => [String(i), 'x'])
+  const input = { head: ['ID', 'Value'], rows }
+  const opts = { ...format, method: 'Split by column', col: 'ID' }
+  const entries = unzipSync(await archive(input, opts))
+  assert.equal(Object.keys(entries).length, 25000)
+  assert.match(strFromU8(entries['00001-0.csv']), /0,x$/)
+  assert.match(strFromU8(entries['25000-24999.csv']), /24999,x$/)
+  assert.throws(() => parts(input, { ...opts, format: 'xlsx' }), /200 groups/)
+  assert.throws(() => parts({ ...input, rows: [...rows, ['new', 'x']] }, opts), /25,000/)
+})
+
+test('long UTF-8 group names and prefixes fit an extracted file name with extension', async () => {
+  const prefix = '倉'.repeat(48)
+  const t = { head: ['ID'], rows: [['東'.repeat(65) + '1'], ['東'.repeat(65) + '2']] }
+  const entries = unzipSync(
+    await archive(t, { ...format, prefix, method: 'Split by column', col: 'ID' }),
+  )
+  assert.equal(Object.keys(entries).length, 2)
+  for (const name of Object.keys(entries)) {
+    assert.ok(Buffer.byteLength(name) <= 255 && !name.includes('\ufffd'))
+    assert.ok(name.endsWith('.csv'))
+  }
+})

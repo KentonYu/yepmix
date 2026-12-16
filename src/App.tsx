@@ -52,6 +52,7 @@ import { tools, categories, tagline, toolAt, type Category, type Tool, type Slug
 import { ImageRedactor } from './ImageRedactor'
 import { SkuGenerator } from './SkuGenerator'
 import Splitter from './Splitter'
+import LargeCsv from './LargeCsv'
 import Files from './Files.jsx'
 import { FileTools } from './FileTools'
 import { Calculator } from './Calculator'
@@ -609,7 +610,14 @@ function Example({ id }: { id: Slug }) {
 }
 function Product({ tool }: { tool: Tool }) {
   const [active, setActive] = useState(false)
-  const [advanced, setAdvanced] = useState(false)
+  const [mode, setMode] = useState<'quick' | 'advanced' | 'large'>('quick')
+  const advanced = mode === 'advanced'
+  const [largeFile, setLargeFile] = useState<File>()
+  function large(file?: File) {
+    setLargeFile(file)
+    setMode('large')
+    setActive(!!file)
+  }
   const splitMode = tool.slug === 'split-csv-by-column' || tool.slug === 'split-excel-by-column'
   const hasModes =
     splitMode || tool.slug === 'compare-excel-files' || tool.slug === 'merge-csv-files'
@@ -644,33 +652,42 @@ function Product({ tool }: { tool: Tool }) {
       {pricing && !active && <BatchHint slug={tool.slug} />}
       {hasModes && !active && (
         <div className="fileModes">
-          <button aria-pressed={!advanced} onClick={() => setAdvanced(false)}>
+          <button aria-pressed={mode === 'quick'} onClick={() => setMode('quick')}>
             {tr('Quick')}
           </button>
-          <button aria-pressed={advanced} onClick={() => setAdvanced(true)}>
+          <button aria-pressed={advanced} onClick={() => setMode('advanced')}>
             {tr('Advanced')}
           </button>
+          {split && (
+            <button aria-pressed={mode === 'large'} onClick={() => large()}>
+              {tr('Large CSV')}
+            </button>
+          )}
           <span>
-            {splitMode
-              ? tr('Rows per file') +
-                ' · ' +
-                tr('File count') +
-                ' · ' +
-                tr('File size') +
-                ' · JSON · SQLite'
-              : tool.slug === 'compare-excel-files'
-                ? tr('Advanced: choose sheets and export a color-coded report.')
-                : tr('Advanced: combine different headers and remove duplicates.')}
+            {mode === 'large'
+              ? 'CSV · TSV · TXT'
+              : splitMode
+                ? tr('Rows per file') +
+                  ' · ' +
+                  tr('File count') +
+                  ' · ' +
+                  tr('File size') +
+                  ' · JSON · SQLite'
+                : tool.slug === 'compare-excel-files'
+                  ? tr('Advanced: choose sheets and export a color-coded report.')
+                  : tr('Advanced: combine different headers and remove duplicates.')}
           </span>
         </div>
       )}
-      {(splitMode && advanced) ||
-      tool.slug === 'csv-editor' ||
-      tool.slug === 'csv-diff' ||
-      tool.slug === 'json-to-csv' ||
-      tool.slug === 'csv-to-sqlite' ||
-      tool.slug === 'company-name-cleaner' ||
-      tool.slug === 'phone-number-extractor' ? (
+      {split && mode === 'large' ? (
+        <LargeCsv file={largeFile} choose={large} />
+      ) : (splitMode && advanced) ||
+        tool.slug === 'csv-editor' ||
+        tool.slug === 'csv-diff' ||
+        tool.slug === 'json-to-csv' ||
+        tool.slug === 'csv-to-sqlite' ||
+        tool.slug === 'company-name-cleaner' ||
+        tool.slug === 'phone-number-extractor' ? (
         <Studio slug={tool.slug} onActive={setActive} />
       ) : tool.slug === 'image-redactor' ? (
         <ImageRedactor />
@@ -685,7 +702,7 @@ function Product({ tool }: { tool: Tool }) {
       ) : tool.category === 'data' ? (
         <div className={active ? 'working' : 'task'}>
           {split ? (
-            <Splitter onActive={setActive} />
+            <Splitter onActive={setActive} onLarge={large} />
           ) : (
             <FileTools excel={tool.slug === 'compare-excel-files'} onActive={setActive} />
           )}

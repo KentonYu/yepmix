@@ -23,6 +23,7 @@ type Props = {
   sep: string
   count: number
   zip?: Blob
+  large?: boolean
   accepted: boolean
   onDownload?: () => void
 }
@@ -51,6 +52,7 @@ export function Checkout({
   sep,
   count,
   zip,
+  large,
   accepted,
   onDownload,
   tool = 'csv',
@@ -331,7 +333,7 @@ export function Checkout({
         {!paid && plan === 'single' && state !== 'revoked' && (
           <p className="recovery">
             {tr(
-              zip
+              zip && !large
                 ? 'Keep this tab open. To restore a purchase, reselect the same file, delimiter and column here. Changing any of them starts a different batch.'
                 : 'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',
             )}

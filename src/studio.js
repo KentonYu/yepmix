@@ -1,3 +1,4 @@
+import { shortName } from './zipName.js'
 import { inserts, readParquet, writeParquet } from './tableFormats.js'
 import Papa from 'papaparse'
 import { check, table, uniqueName, compare, merge, split } from './data.js'
@@ -438,7 +439,8 @@ export function parts(t, o) {
   const n = Number(o.amount),
     count = t.rows.length
   const grouped = []
-  const max = 'Use up to 200 files'
+  const cap = ['csv', 'jsonl', 'json', 'sql'].includes(o.format) ? 25000 : 200
+  const max = cap === 200 ? 'Use up to 200 files' : 'Use up to 25,000 files'
   check(count > 0, 'Check rows')
   check(
     ['Rows per file', 'File count', 'File size', 'Split by column', 'Lines per file'].includes(
@@ -449,7 +451,7 @@ export function parts(t, o) {
   if (o.method === 'Split by column') {
     const j = t.head.indexOf(o.col)
     check(j >= 0, 'Check columns')
-    return split(t, j, o).map((g) => ({ ...t, ...g }))
+    return split(t, j, o, cap).map((g) => ({ ...t, ...g }))
   }
   check(Number.isSafeInteger(n) && n >= 1, 'Enter a positive whole number')
   if (o.method === 'Lines per file') {
@@ -460,7 +462,7 @@ export function parts(t, o) {
       const lines = 1 + row.reduce((sum, s) => sum + (s.match(/\r\n|\r|\n/g)?.length || 0), 0)
       if (rows.length && used + lines > n) {
         grouped.push(rows)
-        check(grouped.length < 200, max)
+        check(grouped.length < cap, max)
         used = 0
         rows = []
       }
@@ -479,7 +481,7 @@ export function parts(t, o) {
       check(fixed + length <= n, 'A record exceeds the file size')
       if (rows.length && size + length + 2 > n) {
         grouped.push(rows)
-        check(grouped.length < 200, max)
+        check(grouped.length < cap, max)
         rows = []
       }
       size = rows.length ? size + length + 2 : fixed + length
@@ -490,14 +492,18 @@ export function parts(t, o) {
     const byCount = o.method === 'File count'
     const total = byCount ? n : Math.ceil(count / n)
     check(total <= count, 'Check rows')
-    check(total <= 200, max)
+    check(total <= cap, max)
     for (let i = 0, start = 0; i < total; i++) {
       const end = start + (byCount ? Math.floor(count / n) + Number(i < count % n) : n)
       grouped.push(t.rows.slice(start, end))
       start = end
     }
   }
-  return grouped.map((rows, i) => ({ ...t, name: String(i + 1).padStart(3, '0'), rows }))
+  return grouped.map((rows, i) => ({
+    ...t,
+    name: String(i + 1).padStart(Math.max(3, String(grouped.length).length), '0'),
+    rows,
+  }))
 }
 async function sqlite(t) {
   const { default: init } = await import('sql.js/dist/sql-asm-memory-growth.js')
@@ -570,7 +576,11 @@ export function outputName(group, o) {
     .replace(/[^\p{L}\p{N}_-]/gu, '_')
     .slice(0, 48)
     .replace(/[\ud800-\udbff]$/, '_')
-  return (prefix ? prefix + '-' : '') + group.name.replace(/[\ud800-\udbff]$/, '_') + '.' + o.format
+  return (
+    shortName((prefix ? prefix + '-' : '') + group.name.replace(/[\ud800-\udbff]$/, '_'), 240) +
+    '.' +
+    o.format
+  )
 }
 export async function archive(t, o, groups = parts(t, o)) {
   const files = {}
@@ -581,5 +591,5 @@ export async function archive(t, o, groups = parts(t, o)) {
     check(size <= 100 * 1024 ** 2, 'Output too large')
     files[outputName(group, o)] = data
   }
-  return zipSync(files, { level: 1 })
+  return zipSync(files, { level: groups.length > 200 ? 0 : 1 })
 }

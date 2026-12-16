@@ -304,3 +304,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.largeCSV > .stBox {
+  margin-top: 18px;
+}
+.largeCSV progress {
+  width: 100%;
+  accent-color: var(--blue);
+}
+.studio .stFiles span {
+  flex-shrink: 1;
+  text-align: right;
+  min-width: 42%;
+}
+.largeCSV .stBox .warning p {
+  color: inherit;
+}
+.largeCSV .stRow .btn {
+  display: inline-flex;
+  align-items: center;
+}

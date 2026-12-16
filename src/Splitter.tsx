@@ -128,7 +128,13 @@ function GroupList({ sheet, summary }: { sheet: Preview; summary: Summary }) {
   )
 }
 
-export default function Splitter({ onActive }: { onActive: (active: boolean) => void }) {
+export default function Splitter({
+  onActive,
+  onLarge,
+}: {
+  onActive: (active: boolean) => void
+  onLarge: (file: File) => void
+}) {
   const input = useRef<HTMLInputElement>(null)
   const engine = useRef<Worker | null>(null)
   const revision = useRef(0)
@@ -175,7 +181,7 @@ export default function Splitter({ onActive }: { onActive: (active: boolean) => 
   function read(next: File, sample = false, delimiter = '') {
     reset()
     if (next.size > maxBytes) {
-      setError(tr('Choose a smaller file. The limit is 10 MiB.'))
+      onLarge(next)
       return
     }
     setFile(next)

@@ -1,6 +1,6 @@
 # Spreadsheet feature coverage
 
-This is a working inventory of publicly documented functions. Status refers to the source tree. A local implementation does not imply production deployment. Paid or private dashboards have not been audited.
+This is a working inventory of publicly documented functions. Status refers to the source tree. A local implementation does not imply production deployment. Paid or private dashboards have not been audited. The current scope covers workflows that can run locally in a browser. Cloud destinations, hosted jobs, webhooks, account sync, external research and provider APIs are deferred. They are retained below for reference and do not count toward local acceptance. YepMix pricing and free allowances apply throughout.
 
 ## Split CSV
 
@@ -10,11 +10,13 @@ Compared with [split settings](https://www.splitcsv.com/options.html), [transfor
 | --- | --- | --- |
 | Read a local file or paste a table | Open Advanced in /split-csv-by-column or /split-excel-by-column. Select a delimiter, encoding and worksheet. | Google Drive and Sheets import, cloud file pickers |
 | Header handling | For delimited text, skip records, then use 0 for generated names, 1 for a header, or more for a prefix and a final unique header row. CSV and Excel exports repeat these when enabled. | Multiple prefix records are not retained through a multi-file union |
-| Split by count, size or field | Preview files and verify the counts. Row mode counts records. Line mode counts physical data lines and keeps each quoted record intact. Byte mode includes UTF-8 BOM, headers, quoting, formula protection and CRLF. Count mode distributes remainders across the first files. | 200 parts max. A record larger than the byte limit is rejected. A multiline record may exceed a line target. |
+| Split by count, size or field | Preview files and verify the counts. Row mode counts records. Line mode counts physical data lines and keeps each quoted record intact. Byte mode includes UTF-8 BOM, headers, quoting, formula protection and CRLF. Count mode distributes remainders across the first files. | Quick splits and binary exports have a 200-file limit. Advanced text outputs (CSV, JSON, JSONL and SQL) support 25,000 files. A record larger than the byte limit is rejected. A multiline record may exceed a line target. |
 | Convert without splitting | No split produces a direct download. Split results download as a ZIP with a configurable prefix. | Cloud destinations, per-file callbacks, resumable jobs and notifications |
 | Convert to table formats | CSV or common delimiters, XLSX, JSON array, JSONL, flat Parquet, SQLite database and SQL INSERT for a pre-existing table named data. Text output keeps identifiers. | The SQLite path has round-trip tests. MySQL, PostgreSQL and SQL Server scripts still need live database testing. No preservation of original workbook formatting. |
 | Clean and validate | Select an action for column removal, movement, renaming, joining, splitting, literal replacement, email syntax, required fields, numbers and ISO dates. Use the existing duplicate remover for a decision report. | Expressions, range and list validation, conditional failure actions and per-rule failure files |
-| Scale | Import up to 20 files and 20 MiB total. Tables support 100 columns, 100,000 rows and 2 million cells. Excel has separate sheet limits. | Multi-gigabyte processing, 10 million rows, high-cardinality partitioning and recovery after closing the tab |
+| Scale | Import up to 20 files and 20 MiB total. Tables support 100 columns, 100,000 rows and 2 million cells. Excel has separate sheet limits. | Editing and format conversion have smaller limits than splitting. Resuming an interrupted local job after closing the tab remains open. |
+| Large CSV | In /split-csv-by-column choose Large CSV. Quick redirects files over 10 MiB here. A local worker reads 4 MiB at a time. Split by records, physical lines, bytes or balanced file count into up to 10,000 parts. Check the byte limit including repeated headers and line endings. | One UTF-8 source, 16 GiB each for the input and the combined file contents. Available browser storage, memory and ZIP64 support may limit downloads sooner. Output is an uncompressed ZIP preserving source bytes, with no delimiter conversion. |
+| Large CSV by column | Select Split by column and a named column or a 1-based index. Preview counts and sizes, page through names, search and download. The ZIP contains all groups regardless of search. | 25,000 distinct values, 4 KiB per grouping value and 12 million consecutive runs. Rows must contain the selected column. Exact matching includes empty values, whitespace and case. Multiple values can sanitize to the same name, so a distinct numeric prefix is always used. |
 | Integration and retention | Computation runs on the device. User-selected downloads are the only persistent file outputs. | Public job API, configurable retention for hosted jobs, webhooks, Zapier and cloud storage. Existing Creem callbacks are only for billing. |
 
 ## Datablist
@@ -34,6 +36,13 @@ Compared with [CSV editor](https://www.datablist.com/csv-editor), [data editor](
 ## Release checks
 
 Run the commands in README.md. The tests in tests/studio.test.mjs exercise record boundaries, round trips, matching, validation and SQL quoting. tests/studio-browser.mjs exercises client workflows and mocks payment status. tests/pricing-browser.mjs intercepts checkout and payment requests. tests/payments.test.mjs runs Worker authorization and signed fixture checks. No production purchase is needed for these tests.
+
+### Large CSV verification
+
+- [Split CSV settings](https://www.splitcsv.com/options.html) describe the distinction between records and lines and a 25,000-value threshold. Its [pricing page](https://www.splitcsv.com/pricing.html) lists 4 GB and 10 million lines. The two browser tests below measure scale and partition count separately.
+- Run `node tests/large-csv.test.mjs` for record boundaries, BOM, CRC, exact bytes, invalid input, grouped output and 75,000 interleaved rows. `node tests/studio.test.mjs` includes a separate 25,000-output archive from Advanced.
+- Against the local Worker, run `node tests/large-csv-browser.mjs` to generate and verify every file in a 25,000-group ZIP. It checks group search and paging, header detection, cancellation, mobile layout in five languages, three free files, the paywall for four, and batch recovery using intercepted payment status. This test creates no real order.
+- Run `python3 tests/large-volume.py` on a machine with about 9 GB free disk. It generates a 4,301,220,009-byte file with 10,241,000 records and requests 10,240,000 records per part. The first part and the offset of the second part exceed 32 bits. Python verifies both ZIP CRCs, headers, file lengths and every source byte after a Chromium download. The test fails on any non-GET request.
 
 ## Provider inventory
 

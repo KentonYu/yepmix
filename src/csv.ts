@@ -25,7 +25,7 @@ export class CsvError extends Error {
 }
 
 // Only delimiters outside quoted fields end a cell. Keep original CR/LF inside quotes.
-function scan(text: string, sep: string, sample = false) {
+function scan(text: string, sep: string, sample = false, headerRecord = 0) {
   const rows: string[][] = []
   let blanks = 0,
     i = 0
@@ -34,7 +34,7 @@ function scan(text: string, sep: string, sample = false) {
     if (text[i++] === '\r' && text[i] === '\n') i++
   }
   while (i < text.length) {
-    if (newline()) {
+    if (newline() && !headerRecord) {
       blanks++
       consumeBreak()
       continue
@@ -65,6 +65,7 @@ function scan(text: string, sep: string, sample = false) {
       if (text[i] !== sep) break
       i++
     }
+    if (headerRecord && !newline()) break
     if (newline()) consumeBreak()
     if (!sample) {
       if (n === 1) {
@@ -77,9 +78,37 @@ function scan(text: string, sep: string, sample = false) {
       if ((n - 1) * row.length > 2000000) throw new CsvError('CELL_LIMIT')
     }
     rows.push(row)
-    if (sample && rows.length === 12) break
+    if (sample && rows.length === (headerRecord || 12)) break
   }
   return { rows, blanks }
+}
+
+// Look up the last repeated header without reading an entire large file.
+// Large CSV counts blank records. Fall back to a numeric selector if the
+// header is absent, wider than the menu, or outside this bounded preview.
+export async function columnChoices(file: Blob, sep: string, skip: number, headers: number) {
+  if (
+    !Number.isSafeInteger(skip) ||
+    skip < 0 ||
+    !Number.isSafeInteger(headers) ||
+    headers < 1 ||
+    skip + headers > 1000 ||
+    !/^[\t\x20-\x7e]$/.test(sep) ||
+    sep === '"'
+  )
+    return []
+  try {
+    const text = await file.slice(0, 128 * 1024).text()
+    const target = skip + headers
+    const { rows } = scan(text, sep, true, target)
+    if (rows.length !== target || rows[target - 1].length < 2) return []
+    return rows[target - 1].map((name, i) => ({
+      value: String(i + 1),
+      label: i + 1 + ' · ' + (name.trim().slice(0, 100) || '—'),
+    }))
+  } catch {
+    return []
+  }
 }
 
 function detect(text: string) {

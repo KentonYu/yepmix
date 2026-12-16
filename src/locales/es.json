@@ -690,14 +690,28 @@
     "Lines per file": "Líneas por archivo",
     "No split": "Sin dividir",
     "Quote all fields": "Entrecomillar todos los campos",
-    "Records stay together even if a field spans multiple lines.": "Cada registro se conserva entero aunque ocupe varias líneas."
+    "Records stay together even if a field spans multiple lines.": "Cada registro se conserva entero aunque ocupe varias líneas.",
+    "Large CSV": "CSV grande",
+    "Use up to 10,000 files": "Hasta 10.000 archivos de salida",
+    "Split multi-gigabyte files locally. The ZIP preserves original values and uses no compression.": "Divide archivos de varios GB en tu dispositivo. El ZIP conserva los valores originales sin comprimir.",
+    "Headers repeat in every file. Set to 0 for data without headers.": "Los encabezados se repiten en cada archivo. Usa 0 si no hay encabezados.",
+    "The byte limit includes the header and line endings.": "El límite de bytes incluye los encabezados y los saltos de línea.",
+    "Keep the source file unchanged until the download finishes.": "No modifiques el archivo de origen hasta que finalice la descarga.",
+    "Use up to 25,000 files": "Hasta 25.000 archivos de salida",
+    "Column number": "Número de columna",
+    "Count columns from 1. Group values appear in file names.": "Las columnas se cuentan desde 1. Los nombres de los archivos incluyen los valores de agrupación.",
+    "Group values must fit in 4 KiB.": "Cada valor de agrupación puede ocupar hasta 4 KiB.",
+    "Too many alternating groups. Sort by the split column first.": "Hay demasiados cambios de grupo. Ordena primero por la columna de división.",
+    "Use up to 16 GiB, including repeated headers.": "Hasta 16 GiB, incluidos los encabezados repetidos.",
+    "Next page": "Página siguiente",
+    "Previous page": "Página anterior"
   },
   "tools": {
     "split-csv-by-column": {
       "name": "Dividir CSV por columna",
       "short": "Crea un CSV por cada valor distinto y descarga los archivos en un ZIP.",
       "how": "Elige la columna Store para guardar los pedidos de cada tienda en su propio archivo.",
-      "example": "UTF-8 con encabezado, 10 MiB, 100.000 filas y 200 grupos. ZIP gratis hasta tres grupos."
+      "example": "Modo rápido con encabezados, hasta 10 MiB, 100.000 filas y 200 grupos. Para CSV grandes en UTF-8, hasta 16 GiB y 25.000 grupos por columna o 10.000 archivos por líneas, registros, tamaño o cantidad. Tres archivos gratis."
     },
     "compare-excel-files": {
       "name": "Comparar archivos Excel",

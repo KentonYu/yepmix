@@ -690,14 +690,28 @@
     "Lines per file": "Textzeilen pro Datei",
     "No split": "Nicht aufteilen",
     "Quote all fields": "Alle Felder in Anführungszeichen",
-    "Records stay together even if a field spans multiple lines.": "Mehrzeilige Datensätze bleiben zusammen."
+    "Records stay together even if a field spans multiple lines.": "Mehrzeilige Datensätze bleiben zusammen.",
+    "Large CSV": "Große CSV",
+    "Use up to 10,000 files": "Bis zu 10.000 Ausgabedateien",
+    "Split multi-gigabyte files locally. The ZIP preserves original values and uses no compression.": "Dateien mit mehreren Gigabyte lokal aufteilen. Das ZIP speichert die Originalwerte ohne Komprimierung.",
+    "Headers repeat in every file. Set to 0 for data without headers.": "Die Kopfzeilen werden in jeder Datei wiederholt. Ohne Kopfzeilen 0 eingeben.",
+    "The byte limit includes the header and line endings.": "Die Byte-Grenze umfasst Kopfzeilen und Zeilenumbrüche.",
+    "Keep the source file unchanged until the download finishes.": "Ändern Sie die Quelldatei erst nach dem Download.",
+    "Use up to 25,000 files": "Bis zu 25.000 Ausgabedateien",
+    "Column number": "Spaltennummer",
+    "Count columns from 1. Group values appear in file names.": "Die erste Spalte hat die Nummer 1. Gruppenwerte erscheinen in den Dateinamen.",
+    "Group values must fit in 4 KiB.": "Gruppenwerte dürfen höchstens 4 KiB groß sein.",
+    "Too many alternating groups. Sort by the split column first.": "Zu viele Gruppenwechsel. Sortieren Sie zuerst nach der gewählten Spalte.",
+    "Use up to 16 GiB, including repeated headers.": "Maximal 16 GiB einschließlich wiederholter Kopfzeilen.",
+    "Next page": "Nächste Seite",
+    "Previous page": "Vorherige Seite"
   },
   "tools": {
     "split-csv-by-column": {
       "name": "CSV nach Spalte aufteilen",
       "short": "Für jeden Spaltenwert eine eigene CSV erstellen und als ZIP speichern.",
       "how": "Wählen Sie eine CSV und die Spalte Store. Alle Bestellungen eines Geschäfts kommen in dieselbe Datei.",
-      "example": "UTF-8 mit Kopfzeile, 10 MiB, 100.000 Zeilen und 200 Gruppen. ZIP bis drei Gruppen kostenlos."
+      "example": "Schnellmodus mit Kopfzeile bis 10 MiB, 100.000 Zeilen und 200 Gruppen. Große CSV verarbeitet UTF-8 bis 16 GiB und 25.000 Spaltenwerte oder 10.000 Dateien nach Zeilen, Datensätzen, Größe oder Anzahl. Drei Dateien kostenlos."
     },
     "compare-excel-files": {
       "name": "Excel-Dateien vergleichen",
