@@ -321,6 +321,16 @@ async function scopedOrder(
   }
 }
 
+// The pricing page has no file or tool. Use the same session-wide entitlement
+// and order key as checkouts inside the four tools.
+export async function dayOrder(env: Env, owner: string, create: boolean, siteBase: string) {
+  if (env.CREEM_MONTH_PRODUCT_ID) {
+    const monthly = await monthlyOrder(env, owner, false, siteBase)
+    if (monthly.state === 'paid') return monthly
+  }
+  return { ...(await scopedOrder(env, owner, passKey, create, siteBase)), plan: 'day' }
+}
+
 export async function order(
   env: Env,
   owner: string,

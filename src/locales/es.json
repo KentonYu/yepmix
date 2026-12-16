@@ -549,7 +549,19 @@
     "Creem handles checkout as the merchant of record and shows the total, including any applicable taxes, before you pay. Access starts after payment confirmation. No physical goods are shipped.": "Creem actúa como vendedor oficial y muestra el total con los impuestos aplicables antes de pagar. El acceso comienza al confirmarse el pago. No se envían productos físicos.",
     "Each limit applies to one batch. Larger exports require a purchase. All other tools, including Image Redactor, stay free.": "Cada límite se aplica a un lote. Las exportaciones mayores son de pago. Las demás herramientas, incluida la de ocultar datos en imágenes, siguen siendo gratuitas.",
     "These terms cover the use of YepMix browser tools and the purchase of digital exports and subscriptions.": "Estas condiciones regulan el uso de las herramientas web de YepMix y la compra de exportaciones digitales y suscripciones.",
-    "Get or manage Pro": "Contratar o gestionar Pro"
+    "Get or manage Pro": "Contratar o gestionar Pro",
+    "Close": "Cerrar",
+    "Get a 24-hour pass": "Obtener el pase de 24 h",
+    "Start a batch": "Iniciar un lote",
+    "Preview for free. Pay at export for one batch above the free limit. Download it again for 24 hours with the same files and settings.": "Vista previa gratis. Paga al exportar un lote que supere el límite gratuito. Puedes descargarlo de nuevo durante 24 h con los mismos archivos y ajustes.",
+    "Unlimited batches across all four tools in this browser. Starts at payment and ends after 24 hours. No renewal.": "Lotes ilimitados en las cuatro herramientas de este navegador durante 24 h desde el pago. Sin renovación.",
+    "Preview for free. Only pay if you export more.": "Vista previa gratis. Solo pagas si exportas más del límite.",
+    "One payment covers all four tools in this browser. The 24 hours start when payment is confirmed. No automatic renewal.": "Un pago cubre las cuatro herramientas en este navegador. Las 24 h empiezan al confirmarse el pago. Sin renovación automática.",
+    "Continue to Creem": "Continuar a Creem",
+    "All four tools for 24 hours": "Las cuatro herramientas por 24 h",
+    "What do you want to export?": "¿Qué quieres exportar?",
+    "Open a tool and preview your file for free. You’ll see the payment option only if your batch exceeds the free allowance.": "Abre una herramienta y previsualiza el archivo gratis. La opción de pago solo aparece si el lote supera el límite gratuito.",
+    "Enable JavaScript to buy a pass or process files.": "Activa JavaScript para comprar un pase o procesar archivos."
   },
   "tools": {
     "split-csv-by-column": {

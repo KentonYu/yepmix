@@ -143,6 +143,7 @@ async function suite(t, mode = 'test') {
   return {
     env,
     account,
+    cookie,
     sub,
     batch,
     sql,
@@ -544,11 +545,15 @@ test('production only issues a session for valid same-origin status requests', a
       headers: { origin, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
+  assert.equal((await post('day', { action: 'start' })).status, 403)
+  assert.equal((await post('day', { action: 'status', tool: 'csv' })).status, 400)
+  assert.equal((await post('day', { action: 'status' }, 'https://example.com')).status, 403)
   assert.equal((await post('start', { batch })).status, 403)
   assert.equal((await post('pro', { action: 'start' })).status, 403)
   assert.equal((await post('status', { batch }, 'https://elsewhere.example')).status, 403)
   assert.equal((await post('status', { batch: 'invalid' })).status, 400)
   for (const [endpoint, body] of [
+    ['day', { action: 'status' }],
     ['pro', { action: 'status' }],
     ['status', { batch }],
   ]) {
@@ -600,4 +605,46 @@ test('production Pro requires a paid $5.99 invoice and rechecks refunds', async 
   sub.last_transaction.refunded_amount = 599
   assert.equal(await notify('update'), 200)
   assert.notEqual((await account('status')).state, 'paid')
+})
+async function pricingDay({ send, cookie }, action) {
+  const res = await send('/api/payments/day', {
+    method: 'POST',
+    headers: {
+      origin: 'https://yepmix.com',
+      cookie,
+      'Content-Type': 'application/json',
+      'X-YepMix-Language': 'fr',
+    },
+    body: JSON.stringify({ action }),
+  })
+  assert.equal(res.status, 200)
+  return res.json()
+}
+test('pricing day pass needs no batch, shares a pending order with tools and unlocks all four', async (t) => {
+  const api = await suite(t, 'prod')
+  assert.equal((await pricingDay(api, 'status')).state, 'new')
+  assert.equal(api.calls(), 0)
+  const order = await pricingDay(api, 'start')
+  assert.equal(order.state, 'pending')
+  assert.equal(api.returnURL(), 'https://yepmix.com/fr/checkout/return/day')
+  assert.equal(
+    (await api.request('start', undefined, undefined, 'excel', 'day')).reference,
+    order.reference,
+  )
+  assert.equal((await pricingDay(api, 'start')).reference, order.reference)
+  const event = api.event()
+  assert.equal(event.object.order.amount_paid, 299)
+  assert.equal(await api.webhook(event), 200)
+  assert.equal((await pricingDay(api, 'start')).state, 'paid')
+  for (const id of Object.keys(offers))
+    assert.equal((await api.request('status', undefined, crypto.randomUUID(), id)).plan, 'day')
+  assert.equal(api.calls(), 1)
+})
+test('a signed-in Pro member cannot buy a redundant pass from pricing', async (t) => {
+  const api = await proFixture(t, 'prod')
+  await api.webhook(api.paid)
+  const grant = await pricingDay(api, 'start')
+  assert.equal(grant.plan, 'month')
+  assert.equal(grant.state, 'paid')
+  assert.equal(api.calls(), 1)
 })

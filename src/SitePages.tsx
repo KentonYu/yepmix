@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react'
+import { PlanPicker } from './PlanPicker'
 import { ArrowUpRight, Check, Clock3, Files, FolderOpen, Mail, Sparkles } from 'lucide-react'
 import { toolAt } from './catalog'
 import { route, tr } from './i18n'
@@ -101,19 +103,21 @@ const tiers = [
     text: tr('Try every tool without an account. All built-in samples are free.'),
   },
   {
+    action: 'single' as const,
     icon: Files,
     name: tr('One batch'),
     amount: price(),
     text: tr(
-      'All export formats for one batch. Reopen the same files with the same settings in this browser for 24 hours.',
+      'Preview for free. Pay at export for one batch above the free limit. Download it again for 24 hours with the same files and settings.',
     ),
   },
   {
+    action: 'day' as const,
     icon: Clock3,
     name: tr('24-hour pass'),
     amount: price('day'),
     text: tr(
-      'Run multiple batches across all four tools in this browser for 24 hours. No renewal.',
+      'Unlimited batches across all four tools in this browser. Starts at payment and ends after 24 hours. No renewal.',
     ),
   },
   {
@@ -126,6 +130,22 @@ const tiers = [
 ]
 
 function Pricing() {
+  const [picker, setPicker] = useState<'day' | 'single'>()
+  useEffect(() => {
+    const follow = () => {
+      if (location.hash === '#day-pass') setPicker('day')
+      else if (location.hash === '#one-batch') setPicker('single')
+      else setPicker(undefined)
+    }
+    follow()
+    window.addEventListener('hashchange', follow)
+    return () => window.removeEventListener('hashchange', follow)
+  }, [])
+  function close() {
+    if (['#one-batch', '#day-pass'].includes(location.hash))
+      history.replaceState(history.state, '', location.pathname + location.search)
+    setPicker(undefined)
+  }
   return (
     <main className="product plansPage">
       <h1>{tr('Pricing')}</h1>
@@ -139,7 +159,7 @@ function Pricing() {
       <section>
         <h2>{tr('Prices in USD')}</h2>
         <div className="tierGrid">
-          {tiers.map(({ name, icon: Icon, amount, interval, text }) => (
+          {tiers.map(({ name, icon: Icon, amount, interval, text, action }) => (
             <article key={name}>
               <h3>
                 <Icon size={20} aria-hidden="true" />
@@ -152,20 +172,40 @@ function Pricing() {
               <p>{text}</p>
               <a
                 className="tierLink"
-                href={interval ? route('/help#pro') : amount === '$0' ? route('/') : '#tools'}
+                href={
+                  action
+                    ? action === 'day'
+                      ? '#day-pass'
+                      : '#one-batch'
+                    : interval
+                      ? route('/help#pro')
+                      : route('/')
+                }
+                onClick={(e) => {
+                  if (!action || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  e.preventDefault()
+                  setPicker(action)
+                }}
+                aria-haspopup={action ? 'dialog' : undefined}
               >
-                {interval
-                  ? tr('Get or manage Pro')
-                  : amount === '$0'
-                    ? tr('All tools')
-                    : tr('Choose a tool')}{' '}
-                →
+                {action === 'day'
+                  ? tr('Get a 24-hour pass')
+                  : action === 'single'
+                    ? tr('Start a batch')
+                    : interval
+                      ? tr('Get or manage Pro')
+                      : tr('All tools')}{' '}
+                <span aria-hidden="true">→</span>
               </a>
             </article>
           ))}
         </div>
       </section>
-      <section className="planDetails">
+      {picker && <PlanPicker day={picker === 'day'} close={close} />}
+      <noscript>
+        <p id="day-pass">{tr('Enable JavaScript to buy a pass or process files.')}</p>
+      </noscript>
+      <section className="planDetails" id="one-batch">
         <div>
           <h2>{tr('Free allowance')}</h2>
           <p>

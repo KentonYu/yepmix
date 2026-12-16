@@ -1,6 +1,6 @@
 import { restore } from './pro.ts'
 import { isTool, offers } from '../src/offers.ts'
-import { deliver, order, monthlyOrder, type Env, type EventBody } from './orders.ts'
+import { deliver, order, dayOrder, monthlyOrder, type Env, type EventBody } from './orders.ts'
 
 const returnCopy = {
   en: [
@@ -204,8 +204,16 @@ async function route(req: Request, env: Env) {
     const tool = isTool(returned[2]) ? returned[2] : 'csv'
     const monthly = returned[2] === 'month'
     const pass = returned[2] === 'day' || monthly
-    const [title, confirm, ...details] =
+    const [defaultTitle, confirm, ...details] =
       !pass && tool === 'csv' ? returnCopy[lang] : genericReturn[lang]
+    const passLabel = {
+      en: '24-hour pass',
+      de: '24-Stunden-Pass',
+      fr: 'Pass 24 h',
+      es: 'Pase de 24 horas',
+      ja: '24時間パス',
+    }[lang]
+    const title = monthly ? 'YepMix Pro' : pass ? passLabel : defaultTitle
     const [recover, back] = monthly
       ? [proReturn[lang], 'YepMix Pro']
       : pass
@@ -222,7 +230,7 @@ async function route(req: Request, env: Env) {
     <link rel="icon" href="/mark.svg"><title>${title} | YepMix</title><link rel="stylesheet" href="/return.css">
     <main><img src="/mark.svg" alt="" width="40"><b>YepMix</b>
     <h1>${title}</h1><p>${confirm}</p><p>${recover}</p>
-    <a href="${target}">${back}</a></main></html>`,
+    <a href="${target}">${back}</a>${pass && !monthly ? '<p><a href="' + prefix(lang) + '/pricing#day-pass">' + passLabel + '</a></p>' : ''}</main></html>`,
       {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
@@ -240,7 +248,8 @@ async function route(req: Request, env: Env) {
       req.headers.get('content-type')?.split(';')[0] !== 'application/json'
     )
       return fail(403)
-    if (pathname === '/api/payments/pro' && env.CREEM_MONTH_PRODUCT_ID) {
+    const dayPass = pathname === '/api/payments/day'
+    if (dayPass || (pathname === '/api/payments/pro' && env.CREEM_MONTH_PRODUCT_ID)) {
       const raw = await read(req, 512)
       if (!raw) return fail(400)
       let input
@@ -248,6 +257,21 @@ async function route(req: Request, env: Env) {
         input = JSON.parse(new TextDecoder().decode(raw))
       } catch {
         return fail(400)
+      }
+      if (dayPass) {
+        if (!['status', 'start'].includes(input?.action) || Object.keys(input).length !== 1)
+          return fail(400)
+        if (!owner) return input.action === 'status' ? bootstrap(env, 'day') : fail(403)
+        const pass = await dayOrder(
+          env,
+          owner,
+          input.action === 'start',
+          origin + prefix(language(req.headers.get('X-YepMix-Language'))),
+        )
+        const response = json(pass)
+        if (pass.state !== 'new')
+          response.headers.set('Set-Cookie', await sessionCookie(env, owner))
+        return response
       }
       if (!owner) return input?.action === 'status' ? bootstrap(env, 'month') : fail(403)
       if (input?.action === 'restore') {

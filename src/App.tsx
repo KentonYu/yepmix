@@ -1,3 +1,4 @@
+import { BatchHint } from './PlanPicker'
 import { sitePages, SitePage, SupportLinks, SupportEmail, PaymentPrivacy } from './SitePages'
 import { Dropdown } from './Dropdown'
 import { ProAccount } from './ProAccount'
@@ -627,6 +628,7 @@ function Product({ tool }: { tool: Tool }) {
       )}
       <h1>{tool.name}</h1>
       <p className="intro">{tool.intro}</p>
+      {pricing && !active && <BatchHint slug={tool.slug} />}
       {hasModes && !active && (
         <div className="fileModes">
           <button aria-pressed={!advanced} onClick={() => setAdvanced(false)}>

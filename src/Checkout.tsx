@@ -219,13 +219,15 @@ export function Checkout({
                     ? tr('Download access withdrawn')
                     : state === 'paused'
                       ? tr('Checkout is paused')
-                      : tr('Unlock') +
-                        ' ' +
-                        count +
-                        ' ' +
-                        tr(offers[tool].unit) +
-                        ' · ' +
-                        price(plan)}
+                      : plan === 'day'
+                        ? tr('24-hour pass') + ' · ' + price('day')
+                        : tr('Unlock') +
+                          ' ' +
+                          count +
+                          ' ' +
+                          tr(offers[tool].unit) +
+                          ' · ' +
+                          price(plan)}
             </strong>
             <p>
               {result?.plan === 'month' && result.renewal

@@ -194,3 +194,189 @@ a.supportEmail {
     padding-top: 2px;
   }
 }
+.tierGrid article {
+  gap: 0;
+}
+.tierGrid article p {
+  margin-bottom: 22px;
+}
+.tierGrid .tierLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f1f6ff;
+  padding: 11px 12px;
+  border-radius: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  text-align: center;
+}
+.tierGrid article:first-child .tierLink {
+  color: #343d49;
+  background: #f5f6f8;
+}
+.tierGrid .tierLink:hover {
+  background: #e3edff;
+  text-decoration: none;
+}
+.tierGrid article:last-child .tierLink,
+.planPicker .btn {
+  color: white;
+  background: var(--blue);
+}
+.tierGrid article:last-child .tierLink:hover,
+.planPicker .btn:hover {
+  background: #0e4fcc;
+}
+body:has(.planPicker[open]) {
+  overflow: hidden;
+}
+.planPicker {
+  color: inherit;
+  max-height: calc(100dvh - 28px);
+  width: min(490px, calc(100vw - 28px));
+  border: 0;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 18px 80px #17233833;
+  overscroll-behavior: contain;
+}
+.planPicker::backdrop {
+  background: #12223b54;
+}
+.planPicker > div {
+  padding: 22px 26px 26px;
+}
+.planPicker header,
+.includedTools li,
+.passGranted,
+.batchChoices a,
+.batchHint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.planPicker header {
+  font-size: 14px;
+  color: #185bcf;
+}
+.planPicker header button {
+  margin-left: auto;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: #59616e;
+}
+.planPicker header button:hover {
+  background: #f4f6fa;
+}
+.planPicker h2 {
+  font-size: 23px;
+  letter-spacing: -0.024em;
+  margin: 14px 0 8px;
+}
+.planPicker p,
+.batchHint p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.batchChoices {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+.batchChoices a {
+  justify-content: space-between;
+  font-weight: 560;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.batchChoices a:hover {
+  background: #f6faff;
+  border-color: #b5cdf8;
+}
+.batchChoices svg,
+.batchHint svg {
+  color: var(--blue);
+}
+.planPicker small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 420;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.planPicker > div > small {
+  margin: 13px 0 8px;
+}
+.planPicker > div > a,
+.batchHint a {
+  font-size: 14px;
+  font-weight: 550;
+  color: #1657ca;
+}
+.includedTools {
+  margin: 18px 0;
+  list-style: none;
+  padding: 14px 16px;
+  background: #f7f9fb;
+  border-radius: 10px;
+  font-size: 14px;
+  display: grid;
+  gap: 10px;
+}
+.includedTools svg,
+.planPicker .passGranted {
+  color: #15754e;
+}
+.planPicker .btn {
+  display: flex;
+  width: 100%;
+}
+.planPicker .link {
+  margin: 12px auto 0;
+}
+.planPicker p[role='alert'] {
+  color: #a22929;
+}
+.batchHint {
+  font-size: 14px;
+  gap: 12px;
+  margin-top: 18px;
+  background: #f6f9ff;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+.batchHint a {
+  margin-left: auto;
+  flex: none;
+}
+@media (max-width: 570px) {
+  .tierGrid article {
+    gap: 10px;
+  }
+  .tierGrid article p {
+    margin: 0 0 4px;
+  }
+  .planPicker > div {
+    padding: 14px 16px 18px;
+  }
+  .planPicker h2 {
+    font-size: 20px;
+    margin-top: 8px;
+  }
+  .batchHint {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .batchHint div {
+    flex: 1 1 175px;
+  }
+}

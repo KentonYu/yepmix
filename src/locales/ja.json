@@ -549,7 +549,19 @@
     "Creem handles checkout as the merchant of record and shows the total, including any applicable taxes, before you pay. Access starts after payment confirmation. No physical goods are shipped.": "販売事業者である Creem が決済を処理し、お支払い前に適用される税金を含む合計額を表示します。決済確認後に利用を開始できます。商品の配送はありません。",
     "Each limit applies to one batch. Larger exports require a purchase. All other tools, including Image Redactor, stay free.": "無料枠は一括処理 1 回ごとに適用されます。上限を超える出力は有料です。画像の黒塗りを含むその他のツールは引き続き無料です。",
     "These terms cover the use of YepMix browser tools and the purchase of digital exports and subscriptions.": "本規約は YepMix のブラウザツールの利用およびデジタル出力とサブスクリプションの購入に適用されます。",
-    "Get or manage Pro": "Pro の購入・管理"
+    "Get or manage Pro": "Pro の購入・管理",
+    "Close": "閉じる",
+    "Get a 24-hour pass": "24時間パスを購入",
+    "Start a batch": "1回分の処理を開始",
+    "Preview for free. Pay at export for one batch above the free limit. Download it again for 24 hours with the same files and settings.": "プレビューは無料です。無料枠を超えた場合のみ、出力時にお支払いください。同じファイルと設定で24時間再ダウンロードできます。",
+    "Unlimited batches across all four tools in this browser. Starts at payment and ends after 24 hours. No renewal.": "このブラウザで4つのツールを何度でも利用できます。支払いから24時間有効で、自動更新はありません。",
+    "Preview for free. Only pay if you export more.": "プレビューは無料です。無料枠を超えて出力する場合のみ有料です。",
+    "One payment covers all four tools in this browser. The 24 hours start when payment is confirmed. No automatic renewal.": "1回のお支払いで、このブラウザの4つのツールが利用できます。支払い確認から24時間有効で、自動更新はありません。",
+    "Continue to Creem": "Creem で支払いへ",
+    "All four tools for 24 hours": "4つのツールを24時間利用",
+    "What do you want to export?": "何を出力しますか？",
+    "Open a tool and preview your file for free. You’ll see the payment option only if your batch exceeds the free allowance.": "ツールを開いてファイルを無料で確認できます。無料枠を超えた場合のみ支払い方法が表示されます。",
+    "Enable JavaScript to buy a pass or process files.": "パスの購入とファイルの処理には JavaScript を有効にしてください。"
   },
   "tools": {
     "split-csv-by-column": {
