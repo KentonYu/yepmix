@@ -1237,7 +1237,23 @@
     "Use a name without slashes and up to ten folder levels.": "Utilisez un nom sans barre oblique et dix niveaux de dossiers maximum.",
     "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "Si vous enregistrez une collection dans l’éditeur CSV, le navigateur conserve le tableau, les paramètres de colonnes et les filtres sur cet appareil. Toute personne utilisant ce profil peut les ouvrir. Supprimez-les dans « Collections enregistrées » ou effacez les données du site.",
     "Commands": "Commandes",
-    "Search actions": "Rechercher une action"
+    "Search actions": "Rechercher une action",
+    "Map every column to move rows.": "Associez toutes les colonnes pour déplacer les lignes.",
+    "Copy or move": "Copier ou déplacer",
+    "Save another collection first. To reuse these columns, clone this collection without rows.": "Enregistrez une autre collection. Pour réutiliser ces colonnes, dupliquez cette collection sans ses lignes.",
+    "Destination collection": "Collection de destination",
+    "Move instead of copying": "Déplacer au lieu de copier",
+    "Save changes to the source collection before moving rows. You can copy now.": "Enregistrez la source avant de déplacer des lignes. Vous pouvez déjà les copier.",
+    "Choose the columns to copy. The source stays unchanged.": "Choisissez les colonnes à copier. La source reste inchangée.",
+    "Conflicts": "Conflits",
+    "Skip conflicts and keep those rows in the source": "Ignorer les conflits et conserver les lignes concernées dans la source",
+    "Moving updates both saved collections and clears the current undo history.": "Le déplacement met à jour les deux collections et efface l’historique d’annulation actuel.",
+    "Copying adds these rows to the saved destination.": "Les lignes seront ajoutées à la collection de destination enregistrée.",
+    "Preview transfer": "Aperçu du transfert",
+    "Move rows": "Déplacer les lignes",
+    "Rows moved": "Lignes déplacées",
+    "Rows copied": "Lignes copiées",
+    "Open destination": "Ouvrir la destination"
   },
   "tools": {
     "split-csv-by-column": {

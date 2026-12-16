@@ -1,3 +1,4 @@
+import Transfer from './Transfer.jsx'
 import Collections from './Collections.jsx'
 import Changes from './Changes.jsx'
 import ImportColumns, { ImportSummary } from './ImportColumns.jsx'
@@ -887,7 +888,38 @@ function Grid({
   fail,
   addColumn,
   gridCommand,
+  collection,
+  dirty,
+  saved,
+  opened,
 }) {
+  const [transfer, notice] = useState()
+  const receipt = useRef()
+  useEffect(() => {
+    if (transfer) receipt.current?.scrollIntoView({ block: 'nearest' })
+  }, [transfer])
+  function finish(out) {
+    if (out.entry) opened(out)
+    else select([])
+    notice({
+      target: out.target,
+      ready: out.ready,
+      blocked: out.blocked,
+      move: !!out.entry,
+      source: collection?.id,
+    })
+  }
+  function destination() {
+    if (
+      (dirty || !collection) &&
+      !window.confirm(tr('Replace the current table? Unsaved changes will be lost.'))
+    )
+      return
+    call({ type: 'openCollection', entry: transfer.target }, (out) => {
+      notice(null)
+      opened(out)
+    })
+  }
   const anchor = useRef()
   const [term, search] = useState(data.query),
     [edit, editing] = useState(null)
@@ -1009,10 +1041,32 @@ function Grid({
             <button className="stBtn" onClick={() => set({ ...action, op: 'Bulk edit' })}>
               {tr('Bulk edit')} ({selected.length})
             </button>
+            {gridCommand && (
+              <Transfer active={collection} {...{ dirty, selected, data, call, finish, saved }} />
+            )}
             <SelectionTools {...{ selected, call, data, open, visibleOnly }} copy={keys.copy} />
           </>
         )}
       </div>
+      {transfer && transfer.source === collection?.id && (
+        <div className="stRow stImportCounts" role="status" ref={receipt}>
+          <strong>
+            {tr(transfer.move ? 'Rows moved' : 'Rows copied')} · {transfer.ready} →{' '}
+            {transfer.target.name}
+          </strong>
+          {!!transfer.blocked && (
+            <span>
+              {tr('Skipped rows')} · {transfer.blocked}
+            </span>
+          )}
+          <button className="stBtn" onClick={destination}>
+            {tr('Open destination')}
+          </button>
+          <button className="stMini" aria-label={tr('Close')} onClick={() => notice(null)}>
+            <X size={15} />
+          </button>
+        </div>
+      )}
       {edit && (
         <CellEditor
           commit={keys.commit}
@@ -1743,6 +1797,10 @@ export default function Studio({ slug, onActive }) {
                     error,
                     fail,
                     addColumn,
+                    collection,
+                    dirty,
+                    saved,
+                    opened,
                     gridCommand: slug === 'csv-editor' ? gridCommand : undefined,
                   }}
                 />

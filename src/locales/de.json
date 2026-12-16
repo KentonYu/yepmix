@@ -1237,7 +1237,23 @@
     "Use a name without slashes and up to ten folder levels.": "Keine Schrägstriche im Namen und maximal zehn Ordnerebenen verwenden.",
     "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "Beim Speichern einer Sammlung im CSV-Editor bleiben Tabelle, Spalteneinstellungen und gespeicherte Filter auf diesem Gerät. Alle Nutzer dieses Browserprofils können sie öffnen. Unter „Gespeicherte Sammlungen“ löschen oder Websitedaten entfernen.",
     "Commands": "Befehle",
-    "Search actions": "Aktionen suchen"
+    "Search actions": "Aktionen suchen",
+    "Map every column to move rows.": "Zum Verschieben alle Spalten zuordnen.",
+    "Copy or move": "Kopieren oder verschieben",
+    "Save another collection first. To reuse these columns, clone this collection without rows.": "Zuerst eine weitere Sammlung speichern. Für dieselben Spalten diese Sammlung ohne Zeilen kopieren.",
+    "Destination collection": "Zielsammlung",
+    "Move instead of copying": "Verschieben statt kopieren",
+    "Save changes to the source collection before moving rows. You can copy now.": "Vor dem Verschieben Änderungen in der Quelle speichern. Kopieren ist jetzt möglich.",
+    "Choose the columns to copy. The source stays unchanged.": "Spalten zum Kopieren auswählen. Die Quelle bleibt unverändert.",
+    "Conflicts": "Konflikte",
+    "Skip conflicts and keep those rows in the source": "Konflikte überspringen und betroffene Zeilen in der Quelle behalten",
+    "Moving updates both saved collections and clears the current undo history.": "Verschieben aktualisiert beide Sammlungen und löscht den aktuellen Änderungsverlauf.",
+    "Copying adds these rows to the saved destination.": "Die Zeilen werden der gespeicherten Zielsammlung hinzugefügt.",
+    "Preview transfer": "Übertragung prüfen",
+    "Move rows": "Zeilen verschieben",
+    "Rows moved": "Verschobene Zeilen",
+    "Rows copied": "Kopierte Zeilen",
+    "Open destination": "Ziel öffnen"
   },
   "tools": {
     "split-csv-by-column": {

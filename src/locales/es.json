@@ -1237,7 +1237,23 @@
     "Use a name without slashes and up to ten folder levels.": "Usa un nombre sin barras y hasta diez niveles de carpetas.",
     "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "Si guardas una colección en el editor CSV, el navegador conserva la tabla, las opciones de columnas y los filtros en este dispositivo. Cualquier persona que use este perfil podrá abrirlos. Elimínalos en «Colecciones guardadas» o borra los datos del sitio.",
     "Commands": "Comandos",
-    "Search actions": "Buscar acciones"
+    "Search actions": "Buscar acciones",
+    "Map every column to move rows.": "Asigna todas las columnas para mover filas.",
+    "Copy or move": "Copiar o mover",
+    "Save another collection first. To reuse these columns, clone this collection without rows.": "Guarda otra colección. Para reutilizar estas columnas, duplica la colección sin filas.",
+    "Destination collection": "Colección de destino",
+    "Move instead of copying": "Mover en lugar de copiar",
+    "Save changes to the source collection before moving rows. You can copy now.": "Guarda los cambios en el origen antes de mover filas. Ya puedes copiarlas.",
+    "Choose the columns to copy. The source stays unchanged.": "Elige las columnas que quieres copiar. El origen no cambia.",
+    "Conflicts": "Conflictos",
+    "Skip conflicts and keep those rows in the source": "Omitir conflictos y conservar esas filas en el origen",
+    "Moving updates both saved collections and clears the current undo history.": "Al mover se actualizan ambas colecciones y se borra el historial de deshacer actual.",
+    "Copying adds these rows to the saved destination.": "Se añadirán estas filas a la colección de destino guardada.",
+    "Preview transfer": "Vista previa de la transferencia",
+    "Move rows": "Mover filas",
+    "Rows moved": "Filas movidas",
+    "Rows copied": "Filas copiadas",
+    "Open destination": "Abrir destino"
   },
   "tools": {
     "split-csv-by-column": {

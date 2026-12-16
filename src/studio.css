@@ -905,7 +905,7 @@
 .stGridView td[data-cell]:focus-within {
   background: #eff6ff;
 }
-.stGridView .stSelection .stField {
+.stGridView .stSelection > .stField {
   flex: 0 1 145px;
 }
 .stGridView .stSelection {
@@ -1290,3 +1290,8 @@
 .stCommands [role=option] {display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:8px;text-align:left}
 .stCommands [aria-selected=true] {background:#edf4fc;color:#134d96}
 @media(max-width:650px){.stLaunch kbd {display:none}}
+.stTransferField {align-items:center}
+.stTransferField strong {flex:1 1 165px;min-width:0}
+.stTransferField .stField {flex:1 1 220px}
+.stSheetBody > .stImportIssues {min-width:0}
+.stSheetBody > .tableWrap.stBulkPreview {max-height:240px}

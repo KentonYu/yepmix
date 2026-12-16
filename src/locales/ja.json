@@ -1237,7 +1237,23 @@
     "Use a name without slashes and up to ten folder levels.": "名前に / は使えません。フォルダは10階層までです。",
     "If you save a collection in CSV Editor, this browser keeps the table, column settings and saved filters on this device. Anyone using this browser profile can open them. Delete them in Saved collections or clear site data.": "CSVエディターでコレクションを保存すると、表、列の設定、保存したフィルターがこの端末のブラウザに残ります。同じブラウザプロファイルの利用者は誰でも開けます。「保存済みコレクション」で削除するか、サイトデータを消去してください。",
     "Commands": "コマンド",
-    "Search actions": "操作を検索"
+    "Search actions": "操作を検索",
+    "Map every column to move rows.": "行を移動するには全列を割り当ててください。",
+    "Copy or move": "コピー・移動",
+    "Save another collection first. To reuse these columns, clone this collection without rows.": "先に別のコレクションを保存してください。列を再利用するには行なしで複製します。",
+    "Destination collection": "移動・コピー先",
+    "Move instead of copying": "コピーせずに移動",
+    "Save changes to the source collection before moving rows. You can copy now.": "移動前に元のコレクションを保存してください。コピーはすぐにできます。",
+    "Choose the columns to copy. The source stays unchanged.": "コピーする列を選びます。コピー元は変更されません。",
+    "Conflicts": "競合",
+    "Skip conflicts and keep those rows in the source": "競合する行をスキップし元の表に残す",
+    "Moving updates both saved collections and clears the current undo history.": "移動すると両方の保存内容が更新され、現在の取り消し履歴は消去されます。",
+    "Copying adds these rows to the saved destination.": "これらの行を保存済みのコピー先に追加します。",
+    "Preview transfer": "転送内容を確認",
+    "Move rows": "行を移動",
+    "Rows moved": "移動した行",
+    "Rows copied": "コピーした行",
+    "Open destination": "転送先を開く"
   },
   "tools": {
     "split-csv-by-column": {

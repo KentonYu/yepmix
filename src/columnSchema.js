@@ -23,7 +23,7 @@ export function suggestions(t) {
     return 'Text'
   })
 }
-function identity(type, s) {
+export function identity(type, s) {
   if (type === 'Number' && validType(type, s)) return new Decimal(s).toString()
   if (type === 'Date and time') return dateValue(s) ?? s
   if (type === 'Checkbox') return asBoolean(s) ?? s

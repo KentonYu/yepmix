@@ -14,6 +14,7 @@ import {
   commitCollections,
   locationOf,
 } from './localCollections.js'
+import { transferCollection } from './collectionTransfer.js'
 import { timeline, reverseAction } from './changeHistory.js'
 import { mappedImport } from './importMapping.js'
 import { planUpdate, updatedTable } from './tableUpdate.js'
@@ -165,6 +166,17 @@ async function handle(d) {
       return organizeCollection(d.target, d.location)
     case 'deleteCollections':
       return commitCollections({ remove: d.remove })
+    case 'targetHead':
+      return (await readCollection(d.entry)).table.head
+    case 'previewTransfer':
+      return transferCollection(result, d, true)
+    case 'transfer': {
+      const { entry, target, ready, blocked, original } = await transferCollection(result, d, false)
+      if (!original) return { target, ready, blocked }
+      files = [[{ ...original, name: entry.name }]]
+      const data = await run({ sheets: [0] }, [], 0, original.head[0])
+      return { entry, target, ready, blocked, data, saved: d.saved }
+    }
     case 'openCollection': {
       const entry = d.entry || locationOf(d.draft)
       const { table, saved } = d.entry
