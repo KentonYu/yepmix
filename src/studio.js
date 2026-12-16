@@ -1,3 +1,4 @@
+import { textParts } from './textParts.js'
 import { shortName } from './zipName.js'
 import { inserts, readParquet, writeParquet } from './tableFormats.js'
 import Papa from 'papaparse'
@@ -341,12 +342,12 @@ export function applyStep(t, o) {
       norm = (s) => (o.fold ? s.toLowerCase() : s)
     result = { head, rows: r.filter((row) => match(norm(row[j]), norm(v))) }
   } else if (op === 'Duplicates') result = duplicates(t, o)
-  else if (op === 'Split into rows' || op === 'Split into columns') {
-    check(v.length > 0, 'Enter a value')
+  else if (op === 'Split into rows' || op === 'Split into columns' || op === 'Extract text') {
+    const { split: divide, numbers } = textParts(o)
     const out = []
     let count = 0
     for (const row of r) {
-      const parts = row[j].split(v, op === 'Split into rows' ? 100001 : 101)
+      const parts = divide(row[j])
       if (op === 'Split into rows') {
         bounds(out.length + parts.length, h.length)
         count += parts.length * row.reduce((n, x, i) => n + (j === i ? 0 : x.length), 0)
@@ -355,7 +356,12 @@ export function applyStep(t, o) {
       } else {
         bounds(r.length, h.length + parts.length)
         while (head.length < h.length + parts.length)
-          head.push(uniqueName(head, o.col + ' ' + (head.length - h.length + 1)))
+          head.push(
+            uniqueName(
+              head,
+              o.col + ' ' + (numbers?.[head.length - h.length] ?? head.length - h.length + 1),
+            ),
+          )
         out.push([...row, ...parts])
       }
     }

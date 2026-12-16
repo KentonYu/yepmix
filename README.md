@@ -24,6 +24,8 @@ The eight calculators also accept CSVs based on a downloadable template. Their b
 
 See [the feature comparison](docs/data-tools.md) for limits and coverage. The six new table tools share a local worker and the two existing splitters expose the same editor under Advanced. Use Save steps to download a JSON recipe for tables with matching headers. Recipes can contain literals such as search terms and replacement values. Cell edits and selected row deletions are bound to positions and cannot be saved as reusable steps. Search narrows the preview only. Use Filter before exporting a subset.
 
+In the editor, choose Split into columns to apply several separators at once. For example, with comma and space selected, enable Merge consecutive separators and set Column count to 2. The value `Boston, MA USA` becomes `Boston` and `MA USA`. Uncheck part 1 to keep just the second new column alongside the source. Extract text supports `LEFT(value, 3)`, `RIGHT(value, 3)` and `MID(value, 2, 3)`. The latter starts at the second Unicode code point and takes up to three.
+
 ## Large CSV
 
 Use Large CSV on `/split-csv-by-column` for a single UTF-8 CSV, TSV or delimited text file. Files over 10 MiB selected in Quick mode open here automatically. Choose records, physical lines, bytes, file count or a column. Enter the number of records to skip and the number of headers to repeat. Headerless files use a 1-based column number. A record stays intact even if it spans several lines. The ZIP stores the original record bytes without compression, including potential spreadsheet formulas. Review warnings and group names before sharing or opening files. Keep the source unchanged until the download finishes.

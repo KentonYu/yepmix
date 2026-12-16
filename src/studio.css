@@ -323,3 +323,16 @@
   display: inline-flex;
   align-items: center;
 }
+
+.stPreview span {
+  background: #f1f6fc;
+  border-radius: 5px;
+  color: #2b4b73;
+  font-size: 13px;
+  padding: 4px 8px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  max-height: 6em;
+  overflow: auto;
+}

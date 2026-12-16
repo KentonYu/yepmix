@@ -61,6 +61,48 @@ try {
   await page.locator('.stCell .btn').click()
   assert.match((await download()).toString(), /001,Edited,/)
   console.log('PASS editor, filter, undo, recipe, edit and download')
+  await visit('csv-editor', false)
+  await page.locator('.studio input[type=file]').setInputFiles({
+    name: 'items.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Code,Name\n001,AA;; BB|CC|DD\n002,QQ'),
+  })
+  await ready()
+  await choose('Action', 'Split into columns')
+  await choose('Column', 'Name')
+  const field = (name) => page.getByLabel(name, { exact: true })
+  await field('Separator').fill('|')
+  for (const label of ['Semicolon', 'Space', 'Merge consecutive separators'])
+    await field(label).check()
+  await field('Column count').fill('3')
+  await page.locator('.studio .stToggle').filter({ hasText: /^2$/ }).locator('input').uncheck()
+  assert.match(await page.locator('.stPreview').innerText(), /3 · CC\|DD/)
+  await click('Apply')
+  await ready()
+  const splitCSV = (await download()).toString()
+  assert.match(splitCSV, /Code,Name,Name 1,Name 3/)
+  assert.match(splitCSV, /001,AA;; BB\|CC\|DD,AA,CC\|DD/)
+  assert.match(splitCSV, /002,QQ,QQ,$/)
+  await choose('Action', 'Extract text')
+  await click('MID(value, 2, 3)')
+  await field('Expression').fill('MID(value, 6, 2)')
+  assert.match(await page.locator('.stPreview').innerText(), /1 · BB/)
+  await click('Apply')
+  await ready()
+  const extracted = await download()
+  assert.match(extracted.toString(), /AA,CC\|DD,BB/)
+  const recipe = await download('Save steps')
+  await click('Undo')
+  await ready()
+  await click('Undo')
+  await ready()
+  await page
+    .locator('.studio input[type=file]')
+    .setInputFiles({ name: 'split.json', mimeType: 'application/json', buffer: recipe })
+  await ready()
+  assert.deepEqual(await download(), extracted)
+  assert.equal(requests.length, 0)
+  console.log('PASS multi-delimiter preview, keep selected parts, MID, export and recipe replay')
   await visit('csv-diff')
   await click('Compare')
   await ready()
@@ -123,6 +165,36 @@ try {
   await page.getByLabel('Rows per file', { exact: true }).fill('2')
   await click('Preview files')
   await download('Download ZIP')
+  await page.setViewportSize({ width: 320, height: 700 })
+  for (const lang of ['en', 'de', 'es', 'fr', 'ja']) {
+    const labels =
+      lang === 'en'
+        ? {}
+        : JSON.parse(
+            await readFile(new URL('../src/locales/' + lang + '.json', import.meta.url), 'utf8'),
+          ).messages
+    const label = (k) => labels[k] ?? k
+    await visit((lang === 'en' ? '' : lang + '/') + 'csv-editor', false)
+    await click(label('Try a sample'))
+    await ready()
+    await choose(label('Action'), label('Split into columns'))
+    await choose(label('Column'), 'Company')
+    await field(label('Space')).check()
+    await field(label('Merge consecutive separators')).check()
+    await field(label('Column count')).fill('2')
+    assert.match(await page.locator('.stPreview').innerText(), /2 · Inc[.]/)
+    await ready()
+    await click(label('Apply'))
+    await ready()
+    await choose(label('Action'), label('Extract text'))
+    await click('LEFT(value, 3)')
+    await ready()
+    assert.match(await page.locator('.stPreview').innerText(), /1 · Acm/)
+    await click(label('Apply'))
+    await ready()
+    assert.match((await download(label('Download'))).toString(), /Acme,Inc[.],Acm/)
+  }
+  console.log('PASS split and extract across five locales at 320px')
   assert.deepEqual(errors, [])
   console.log('PASS split ZIP, Excel, allowances and local-only checkout payload')
 } catch (e) {

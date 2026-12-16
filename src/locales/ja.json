@@ -704,7 +704,19 @@
     "Too many alternating groups. Sort by the split column first.": "グループの切り替えが多すぎます。分割対象の列で並べ替えてからお試しください。",
     "Use up to 16 GiB, including repeated headers.": "繰り返しのヘッダーを含めて最大 16 GiB です。",
     "Next page": "次のページ",
-    "Previous page": "前のページ"
+    "Previous page": "前のページ",
+    "Space": "スペース",
+    "Comma": "カンマ",
+    "Semicolon": "セミコロン",
+    "Merge consecutive separators": "連続する区切り文字をまとめる",
+    "Extract text": "文字列を抽出",
+    "Column count": "列数",
+    "Keep columns": "残す列",
+    "Expression": "式",
+    "MID counts from 1. The source column stays unchanged.": "MID は 1 から数えます。元の列は変更されません。",
+    "Leave the count empty to detect it. A fixed count pads short rows and keeps extra text in the last column.": "列数を空欄にすると自動判定します。列数を指定すると不足分は空欄になり、残りの文字列は最後の列に入ります。",
+    "Enter a column count from 1 to 100.": "列数は 1 から 100 の範囲で指定してください。",
+    "Use LEFT(value, 3), RIGHT(value, 3) or MID(value, 2, 3).": "LEFT(value, 3)、RIGHT(value, 3)、MID(value, 2, 3) のいずれかを使ってください。"
   },
   "tools": {
     "split-csv-by-column": {

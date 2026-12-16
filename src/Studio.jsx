@@ -1,3 +1,4 @@
+import { textParts, examples, separators as splitChars } from './textParts.js'
 import { PartList } from './PartList'
 import { useState, useRef, useEffect, useContext } from 'react'
 import { FileUp, Download, ArrowRight, Check, Undo2, Redo2, Search, X, Plus } from 'lucide-react'
@@ -23,6 +24,7 @@ const operations = [
   'Duplicates',
   'Split into columns',
   'Split into rows',
+  'Extract text',
   'Join columns',
   'Group and count',
   'Add column',
@@ -281,6 +283,106 @@ function Import({ slug, load: send }) {
   }
 }
 
+function TextOptions({ data, action, set }) {
+  const { op, col, limit, keep } = action
+  const width = Number(limit)
+  const fixed = op === 'Split into columns' && Number.isInteger(width) && width >= 1 && width <= 100
+  const options = fixed ? Array.from({ length: width }, (_, i) => i + 1) : []
+  const chosen = keep ?? options
+  const sample = data.rows[0]?.[data.head.indexOf(col)]
+  let preview = [],
+    message = ''
+  if (sample != null && sample.length <= 4096) {
+    try {
+      const { split, numbers } = textParts(action)
+      preview = split(sample)
+        .slice(0, 8)
+        .map((v, i) => [numbers?.[i] ?? i + 1, v])
+    } catch (e) {
+      if (op === 'Extract text' || action.value || fixed || limit) message = e.message
+    }
+  }
+  return (
+    <>
+      {op === 'Extract text' ? (
+        <>
+          <div className="stRow">
+            {examples.map((ex) => (
+              <button
+                type="button"
+                className="stBtn"
+                key={ex}
+                onClick={() => set({ ...action, expression: ex })}
+              >
+                {ex}
+              </button>
+            ))}
+          </div>
+          <small>{tr('MID counts from 1. The source column stays unchanged.')}</small>
+        </>
+      ) : (
+        <>
+          <div className="stRow">
+            {Object.keys(splitChars).map((key) => (
+              <Toggle
+                key={key}
+                label={key[0].toUpperCase() + key.slice(1)}
+                on={action[key]}
+                set={(on) => set({ ...action, [key]: on })}
+              />
+            ))}
+            <Toggle
+              label="Merge consecutive separators"
+              on={action.collapse}
+              set={(collapse) => set({ ...action, collapse })}
+            />
+          </div>
+          {op === 'Split into columns' && (
+            <>
+              <small>
+                {tr(
+                  'Leave the count empty to detect it. A fixed count pads short rows and keeps extra text in the last column.',
+                )}
+              </small>
+              {fixed && (
+                <div className="stRow">
+                  <strong>{tr('Keep columns')}</strong>
+                  {options.map((n) => (
+                    <Toggle
+                      key={n}
+                      label={String(n)}
+                      on={chosen.includes(n)}
+                      set={(on) =>
+                        set({
+                          ...action,
+                          keep: on
+                            ? [...chosen, n].sort((a, b) => a - b)
+                            : chosen.filter((i) => i !== n),
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+      {message && <small role="status">{tr(message)}</small>}
+      {preview.length > 0 && (
+        <div className="stRow stPreview">
+          <strong>{tr('Example')}</strong>
+          {preview.map(([i, v]) => (
+            <span key={i}>
+              {i} · {v || '—'}
+            </span>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
 function Actions({ data, action, set, apply }) {
   const { head } = data
   const { op, fn, test, col } = action
@@ -292,7 +394,12 @@ function Actions({ data, action, set, apply }) {
   return (
     <section className="stBox">
       <div className="stLine">
-        <Patch {...f} prop="op" label="Action" items={operations} />
+        <Select
+          label="Action"
+          value={op}
+          items={operations}
+          set={(op) => set({ ...action, op, value: '', other: '' })}
+        />
         {op !== 'Add row' && op !== 'Add column' && (
           <Select
             label="Column"
@@ -361,6 +468,24 @@ function Actions({ data, action, set, apply }) {
         {['Split into rows', 'Split into columns', 'Join columns'].includes(op) && (
           <Patch {...f} prop="value" label="Separator" />
         )}
+        {op === 'Split into columns' && (
+          <Field
+            label="Column count"
+            value={action.limit ?? ''}
+            type="number"
+            min="1"
+            max="100"
+            set={(limit) => set({ ...action, limit, keep: undefined })}
+          />
+        )}
+        {op === 'Extract text' && (
+          <Field
+            label="Expression"
+            value={action.expression ?? examples[0]}
+            maxLength={100}
+            set={(expression) => set({ ...action, expression })}
+          />
+        )}
         {['Rename column', 'Add column'].includes(op) && (
           <Patch {...f} prop="value" label="Column name" />
         )}
@@ -374,6 +499,9 @@ function Actions({ data, action, set, apply }) {
           {tr('Apply')}
         </button>
       </div>
+      {['Split into columns', 'Split into rows', 'Extract text'].includes(op) && (
+        <TextOptions data={data} action={action} set={set} />
+      )}
       {op === 'Duplicates' && (
         <>
           <div className="stRow">

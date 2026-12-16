@@ -704,7 +704,19 @@
     "Too many alternating groups. Sort by the split column first.": "Les groupes alternent trop souvent. Triez d’abord selon la colonne choisie.",
     "Use up to 16 GiB, including repeated headers.": "Jusqu’à 16 Gio, en-têtes répétés compris.",
     "Next page": "Page suivante",
-    "Previous page": "Page précédente"
+    "Previous page": "Page précédente",
+    "Space": "Espace",
+    "Comma": "Virgule",
+    "Semicolon": "Point-virgule",
+    "Merge consecutive separators": "Regrouper les séparateurs consécutifs",
+    "Extract text": "Extraire du texte",
+    "Column count": "Nombre de colonnes",
+    "Keep columns": "Colonnes à conserver",
+    "Expression": "Expression",
+    "MID counts from 1. The source column stays unchanged.": "MID commence à 1. La colonne source reste inchangée.",
+    "Leave the count empty to detect it. A fixed count pads short rows and keeps extra text in the last column.": "Laissez le nombre vide pour le détecter. Avec un nombre fixe, les champs manquants restent vides et la dernière colonne conserve le texte restant.",
+    "Enter a column count from 1 to 100.": "Saisissez un nombre de colonnes entre 1 et 100.",
+    "Use LEFT(value, 3), RIGHT(value, 3) or MID(value, 2, 3).": "Utilisez LEFT(value, 3), RIGHT(value, 3) ou MID(value, 2, 3)."
   },
   "tools": {
     "split-csv-by-column": {

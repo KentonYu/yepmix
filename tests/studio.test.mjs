@@ -240,3 +240,86 @@ test('long UTF-8 group names and prefixes fit an extracted file name with extens
     assert.ok(name.endsWith('.csv'))
   }
 })
+
+test('split on literal or mixed delimiters, keep selected fields and replay with fixed width', () => {
+  const original = { head: ['Text'], rows: [['A|| ,;B\tC;D'], ['Z'], ['||X||Y||'], ['']] }
+  const step = {
+    op: 'Split into columns',
+    col: 'Text',
+    value: '||',
+    tab: true,
+    comma: true,
+    semicolon: true,
+    space: true,
+    collapse: true,
+    limit: '3',
+  }
+  const result = applyStep(original, step)
+  assert.deepEqual(
+    result.rows.map((r) => r.slice(1)),
+    [
+      ['A', 'B', 'C;D'],
+      ['Z', '', ''],
+      ['', 'X', 'Y||'],
+      ['', '', ''],
+    ],
+  )
+  const selected = processTables([original], {}, [{ ...step, keep: [1, 3] }])
+  assert.deepEqual(selected.head, ['Text', 'Text 1', 'Text 3'])
+  assert.deepEqual(selected.rows[0], ['A|| ,;B\tC;D', 'A', 'C;D'])
+  assert.deepEqual(original.head, ['Text'])
+  const sample = { head: ['Text'], rows: [['A,,B,']] }
+  assert.deepEqual(applyStep(sample, { op: 'Split into rows', col: 'Text', comma: true }).rows, [
+    ['A'],
+    [''],
+    ['B'],
+    [''],
+  ])
+  assert.deepEqual(
+    applyStep(sample, { op: 'Split into rows', col: 'Text', comma: true, collapse: true }).rows,
+    [['A'], ['B'], ['']],
+  )
+  for (const v of ['+', '[', ']', '\\', '.*', '$', '{x}', '😀', '#', '|', '||']) {
+    const t = { head: ['Text'], rows: [['A' + v + 'B' + v + 'C']] }
+    assert.deepEqual(applyStep(t, { ...step, value: v }).rows[0].slice(1), ['A', 'B', 'C'])
+  }
+  for (const change of [
+    { keep: [] },
+    { keep: [0] },
+    { keep: [2, 2] },
+    { keep: [4] },
+    { limit: -1 },
+    { limit: '1.5' },
+    { limit: '101' },
+  ]) {
+    assert.throws(() => applyStep(original, { ...step, ...change }))
+  }
+})
+test('text operations count Unicode characters, restrict syntax and preserve the source', () => {
+  const sample = { head: ['Text'], rows: [['A😀語B'], ['']] }
+  const run = (expression) => applyStep(sample, { op: 'Extract text', col: 'Text', expression })
+  for (const [expr, expected] of [
+    ['LEFT(value, 2)', 'A😀'],
+    ['right(value, 3)', '😀語B'],
+    ['MID(value,2,2)', '😀語'],
+    ['MID(value, 200, 6)', ''],
+    ['RIGHT(value,0)', ''],
+    ['LEFT(value,99)', 'A😀語B'],
+  ]) {
+    assert.deepEqual(run(expr).rows, [
+      ['A😀語B', expected],
+      ['', ''],
+    ])
+  }
+  for (const bad of [
+    'RIGHT(value, -1)',
+    'LEFT(value, 2, 2)',
+    'MID(value,0,2)',
+    'LEFT(x, 1)',
+    'RIGHT(value, 1) + 3',
+    'custom(value)',
+    'MID(value, 1)',
+  ]) {
+    assert.throws(() => run(bad), /Use LEFT/)
+  }
+})
