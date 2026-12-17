@@ -16,7 +16,7 @@ import { zipSync } from 'fflate'
 import { csv } from './data.js'
 import { numberAt, limits, type Job, type JobMessage, type Result, type Settings } from './stamp.ts'
 
-async function open(file: File) {
+export async function open(file: File) {
   try {
     const doc = await PDFDocument.load(await file.arrayBuffer(), {
       updateMetadata: false,
@@ -114,7 +114,7 @@ export async function stamp(job: Job, o: Settings, image?: Uint8Array, only?: nu
   }
   return new Uint8Array(await doc.save({ updateFieldAppearances: false }))
 }
-async function samples() {
+export async function samples() {
   const files: File[] = []
   for (const [i, count] of [2, 1].entries()) {
     const doc = await PDFDocument.create()

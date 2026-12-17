@@ -1,4 +1,4 @@
-export function readFiles(files) {
+export function readFiles(files, isoDates = false) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./import.worker.js', import.meta.url), {
       type: 'module',
@@ -14,6 +14,6 @@ export function readFiles(files) {
       done(data.error)
       if (data.data) resolve(data.data)
     }
-    worker.postMessage(files)
+    worker.postMessage({ files, isoDates })
   })
 }

@@ -9,6 +9,78 @@ export type Workspace = ComponentType<Props>
 export function workspace(tool: Tool): { entry: string; load: () => Promise<Workspace> } {
   const { slug } = tool
   switch (slug) {
+    case 'accounts-receivable-aging':
+      return {
+        entry: 'src/FinanceReports.tsx',
+        async load() {
+          const { FinanceReports } = await import('./FinanceReports')
+          return ({ onActive }) => <FinanceReports mode="aging" onActive={onActive} />
+        },
+      }
+    case 'bank-transaction-categorizer':
+      return {
+        entry: 'src/FinanceReports.tsx',
+        async load() {
+          const { FinanceReports } = await import('./FinanceReports')
+          return ({ onActive }) => <FinanceReports mode="categories" onActive={onActive} />
+        },
+      }
+    case 'duplicate-payment-finder':
+      return {
+        entry: 'src/FinanceReports.tsx',
+        async load() {
+          const { FinanceReports } = await import('./FinanceReports')
+          return ({ onActive }) => <FinanceReports mode="duplicates" onActive={onActive} />
+        },
+      }
+    case 'merge-organize-pdf':
+      return {
+        entry: 'src/PdfBatch.tsx',
+        async load() {
+          const { PdfBatch } = await import('./PdfBatch')
+          return ({ onActive }) => <PdfBatch mode="mergepdf" onActive={onActive} />
+        },
+      }
+    case 'compress-scanned-pdf':
+      return {
+        entry: 'src/PdfBatch.tsx',
+        async load() {
+          const { PdfBatch } = await import('./PdfBatch')
+          return ({ onActive }) => <PdfBatch mode="compresspdf" onActive={onActive} />
+        },
+      }
+    case 'images-to-pdf':
+      return {
+        entry: 'src/PdfBatch.tsx',
+        async load() {
+          const { PdfBatch } = await import('./PdfBatch')
+          return ({ onActive }) => <PdfBatch mode="imagepdf" onActive={onActive} />
+        },
+      }
+    case 'pdf-to-images':
+      return {
+        entry: 'src/PdfBatch.tsx',
+        async load() {
+          const { PdfBatch } = await import('./PdfBatch')
+          return ({ onActive }) => <PdfBatch mode="pdfimages" onActive={onActive} />
+        },
+      }
+    case 'compare-pdf-files':
+      return {
+        entry: 'src/PdfBatch.tsx',
+        async load() {
+          const { PdfBatch } = await import('./PdfBatch')
+          return ({ onActive }) => <PdfBatch mode="pdfcompare" onActive={onActive} />
+        },
+      }
+    case 'pdf-to-text-ocr':
+      return {
+        entry: 'src/PdfBatch.tsx',
+        async load() {
+          const { PdfBatch } = await import('./PdfBatch')
+          return ({ onActive }) => <PdfBatch mode="pdftext" onActive={onActive} />
+        },
+      }
     case 'invoice-reconciliation':
       return {
         entry: 'src/Reconcile.tsx',

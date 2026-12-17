@@ -1,11 +1,11 @@
 import { readCSV } from './data.js'
-self.onmessage = async ({ data: files }) => {
+self.onmessage = async ({ data: { files, isoDates } }) => {
   try {
     const data = []
     for (const file of files) {
       const buffer = new Uint8Array(await file.arrayBuffer())
       const sheets = /\.xlsx$/i.test(file.name)
-        ? (await import('./excel.js')).openWorkbook(buffer)
+        ? (await import('./excel.js')).openWorkbook(buffer, { isoDates })
         : [
             {
               sheet: 'CSV',

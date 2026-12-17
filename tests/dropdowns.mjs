@@ -57,7 +57,7 @@ try {
     await search.fill('merge csv')
     await press(page.getByRole('button', { name: 'Clear search' }))
     assert.equal(await search.inputValue(), '')
-    assert.equal(await page.locator('.card').count(), 38)
+    assert.equal(await page.locator('.card').count(), 47)
     await press(language)
     await checkMenu(page)
     await noOutline(language)

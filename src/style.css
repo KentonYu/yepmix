@@ -2176,3 +2176,5 @@ aside a small {
     cursor: progress;
   }
 }
+.star > svg { width: 19px; height: 19px; fill: none; }
+.star[aria-pressed='true'] > svg { fill: currentColor; }

@@ -1,8 +1,8 @@
-import { utils, read, write } from '@e965/xlsx'
+import { utils, read, write, SSF } from '@e965/xlsx'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import { table, check } from './data.js'
 
-export function openWorkbook(bytes, { headers = 1, skip = 0 } = {}) {
+export function openWorkbook(bytes, { headers = 1, skip = 0, isoDates = false } = {}) {
   const count = Number(headers)
   check(
     headers !== '' && Number.isInteger(count) && count >= 0 && count <= 100,
@@ -22,7 +22,8 @@ export function openWorkbook(bytes, { headers = 1, skip = 0 } = {}) {
   const book = read(bytes, {
     type: 'array',
     dense: true,
-    cellDates: true,
+    cellDates: !isoDates,
+    cellNF: isoDates,
     cellHTML: false,
     sheetRows: 50002,
   })
@@ -41,7 +42,11 @@ export function openWorkbook(bytes, { headers = 1, skip = 0 } = {}) {
         for (let j = s.c; j <= e.c; j++) {
           const c = sheet['!data']?.[i]?.[j]
           check(!c?.f || c.v != null, 'Save formulas as values before importing.')
-          if (c?.t === 'd') row.push(utils.format_cell(c))
+          // Financial reports need the calendar date regardless of display format or timezone.
+          if (isoDates && c?.t === 'n' && c.z && SSF.is_date(c.z)) {
+            const date = SSF.parse_date_code(c.v, { date1904: book.Workbook?.WBProps?.date1904 })
+            row.push(date ? [date.y, date.m, date.d].map(n => String(n).padStart(2,'0')).join('-') : utils.format_cell(c))
+          } else if (c?.t === 'd') row.push(utils.format_cell(c))
           else row.push(c?.w ?? String(c?.v ?? ''))
         }
         if (row.some((x) => x !== '')) matrix.push(row)

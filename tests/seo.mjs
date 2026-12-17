@@ -91,7 +91,22 @@ for (const lang of languages)
       const extra = scripts
         .filter((f) => !homeScripts.get(lang).has(f))
         .reduce((n, f) => n + statSync('dist' + f).size, 0)
-      const budget = path === '/invoice-reconciliation' ? 25000 : 250000
+      const budget =
+        path === '/invoice-reconciliation'
+          ? 25000
+          : [
+                '/accounts-receivable-aging',
+                '/bank-transaction-categorizer',
+                '/duplicate-payment-finder',
+                '/merge-organize-pdf',
+                '/compress-scanned-pdf',
+                '/images-to-pdf',
+                '/pdf-to-images',
+                '/compare-pdf-files',
+                '/pdf-to-text-ocr',
+              ].includes(path)
+            ? 60000
+            : 250000
       assert.ok(extra > 0 && extra <= budget, url + ' additional initial JS ' + extra)
       const app = entity('WebApplication')
       assert.equal(app.url, url)

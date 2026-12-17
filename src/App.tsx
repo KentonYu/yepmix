@@ -9,6 +9,15 @@ import { checkoutTest } from './mode'
 import type { Workspace } from './workspace'
 import { lazy, Suspense, useState, useRef, useEffect } from 'react'
 import {
+  CalendarClock,
+  ListFilter,
+  CopyCheck,
+  Combine,
+  FileDown,
+  GalleryHorizontal,
+  FileImage,
+  GitCompare,
+  TextSearch,
   Building2,
   Braces,
   Database,
@@ -71,6 +80,15 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 const icons: Record<Slug, LucideIcon> = {
+  'accounts-receivable-aging': CalendarClock,
+  'bank-transaction-categorizer': ListFilter,
+  'duplicate-payment-finder': CopyCheck,
+  'merge-organize-pdf': Combine,
+  'compress-scanned-pdf': FileDown,
+  'images-to-pdf': GalleryHorizontal,
+  'pdf-to-images': FileImage,
+  'compare-pdf-files': GitCompare,
+  'pdf-to-text-ocr': TextSearch,
   'invoice-reconciliation': Scale,
   'csv-editor': TableProperties,
   'csv-diff': FileDiff,
@@ -348,7 +366,7 @@ function Directory() {
           aria-pressed={saved}
           onClick={() => toggle(t.slug)}
         >
-          <svg width="19" height="19" aria-hidden="true" fill={saved ? 'currentColor' : 'none'}>
+          <svg aria-hidden="true">
             <use href="#favorite-icon" />
           </svg>
         </button>

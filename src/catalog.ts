@@ -299,6 +299,90 @@ const english = [
     keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
   },
   {
+    slug: "merge-organize-pdf",
+    category: "pdf",
+    name: "Merge & Organize PDFs",
+    title: "Merge PDF Files, Reorder Pages, Rotate and Crop",
+    short: "Combine PDFs, choose page ranges, rotate files and trim margins.",
+    intro: "Combine selected pages into a single PDF. Reorder files, extract pages in a custom sequence, rotate each file and preview the result locally.",
+    keywords: "join combine reorder delete remove pages reverse crop rotate pdf binder packet",
+    questions: [
+      ["How can I reorder and remove PDF pages?","Set the file order, then enter a sequence in each file. For example, 3,1-2 includes page 3 first, followed by pages 1 and 2. Omit pages to remove them. Leave the field empty to include all pages."],
+      ["Can I still search the text?","The tool copies the source page content and keeps selectable text. It does not rebuild document bookmarks. Pages with links or annotations are rejected. Cropping changes the visible box only and cannot remove confidential data."],
+      ["Which PDFs are supported?","Choose up to 25 unsigned, unlocked PDFs without forms. The combined limits are 100 pages and 50 MB. Files are processed locally."],
+    ],
+  },
+  {
+    slug: "compress-scanned-pdf",
+    category: "pdf",
+    name: "Compress Scanned PDFs",
+    title: "Batch Compress Scanned PDF Files Locally",
+    short: "Reduce scanned PDF size and check the result before downloading.",
+    intro: "Compress multiple scans by adjusting resolution and JPEG quality. Compare sizes and preview each image-only PDF before downloading.",
+    keywords: "shrink reduce scan scanned attachment image pdf optimizer size quality offline",
+    questions: [
+      ["How can I make scans smaller?","Start at 144 DPI and 78% quality. Preview fine print and signatures. If the output is still too large, reduce the resolution or quality. Some files are already optimized and may grow."],
+      ["Will text stay searchable?","No. Each page becomes an image. Keep your originals. For a searchable source use Merge & Organize PDFs when you only need to rearrange pages."],
+      ["How do I compress a batch?","Choose up to 25 unsigned PDFs without passwords or forms, up to 50 MB and 100 pages combined. Download a single PDF or one ZIP of numbered PDFs. No files are uploaded."],
+    ],
+  },
+  {
+    slug: "images-to-pdf",
+    category: "pdf",
+    name: "Images to PDF",
+    title: "Convert JPG and PNG Images to One PDF",
+    short: "Combine JPG and PNG images into a printable PDF in your chosen order.",
+    intro: "Turn receipts, photos and scans into one PDF. Rotate images, choose paper size and margins, and check every page before saving.",
+    keywords: "jpg jpeg png pictures image to pdf letter a4 combine print receipts",
+    questions: [
+      ["How do I combine images into one PDF?","Select JPG or PNG files, use the arrow buttons to set their order, then prepare a preview. One image is placed on each page."],
+      ["Are photos cropped?","Images fit within the margins without stretching or cropping. Auto uses half a PDF point per processed pixel. A4 and Letter center each photo on a portrait sheet. Transparency becomes white."],
+      ["What are the image limits?","Choose up to 25 files totaling 50 MB. Each image may have up to 32 megapixels. Long edges are scaled to at most 2,800 pixels and images are encoded as JPEG."],
+    ],
+  },
+  {
+    slug: "pdf-to-images",
+    category: "pdf",
+    name: "PDF to JPG & PNG",
+    title: "Batch Convert PDF Pages to JPG or PNG",
+    short: "Save selected pages from multiple PDFs as JPG or PNG files.",
+    intro: "Render PDF pages as images in your browser. Choose page numbers, output format and resolution, then download one image or a ZIP.",
+    keywords: "pdf to jpeg jpg png extract pages thumbnails slides images conversion batch",
+    questions: [
+      ["Can I export only selected pages?","Set a range for each file such as 1,3-5. The output names contain the file position and original page number. This tool renders the visible page, including text and graphics."],
+      ["Should I use JPG or PNG?","PNG keeps sharp edges for charts and text. JPEG quality controls photo size. The output is capped at 2,800 pixels per edge and six megapixels per page."],
+      ["How large can a batch be?","Use up to 25 unsigned, unlocked PDFs without forms totaling 50 MB and 100 pages. Split the job if output images exceed 100 MB."],
+    ],
+  },
+  {
+    slug: "compare-pdf-files",
+    category: "pdf",
+    name: "Compare PDF Files",
+    title: "Compare Two PDF Files and Highlight Changes",
+    short: "Compare two versions page by page and download a color-coded report.",
+    intro: "Find visible differences between two PDF versions, including scans and layout changes. Check highlighted pages and save a comparison PDF.",
+    keywords: "visual pdf diff compare documents contract revision changes redline",
+    questions: [
+      ["How are changes detected?","Pages at the same position are rendered and compared by color. Red indicates darker or new pixels and blue indicates lighter or removed pixels. Raise tolerance to ignore small color differences."],
+      ["Does this check the meaning of a contract?","No. This is a visual comparison at up to 108 DPI. It can miss tiny changes and hidden text. Inserted pages can shift every later comparison. Page-size changes and extra pages are labeled."],
+      ["Can I compare scans privately?","Yes. Two unsigned, unlocked PDFs without forms are compared locally. The combined limits are 50 MB and 100 pages. The output is a visual review copy."],
+    ],
+  },
+  {
+    slug: "pdf-to-text-ocr",
+    category: "pdf",
+    name: "PDF to Text & Markdown",
+    title: "Batch PDF to Text or Markdown with Local OCR",
+    short: "Extract editable text from PDFs and recognize scanned pages with OCR.",
+    intro: "Extract text from selected PDF pages. Use local OCR for scans, correct recognition errors and save your work as TXT or Markdown.",
+    keywords: "text recognition pdf to txt markdown ocr scans extract text searchable pages",
+    questions: [
+      ["How does local OCR work?","Scans only reads embedded text first and uses OCR on pages without text. For a mixed page choose Every page. The recognition engine and language data load from YepMix on demand. Your documents stay in the browser."],
+      ["What will the file contain?","One editable text document with file and page numbers. Markdown adds page headings. Reading order, complex columns and character recognition can be wrong. Verify important information before use."],
+      ["Which languages and limits are supported?","OCR supports English, German, French, Spanish, Japanese and Simplified Chinese. Use up to 25 unsigned, unlocked PDFs without forms totaling 50 MB and 100 pages. Up to 25 pages can use OCR."],
+    ],
+  },
+  {
     slug: 'batch-pdf-redactor',
     name: 'Batch PDF Redactor',
     title: 'Redact Multiple PDFs Locally – Permanently Mask Private Details',
@@ -566,6 +650,48 @@ const english = [
         'Does a high ROAS guarantee a profit?',
         'No. Include variable costs, returns and seller fees in the pre-ad margin. The contribution after ads still needs to cover fixed expenses. Use revenue and spend for the same attribution period.',
       ],
+    ],
+  },
+  {
+    slug: "accounts-receivable-aging",
+    category: "finance",
+    name: "Accounts Receivable Aging",
+    title: "Accounts Receivable Aging Report from Excel or CSV",
+    short: "Group unpaid balances by customer, currency and days overdue.",
+    intro: "Turn an open invoice list into an aging report. Choose a cutoff date to see what is current and what is overdue by 1–30, 31–60, 61–90 or more than 90 days.",
+    keywords: "ar debtors aged balances collections invoices dso",
+    questions: [
+      ["How do I calculate receivables aging?","Use one row per invoice with a customer, invoice number, due date and outstanding balance at the cutoff. An invoice due on the cutoff is current. On the following day it is one day overdue."],
+      ["How are partial payments and credits handled?","Use the remaining balance after payments, not the original total. Negative balances appear in Credits and reduce the net balance. Map a currency column to separate currencies. The report cannot reconstruct earlier balances from a current file."],
+      ["Which dates and files work?","Use YYYY-MM-DD or choose month-first or day-first dates. Two-digit years mean 2000–2099. Import up to 10,000 records in one CSV or XLSX sheet. Download the customer summary and invoice details together."],
+    ],
+  },
+  {
+    slug: "bank-transaction-categorizer",
+    category: "finance",
+    name: "Bank Transaction Categorizer",
+    title: "Categorize Bank Transactions in Excel or CSV",
+    short: "Sort income and expenses with editable keyword rules.",
+    intro: "Apply your own rules to a bank statement. Review the matching keyword for each transaction and export totals by category and currency to Excel.",
+    keywords: "bookkeeping auto expense classification income spending merchant tags cash flow statement transactions",
+    questions: [
+      ["How do I categorize bank transactions automatically?","Choose the description column and either a signed amount or separate debit and credit columns. Debits are expenses and credits are income. Map currency for mixed statements. No bank connection is needed."],
+      ["Which rule wins?","Each line contains a category, an equals sign and comma-separated phrases. The first phrase found in the description wins, ignoring case. Put specific rules first. Unmatched rows remain uncategorized. Review the results before accounting or tax use."],
+      ["What can I export?","Up to 10,000 rows from one CSV or XLSX sheet. Use up to 100 phrases. The Excel workbook contains category totals and the transaction list, including unmatched entries and the rule that matched."],
+    ],
+  },
+  {
+    slug: "duplicate-payment-finder",
+    category: "finance",
+    name: "Duplicate Payment Finder",
+    title: "Find Duplicate Payments in Excel or CSV",
+    short: "Flag repeated payment IDs, invoices and similar payments for review.",
+    intro: "Check a payment register for duplicate charges. See the reason for each flag, compare related records and download the review list alongside the full register.",
+    keywords: "duplicate payments bills accounts payable double paid supplier audit vendor AP repeated transactions",
+    questions: [
+      ["What counts as a possible duplicate?","Within one currency the tool flags repeated payment IDs, repeated payee and invoice combinations with the same signed amount, and equal payments to the same payee within the chosen number of days. Set zero for same-day comparisons."],
+      ["Does it delete transactions?","No. Recurring payments can look alike. Review the reason and a related record number per rule against your payment records. Export includes both the flagged rows and all checked payments."],
+      ["How should I prepare my file?","Use one payment per row with payee, date and nonzero signed amount. Map currency for mixed files. Optional invoice and payment IDs are case-sensitive. Use YYYY-MM-DD or the selected date order. Up to 10,000 data rows per sheet."],
     ],
   },
   {
@@ -858,7 +984,7 @@ export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
   const limited =
-    item.slug === 'invoice-reconciliation' || item.category === 'pdf' || item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
+    ['accounts-receivable-aging','bank-transaction-categorizer','duplicate-payment-finder','invoice-reconciliation'].includes(item.slug) || item.category === 'pdf' || item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
   return {
     ...item,
     name: local.name,

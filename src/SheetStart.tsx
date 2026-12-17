@@ -10,6 +10,7 @@ const errorOf = (e: unknown) =>
   errorText(e instanceof Error ? e.message : 'Download failed. Try again.')
 export type EditorProps = { source: Source; close: () => void }
 export function SheetStart({
+  isoDates = false,
   onActive,
   Editor,
   sample,
@@ -18,6 +19,7 @@ export function SheetStart({
   limit,
   children,
 }: {
+  isoDates?: boolean
   onActive: (active: boolean) => void
   Editor: React.ComponentType<EditorProps>
   sample: Sheet
@@ -38,7 +40,7 @@ export function SheetStart({
     try {
       if (!/\.(xlsx|csv)$/i.test(file.name) || file.size > 10 * 1024 ** 2)
         throw Error('Choose a CSV or XLSX file up to 10 MB.')
-      const books = (await readFiles([file])) as { sheets: (Sheet & { error?: string })[] }[]
+      const books = (await readFiles([file], isoDates)) as { sheets: (Sheet & { error?: string })[] }[]
       const sheets = books[0].sheets.filter((s) => !s.error)
       if (!sheets.length) throw Error('No usable worksheets.')
       setSource({ file, sheets })
