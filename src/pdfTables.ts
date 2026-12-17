@@ -6,6 +6,7 @@ export type Grid = {
   ocr: boolean
   include: boolean
   skip: number[]
+  uncertain?: number
 }
 export type Options = {
   header: boolean
@@ -22,7 +23,7 @@ function median(ns: number[]) {
 }
 
 // Work in text-space points (pixels for OCR). Tolerances scale with the glyphs.
-function linesOf(words: Fragment[], spacing: number) {
+export function linesOf(words: Fragment[], spacing: number) {
   const out: Line[] = []
   for (const word of words.filter((w) => w.text.trim()).sort((a, b) => a.y - b.y)) {
     const last = out.at(-1)
@@ -142,7 +143,7 @@ export function value(text: string, format: Options['numbers']) {
     format === '1,234.56' ? v.replaceAll(',', '') : v.replaceAll('.', '').replace(',', '.'),
   )
 }
-export function sheets(grids: Grid[], files: string[], o: Options) {
+export function sheets(grids: Grid[], files: string[], o: Options, numericFrom = 0) {
   validateGrids(grids)
   const groups = new Map<string, { name: string; head: string[]; rows: (number | string)[][] }>()
   for (const [i, g] of grids.entries()) {
@@ -164,7 +165,7 @@ export function sheets(grids: Grid[], files: string[], o: Options) {
       groups.set(id, group)
     }
     for (const row of rows) {
-      const values = row.map((s) => value(s, o.numbers))
+      const values = row.map((s, i) => (i < numericFrom ? s : value(s, o.numbers)))
       if (o.trace) values.push(files[g.source], g.page + 1)
       group.rows.push(values)
     }

@@ -131,3 +131,77 @@
     font-size: 16px;
   }
 }
+.areaCanvas {
+  position: relative;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  box-shadow: 0 1px 12px #14396319;
+  outline: 1px solid var(--line);
+}
+.areaCanvas img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+.areaCanvas span {
+  position: absolute;
+  border: 1px dashed #2161a9;
+  background: #2685ec16;
+  pointer-events: none;
+}
+.areaCanvas .current {
+  border: 2px solid #128260;
+  background: #22b89122;
+}
+.excelPdf .mailSettings input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  height: 42px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #cad5e5;
+}
+.excelPdf .areaGrid .mailOutput {
+  grid-row: auto;
+}
+.excelPdf .areaGrid .mailRow span {
+  margin: 0;
+}
+.excelPdf .areaGrid .btn {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
+.financeFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.financeFields label:first-child {
+  grid-column: 1/-1;
+}
+.excelPdf .mailSettings .mailWarning {
+  margin: 0;
+}
+.excelPdf .extractTable .headerRow span {
+  display: block;
+  padding: 10px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+@media (max-width: 500px) {
+  .financeFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.excelPdf .btn.secondary {
+  color: var(--blue);
+  background: white;
+  border: 1px solid #c9d6e5;
+}
+.excelPdf .btn.secondary:hover:not(:disabled) {
+  background: #f1f6fc;
+}

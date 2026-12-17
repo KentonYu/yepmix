@@ -1699,7 +1699,48 @@
     "Tables": "Tableaux",
     "Use fewer tables or pages.": "Réduisez le nombre de tableaux ou de pages.",
     "Use local OCR on missed pages": "Utiliser l’OCR locale sur les pages sans tableau détecté",
-    "Use up to 300 PDF pages in total.": "Maximum 300 pages PDF au total."
+    "Use up to 300 PDF pages in total.": "Maximum 300 pages PDF au total.",
+    "Could not save in this browser.": "Impossible d’enregistrer dans ce navigateur.",
+    "Page area": "Zone de la page",
+    "Select area": "Sélectionner une zone",
+    "Drag on the page to select an area.": "Tracez un cadre sur la page.",
+    "The same relative area applies to every page in every file.": "La zone s’applique proportionnellement à toutes les pages de tous les fichiers.",
+    "Include the column headers.": "Incluez les en-têtes de colonnes.",
+    "Select a field": "Choisir un champ",
+    "Draw around a value to override automatic detection for that field.": "Encadrez la valeur pour remplacer la détection automatique de ce champ.",
+    "Template name": "Nom du modèle",
+    "Only the name and positions are saved in this browser.": "Seuls le nom et les positions sont enregistrés dans ce navigateur.",
+    "Saved": "Enregistré",
+    "Update template": "Mettre à jour le modèle",
+    "Save template": "Enregistrer le modèle",
+    "Extract from selection": "Extraire la sélection",
+    "One row per invoice": "Une ligne par facture",
+    "Transactions by date": "Opérations par date",
+    "Use one invoice per page. Review missing fields and check totals before exporting.": "Une facture par page. Vérifiez les champs manquants et les totaux avant l’export.",
+    "Include a date and amount or debit and credit headers. Check the transactions against each statement.": "Incluez les en-têtes de date et de montant ou de débit et crédit. Vérifiez les opérations avec les relevés.",
+    "No transactions found. Include the headers or try PDF Tables to Excel.": "Aucune opération détectée. Incluez les en-têtes ou essayez le convertisseur de tableaux PDF.",
+    "No invoices found. Select fields or enable OCR.": "Aucune facture détectée. Sélectionnez des champs ou activez l’OCR.",
+    "Extraction method": "Mode d’extraction",
+    "Automatic": "Automatique",
+    "Delete template": "Supprimer le modèle",
+    "Choose PDFs to preview the selection and adjust it before extraction.": "Choisissez les PDF pour vérifier et ajuster la sélection avant l’extraction.",
+    "Invoices": "Factures",
+    "Pages without records": "Pages sans données",
+    "Check flagged records before export.": "Vérifiez les données signalées avant l’export.",
+    "Next warning": "Alerte suivante",
+    "Invoice": "Facture",
+    "Include this invoice": "Inclure cette facture",
+    "Check missing fields and compare subtotal plus tax with the total.": "Vérifiez les champs vides et comparez le sous-total majoré des taxes au total.",
+    "Check dates, descriptions and amounts. Lines without a recognized date may be omitted.": "Vérifiez les dates, libellés et montants. Les lignes sans date reconnue peuvent manquer.",
+    "Supplier": "Fournisseur",
+    "Invoice date": "Date de facture",
+    "Subtotal": "Sous-total",
+    "Tax": "Taxe",
+    "Total": "Total",
+    "Date": "Date",
+    "Debit": "Débit",
+    "Credit": "Crédit",
+    "Balance": "Solde"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1893,6 +1934,18 @@
       "short": "Extrayez les tableaux de plusieurs PDF dans un seul classeur Excel.",
       "how": "Vérifiez les cellules sur la page d’origine et corrigez-les avant l’export.",
       "example": "50 PDF, 100 Mo, 300 pages, 300 tableaux et 200 000 cellules au maximum. OCR locale sur 10 pages maximum. Vérifiez les résultats."
+    },
+    "invoice-to-excel": {
+      "name": "Factures vers Excel",
+      "short": "Regroupez numéros de facture, fournisseurs, dates, taxes et totaux.",
+      "how": "Utilisez une facture par page et vérifiez les champs avant l’export Excel ou CSV.",
+      "example": "50 PDF, 100 Mo et 300 pages au maximum. OCR local sur 10 pages sans résultat. Seuls le nom et les positions du modèle sont enregistrés."
+    },
+    "bank-statement-to-excel": {
+      "name": "Relevés bancaires vers Excel",
+      "short": "Extrayez les dates, libellés, montants et soldes de vos relevés PDF.",
+      "how": "Incluez les en-têtes et comparez les opérations aux relevés avant l’export.",
+      "example": "50 PDF, 100 Mo et 300 pages au maximum. OCR local sur 10 pages sans résultat. Seuls le nom et les positions du modèle sont enregistrés."
     }
   }
 }

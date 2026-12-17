@@ -44,3 +44,59 @@ export async function examples() {
   }
   return files
 }
+export async function financeExamples(mode: 'invoice' | 'bank') {
+  const files: File[] = []
+  for (let i = 0; i < 2; i++) {
+    const doc = await PDFDocument.create()
+    const bold = await doc.embedFont(StandardFonts.HelveticaBold)
+    const page = doc.addPage([550, 540])
+    const ink = rgb(0.09, 0.22, 0.26)
+    const text = (s: string, x: number, y: number, size = 12, strong = false) =>
+      page.drawText(s, { x, y, size, font: strong ? bold : undefined, color: ink })
+    const line = (y: number) =>
+      page.drawLine({
+        start: { x: 30, y },
+        end: { x: 520, y },
+        thickness: 0.7,
+        color: rgb(0.78, 0.85, 0.85),
+      })
+    text(mode === 'invoice' ? 'Invoice' : 'Account statement', 30, 475, 25, true)
+    line(445)
+    if (mode === 'invoice') {
+      const rows = [
+        ['Supplier', i ? 'West Paper Co.' : 'Studio North'],
+        ['Invoice number', 'INV-00' + (i + 1)],
+        ['Invoice date', '2026-04-0' + (i + 1)],
+        ['Currency', 'USD'],
+        ['Subtotal', i ? '80.00' : '1,200.00'],
+        ['Tax', i ? '4.00' : '60.00'],
+        ['Total', i ? '84.00' : '1,260.00'],
+      ]
+      rows.forEach(([k, v], n) => {
+        text(k, 32, 400 - 45 * n, 13, true)
+        text(v, 308, 400 - 45 * n, 14)
+        line(385 - 45 * n)
+      })
+    } else {
+      const month = i ? '04' : '03'
+      const rows = [
+        ['Date', 'Description', 'Debit', 'Credit', 'Balance'],
+        ['2026-' + month + '-02', 'Transfer', '', '500.00', '1,500.00'],
+        ['2026-' + month + '-04', 'Office supplies', '25.00', '', '1,475.00'],
+        ['2026-' + month + '-11', 'Rent', '475.00', '', '1,000.00'],
+      ]
+      rows.forEach((r, n) => {
+        r.forEach((v, j) => {
+          if (v) text(v, [32, 141, 284, 368, 451][j], 400 - n * 43, 12, !n)
+        })
+        line(384 - n * 43)
+      })
+    }
+    files.push(
+      new File([new Uint8Array(await doc.save())], mode + '-' + (i + 1) + '.pdf', {
+        type: 'application/pdf',
+      }),
+    )
+  }
+  return files
+}

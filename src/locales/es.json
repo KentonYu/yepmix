@@ -1699,7 +1699,48 @@
     "Tables": "Tablas",
     "Use fewer tables or pages.": "Usa menos tablas o páginas.",
     "Use local OCR on missed pages": "Usar OCR local en páginas sin tablas detectadas",
-    "Use up to 300 PDF pages in total.": "Usa hasta 300 páginas PDF en total."
+    "Use up to 300 PDF pages in total.": "Usa hasta 300 páginas PDF en total.",
+    "Could not save in this browser.": "No se pudo guardar en este navegador.",
+    "Page area": "Área de la página",
+    "Select area": "Seleccionar área",
+    "Drag on the page to select an area.": "Arrastra sobre la página para seleccionar un área.",
+    "The same relative area applies to every page in every file.": "La misma área relativa se aplica a todas las páginas de todos los archivos.",
+    "Include the column headers.": "Incluye los encabezados de las columnas.",
+    "Select a field": "Seleccionar campo",
+    "Draw around a value to override automatic detection for that field.": "Enmarca el valor para sustituir la detección automática de ese campo.",
+    "Template name": "Nombre de plantilla",
+    "Only the name and positions are saved in this browser.": "Solo se guardan el nombre y las posiciones en este navegador.",
+    "Saved": "Guardado",
+    "Update template": "Actualizar plantilla",
+    "Save template": "Guardar plantilla",
+    "Extract from selection": "Extraer selección",
+    "One row per invoice": "Una fila por factura",
+    "Transactions by date": "Movimientos por fecha",
+    "Use one invoice per page. Review missing fields and check totals before exporting.": "Usa una factura por página. Revisa los campos vacíos y los totales antes de exportar.",
+    "Include a date and amount or debit and credit headers. Check the transactions against each statement.": "Incluye los encabezados de fecha e importe o de debe y haber. Compara los movimientos con los extractos.",
+    "No transactions found. Include the headers or try PDF Tables to Excel.": "Sin movimientos. Incluye los encabezados o prueba el conversor de tablas PDF.",
+    "No invoices found. Select fields or enable OCR.": "No se encontraron facturas. Selecciona campos o activa OCR.",
+    "Extraction method": "Método de extracción",
+    "Automatic": "Automático",
+    "Delete template": "Eliminar plantilla",
+    "Choose PDFs to preview the selection and adjust it before extraction.": "Elige los PDF y ajusta la selección antes de extraer.",
+    "Invoices": "Facturas",
+    "Pages without records": "Páginas sin registros",
+    "Check flagged records before export.": "Revisa los registros marcados antes de exportar.",
+    "Next warning": "Siguiente aviso",
+    "Invoice": "Factura",
+    "Include this invoice": "Incluir esta factura",
+    "Check missing fields and compare subtotal plus tax with the total.": "Revisa los campos vacíos y compara el subtotal más impuestos con el total.",
+    "Check dates, descriptions and amounts. Lines without a recognized date may be omitted.": "Revisa fechas, conceptos e importes. Pueden faltar filas sin fecha reconocida.",
+    "Supplier": "Proveedor",
+    "Invoice date": "Fecha de factura",
+    "Subtotal": "Subtotal",
+    "Tax": "Impuesto",
+    "Total": "Total",
+    "Date": "Fecha",
+    "Debit": "Debe",
+    "Credit": "Haber",
+    "Balance": "Saldo"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1893,6 +1934,18 @@
       "short": "Extrae tablas de varios PDF en un solo libro de Excel.",
       "how": "Compara las celdas con el original y corrígelas antes de exportar.",
       "example": "Hasta 50 PDF, 100 MB, 300 páginas, 300 tablas y 200 000 celdas. OCR local en hasta 10 páginas. Revisa los resultados."
+    },
+    "invoice-to-excel": {
+      "name": "Facturas a Excel",
+      "short": "Reúne números de factura, proveedores, fechas, impuestos y totales.",
+      "how": "Usa una factura por página y revisa los campos antes de exportar a Excel o CSV.",
+      "example": "Hasta 50 PDF, 100 MB y 300 páginas. OCR local para 10 páginas sin resultados. Solo se guardan los nombres y posiciones de las plantillas."
+    },
+    "bank-statement-to-excel": {
+      "name": "Extractos bancarios a Excel",
+      "short": "Extrae fechas, conceptos, importes y saldos de extractos en PDF.",
+      "how": "Incluye los encabezados y compara los movimientos con el original antes de exportar.",
+      "example": "Hasta 50 PDF, 100 MB y 300 páginas. OCR local para 10 páginas sin resultados. Solo se guardan los nombres y posiciones de las plantillas."
     }
   }
 }

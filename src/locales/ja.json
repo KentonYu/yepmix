@@ -1699,7 +1699,48 @@
     "Tables": "表の数",
     "Use fewer tables or pages.": "表またはページを減らしてください。",
     "Use local OCR on missed pages": "表を検出できないページに端末内OCRを使用",
-    "Use up to 300 PDF pages in total.": "PDFは合計300ページ以内にしてください。"
+    "Use up to 300 PDF pages in total.": "PDFは合計300ページ以内にしてください。",
+    "Could not save in this browser.": "このブラウザーに保存できませんでした。",
+    "Page area": "ページ範囲",
+    "Select area": "範囲を選択",
+    "Drag on the page to select an area.": "ページ上でドラッグして範囲を選択します。",
+    "The same relative area applies to every page in every file.": "全ファイルの各ページに同じ相対位置の範囲を適用します。",
+    "Include the column headers.": "列見出しを含めてください。",
+    "Select a field": "項目を選択",
+    "Draw around a value to override automatic detection for that field.": "値を囲むと、その項目は自動検出の代わりに指定範囲から読み取ります。",
+    "Template name": "テンプレート名",
+    "Only the name and positions are saved in this browser.": "名前と位置のみをこのブラウザーに保存します。",
+    "Saved": "保存済み",
+    "Update template": "テンプレートを更新",
+    "Save template": "テンプレートを保存",
+    "Extract from selection": "選択範囲から抽出",
+    "One row per invoice": "請求書ごとに1行",
+    "Transactions by date": "日付別の取引",
+    "Use one invoice per page. Review missing fields and check totals before exporting.": "1ページに請求書1枚を使用し、出力前に空欄と合計を確認してください。",
+    "Include a date and amount or debit and credit headers. Check the transactions against each statement.": "日付と金額、または日付と入出金の見出しを含め、明細と照合してください。",
+    "No transactions found. Include the headers or try PDF Tables to Excel.": "取引が見つかりません。見出しを含めるか、PDF表変換をお試しください。",
+    "No invoices found. Select fields or enable OCR.": "請求書が見つかりません。項目を選ぶかOCRを有効にしてください。",
+    "Extraction method": "抽出方法",
+    "Automatic": "自動",
+    "Delete template": "テンプレートを削除",
+    "Choose PDFs to preview the selection and adjust it before extraction.": "PDFを選び、抽出前に範囲を確認して調整します。",
+    "Invoices": "請求書",
+    "Pages without records": "データのないページ",
+    "Check flagged records before export.": "出力前に警告のあるデータを確認してください。",
+    "Next warning": "次の警告",
+    "Invoice": "請求書",
+    "Include this invoice": "この請求書を含める",
+    "Check missing fields and compare subtotal plus tax with the total.": "未入力欄を確認し、小計と税の合算を合計と照合してください。",
+    "Check dates, descriptions and amounts. Lines without a recognized date may be omitted.": "日付・摘要・金額を確認してください。日付を認識できない行は省略される場合があります。",
+    "Supplier": "発行者",
+    "Invoice date": "請求日",
+    "Subtotal": "小計",
+    "Tax": "税額",
+    "Total": "合計",
+    "Date": "日付",
+    "Debit": "出金",
+    "Credit": "入金",
+    "Balance": "残高"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1893,6 +1934,18 @@
       "short": "複数のPDFから表を抽出して1つのExcelファイルにまとめます。",
       "how": "元のページと照合し、出力前にセルを修正できます。",
       "example": "上限は50ファイル、100 MB、300ページ、300表、20万セル。端末内OCRは10ページまで。結果をご確認ください。"
+    },
+    "invoice-to-excel": {
+      "name": "請求書をExcelに変換",
+      "short": "PDFから請求書番号、発行者、日付、税額、合計をまとめて抽出します。",
+      "how": "1ページにつき請求書1枚を使用し、内容を確認してExcelまたはCSVで保存します。",
+      "example": "最大50ファイル、100 MB、合計300ページ。未検出の10ページまでローカルOCRを実行します。テンプレートには名前と位置だけを保存します。"
+    },
+    "bank-statement-to-excel": {
+      "name": "銀行明細をExcelに変換",
+      "short": "PDFの銀行明細から日付、摘要、入出金、残高を抽出します。",
+      "how": "列見出しを含め、出力前に元の明細と照合してください。",
+      "example": "最大50ファイル、100 MB、合計300ページ。未検出の10ページまでローカルOCRを実行します。テンプレートには名前と位置だけを保存します。"
     }
   }
 }

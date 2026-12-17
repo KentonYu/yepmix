@@ -1,7 +1,12 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 GlobalWorkerOptions.workerSrc = worker
-export async function renderPage(data: Uint8Array<ArrayBuffer>, page: number, signal: AbortSignal) {
+export async function renderPage(
+  data: Uint8Array<ArrayBuffer>,
+  page: number,
+  signal: AbortSignal,
+  count?: (n: number) => void,
+) {
   const task = getDocument({
     data,
     useWasm: false,
@@ -15,6 +20,7 @@ export async function renderPage(data: Uint8Array<ArrayBuffer>, page: number, si
   signal.addEventListener('abort', stop, { once: true })
   try {
     const pdf = await task.promise
+    count?.(pdf.numPages)
     const view = await pdf.getPage(page + 1)
     const initial = view.getViewport({ scale: 1 })
     const viewport = view.getViewport({

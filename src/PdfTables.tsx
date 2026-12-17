@@ -15,6 +15,8 @@ import { tr, locale } from './i18n'
 import { save } from './download'
 import { initial, sheets, type Options, type Grid } from './pdfTables'
 import type { readTables } from './pdfTableReader'
+import { PdfAreas, templates, persist } from './PdfAreas'
+import { warnings, invoiceFields, bankFields, type Mode, type Areas } from './pdfFinance'
 import './pdfTables.css'
 
 type Batch = Awaited<ReturnType<typeof readTables>> & { files: File[]; sample: boolean }
@@ -53,7 +55,54 @@ function check(label: string, checked: boolean, change: (v: boolean) => void) {
     </label>
   )
 }
-function example() {
+function example(mode: Mode) {
+  if (mode !== 'tables') {
+    const inv = mode === 'invoice'
+    const rows = inv
+      ? [
+          ['Studio North', 'INV-001', '1,260.00'],
+          ['West Paper Co.', 'INV-002', '84.00'],
+        ]
+      : [
+          ['04-02', 'Transfer', '', '500.00'],
+          ['04-04', 'Office supplies', '25.00', ''],
+          ['04-11', 'Rent', '475.00', ''],
+        ]
+    return (
+      <div className="example mailExample">
+        <h2>{tr(inv ? 'One row per invoice' : 'Transactions by date')}</h2>
+        <div className="mailTable">
+          <table>
+            <thead>
+              <tr>
+                {(inv ? ['Supplier', 'Invoice number', 'Total'] : bankFields.slice(0, 4)).map(
+                  (s) => (
+                    <th key={s}>{tr(s)}</th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((v, j) => (
+                    <td key={j}>{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mailNote">
+          {tr(
+            inv
+              ? 'Use one invoice per page. Review missing fields and check totals before exporting.'
+              : 'Include a date and amount or debit and credit headers. Check the transactions against each statement.',
+          )}
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="example mailExample">
       <h2>{tr('From PDF rows to one workbook')}</h2>
@@ -86,7 +135,13 @@ function example() {
     </div>
   )
 }
-export function PdfTables({ onActive }: { onActive: (b: boolean) => void }) {
+export function PdfTables({
+  onActive,
+  mode = 'tables',
+}: {
+  mode?: Mode
+  onActive: (b: boolean) => void
+}) {
   const [batch, show] = useState<Batch>()
   const [busy, wait] = useState('')
   const [error, fail] = useState('')
@@ -97,7 +152,21 @@ export function PdfTables({ onActive }: { onActive: (b: boolean) => void }) {
   const input = useRef<HTMLInputElement>(null)
   const task = useRef<AbortController | null>(null)
   useEffect(() => () => task.current?.abort(), [])
-  async function load(files?: File[]) {
+  const [list, update] = useState(() => templates(mode))
+  const [method, pick] = useState('auto')
+  const [editing, edit] = useState<{ files: File[]; sample: boolean }>()
+  const selected = list[Number(method)]
+  function remove() {
+    const next = list.filter((t) => t !== selected)
+    try {
+      persist(mode, next)
+      update(next)
+      pick('auto')
+    } catch {
+      fail(tr('Could not save in this browser.'))
+    }
+  }
+  async function load(files?: File[], areas?: Areas, sample = !files) {
     if (busy || files?.length === 0) return
     const control = new AbortController()
     task.current = control
@@ -106,31 +175,58 @@ export function PdfTables({ onActive }: { onActive: (b: boolean) => void }) {
     wait(tr('Opening files…'))
     fail('')
     try {
-      const sources = files ?? (await (await import('./pdfTableSample')).examples())
+      const demo = files ? null : await import('./pdfTableSample')
+      const sources =
+        files ?? (await (mode === 'tables' ? demo!.examples() : demo!.financeExamples(mode)))
+      if (!areas && method !== 'auto') {
+        const { limits } = await import('./stamp')
+        limits(sources)
+        signal.throwIfAborted()
+        edit({ files: sources, sample })
+        onActive(true)
+        return
+      }
       const { readTables } = await import('./pdfTableReader')
       signal.throwIfAborted()
       const result = await Promise.race([
-        readTables(sources, ocr ? lang : '', +gap, signal, (i, n, t, scan) => {
-          if (signal.aborted) return
-          index = i
-          wait(
-            (scan ? tr('Loading local OCR…') : tr('Reading pages…')) +
-              ' ' +
-              (i + 1) +
-              ' / ' +
-              sources.length +
-              (n ? ' · ' + n + ' / ' + t : ''),
-          )
-        }),
+        readTables(
+          sources,
+          ocr ? lang : '',
+          +gap,
+          signal,
+          (i, n, t, scan) => {
+            if (signal.aborted) return
+            index = i
+            wait(
+              (scan ? tr('Loading local OCR…') : tr('Reading pages…')) +
+                ' ' +
+                (i + 1) +
+                ' / ' +
+                sources.length +
+                (n ? ' · ' + n + ' / ' + t : ''),
+            )
+          },
+          mode,
+          areas,
+        ),
         new Promise<never>((_, reject) =>
           signal.addEventListener('abort', () => reject(Error('Cancel')), { once: true }),
         ),
       ])
       if (!result.grids.length) {
-        fail(tr('No aligned tables found. Try closer columns or enable OCR for scans.'))
+        fail(
+          tr(
+            mode === 'tables'
+              ? 'No aligned tables found. Try closer columns or enable OCR for scans.'
+              : mode === 'bank'
+                ? 'No transactions found. Include the headers or try PDF Tables to Excel.'
+                : 'No invoices found. Select fields or enable OCR.',
+          ),
+        )
         return
       }
-      show({ ...result, files: sources, sample: !files })
+      edit(undefined)
+      show({ ...result, files: sources, sample })
       onActive(true)
     } catch (e) {
       if (!signal.aborted)
@@ -147,10 +243,47 @@ export function PdfTables({ onActive }: { onActive: (b: boolean) => void }) {
       task.current = null
     }
   }
+  if (editing)
+    return (
+      <>
+        {error && (
+          <div role="alert" className="redError">
+            {error}
+          </div>
+        )}
+        {busy && (
+          <div role="status" className="mailRow">
+            {busy}
+            <button className="link" onClick={() => task.current?.abort()}>
+              {tr('Cancel')}
+            </button>
+          </div>
+        )}
+        <div hidden={!!busy}>
+          <PdfAreas
+            files={editing.files}
+            mode={mode}
+            list={list}
+            template={selected}
+            update={(next, name) => {
+              update(next)
+              pick(String(next.findIndex((t) => t.name === name)))
+            }}
+            close={() => {
+              edit(undefined)
+              fail('')
+              onActive(false)
+            }}
+            apply={(a) => void load(editing.files, a, editing.sample)}
+          />
+        </div>
+      </>
+    )
   if (batch)
     return (
       <Review
         batch={batch}
+        mode={mode}
         close={() => {
           show(undefined)
           onActive(false)
@@ -222,12 +355,36 @@ export function PdfTables({ onActive }: { onActive: (b: boolean) => void }) {
               </span>
             </div>
             <div className="mailSettings">
-              {option(
-                'Column spacing',
-                { '0.45': 'Tight', '0.85': 'Standard', '1.5': 'Wide' },
-                gap,
-                adjust,
+              <label>
+                {tr('Extraction method')}
+                <Dropdown
+                  label={tr('Extraction method')}
+                  value={method}
+                  onChange={pick}
+                  options={[
+                    { value: 'auto', label: tr('Automatic') },
+                    { value: 'area', label: tr('Select area') },
+                    ...list.map((t, i) => ({ value: String(i), label: t.name })),
+                  ]}
+                />
+              </label>
+              {selected && (
+                <button className="link" onClick={remove}>
+                  {tr('Delete template')}
+                </button>
               )}
+              {method !== 'auto' && (
+                <span className="mailNote">
+                  {tr('Choose PDFs to preview the selection and adjust it before extraction.')}
+                </span>
+              )}
+              {mode !== 'invoice' &&
+                option(
+                  'Column spacing',
+                  { '0.45': 'Tight', '0.85': 'Standard', '1.5': 'Wide' },
+                  gap,
+                  adjust,
+                )}
               {check('Use local OCR on missed pages', ocr, toggle)}
               {ocr && (
                 <>
@@ -248,16 +405,25 @@ export function PdfTables({ onActive }: { onActive: (b: boolean) => void }) {
           </div>
         )}
       </div>
-      {example()}
+      {example(mode)}
     </div>
   )
 }
 const perPage = 20
-function Review({ batch, close }: { batch: Batch; close: () => void }) {
+function Review({ batch, close, mode }: { batch: Batch; mode: Mode; close: () => void }) {
   const [tables, set] = useState(batch.grids)
   const [idx, select] = useState(0)
   const [start, scroll] = useState(0)
-  const [opts, configure] = useState<Options>(initial)
+  const finance = mode !== 'tables',
+    inv = mode === 'invoice'
+  const [opts, configure] = useState<Options>(
+    finance
+      ? {
+          ...initial,
+          numbers: !batch.sample && ['de', 'fr', 'es'].includes(locale) ? '1.234,56' : '1,234.56',
+        }
+      : initial,
+  )
   const [busy, wait] = useState(false)
   const [error, fail] = useState('')
   const [src, preview] = useState('')
@@ -300,19 +466,33 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
           tables,
           batch.files.map((f) => f.name),
           opts,
+          inv ? 4 : finance ? 2 : 0,
         ),
       }
     } catch (e) {
       return { error: tr(e instanceof Error ? e.message : 'Could not process the PDF.') }
     }
-  }, [tables, opts, batch])
+  }, [tables, opts, batch, finance, inv])
+  const issues = useMemo(
+    () => tables.map((g) => (g.include ? warnings(g, mode, opts.numbers) + (g.uncertain || 0) : 0)),
+    [tables, mode, opts.numbers],
+  )
+  const flagged = issues.filter(Boolean).length
   const groups = result.groups
   const downloads = groups?.reduce((n, g) => n + g.rows.length, 0) ?? 0
-  async function download() {
+  async function download(csv = false) {
     if (!groups || busy) return
     wait(true)
     fail('')
     try {
+      const filename = inv ? 'invoices' : finance ? 'transactions' : 'pdf-tables'
+      if (csv) {
+        const { financeCsv } = await import('./pdfFinanceCsv')
+        await save(filename + '.csv', financeCsv(groups), 'text/csv;charset=utf-8', {
+          sample: batch.sample,
+        })
+        return
+      }
       const w = (writer.current = new Worker(new URL('./pdfTableBook.worker.ts', import.meta.url), {
         type: 'module',
       }))
@@ -322,7 +502,7 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
         w.postMessage(groups)
       })
       await save(
-        'pdf-tables.xlsx',
+        filename + '.xlsx',
         bytes,
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         { sample: batch.sample },
@@ -341,7 +521,7 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
       <div className="mailRow">
         <strong>
           {batch.sample ? tr('Free sample') : tr('PDF files')} · {batch.files.length}　{tr('Pages')}{' '}
-          · {batch.total}　{tr('Tables')} · {tables.length}
+          · {batch.total}　{tr(inv ? 'Invoices' : 'Tables')} · {tables.length}
         </strong>
         <button className="link" disabled={busy} onClick={close}>
           <X size={15} />
@@ -351,7 +531,8 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
       {batch.skipped.length > 0 && (
         <details className="mailWarning">
           <summary>
-            {tr('Pages without a table')} · {batch.skipped.length}
+            {tr(finance ? 'Pages without records' : 'Pages without a table')} ·{' '}
+            {batch.skipped.length}
           </summary>
           {batch.skipped.map(({ source, page }, i) => (
             <div key={i}>
@@ -363,11 +544,25 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
       {batch.scanned > 0 && (
         <p className="mailWarning">{tr('Local OCR can miss text. Review the result manually.')}</p>
       )}
+      {flagged > 0 && (
+        <div className="mailWarning">
+          {tr('Check flagged records before export.')} · {flagged}{' '}
+          <button
+            className="link"
+            onClick={() => {
+              const next = issues.findIndex((v, i) => v && i > idx)
+              choose(String(next < 0 ? issues.findIndex(Boolean) : next))
+            }}
+          >
+            {tr('Next warning')}
+          </button>
+        </div>
+      )}
       <fieldset disabled={busy} className="mailGrid">
         <div className="mailSettings">
           <div className="extractChoice">
             {option(
-              'Table',
+              inv ? 'Invoice' : 'Table',
               Object.fromEntries(
                 tables.map((g, i) => [
                   i,
@@ -380,6 +575,7 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
                     ' ' +
                     (g.page + 1) +
                     (g.ocr ? ' · OCR' : '') +
+                    (issues[i] ? ' ⚠' : '') +
                     (g.include ? '' : ' ×'),
                 ]),
               ),
@@ -404,99 +600,142 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
             </div>
           </div>
           <div className="mailRow">
-            {check('Include this table', table.include, (v) => change({ include: v }))}
-            <span className="mailNote">
-              {table.rows.length} × {table.rows[0].length}
-            </span>
-          </div>
-          <div className="extractTable" key={idx}>
-            <table>
-              <tbody>
-                {table.rows.slice(start, start + perPage).map((row, r) => {
-                  const n = r + start
-                  const excluded = table.skip.includes(n)
-                  return (
-                    <tr
-                      key={n}
-                      className={
-                        excluded ? 'mutedRow' : opts.header && n === first ? 'headerRow' : ''
-                      }
-                    >
-                      <th>
-                        <label>
-                          <input
-                            type="checkbox"
-                            aria-label={tr('Row') + ' ' + (n + 1)}
-                            checked={!excluded}
-                            onChange={() =>
-                              change({
-                                skip: excluded
-                                  ? table.skip.filter((i) => i !== n)
-                                  : [...table.skip, n],
-                              })
-                            }
-                          />
-                          {n + 1}
-                        </label>
-                      </th>
-                      {row.map((value, j) => (
-                        <td key={j}>
-                          <input
-                            aria-label={tr('Row') + ' ' + (n + 1) + ' · ' + (j + 1)}
-                            disabled={excluded}
-                            maxLength={32767}
-                            style={{
-                              width:
-                                Math.max(
-                                  9,
-                                  Math.min(
-                                    34,
-                                    Math.max(...table.rows.slice(0, 65).map((t) => t[j].length)) +
-                                      3,
-                                  ),
-                                ) + 'ch',
-                            }}
-                            value={value}
-                            onChange={(e) => {
-                              const rows = table.rows.slice()
-                              rows[n] = row.slice()
-                              rows[n][j] = e.target.value
-                              change({ rows })
-                            }}
-                          />
-                        </td>
-                      ))}
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-          <div className="mailRow">
-            <span className="mailNote">{tr('Edit cells or uncheck rows to omit them.')}</span>
-            {table.rows.length > perPage && (
-              <div className="mailNav">
-                <button
-                  aria-label={tr('Previous page')}
-                  disabled={!start}
-                  onClick={() => scroll(start - perPage)}
-                >
-                  <ChevronLeft size={17} />
-                </button>
-                {start + 1}–{Math.min(start + perPage, table.rows.length)} / {table.rows.length}
-                <button
-                  aria-label={tr('Next page')}
-                  disabled={start + perPage >= table.rows.length}
-                  onClick={() => scroll(start + perPage)}
-                >
-                  <ChevronRight size={17} />
-                </button>
-              </div>
+            {check(inv ? 'Include this invoice' : 'Include this table', table.include, (v) =>
+              change({ include: v }),
+            )}
+            {!inv && (
+              <span className="mailNote">
+                {table.rows.length} × {table.rows[0].length}
+              </span>
             )}
           </div>
+          {issues[idx] > 0 && (
+            <div className="mailWarning">
+              {tr(
+                inv
+                  ? 'Check missing fields and compare subtotal plus tax with the total.'
+                  : 'Check dates, descriptions and amounts. Lines without a recognized date may be omitted.',
+              )}
+            </div>
+          )}
+          {inv ? (
+            <div className="financeFields">
+              {invoiceFields.map((k, j) => (
+                <label key={k}>
+                  {tr(k)}
+                  <input
+                    type="text"
+                    maxLength={32767}
+                    value={table.rows[1][j]}
+                    onChange={(e) => {
+                      const row = table.rows[1].slice()
+                      row[j] = e.target.value
+                      change({ rows: [table.rows[0], row] })
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="extractTable" key={idx}>
+                <table>
+                  <tbody>
+                    {table.rows.slice(start, start + perPage).map((row, r) => {
+                      const n = r + start
+                      const excluded = table.skip.includes(n)
+                      return (
+                        <tr
+                          key={n}
+                          className={
+                            excluded ? 'mutedRow' : opts.header && n === first ? 'headerRow' : ''
+                          }
+                        >
+                          <th>
+                            <label>
+                              <input
+                                type="checkbox"
+                                aria-label={tr('Row') + ' ' + (n + 1)}
+                                disabled={finance && n === 0}
+                                checked={!excluded}
+                                onChange={() =>
+                                  change({
+                                    skip: excluded
+                                      ? table.skip.filter((i) => i !== n)
+                                      : [...table.skip, n],
+                                  })
+                                }
+                              />
+                              {n + 1}
+                            </label>
+                          </th>
+                          {row.map((value, j) => (
+                            <td key={j}>
+                              {finance && n === 0 ? (
+                                <span>{tr(value)}</span>
+                              ) : (
+                                <input
+                                  aria-label={tr('Row') + ' ' + (n + 1) + ' · ' + (j + 1)}
+                                  disabled={excluded}
+                                  maxLength={32767}
+                                  style={{
+                                    width:
+                                      Math.max(
+                                        9,
+                                        Math.min(
+                                          34,
+                                          Math.max(
+                                            ...table.rows.slice(0, 65).map((t) => t[j].length),
+                                          ) + 3,
+                                        ),
+                                      ) + 'ch',
+                                  }}
+                                  value={value}
+                                  onChange={(e) => {
+                                    const rows = table.rows.slice()
+                                    rows[n] = row.slice()
+                                    rows[n][j] = e.target.value
+                                    change({ rows })
+                                  }}
+                                />
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="mailRow">
+                <span className="mailNote">{tr('Edit cells or uncheck rows to omit them.')}</span>
+                {table.rows.length > perPage && (
+                  <div className="mailNav">
+                    <button
+                      aria-label={tr('Previous page')}
+                      disabled={!start}
+                      onClick={() => scroll(start - perPage)}
+                    >
+                      <ChevronLeft size={17} />
+                    </button>
+                    {start + 1}–{Math.min(start + perPage, table.rows.length)} / {table.rows.length}
+                    <button
+                      aria-label={tr('Next page')}
+                      disabled={start + perPage >= table.rows.length}
+                      onClick={() => scroll(start + perPage)}
+                    >
+                      <ChevronRight size={17} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
           <div className="extractOptions">
-            {check('First row contains headers', opts.header, (header) => update({ header }))}
-            {opts.header &&
+            {!finance &&
+              check('First row contains headers', opts.header, (header) => update({ header }))}
+            {!finance &&
+              opts.header &&
               check('Combine tables with matching headers', opts.combine, (combine) =>
                 update({ combine }),
               )}
@@ -521,10 +760,19 @@ function Review({ batch, close }: { batch: Batch; close: () => void }) {
               {tr('Data rows')} · {downloads}
             </span>
           </div>
-          <button className="btn" onClick={download} disabled={!groups || busy}>
+          <button className="btn" onClick={() => download()} disabled={!groups || busy}>
             <Download />
             {tr(busy ? 'Preparing download…' : 'Download Excel')}
           </button>
+          {finance && (
+            <button
+              className="btn secondary"
+              disabled={!groups || busy}
+              onClick={() => download(true)}
+            >
+              {tr('Download CSV')}
+            </button>
+          )}
         </div>
         <section className="mailOutput">
           <div className="mailRow">

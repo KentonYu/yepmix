@@ -1699,7 +1699,48 @@
     "Tables": "Tabellen",
     "Use fewer tables or pages.": "Weniger Tabellen oder Seiten verwenden.",
     "Use local OCR on missed pages": "Lokale OCR auf Seiten ohne erkannte Tabelle anwenden",
-    "Use up to 300 PDF pages in total.": "Insgesamt bis zu 300 PDF-Seiten verwenden."
+    "Use up to 300 PDF pages in total.": "Insgesamt bis zu 300 PDF-Seiten verwenden.",
+    "Could not save in this browser.": "Speichern im Browser fehlgeschlagen.",
+    "Page area": "Seitenbereich",
+    "Select area": "Bereich auswählen",
+    "Drag on the page to select an area.": "Bereich auf der Seite aufziehen.",
+    "The same relative area applies to every page in every file.": "Der relative Bereich gilt für alle Seiten aller Dateien.",
+    "Include the column headers.": "Spaltenüberschriften einschließen.",
+    "Select a field": "Feld auswählen",
+    "Draw around a value to override automatic detection for that field.": "Wert umrahmen, um die Erkennung für dieses Feld zu ersetzen.",
+    "Template name": "Vorlagenname",
+    "Only the name and positions are saved in this browser.": "Nur Name und Positionen werden im Browser gespeichert.",
+    "Saved": "Gespeichert",
+    "Update template": "Vorlage aktualisieren",
+    "Save template": "Vorlage speichern",
+    "Extract from selection": "Auswahl extrahieren",
+    "One row per invoice": "Eine Zeile pro Rechnung",
+    "Transactions by date": "Buchungen nach Datum",
+    "Use one invoice per page. Review missing fields and check totals before exporting.": "Eine Rechnung pro Seite. Fehlende Felder und Summen vor dem Export prüfen.",
+    "Include a date and amount or debit and credit headers. Check the transactions against each statement.": "Datum und Betrag oder Soll und Haben als Spaltenüberschriften einbeziehen. Buchungen mit den Auszügen vergleichen.",
+    "No transactions found. Include the headers or try PDF Tables to Excel.": "Keine Buchungen erkannt. Überschriften einschließen oder den PDF-Tabellenkonverter nutzen.",
+    "No invoices found. Select fields or enable OCR.": "Keine Rechnungen erkannt. Felder auswählen oder OCR aktivieren.",
+    "Extraction method": "Extraktionsmethode",
+    "Automatic": "Automatisch",
+    "Delete template": "Vorlage löschen",
+    "Choose PDFs to preview the selection and adjust it before extraction.": "PDFs wählen und Auswahl vor der Extraktion prüfen und anpassen.",
+    "Invoices": "Rechnungen",
+    "Pages without records": "Seiten ohne Einträge",
+    "Check flagged records before export.": "Markierte Einträge vor dem Export prüfen.",
+    "Next warning": "Nächste Warnung",
+    "Invoice": "Rechnung",
+    "Include this invoice": "Diese Rechnung einschließen",
+    "Check missing fields and compare subtotal plus tax with the total.": "Fehlende Felder prüfen und Zwischensumme plus Steuer mit der Gesamtsumme vergleichen.",
+    "Check dates, descriptions and amounts. Lines without a recognized date may be omitted.": "Datum, Buchungstext und Beträge prüfen. Zeilen ohne erkennbares Datum können fehlen.",
+    "Supplier": "Lieferant",
+    "Invoice date": "Rechnungsdatum",
+    "Subtotal": "Zwischensumme",
+    "Tax": "Steuer",
+    "Total": "Gesamt",
+    "Date": "Datum",
+    "Debit": "Soll",
+    "Credit": "Haben",
+    "Balance": "Saldo"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1893,6 +1934,18 @@
       "short": "Tabellen aus mehreren PDFs in eine Excel-Datei übertragen.",
       "how": "Werte mit dem Original vergleichen und vor dem Export korrigieren.",
       "example": "Bis zu 50 PDFs, 100 MB, 300 Seiten, 300 Tabellen und 200.000 Zellen. Lokale OCR für bis zu 10 Seiten. Ergebnisse überprüfen."
+    },
+    "invoice-to-excel": {
+      "name": "Rechnungen in Excel umwandeln",
+      "short": "Rechnungsnummer, Lieferant, Datum, Steuer und Gesamtbetrag aus PDFs übernehmen.",
+      "how": "Eine Rechnung pro Seite verwenden. Werte prüfen und als Excel oder CSV exportieren.",
+      "example": "Bis zu 50 PDFs, 100 MB und 300 Seiten. Lokale OCR für bis zu 10 Seiten ohne Treffer. Vorlagen speichern nur Namen und Positionen."
+    },
+    "bank-statement-to-excel": {
+      "name": "Kontoauszüge in Excel umwandeln",
+      "short": "Buchungen, Beträge und Salden aus PDF-Kontoauszügen extrahieren.",
+      "how": "Spaltenüberschriften einbeziehen und Buchungen vor dem Export mit dem Original vergleichen.",
+      "example": "Bis zu 50 PDFs, 100 MB und 300 Seiten. Lokale OCR für bis zu 10 Seiten ohne Treffer. Vorlagen speichern nur Namen und Positionen."
     }
   }
 }
