@@ -2111,7 +2111,8 @@
     "Taxable": "Base imponible",
     "Tax rate": "Tipo %",
     "Collected": "Impuesto cobrado",
-    "Calculated tax": "Impuesto calculado"
+    "Calculated tax": "Impuesto calculado",
+    "Account": "Cuenta"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2586,6 +2587,11 @@
     "sales-tax-audit": {
       "name": "Control de impuestos",
       "short": "Aplica tu tipo al importe sin impuestos, redondea por línea y compara lo cobrado por zona.",
+      "batch": true
+    },
+    "journal-balance-check": {
+      "name": "Control de asientos",
+      "short": "Detecta descuadres por asiento y saldos por cuenta. Escribe cero en el lado sin importe.",
       "batch": true
     }
   }

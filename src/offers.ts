@@ -98,6 +98,7 @@ export const toolSlugs = {
   payables: 'vendor-payment-calendar',
   terms: 'early-payment-discounts',
   taxaudit: 'sales-tax-audit',
+  journal: 'journal-balance-check',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

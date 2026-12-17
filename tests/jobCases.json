@@ -383,5 +383,14 @@
       12.25,
       -0.5
     ]
+  },
+  "journal-balance-check": {
+    "category": "finance",
+    "expected": [
+      "J1",
+      100,
+      90,
+      10
+    ]
   }
 }

@@ -2111,7 +2111,8 @@
     "Taxable": "税抜対象額",
     "Tax rate": "税率 %",
     "Collected": "徴収税額",
-    "Calculated tax": "計算税額"
+    "Calculated tax": "計算税額",
+    "Account": "勘定科目"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2586,6 +2587,11 @@
     "sales-tax-audit": {
       "name": "売上税額の照合",
       "short": "入力した税率を税抜額に掛け、行単位で丸めて地域別の徴収税額と照合。",
+      "batch": true
+    },
+    "journal-balance-check": {
+      "name": "仕訳の貸借チェック",
+      "short": "伝票別の貸借不一致と勘定別の残高を集計。使わない側はゼロを入力。",
       "batch": true
     }
   }
