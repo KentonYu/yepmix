@@ -2029,7 +2029,8 @@
     "Shipping paid": "买家支付运费",
     "Subsidy": "运费补贴",
     "Recovery %": "回收率 %",
-    "Per order": "每单补贴"
+    "Per order": "每单补贴",
+    "Bin": "库位"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2374,6 +2375,11 @@
     "shipping-cost-recovery": {
       "name": "运费补贴分析",
       "short": "分区核算买家支付运费与承运费用，计算回收率和每单补贴。",
+      "batch": true
+    },
+    "warehouse-pick-list": {
+      "name": "仓库合并拣货单",
+      "short": "按库位和 SKU 合并订单行，按库位编号排序，并保留订单明细。",
       "batch": true
     }
   }

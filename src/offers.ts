@@ -72,6 +72,7 @@ export const toolSlugs = {
   adprofit: 'campaign-contribution',
   payout: 'marketplace-payout-audit',
   freight: 'shipping-cost-recovery',
+  picklist: 'warehouse-pick-list',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

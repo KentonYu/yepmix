@@ -2025,7 +2025,8 @@
     "Shipping paid": "Berechnetes Porto",
     "Subsidy": "Zuschuss",
     "Recovery %": "Deckung %",
-    "Per order": "Je Bestellung"
+    "Per order": "Je Bestellung",
+    "Bin": "Lagerfach"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2370,6 +2371,11 @@
     "shipping-cost-recovery": {
       "name": "Versandkostendeckung",
       "short": "Kundenporto und Versandkosten je Zone vergleichen und Zuschuss pro Auftrag berechnen.",
+      "batch": true
+    },
+    "warehouse-pick-list": {
+      "name": "Sammelpickliste",
+      "short": "Positionen je Fach und SKU bündeln und nach Fach sortieren. Auftragsdetails bleiben erhalten.",
       "batch": true
     }
   }

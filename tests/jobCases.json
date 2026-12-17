@@ -111,5 +111,14 @@
       75,
       2.5
     ]
+  },
+  "warehouse-pick-list": {
+    "category": "commerce",
+    "expected": [
+      "A1",
+      "P",
+      8,
+      2
+    ]
   }
 }

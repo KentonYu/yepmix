@@ -2025,7 +2025,8 @@
     "Shipping paid": "Envío cobrado",
     "Subsidy": "Subsidio",
     "Recovery %": "Cobertura %",
-    "Per order": "Por pedido"
+    "Per order": "Por pedido",
+    "Bin": "Ubicación"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2370,6 +2371,11 @@
     "shipping-cost-recovery": {
       "name": "Cobertura de envíos",
       "short": "Compara portes cobrados y costes por zona. Calcula el subsidio por pedido.",
+      "batch": true
+    },
+    "warehouse-pick-list": {
+      "name": "Lista de picking",
+      "short": "Agrupa por ubicación y SKU, ordena por ubicación y conserva el detalle por pedido.",
       "batch": true
     }
   }

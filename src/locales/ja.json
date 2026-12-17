@@ -2025,7 +2025,8 @@
     "Shipping paid": "顧客負担送料",
     "Subsidy": "送料負担",
     "Recovery %": "回収率 %",
-    "Per order": "注文別負担"
+    "Per order": "注文別負担",
+    "Bin": "棚番"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2370,6 +2371,11 @@
     "shipping-cost-recovery": {
       "name": "送料回収率",
       "short": "地域別に購入者負担額と配送原価を比較し、注文当たりの負担を計算。",
+      "batch": true
+    },
+    "warehouse-pick-list": {
+      "name": "一括ピッキングリスト",
+      "short": "棚番と SKU ごとに注文をまとめ、棚番順の一覧と注文明細を作成。",
       "batch": true
     }
   }

@@ -2025,7 +2025,8 @@
     "Shipping paid": "Port facturé",
     "Subsidy": "Reste à charge",
     "Recovery %": "Couverture %",
-    "Per order": "Par commande"
+    "Per order": "Par commande",
+    "Bin": "Emplacement"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2370,6 +2371,11 @@
     "shipping-cost-recovery": {
       "name": "Couverture des frais de port",
       "short": "Comparez port facturé et coût par zone et calculez le reste à charge par commande.",
+      "batch": true
+    },
+    "warehouse-pick-list": {
+      "name": "Liste de prélèvement",
+      "short": "Regroupez par emplacement et SKU, triez par emplacement et conservez le détail des commandes.",
       "batch": true
     }
   }
