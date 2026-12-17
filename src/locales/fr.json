@@ -2048,7 +2048,11 @@
     "Opening stock": "Stock initial",
     "Closing stock": "Stock final",
     "Average stock": "Stock moyen",
-    "Turnover": "Rotation"
+    "Turnover": "Rotation",
+    "Ordered": "Quantité commandée",
+    "Received": "Quantité reçue",
+    "OTIF %": "OTIF %",
+    "Fill %": "Taux de service %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2433,6 +2437,11 @@
     "inventory-roi-report": {
       "name": "Rentabilité et rotation du stock",
       "short": "Divisez marge brute et coût des ventes par le stock moyen initial et final au coût par catégorie.",
+      "batch": true
+    },
+    "supplier-otif-report": {
+      "name": "Évaluation OTIF des fournisseurs",
+      "short": "Une ligne par commande livrée. Comptez les livraisons complètes à temps sans compenser les manquants.",
       "batch": true
     }
   }

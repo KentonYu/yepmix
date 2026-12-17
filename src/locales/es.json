@@ -2048,7 +2048,11 @@
     "Opening stock": "Valor inicial",
     "Closing stock": "Valor final",
     "Average stock": "Stock medio",
-    "Turnover": "Rotación"
+    "Turnover": "Rotación",
+    "Ordered": "Pedido en unidades",
+    "Received": "Recibido",
+    "OTIF %": "OTIF %",
+    "Fill %": "Cobertura %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2433,6 +2437,11 @@
     "inventory-roi-report": {
       "name": "Retorno y rotación de stock",
       "short": "Divide margen bruto y coste vendido por inventario medio inicial y final a coste, por categoría.",
+      "batch": true
+    },
+    "supplier-otif-report": {
+      "name": "Evaluación OTIF de proveedores",
+      "short": "Una fila por pedido entregado. Cuenta entregas completas a tiempo sin compensar faltantes con excesos.",
       "batch": true
     }
   }

@@ -2048,7 +2048,11 @@
     "Opening stock": "Anfangswert",
     "Closing stock": "Endwert",
     "Average stock": "Mittlerer Bestand",
-    "Turnover": "Umschlag"
+    "Turnover": "Umschlag",
+    "Ordered": "Bestellt",
+    "Received": "Erhalten",
+    "OTIF %": "OTIF %",
+    "Fill %": "Lieferquote %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2433,6 +2437,11 @@
     "inventory-roi-report": {
       "name": "Lagerertrag und Umschlag",
       "short": "Rohertrag und Wareneinsatz je Kategorie durch den mittleren Lagerwert zu Kosten teilen.",
+      "batch": true
+    },
+    "supplier-otif-report": {
+      "name": "OTIF-Lieferantenbewertung",
+      "short": "Eine Zeile je Lieferung. Termingerechte Vollaufträge zählen, Übermengen ausklammern.",
       "batch": true
     }
   }

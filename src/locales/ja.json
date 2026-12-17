@@ -2048,7 +2048,11 @@
     "Opening stock": "期首在庫原価",
     "Closing stock": "期末在庫原価",
     "Average stock": "平均在庫原価",
-    "Turnover": "回転率"
+    "Turnover": "回転率",
+    "Ordered": "発注数",
+    "Received": "入荷数",
+    "OTIF %": "OTIF %",
+    "Fill %": "充足率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2433,6 +2437,11 @@
     "inventory-roi-report": {
       "name": "在庫投資粗利益率",
       "short": "カテゴリ別に粗利と売上原価を期首・期末の平均在庫原価で割ります。",
+      "batch": true
+    },
+    "supplier-otif-report": {
+      "name": "仕入先別 OTIF 評価",
+      "short": "納品済み注文ごとに1行。期限内の完納率を求め、超過分は不足分に充当しません。",
       "batch": true
     }
   }

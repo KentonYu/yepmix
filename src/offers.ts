@@ -80,6 +80,7 @@ export const toolSlugs = {
   dormant: 'slow-moving-stock',
   expiry: 'fefo-batch-allocation',
   gmroi: 'inventory-roi-report',
+  otif: 'supplier-otif-report',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

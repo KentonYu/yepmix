@@ -2052,7 +2052,11 @@
     "Opening stock": "期初库存成本",
     "Closing stock": "期末库存成本",
     "Average stock": "平均库存成本",
-    "Turnover": "周转次数"
+    "Turnover": "周转次数",
+    "Ordered": "订购数量",
+    "Received": "实收数量",
+    "OTIF %": "准时足量率 %",
+    "Fill %": "满足率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2437,6 +2441,11 @@
     "inventory-roi-report": {
       "name": "库存毛利回报与周转",
       "short": "按类别以期初、期末库存成本均值为分母，计算毛利回报倍数和存货周转次数。",
+      "batch": true
+    },
+    "supplier-otif-report": {
+      "name": "供应商准时足量交付率",
+      "short": "每张已交付采购单一行。统计按约定日期足量到货的比例，超收不抵缺货。",
       "batch": true
     }
   }

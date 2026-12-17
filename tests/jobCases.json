@@ -190,5 +190,15 @@
       2,
       4
     ]
+  },
+  "supplier-otif-report": {
+    "category": "pricing",
+    "expected": [
+      "X",
+      2,
+      1,
+      50,
+      90
+    ]
   }
 }
