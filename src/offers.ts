@@ -101,6 +101,7 @@ export const toolSlugs = {
   journal: 'journal-balance-check',
   assets: 'depreciation-schedule',
   deferral: 'revenue-recognition-schedule',
+  loans: 'loan-amortization-schedule',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

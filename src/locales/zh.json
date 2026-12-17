@@ -2126,7 +2126,11 @@
     "Remaining months": "剩余月数",
     "Contract": "合同号",
     "Start date": "开始日期",
-    "End date": "结束日期"
+    "End date": "结束日期",
+    "Principal": "本金",
+    "Interest": "利息",
+    "Annual rate": "年利率 %",
+    "Term": "还款月数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2616,6 +2620,11 @@
     "revenue-recognition-schedule": {
       "name": "合同收入月度分摊",
       "short": "起止日都计入，按自然日将合同额分摊到各月，单份合同最长 3661 天。",
+      "batch": true
+    },
+    "loan-amortization-schedule": {
+      "name": "批量贷款还款计划",
+      "short": "按年利率除以 12 等额本息估算，尾期结清。单笔最多 600 期，总计 5 万期。",
       "batch": true
     }
   }

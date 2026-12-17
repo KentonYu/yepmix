@@ -2122,7 +2122,11 @@
     "Remaining months": "Meses restantes",
     "Contract": "Contrato",
     "Start date": "Inicio",
-    "End date": "Fin"
+    "End date": "Fin",
+    "Principal": "Capital",
+    "Interest": "Interés",
+    "Annual rate": "Tipo anual %",
+    "Term": "Plazo en meses"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2612,6 +2616,11 @@
     "revenue-recognition-schedule": {
       "name": "Ingresos por contrato",
       "short": "Reparte por días naturales entre meses, incluidos ambos extremos. Hasta 3661 días por contrato.",
+      "batch": true
+    },
+    "loan-amortization-schedule": {
+      "name": "Planes de amortización",
+      "short": "Cuotas fijas al tipo anual dividido por 12. Se ajusta la última. Máximo 600 por préstamo y 50 000 en total.",
       "batch": true
     }
   }

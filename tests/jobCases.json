@@ -413,5 +413,16 @@
       50,
       50
     ]
+  },
+  "loan-amortization-schedule": {
+    "category": "finance",
+    "expected": [
+      "Loan A",
+      1,
+      100,
+      0,
+      100,
+      1100
+    ]
   }
 }

@@ -2122,7 +2122,11 @@
     "Remaining months": "Mois restants",
     "Contract": "Contrat",
     "Start date": "Début",
-    "End date": "Fin"
+    "End date": "Fin",
+    "Principal": "Capital",
+    "Interest": "Intérêts",
+    "Annual rate": "Taux annuel %",
+    "Term": "Durée en mois"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2612,6 +2616,11 @@
     "revenue-recognition-schedule": {
       "name": "Ventilation des recettes",
       "short": "Répartissez les contrats par mois au prorata des jours calendaires, bornes incluses. Maximum 3661 jours.",
+      "batch": true
+    },
+    "loan-amortization-schedule": {
+      "name": "Tableaux de remboursement",
+      "short": "Mensualités constantes au taux annuel divisé par 12. Dernière échéance ajustée. 600 mois par prêt et 50 000 au total.",
       "batch": true
     }
   }

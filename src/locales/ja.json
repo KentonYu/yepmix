@@ -2122,7 +2122,11 @@
     "Remaining months": "残月数",
     "Contract": "契約番号",
     "Start date": "開始日",
-    "End date": "終了日"
+    "End date": "終了日",
+    "Principal": "元金",
+    "Interest": "利息",
+    "Annual rate": "年率 %",
+    "Term": "返済月数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2612,6 +2616,11 @@
     "revenue-recognition-schedule": {
       "name": "契約収益の月次配分",
       "short": "開始日と終了日を含む暦日数で契約額を月別に配分。最長3661日。",
+      "batch": true
+    },
+    "loan-amortization-schedule": {
+      "name": "ローン返済予定表",
+      "short": "年率を12で割った元利均等返済で最終回を調整。各600回、合計5万回まで。",
       "batch": true
     }
   }

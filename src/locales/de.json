@@ -2122,7 +2122,11 @@
     "Remaining months": "Restmonate",
     "Contract": "Vertrag",
     "Start date": "Beginn",
-    "End date": "Ende"
+    "End date": "Ende",
+    "Principal": "Kapital",
+    "Interest": "Zinsen",
+    "Annual rate": "Jahreszins %",
+    "Term": "Laufzeit in Monaten"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2612,6 +2616,11 @@
     "revenue-recognition-schedule": {
       "name": "Vertragserlöse abgrenzen",
       "short": "Vertragswert nach Kalendertagen auf Monate verteilen, beide Grenztage inklusive. Maximal 3661 Tage.",
+      "batch": true
+    },
+    "loan-amortization-schedule": {
+      "name": "Tilgungspläne",
+      "short": "Monatsrate mit Jahreszins geteilt durch 12, angepasste Schlussrate. Je 600, insgesamt 50.000 Monate.",
       "batch": true
     }
   }
