@@ -2324,6 +2324,11 @@
       "name": "Retención por cohorte",
       "short": "Compradores por mes de primera compra hasta el último pedido, máximo 24 meses.",
       "batch": true
+    },
+    "rfm-customer-segmentation": {
+      "name": "Segmentación RFM",
+      "short": "Una fila por pedido. Puntúa fecha, frecuencia y gasto por rango de 1 a 5.",
+      "batch": true
     }
   }
 }

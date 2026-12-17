@@ -2324,6 +2324,11 @@
       "name": "Kundenbindung nach Kohorte",
       "short": "Monatliche Käufer ab Erstkauf bis zum letzten Auftrag, maximal 24 Monate.",
       "batch": true
+    },
+    "rfm-customer-segmentation": {
+      "name": "RFM-Kundensegmente",
+      "short": "Letzten Kauf, Anzahl und Wert nach Rang von 1 bis 5 bewerten. Eine Zeile je Auftrag.",
+      "batch": true
     }
   }
 }

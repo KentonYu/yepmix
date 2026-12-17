@@ -42,5 +42,15 @@
       2,
       100
     ]
+  },
+  "rfm-customer-segmentation": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      0,
+      2,
+      130,
+      "555"
+    ]
   }
 }

@@ -2324,6 +2324,11 @@
       "name": "顧客コホート分析",
       "short": "初回注文月ごとに最終注文月まで最長24か月の購入率を集計。",
       "batch": true
+    },
+    "rfm-customer-segmentation": {
+      "name": "RFM 顧客分析",
+      "short": "注文ごとに1行。直近購入日、回数、金額を同順位ごとに1〜5点で評価。",
+      "batch": true
     }
   }
 }

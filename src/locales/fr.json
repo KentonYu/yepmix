@@ -2324,6 +2324,11 @@
       "name": "Rétention par cohorte",
       "short": "Suivez les acheteurs par mois de première commande sur 24 mois au maximum.",
       "batch": true
+    },
+    "rfm-customer-segmentation": {
+      "name": "Segments clients RFM",
+      "short": "Une ligne par commande. Notez récence, fréquence et montant de 1 à 5 par rang.",
+      "batch": true
     }
   }
 }

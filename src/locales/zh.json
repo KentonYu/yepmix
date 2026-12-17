@@ -2328,6 +2328,11 @@
       "name": "客户留存分群",
       "short": "按首次下单月分群，统计截至末笔订单的月度回购率，最长 24 个月。",
       "batch": true
+    },
+    "rfm-customer-segmentation": {
+      "name": "客户 RFM 分层",
+      "short": "每单一行，按末次购物时间、订单数和消费额的去重排名分别打 1–5 分。",
+      "batch": true
     }
   }
 }
