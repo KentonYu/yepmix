@@ -1,3 +1,4 @@
+import './studio.css'
 import { save } from './download'
 import { checkoutTest } from './mode'
 import { useRef, useState, useEffect } from 'react'

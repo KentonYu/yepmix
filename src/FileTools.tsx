@@ -3,7 +3,7 @@ import { Dropdown } from './Dropdown'
 import { tr, errorText, locale } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowDown, Download, FileSpreadsheet, ShieldCheck, X } from 'lucide-react'
-import TableWorker from './table-worker.ts?worker&inline'
+import TableWorker from './table-worker.ts?worker'
 import type { DataTable } from './tables'
 import { maxBytes } from './csv'
 

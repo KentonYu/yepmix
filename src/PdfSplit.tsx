@@ -26,7 +26,6 @@ import {
   type Options,
   type Source,
 } from './pdfParts'
-import './pdfSplit.css'
 
 const message = (e: unknown) => tr(e instanceof Error ? e.message : 'Could not process the PDF.')
 function Example() {

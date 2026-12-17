@@ -864,7 +864,7 @@ export const tools: Tool[] = english.map((item) => {
   }
 })
 export const domain = 'https://yepmix.com'
-export const tagline = tr('Practical tools for everyday business tasks.')
+export const tagline = tr('Work with PDF, Excel and CSV files, edit images and calculate selling costs in your browser.')
 export function toolAt(path: string) {
   return tools.find((t) => path === '/' + t.slug)
 }

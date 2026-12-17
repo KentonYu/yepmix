@@ -16,7 +16,6 @@ import { save } from './download'
 import { csv } from './data.js'
 import { pack, columns, fields, ordersSample, pickTable, type Mapping } from './packing'
 import { stocks, paginate, type Settings, type Plan } from './packingPages'
-import './packing.css'
 
 export function Packing({ onActive }: { onActive: (v: boolean) => void }) {
   return (

@@ -41,7 +41,6 @@ import {
 import { scanFaces } from './scanFaces'
 import astronaut from './media/astronaut.png'
 import { scanImages } from './imageScan'
-import './redactor.css'
 
 type Item = { file?: File; source: Source; name: string; masks: Mask[]; redo: Mask[]; hits?: Box[] }
 type Drawing = { start: Point; id: number; mark: Mask }

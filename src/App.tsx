@@ -1,22 +1,13 @@
-import { BatchDocs } from './BatchDocs'
-import { RedactPdfs } from './RedactPdfs'
-import { PdfTables } from './PdfTables'
-import { PdfSplit } from './PdfSplit'
-import { PdfStamp } from './PdfStamp'
-import { Packing } from './Packing'
-import { AddressLabels } from './AddressLabels'
-import { ProductPhotos } from './ProductPhotos'
-import { SellerCalculator } from './SellerCalculator'
 import ExportAccess from './ExportAccess'
 import { BatchHint } from './PlanPicker'
-import Studio from './Studio.jsx'
 import { sitePages, SitePage, SupportLinks, SupportEmail, PaymentPrivacy } from './SitePages'
 import { Dropdown } from './Dropdown'
 import { ProAccount } from './ProAccount'
 import { batchPricing } from './paymentCopy'
 import { tr, locale, route, languages, type Locale } from './i18n'
 import { checkoutTest } from './mode'
-import { useState, useRef, useEffect } from 'react'
+import type { Workspace } from './workspace'
+import { lazy, Suspense, useState, useRef, useEffect } from 'react'
 import {
   Building2,
   Braces,
@@ -74,13 +65,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { tools, categories, tagline, toolAt, type Category, type Tool, type Slug } from './catalog'
-import { ImageRedactor } from './ImageRedactor'
-import { SkuGenerator } from './SkuGenerator'
-import Splitter from './Splitter'
-import LargeCsv from './LargeCsv'
-import Files from './Files.jsx'
-import { FileTools } from './FileTools'
-import { Calculator } from './Calculator'
+
+const Studio = lazy(() => import('./Studio.jsx'))
+const Files = lazy(() => import('./Files.jsx'))
+const LargeCsv = lazy(() => import('./LargeCsv'))
 
 const icons: Record<Slug, LucideIcon> = {
   'csv-editor': TableProperties,
@@ -359,7 +347,9 @@ function Directory() {
           aria-pressed={saved}
           onClick={() => toggle(t.slug)}
         >
-          <Star size={19} fill={saved ? 'currentColor' : 'none'} />
+          <svg width="19" height="19" aria-hidden="true" fill={saved ? 'currentColor' : 'none'}>
+            <use href="#favorite-icon" />
+          </svg>
         </button>
       </article>
     )
@@ -451,6 +441,11 @@ function Directory() {
           <Language />
         </header>
         <main>
+          <svg width="0" height="0" aria-hidden="true" className="iconDefinitions">
+            <defs>
+              <Star id="favorite-icon" size={19} fill="inherit" />
+            </defs>
+          </svg>
           <div className="rowTop">
             <h1>{search ? tr('Search results') : tabs[tab]}</h1>
             <div className="mode">
@@ -523,6 +518,13 @@ function Directory() {
               })
             )}
           </div>
+          {tab === 'all' && !search && !checkoutTest && (
+            <section className="directoryNotes">
+              <h2 className="categoryName">{tr('Using YepMix')}</h2>
+              <p>{tr('Files and values are processed in this browser. You do not need an account.')} <a href={route('/privacy')}>{tr('Privacy')}</a></p>
+              <p>{tr('Previews, calculations, samples and templates are always free. Only result downloads count.')} {tr('Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.')} <a href={route('/pricing')}>{tr('Pricing')}</a></p>
+            </section>
+          )}
           {tab === 'recent' && recent.length > 0 && !search && (
             <button
               className="link add"
@@ -677,11 +679,13 @@ function Example({ id }: { id: Slug }) {
   )
 }
 function Product({
+  View,
   tool,
   active,
   setActive,
 }: {
   tool: Tool
+  View: Workspace
   active: boolean
   setActive: (value: boolean) => void
 }) {
@@ -764,63 +768,25 @@ function Product({
           </span>
         </div>
       )}
-      {split && mode === 'large' ? (
-        <LargeCsv file={largeFile} choose={large} />
-      ) : (splitMode && advanced) ||
-        tool.slug === 'csv-editor' ||
-        tool.slug === 'csv-diff' ||
-        tool.slug === 'json-to-csv' ||
-        tool.slug === 'csv-to-sqlite' ||
-        tool.slug === 'company-name-cleaner' ||
-        tool.slug === 'phone-number-extractor' ? (
-        <Studio slug={tool.slug} onActive={setActive} />
-      ) : tool.slug === 'etsy-fee-calculator' || tool.slug === 'ebay-fee-calculator' ? (
-        <SellerCalculator etsy={tool.slug === 'etsy-fee-calculator'} />
-      ) : tool.slug === 'batch-pdf-redactor' ? (
-        <RedactPdfs onActive={setActive} />
-      ) : tool.slug === 'bulk-fill-pdf-forms' || tool.slug === 'invoice-quote-generator' ? (
-        <BatchDocs key={tool.slug} forms={tool.slug === 'bulk-fill-pdf-forms'} onActive={setActive} />
-      ) : tool.slug === 'pdf-to-excel' ||
-        tool.slug === 'invoice-to-excel' ||
-        tool.slug === 'bank-statement-to-excel' ? (
-        <PdfTables
-          key={tool.slug}
-          mode={tool.slug === 'pdf-to-excel' ? 'tables' : tool.slug === 'invoice-to-excel' ? 'invoice' : 'bank'}
-          onActive={setActive}
-        />
-      ) : tool.slug === 'split-rename-pdf' ? (
-        <PdfSplit onActive={setActive} />
-      ) : tool.slug === 'batch-pdf-watermark' ? (
-        <PdfStamp onActive={setActive} />
-      ) : tool.slug === 'packing-slip-generator' ? (
-        <Packing onActive={setActive} />
-      ) : tool.slug === 'address-label-maker' ? (
-        <AddressLabels onActive={setActive} />
-      ) : tool.slug === 'bulk-product-photo-editor' ? (
-        <ProductPhotos onActive={setActive} />
-      ) : tool.category === 'images' ? (
-        <ImageRedactor faces={tool.slug === 'face-redactor'} />
-      ) : tool.slug === 'split-excel-by-column' ||
-        tool.slug === 'remove-duplicates-csv' ||
-        tool.slug === 'excel-lookup-merge' ||
-        tool.slug === 'bulk-barcode-generator' ||
-        advanced ? (
-        <div className="batchTools">
-          <Files slug={tool.slug} onActive={setActive} />
-        </div>
-      ) : tool.category === 'data' ? (
-        <div className={active ? 'working' : 'task'}>
-          {split ? (
-            <Splitter onActive={setActive} onLarge={large} />
+      {mode !== 'quick' ? (
+        <Suspense fallback={<div className="task" role="status">{tr('Loading…')}</div>}>
+          {mode === 'large' ? (
+            <LargeCsv file={largeFile} choose={large} />
+          ) : splitMode ? (
+            <Studio slug={tool.slug} onActive={setActive} />
           ) : (
-            <FileTools excel={tool.slug === 'compare-excel-files'} onActive={setActive} />
+            <div className="batchTools">
+              <Files slug={tool.slug} onActive={setActive} />
+            </div>
           )}
+        </Suspense>
+      ) : split || tool.slug === 'compare-excel-files' || tool.slug === 'merge-csv-files' ? (
+        <div className={active ? 'working' : 'task'}>
+          <View onActive={setActive} onLarge={large} />
           {!active && <Example id={tool.slug} />}
         </div>
-      ) : tool.slug === 'sku-generator' ? (
-        <SkuGenerator />
       ) : (
-        <Calculator id={tool.slug} />
+        <View onActive={setActive} onLarge={large} />
       )}
       <div className="rate" id="pricing">
         {pricing ? (
@@ -1017,7 +983,7 @@ function Footer({ active = false } = {}) {
     </footer>
   )
 }
-export function App({ path }: { path: string }) {
+export function App({ path, View }: { path: string; View?: Workspace }) {
   const tool = toolAt(path)
   const [active, setActive] = useState(false)
   return path === '/' ? (
@@ -1025,8 +991,8 @@ export function App({ path }: { path: string }) {
   ) : (
     <>
       <Top path={path} active={active} />
-      {tool ? (
-        <Product {...{ tool, active, setActive }} />
+      {tool && View ? (
+        <Product {...{ tool, active, setActive, View }} />
       ) : Object.hasOwn(sitePages, path) ? (
         <SitePage path={path as keyof typeof sitePages} />
       ) : (

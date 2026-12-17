@@ -431,3 +431,18 @@ body:has(.exportPay[open]) { overflow: hidden; }
 .exportPay .checkout { padding: 14px; }
 .exportPay .purchase { flex-wrap: wrap; }
 .exportPay .payActions { max-width: 100%; flex-wrap: wrap; }
+
+/* Reserve the second line for the local reset date before the allowance loads. */
+@media (max-width: 640px) {
+  .exportMeter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .exportMeter span {
+    grid-column: 1;
+  }
+  .exportMeter a {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+}

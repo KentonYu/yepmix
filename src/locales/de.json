@@ -1793,7 +1793,10 @@
     "Name": "Name",
     "Member ID": "Mitgliedsnummer",
     "Plan": "Tarif",
-    "Confirmed": "Bestätigt"
+    "Confirmed": "Bestätigt",
+    "PDF, Excel, CSV & Seller Tools": "PDF-, Excel- und CSV-Tools für Händler",
+    "Work with PDF, Excel and CSV files, edit images and calculate selling costs in your browser.": "PDFs, Excel, CSV und Bilder bearbeiten und Verkaufskosten direkt im Browser berechnen.",
+    "Loading…": "Wird geladen…"
   },
   "tools": {
     "split-csv-by-column": {

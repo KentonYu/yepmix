@@ -17,7 +17,6 @@ import { initial, sheets, type Options, type Grid } from './pdfTables'
 import type { readTables } from './pdfTableReader'
 import { PdfAreas, templates, persist } from './PdfAreas'
 import { warnings, invoiceFields, bankFields, type Mode, type Areas } from './pdfFinance'
-import './pdfTables.css'
 
 type Batch = Awaited<ReturnType<typeof readTables>> & { files: File[]; sample: boolean }
 const languages = {

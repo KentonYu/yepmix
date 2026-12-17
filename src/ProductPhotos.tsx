@@ -29,7 +29,6 @@ import {
 import { inspect, openPhoto, render, processBatch, type Photo } from './photoCanvas'
 import cedar from './media/cedar.svg?no-inline'
 import neroli from './media/neroli.svg?no-inline'
-import './photos.css'
 
 const accept = 'image/png,image/jpeg,image/webp'
 const bytes = (n: number) => (n < 1e6 ? Math.ceil(n / 1000) + ' KB' : (n / 1e6).toFixed(1) + ' MB')

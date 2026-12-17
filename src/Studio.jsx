@@ -1,3 +1,4 @@
+import './studio.css'
 import { checkoutTest } from './mode'
 import { labelResult } from './download'
 import ScriptAction from './ScriptAction.jsx'

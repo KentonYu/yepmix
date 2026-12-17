@@ -66,9 +66,12 @@ function raster(line: { text: string; size: number; width: number; bold: boolean
   ctx.scale(scale, scale)
   ctx.font = (line.bold ? 'bold ' : '') + line.size + 'px Arial,sans-serif'
   ctx.fillText(line.text, 1, line.size, line.width)
-  return new Promise<Blob>((resolve, reject) =>
-    c.toBlob((b) => (b ? resolve(b) : reject(Error('Download failed. Try again.')))),
-  )
+  // These are single lines, never entire pages. Chromium can defer each
+  // toBlob callback until idle, serializing long waits for non-Latin invoices.
+  const png = c.toDataURL('image/png')
+  c.width = 0
+  if (!png.startsWith('data:image/png;base64,')) throw Error('Download failed. Try again.')
+  return png
 }
 
 export async function writer(doc: PDFDocument) {
@@ -85,10 +88,7 @@ export async function writer(doc: PDFDocument) {
       page.drawText(line.text, { x: left, y: base, size: line.size, font: font(line.bold) })
     else {
       const key = JSON.stringify([line.text, line.size, line.bold])
-      if (!images.has(key)) {
-        const b = await raster(line)
-        images.set(key, doc.embedPng(await b.arrayBuffer()))
-      }
+      if (!images.has(key)) images.set(key, doc.embedPng(raster(line)))
       const img = await images.get(key)!
       page.drawImage(img, {
         x: left - 1,

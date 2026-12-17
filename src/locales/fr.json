@@ -1793,7 +1793,10 @@
     "Name": "Nom",
     "Member ID": "N° de membre",
     "Plan": "Formule",
-    "Confirmed": "Confirmé"
+    "Confirmed": "Confirmé",
+    "PDF, Excel, CSV & Seller Tools": "Outils PDF, Excel, CSV et e-commerce",
+    "Work with PDF, Excel and CSV files, edit images and calculate selling costs in your browser.": "Traitez vos PDF, fichiers Excel, CSV et images, et calculez vos frais de vente dans le navigateur.",
+    "Loading…": "Chargement…"
   },
   "tools": {
     "split-csv-by-column": {

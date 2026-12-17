@@ -17,7 +17,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react'
-import CsvWorker from './worker.ts?worker&inline'
+import CsvWorker from './worker.ts?worker'
 import type { Preview, Summary } from './worker'
 import { Checkout } from './Checkout'
 import { checkoutTest } from './mode'

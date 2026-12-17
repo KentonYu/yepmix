@@ -41,7 +41,11 @@ def check(page):
             if slug in ['invoice-quote-generator','bulk-fill-pdf-forms','batch-pdf-redactor']:
                 page.set_viewport_size({'width':320,'height':820})
                 page.get_by_role('button',name=tr['Try a sample']).click()
-                page.locator('.areaCanvas img' if slug=='batch-pdf-redactor' else '.stampPaper img').wait_for()
+                try:
+                    page.locator('.areaCanvas img' if slug=='batch-pdf-redactor' else '.stampPaper img').wait_for()
+                except Exception:
+                    print(path, errors[:6], page.locator('main').inner_text()[:900])
+                    raise
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
             if slug in ['invoice-to-excel','bank-statement-to-excel']:
                 page.set_viewport_size({'width':320,'height':820})

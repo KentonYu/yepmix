@@ -151,7 +151,9 @@ export default function ExportAccess({ slug }: { slug: string }) {
         <span>
           {pass
             ? new Date(pass).toLocaleString(locale)
-            : tr('All tools') + ' · ' + tr('Resets') + ' ' + reset}
+            : usage
+              ? tr('All tools') + ' · ' + tr('Resets') + ' ' + reset
+              : tr('All tools')}
         </span>
         <a href={route('/pricing')} target="_blank" rel="noopener">
           {tr('Pricing')} ↗

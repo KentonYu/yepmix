@@ -1,8 +1,20 @@
 import { pagePath, locale } from './i18n'
 import { createRoot, hydrateRoot } from 'react-dom/client'
+import { toolAt } from './catalog'
+import { workspace } from './workspace'
 import { App } from './App'
+import './labels.css'
+import './packing.css'
+import './batchDocs.css'
+import './pdfTables.css'
+import './pdfSplit.css'
+import './stamp.css'
+import './photos.css'
+import './seller.css'
+import './redactor.css'
 import '@fontsource-variable/inter'
 import './style.css'
+import './extensions.css'
 
 // Text fields can match :focus-visible even after a pointer click. Only show
 // the extra focus indicator when navigating with the keyboard.
@@ -24,8 +36,9 @@ document.addEventListener(
 const node = document.getElementById('root')!
 const path = location.pathname.replace(/\/$/, '') || '/'
 document.documentElement.lang = locale
-const app = <App path={pagePath(path)} />
+const tool = toolAt(pagePath(path))
+const View = tool ? await workspace(tool).load() : undefined
+const app = <App path={pagePath(path)} View={View} />
 if (node.hasChildNodes()) hydrateRoot(node, app)
 else createRoot(node).render(app)
-import './extensions.css'
-import './studio.css'
+node.dataset.ready = 'true'

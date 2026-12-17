@@ -17,7 +17,6 @@ import { tr } from './i18n'
 import { defaults, plan, limits, positions, modes, type Settings, type Entry } from './stamp'
 import { processInWorker, watermark } from './stampClient'
 import { save } from './download'
-import './stamp.css'
 
 function message(e: unknown) {
   return tr(e instanceof Error ? e.message : 'Could not process the PDF.')

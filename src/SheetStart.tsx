@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
 import { CloudUpload, Download, FileSpreadsheet, ShieldCheck } from 'lucide-react'
-import { readFiles } from './Files.jsx'
+import { readFiles } from './readFiles.js'
 import { csv } from './data.js'
 import { save } from './download'
 import { tr, errorText } from './i18n'
 import type { Sheet } from './mailMerge'
-import './labels.css'
 type Source = { file?: File; sheets: Sheet[] }
 const errorOf = (e: unknown) =>
   errorText(e instanceof Error ? e.message : 'Download failed. Try again.')

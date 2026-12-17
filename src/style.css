@@ -2147,3 +2147,32 @@ aside a small {
   border: 1px solid #b6c6de;
   font-size: 16px;
 }
+
+.iconDefinitions {
+  position: absolute;
+  pointer-events: none;
+}
+.directoryNotes p {
+  max-width: 78ch;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.directoryNotes a {
+  color: var(--blue);
+  font-weight: 550;
+}
+.directoryNotes a:hover {
+  text-decoration: underline;
+}
+
+/* Only the controls that need JS wait for React. Links work immediately. */
+@media (scripting: enabled) {
+  #root:not([data-ready]) :is(button, input, textarea, select) {
+    pointer-events: none;
+    interactivity: inert;
+    opacity: 0.65;
+  }
+  #root:not([data-ready]) {
+    cursor: progress;
+  }
+}

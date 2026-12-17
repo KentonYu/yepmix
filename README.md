@@ -9,10 +9,13 @@ npm ci
 npm run dev
 npm test
 npm run build
+node tests/seo.mjs
 npm run preview
 ```
 
-`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, thirty-two tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
+`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The production build also generates `llms.txt` from the catalog and current prices. The client hydrates that HTML with the same initial view selected by `src/workspace.tsx`. Keep each entry path in sync with its dynamic import so the renderer can preload the correct module from the Vite manifest. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
+
+Run `node tests/seo.mjs` after building to check static metadata, language links, pricing, FAQ content and the initial JavaScript budget. Use `BUILD_DIR=dist node tests/site-speed.mjs` to measure cold loads in Chromium with a mobile viewport, 4× CPU slowdown, 80 ms latency and 4 Mbps downloads. To check a deployed site instead, set `YEPMIX_URL=https://yepmix.com` and omit `BUILD_DIR`. The script prints three samples and their median per route. Set `CHROME` to your Chromium path if needed. These lab measurements do not represent real-user Web Vitals.
 
 Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. All tools share three free export batches per browser each calendar month. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 

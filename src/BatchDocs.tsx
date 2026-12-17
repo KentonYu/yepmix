@@ -16,7 +16,6 @@ import {
   outputName,
 } from './documentRows'
 import type { Template } from './documentPdf'
-import './batchDocs.css'
 
 export function BatchDocs({ forms, onActive }: { forms: boolean; onActive: (v: boolean) => void }) {
   const sample = forms ? formSample : billingSample

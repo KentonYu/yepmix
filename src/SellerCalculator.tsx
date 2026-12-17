@@ -20,7 +20,6 @@ import {
 } from './seller'
 import { readCSV, csv } from './data.js'
 import { save } from './download'
-import './seller.css'
 
 const categoryHints: Partial<Record<Category, string>> = {
   'Camera & phone accessories':
