@@ -1,0 +1,69 @@
+.packing .mailPreview svg {
+  max-height: 430px;
+}
+.packing .mailPreview {
+  padding: 12px;
+}
+.packing .mailWarning {
+  overflow-wrap: anywhere;
+}
+.packing .mailSettings input[type='text'] {
+  width: 100%;
+  height: 43px;
+  border: 1px solid #cad5e5;
+  background: white;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 16px;
+  color: inherit;
+}
+.packing .mailSettings summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.packing .mailSettings details[open] summary svg {
+  transform: rotate(180deg);
+}
+.packing .mailOutput {
+  gap: 11px;
+  top: 82px;
+}
+@media (max-width: 440px) {
+  .packing .mailPair {
+    gap: 10px;
+  }
+  .packing .mailSettings .dropdown {
+    font-size: 14px;
+    padding: 8px;
+  }
+}
+.packing .mailWarning details {
+  max-height: 100px;
+  overflow: auto;
+}
+.packing .mailWarning summary {
+  cursor: pointer;
+}
+.packing .packLarge {
+  display: block;
+  overflow: auto;
+  max-height: 430px;
+}
+.packing .packLarge svg {
+  max-width: none;
+  max-height: none;
+  width: auto;
+  height: 1056px;
+  display: block;
+}
+.packing .packLarge svg[width='288'] {
+  height: 720px;
+}
+.packing .mailOutput .link {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}

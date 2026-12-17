@@ -1563,7 +1563,49 @@
     "Up to 1,000 labels per PDF": "Bis zu 1.000 Etiketten pro PDF",
     "Use up to 1,000 labels including copies.": "Maximal 1.000 Etiketten einschließlich Kopien.",
     "Right": "Nach rechts",
-    "Down": "Nach unten"
+    "Down": "Nach unten",
+    "Drop your orders here": "Bestelldatei hier ablegen",
+    "Address": "Adresse",
+    "Address line 2": "Adresszusatz",
+    "All rows included. Check quantities before shipping.": "Alle Zeilen enthalten. Mengen vor dem Versand prüfen.",
+    "Both documents": "Beide Dokumente",
+    "Checks English status columns. Review cancellations, refunds and shipped items before printing.": "Prüft englische Statusspalten. Stornierungen, Erstattungen und versandte Artikel vor dem Drucken prüfen.",
+    "City": "Ort",
+    "Company": "Firma",
+    "Conflicting shipping details for the same order.": "Unterschiedliche Versandangaben für dieselbe Bestellung.",
+    "Documents": "Dokumente",
+    "Download pick list CSV": "Pickliste als CSV herunterladen",
+    "Include shipping details": "Versandadresse angeben",
+    "Item": "Artikel",
+    "Item and SKU are both empty.": "Artikel und SKU fehlen.",
+    "No items to pack. Check the order status filter.": "Keine Artikel. Statusfilter prüfen.",
+    "Not used": "Nicht verwendet",
+    "Note on each slip": "Hinweis auf jedem Packzettel",
+    "One list for the shelf, one slip per order": "Eine Pickliste, ein Packzettel je Bestellung",
+    "Order number": "Bestellnummer",
+    "Order number is missing.": "Bestellnummer fehlt.",
+    "Orders": "Bestellungen",
+    "Orders skipped": "Übersprungene Bestellungen",
+    "Other lines skipped": "Weitere ausgelassene Zeilen",
+    "PDF and CSV count as one batch with the same settings.": "PDF und CSV zählen bei gleichen Einstellungen als ein Vorgang.",
+    "Packing slip": "Packzettel",
+    "Packing slips": "Packzettel",
+    "Paper size": "Papierformat",
+    "Pick list": "Pickliste",
+    "Postal code": "PLZ",
+    "Recipient": "Empfänger",
+    "Select order number, quantity and an item or SKU.": "Bestellnummer, Menge und Artikel oder SKU auswählen.",
+    "Skip closed and partial orders": "Abgeschlossene und teilweise bearbeitete Bestellungen auslassen",
+    "State": "Bundesland",
+    "Store name": "Shopname",
+    "Text too long. Shorten the fields or choose a larger page.": "Text zu lang. Felder kürzen oder größeres Format wählen.",
+    "Units": "Stück",
+    "Use a whole quantity from 1 to 999999.": "Ganze Menge von 1 bis 999999 angeben.",
+    "Use the same order number on every item row.": "Bestellnummer in jeder Artikelzeile wiederholen.",
+    "Use up to 1,200 pages per PDF.": "Höchstens 1.200 Seiten pro PDF.",
+    "Use up to 5,000 rows and 500 orders.": "Bis zu 5.000 Zeilen und 500 Bestellungen.",
+    "Variant": "Variante",
+    "Variant and shipping columns": "Variante und Versandadresse"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1733,6 +1775,12 @@
       "short": "Excel- oder CSV-Adressen als PDF auf Bögen und Rollen drucken.",
       "how": "Erstes freies Etikett wählen und die Vorschau prüfen.",
       "example": "Eine Datei bis 10 MB, höchstens 1.000 Etiketten mit Kopien. Testseite in Originalgröße drucken. Enthält kein Porto."
+    },
+    "packing-slip-generator": {
+      "name": "Packzettel erstellen",
+      "short": "Packzettel je Bestellung und eine gemeinsame Pickliste aus Excel oder CSV drucken.",
+      "how": "Shopify-Export oder eigene Tabelle mit einer Zeile je Artikel verwenden.",
+      "example": "Bis 10 MB, 5.000 Zeilen, 500 Bestellungen und 1.200 PDF-Seiten. Status und Mengen vor dem Versand prüfen."
     }
   }
 }

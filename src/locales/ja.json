@@ -1563,7 +1563,49 @@
     "Up to 1,000 labels per PDF": "PDF あたり最大1,000枚",
     "Use up to 1,000 labels including copies.": "コピーを含め1,000枚以内にしてください。",
     "Right": "右へ",
-    "Down": "下へ"
+    "Down": "下へ",
+    "Drop your orders here": "注文ファイルをここにドロップ",
+    "Address": "住所",
+    "Address line 2": "建物名など",
+    "All rows included. Check quantities before shipping.": "全行を含みます。出荷前に数量を確認してください。",
+    "Both documents": "両方",
+    "Checks English status columns. Review cancellations, refunds and shipped items before printing.": "英語のステータス列を確認します。印刷前にキャンセル、返金、出荷済みの商品をご確認ください。",
+    "City": "市区町村",
+    "Company": "会社名",
+    "Conflicting shipping details for the same order.": "同じ注文で配送先が一致しません。",
+    "Documents": "書類",
+    "Download pick list CSV": "ピッキングリストをCSVで保存",
+    "Include shipping details": "配送先を記載",
+    "Item": "商品",
+    "Item and SKU are both empty.": "商品とSKUの両方が空です。",
+    "No items to pack. Check the order status filter.": "梱包する商品がありません。注文状況の絞り込みを確認してください。",
+    "Not used": "使用しない",
+    "Note on each slip": "各納品書のメッセージ",
+    "One list for the shelf, one slip per order": "商品をまとめて集め、注文ごとに梱包",
+    "Order number": "注文番号",
+    "Order number is missing.": "注文番号がありません。",
+    "Orders": "注文数",
+    "Orders skipped": "除外した注文",
+    "Other lines skipped": "その他の除外行",
+    "PDF and CSV count as one batch with the same settings.": "設定が同じ場合、PDFとCSVは合わせて1回分です。",
+    "Packing slip": "納品書",
+    "Packing slips": "納品書",
+    "Paper size": "用紙サイズ",
+    "Pick list": "ピッキングリスト",
+    "Postal code": "郵便番号",
+    "Recipient": "宛名",
+    "Select order number, quantity and an item or SKU.": "注文番号、数量、商品またはSKUを選択してください。",
+    "Skip closed and partial orders": "完了・キャンセル・一部処理済みの注文を除外",
+    "State": "都道府県",
+    "Store name": "ショップ名",
+    "Text too long. Shorten the fields or choose a larger page.": "文字数を減らすか大きな用紙を選択してください。",
+    "Units": "合計点数",
+    "Use a whole quantity from 1 to 999999.": "数量は1から999999までの整数で指定してください。",
+    "Use the same order number on every item row.": "商品ごとに同じ注文番号を入力します。",
+    "Use up to 1,200 pages per PDF.": "PDFは1,200ページまでです。",
+    "Use up to 5,000 rows and 500 orders.": "最大5,000行、500件の注文に対応。",
+    "Variant": "バリエーション",
+    "Variant and shipping columns": "バリエーションと配送先の列"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1733,6 +1775,12 @@
       "short": "Excel や CSV の住所録からシート・ロール用の宛名ラベル PDF を作成します。",
       "how": "開始位置を指定して印刷前に確認できます。",
       "example": "1ファイル10 MB、コピーを含め最大1,000枚まで。まず普通紙に実際のサイズで試し刷りしてください。郵便料金は含みません。"
+    },
+    "packing-slip-generator": {
+      "name": "納品書の一括作成",
+      "short": "ExcelやCSVから注文別の納品書と全注文のピッキングリストを作成。",
+      "how": "Shopifyの注文データなど、1商品1行の表をご利用ください。",
+      "example": "10 MB、5,000行、500注文、PDF 1,200ページまで。出荷前に注文状況と数量をご確認ください。"
     }
   }
 }

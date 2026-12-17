@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib'
+import { PDFDocument, StandardFonts, rgb, type PDFPage, type PDFFont } from 'pdf-lib'
 import { layout, position, papers, at, type Layout, type Batch, type Options } from './mailMerge.ts'
 
 async function fonts(doc: PDFDocument) {
@@ -10,7 +10,7 @@ function supported(font: PDFFont) {
   const allowed = new Set(font.getCharacterSet())
   return (text: string) => Array.from(text).every((ch) => allowed.has(ch.codePointAt(0)!))
 }
-export async function preflight(batch: Batch, opts: Options) {
+export async function fontMeasure() {
   const font = await fonts(await PDFDocument.create())
   const latin = supported(font(false))
   const ctx = document.createElement('canvas').getContext('2d')!
@@ -29,6 +29,10 @@ export async function preflight(batch: Batch, opts: Options) {
     }
     return w
   }
+  return measure
+}
+export async function preflight(batch: Batch, opts: Options) {
+  const measure = await fontMeasure()
   const layouts = new Map<number, Layout | null>()
   const overflow: number[] = []
   let shrunk = 0
@@ -53,7 +57,7 @@ export function drawLines(l: Layout, opts: Options) {
 }
 // Rasterize only lines that cannot use Helvetica's WinAnsi character set.
 // Keep the rest selectable. The browser supplies local fonts for other scripts.
-function raster(line: ReturnType<typeof drawLines>[number]) {
+function raster(line: { text: string; size: number; width: number; bold: boolean }) {
   const scale = 300 / 72
   const c = document.createElement('canvas')
   c.width = Math.ceil((line.width + 2) * scale)
@@ -67,15 +71,43 @@ function raster(line: ReturnType<typeof drawLines>[number]) {
   )
 }
 
+export async function writer(doc: PDFDocument) {
+  const font = await fonts(doc)
+  const latin = supported(font(false))
+  const images = new Map<string, ReturnType<typeof doc.embedPng>>()
+  return async (
+    page: PDFPage,
+    line: { text: string; size: number; width: number; bold: boolean },
+    left: number,
+    base: number,
+  ) => {
+    if (latin(line.text))
+      page.drawText(line.text, { x: left, y: base, size: line.size, font: font(line.bold) })
+    else {
+      const key = JSON.stringify([line.text, line.size, line.bold])
+      if (!images.has(key)) {
+        const b = await raster(line)
+        images.set(key, doc.embedPng(await b.arrayBuffer()))
+      }
+      const img = await images.get(key)!
+      page.drawImage(img, {
+        x: left - 1,
+        y: base + line.size - (img.height * 72) / 300,
+        width: (img.width * 72) / 300,
+        height: (img.height * 72) / 300,
+      })
+      await img.embed()
+    }
+  }
+}
 export async function printPDF(o: Options, plan?: Plan) {
   if (plan?.overflow.length) throw Error('Some labels do not fit.')
   const doc = await PDFDocument.create()
-  const font = await fonts(doc)
-  const latin = supported(font(false))
+  const text = await writer(doc)
+  const font = plan ? null : await fonts(doc)
   const stock = papers[o.paper]
   const { w, h, width, height, cols, rows } = stock
   const total = plan?.batch.pages ?? 1
-  const images = new Map<string, ReturnType<typeof doc.embedPng>>()
   for (let n = 0; n < total; n++) {
     const page = doc.addPage([w, h])
     for (let i = 0; i < cols * rows; i++) {
@@ -92,7 +124,7 @@ export async function printPDF(o: Options, plan?: Plan) {
         page.drawText(String(i + 1), {
           x: x + width / 2 - 5,
           y: h - y - height / 2 - 5,
-          font: font(false),
+          font: font!(false),
           size: 10,
         })
         continue
@@ -103,23 +135,7 @@ export async function printPDF(o: Options, plan?: Plan) {
       for (const line of drawLines(l, o)) {
         const left = x + line.x,
           base = h - y - line.y
-        if (latin(line.text))
-          page.drawText(line.text, { x: left, y: base, size: line.size, font: font(line.bold) })
-        else {
-          const key = JSON.stringify([line.text, line.size, line.bold])
-          if (!images.has(key)) {
-            const b = await raster(line)
-            images.set(key, doc.embedPng(await b.arrayBuffer()))
-          }
-          const img = await images.get(key)!
-          page.drawImage(img, {
-            x: left - 1,
-            y: base + line.size - (img.height * 72) / 300,
-            width: (img.width * 72) / 300,
-            height: (img.height * 72) / 300,
-          })
-          await img.embed()
-        }
+        await text(page, line, left, base)
       }
     }
     if (n % 10 === 9) await new Promise((resolve) => setTimeout(resolve, 0))

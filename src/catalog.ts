@@ -298,6 +298,22 @@ const english = [
     keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
   },
   {
+    slug: 'packing-slip-generator',
+    name: 'Packing Slip Generator',
+    title: 'Bulk Packing Slips & Pick Lists from Shopify, Excel or CSV',
+    category: 'commerce',
+    short: 'Print a packing slip per order and a combined pick list from one spreadsheet.',
+    intro: 'Upload a Shopify order export, CSV or Excel file. Pick products in one pass, then pack each order with a price-free slip.',
+    keywords: 'packing slip bulk packing list warehouse picking pick list fulfillment shipping delivery note shopify orders print pdf CSV excel thermal 4x6',
+    questions: [
+      ['How should I arrange my orders?', 'Use one row per product and repeat the order number on every row. Include quantity and a product name or SKU. Additional rows can leave the shipping details blank. Check the suggested columns before printing.'],
+      ['How are quantities counted?', 'The pick list adds quantities for identical SKU, item and variant combinations. Every row counts, including repeated lines. Each packing slip preserves the original lines for that order. No price columns are required.'],
+      ['Which orders are skipped?', 'By default, recognized English status fields exclude cancelled, voided, fulfilled, refunded and partial orders, as well as closed lines and Shopify lines marked as not requiring shipping. Check the source for returns, non-shippable items or custom statuses. The file is a snapshot and cannot update your store.'],
+      ['What are the limits?', 'Use a CSV or XLSX up to 10 MB, 5,000 rows, 500 orders and 1,200 PDF pages. Choose A4, Letter or 4 × 6 inch paper. Check local fonts for non-Latin text.'],
+      ['Where is my data processed?', 'Order details stay in this browser. The template and sample are free. With the same file and settings, downloading the PDF and pick list CSV within 24 hours uses one batch.'],
+    ],
+  },
+  {
     slug: 'address-label-maker',
     name: 'Address Label Maker',
     title: 'Print Address Labels from Excel or CSV – Mail Merge to PDF',
@@ -701,7 +717,7 @@ export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
   const limited =
-    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker'
+    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
   return {
     ...item,
     name: local.name,

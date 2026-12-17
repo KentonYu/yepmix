@@ -1563,7 +1563,49 @@
     "Up to 1,000 labels per PDF": "Jusqu’à 1 000 étiquettes par PDF",
     "Use up to 1,000 labels including copies.": "Limite de 1 000 étiquettes, copies comprises.",
     "Right": "Vers la droite",
-    "Down": "Vers le bas"
+    "Down": "Vers le bas",
+    "Drop your orders here": "Déposez vos commandes ici",
+    "Address": "Adresse",
+    "Address line 2": "Complément d’adresse",
+    "All rows included. Check quantities before shipping.": "Toutes les lignes sont incluses. Vérifiez les quantités avant l’envoi.",
+    "Both documents": "Les deux documents",
+    "Checks English status columns. Review cancellations, refunds and shipped items before printing.": "Seuls les statuts en anglais sont reconnus. Vérifiez les annulations, remboursements et envois avant impression.",
+    "City": "Ville",
+    "Company": "Société",
+    "Conflicting shipping details for the same order.": "Les coordonnées de livraison diffèrent pour la même commande.",
+    "Documents": "Documents",
+    "Download pick list CSV": "Liste de prélèvement (CSV)",
+    "Include shipping details": "Inclure l’adresse de livraison",
+    "Item": "Article",
+    "Item and SKU are both empty.": "Article et SKU manquants.",
+    "No items to pack. Check the order status filter.": "Aucun article à emballer. Vérifiez le filtre de statut.",
+    "Not used": "Non utilisé",
+    "Note on each slip": "Message sur chaque bon",
+    "One list for the shelf, one slip per order": "Une liste de prélèvement, un bon par commande",
+    "Order number": "N° de commande",
+    "Order number is missing.": "Numéro de commande manquant.",
+    "Orders": "Commandes",
+    "Orders skipped": "Commandes ignorées",
+    "Other lines skipped": "Autres lignes ignorées",
+    "PDF and CSV count as one batch with the same settings.": "À réglages identiques, le PDF et le CSV comptent pour un seul lot.",
+    "Packing slip": "Bon de livraison",
+    "Packing slips": "Bons de livraison",
+    "Paper size": "Format papier",
+    "Pick list": "Liste de prélèvement",
+    "Postal code": "Code postal",
+    "Recipient": "Destinataire",
+    "Select order number, quantity and an item or SKU.": "Sélectionnez le numéro de commande, la quantité et l’article ou le SKU.",
+    "Skip closed and partial orders": "Ignorer les commandes closes ou partiellement traitées",
+    "State": "Région",
+    "Store name": "Nom de la boutique",
+    "Text too long. Shorten the fields or choose a larger page.": "Texte trop long. Raccourcissez les champs ou choisissez un format plus grand.",
+    "Units": "Unités",
+    "Use a whole quantity from 1 to 999999.": "Saisissez un entier de 1 à 999999.",
+    "Use the same order number on every item row.": "Répétez le numéro de commande sur chaque ligne d’article.",
+    "Use up to 1,200 pages per PDF.": "Maximum 1 200 pages par PDF.",
+    "Use up to 5,000 rows and 500 orders.": "Maximum 5 000 lignes et 500 commandes.",
+    "Variant": "Variante",
+    "Variant and shipping columns": "Variante et coordonnées de livraison"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1733,6 +1775,12 @@
       "short": "Imprimez vos adresses Excel ou CSV sur planches ou rouleaux à partir d’un PDF.",
       "how": "Choisissez la première étiquette libre et vérifiez l’aperçu.",
       "example": "Un fichier de 10 Mo maximum et 1 000 étiquettes, copies comprises. Imprimez la page de calibrage à taille réelle. Affranchissement non inclus."
+    },
+    "packing-slip-generator": {
+      "name": "Générateur de bons de livraison",
+      "short": "Créez un bon par commande et une liste de prélèvement à partir d’un fichier Excel ou CSV.",
+      "how": "Utilisez un export Shopify ou un tableau avec une ligne par article.",
+      "example": "10 Mo, 5 000 lignes, 500 commandes et 1 200 pages PDF au maximum. Vérifiez statuts et quantités avant envoi."
     }
   }
 }

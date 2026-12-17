@@ -570,7 +570,7 @@ test('production only issues a session for valid same-origin status requests', a
   assert.equal(calls(), 0)
 })
 
-test('production verifies all 28 dollar exports and the $2.99 pass independently of test products', async (t) => {
+test('production verifies all 29 dollar exports and the $2.99 pass independently of test products', async (t) => {
   const { request, event, webhook, enter, returnURL } = await suite(t, 'prod')
   for (const [tool, plan] of [
     ...Object.keys(toolSlugs).map((tool) => [tool, 'single']),

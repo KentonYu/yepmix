@@ -1563,7 +1563,49 @@
     "Up to 1,000 labels per PDF": "Hasta 1000 etiquetas por PDF",
     "Use up to 1,000 labels including copies.": "Máximo de 1000 etiquetas incluidas las copias.",
     "Right": "Derecha",
-    "Down": "Abajo"
+    "Down": "Abajo",
+    "Drop your orders here": "Suelta aquí tus pedidos",
+    "Address": "Dirección",
+    "Address line 2": "Dirección (línea 2)",
+    "All rows included. Check quantities before shipping.": "Se incluyen todas las filas. Revisa las cantidades antes de enviar.",
+    "Both documents": "Ambos documentos",
+    "Checks English status columns. Review cancellations, refunds and shipped items before printing.": "Se revisan los estados en inglés. Comprueba cancelaciones, reembolsos y envíos antes de imprimir.",
+    "City": "Ciudad",
+    "Company": "Empresa",
+    "Conflicting shipping details for the same order.": "Los datos de envío del mismo pedido no coinciden.",
+    "Documents": "Documentos",
+    "Download pick list CSV": "Descargar lista de recogida en CSV",
+    "Include shipping details": "Incluir datos de envío",
+    "Item": "Artículo",
+    "Item and SKU are both empty.": "Faltan el artículo y el SKU.",
+    "No items to pack. Check the order status filter.": "No hay artículos para embalar. Revisa el filtro de estado.",
+    "Not used": "Sin usar",
+    "Note on each slip": "Nota en cada albarán",
+    "One list for the shelf, one slip per order": "Una lista de recogida y un albarán por pedido",
+    "Order number": "N.º de pedido",
+    "Order number is missing.": "Falta el número de pedido.",
+    "Orders": "Pedidos",
+    "Orders skipped": "Pedidos omitidos",
+    "Other lines skipped": "Otras filas omitidas",
+    "PDF and CSV count as one batch with the same settings.": "Con los mismos ajustes, el PDF y el CSV cuentan como un solo lote.",
+    "Packing slip": "Albarán",
+    "Packing slips": "Albaranes",
+    "Paper size": "Tamaño del papel",
+    "Pick list": "Lista de recogida",
+    "Postal code": "Código postal",
+    "Recipient": "Destinatario",
+    "Select order number, quantity and an item or SKU.": "Elige número de pedido, cantidad y artículo o SKU.",
+    "Skip closed and partial orders": "Omitir pedidos cerrados o procesados en parte",
+    "State": "Provincia",
+    "Store name": "Nombre de la tienda",
+    "Text too long. Shorten the fields or choose a larger page.": "Texto demasiado largo. Acorta los campos o elige un tamaño mayor.",
+    "Units": "Unidades",
+    "Use a whole quantity from 1 to 999999.": "Introduce una cantidad entera de 1 a 999999.",
+    "Use the same order number on every item row.": "Repite el número de pedido en cada fila de artículo.",
+    "Use up to 1,200 pages per PDF.": "Máximo 1200 páginas por PDF.",
+    "Use up to 5,000 rows and 500 orders.": "Hasta 5000 filas y 500 pedidos.",
+    "Variant": "Variante",
+    "Variant and shipping columns": "Variante y datos de envío"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1733,6 +1775,12 @@
       "short": "Convierte direcciones de Excel o CSV en etiquetas PDF para hojas o rollos.",
       "how": "Elige la primera etiqueta libre y revisa cada página.",
       "example": "Un archivo de hasta 10 MB y 1000 etiquetas incluidas las copias. Imprime la prueba a tamaño real. No incluye franqueo."
+    },
+    "packing-slip-generator": {
+      "name": "Generador de albaranes",
+      "short": "Imprime un albarán por pedido y una lista de recogida desde Excel o CSV.",
+      "how": "Usa una exportación de Shopify o una tabla con una fila por artículo.",
+      "example": "Hasta 10 MB, 5000 filas, 500 pedidos y 1200 páginas PDF. Revisa estados y cantidades antes de enviar."
     }
   }
 }
