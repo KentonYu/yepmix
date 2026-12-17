@@ -250,6 +250,52 @@ const english = [
     ],
   },
   {
+    slug: 'inventory-reorder-calculator',
+    category: 'commerce',
+    name: 'Inventory Reorder Calculator',
+    title: 'Inventory Reorder Point & Purchase Order Calculator',
+    short: 'Calculate what to reorder and how much to spend by supplier.',
+    intro: 'Turn a CSV or Excel stock report into a purchase list. Check days of cover, reorder points, case quantities and costs by supplier.',
+    keywords: 'restock replenishment demand safety stock reorder point inventory forecast moq purchase list supplier warehouse',
+    questions: [
+      [
+        'How is the reorder point calculated?',
+        'Multiply daily sales by lead time plus safety days and round up. At or below this point, order enough for that period plus the review interval. Subtract stock on hand and confirmed inbound units. Apply the minimum order and round up to whole cases.',
+      ],
+      [
+        'What does the report assume?',
+        'Use one row per SKU and one currency. Enter whole units sold over the same period. The estimate assumes steady demand. Days of cover uses only stock on hand. Check arrival dates separately before ordering.',
+      ],
+      [
+        'What are the file limits?',
+        'Choose one CSV or XLSX file up to 10 MB and 10,000 rows per sheet. Preview locally and export an Excel purchase list, supplier totals and the full SKU report.',
+      ],
+    ],
+  },
+  {
+    slug: 'abc-inventory-analysis',
+    category: 'commerce',
+    name: 'ABC Inventory Analysis',
+    title: 'ABC Inventory Analysis by SKU Revenue',
+    short: 'Rank SKUs by sales and see which products drive revenue.',
+    intro: 'Group repeated SKUs, set revenue thresholds and export a ranked ABC inventory report with cumulative shares to Excel.',
+    keywords: 'pareto 80 20 product ranking stock analysis inventory revenue contribution merchandise sales shopify',
+    questions: [
+      [
+        'How are A, B and C products classified?',
+        'Sales are summed by SKU and ranked from highest to lowest. By default, A covers the first 80% of revenue, B the next 15% and C the remaining 5%. Adjust both thresholds before exporting.',
+      ],
+      [
+        'What happens when products have equal sales?',
+        'Ties stay together. A group that starts below a threshold stays in the higher grade even when it crosses that threshold. For example, two products worth 45% each are both A. An empty grade is possible.',
+      ],
+      [
+        'Which sales data should I use?',
+        'Use non-negative revenue for one period in one currency. Include zero-sales products to see them in C. Choose one CSV or XLSX up to 10 MB with up to 10,000 rows per sheet. The browser creates a ranking and a summary by grade.',
+      ],
+    ],
+  },
+  {
     slug: 'sku-generator',
     category: 'commerce',
     name: 'SKU Generator',
@@ -984,7 +1030,7 @@ export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
   const limited =
-    ['accounts-receivable-aging','bank-transaction-categorizer','duplicate-payment-finder','invoice-reconciliation'].includes(item.slug) || item.category === 'pdf' || item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
+    ['inventory-reorder-calculator','abc-inventory-analysis','accounts-receivable-aging','bank-transaction-categorizer','duplicate-payment-finder','invoice-reconciliation'].includes(item.slug) || item.category === 'pdf' || item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
   return {
     ...item,
     name: local.name,

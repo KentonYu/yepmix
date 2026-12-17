@@ -1932,7 +1932,45 @@
     "Try PDF to Excel": "PDF → Excel を試す",
     "Popular tools": "よく使うツール",
     "All {n} tools": "全 {n} ツール",
-    "Search tools, e.g. PDF to Excel": "ツールを検索（例：PDF 変換）"
+    "Search tools, e.g. PDF to Excel": "ツールを検索（例：PDF 変換）",
+    "On hand": "手持ち在庫",
+    "Units sold": "販売数",
+    "Due within lead time": "納期内の入荷数",
+    "Lead time (days)": "納期（日）",
+    "Case size": "入数",
+    "Minimum order": "最小発注数",
+    "Unit cost": "仕入単価",
+    "Choose inventory data": "在庫表を選択",
+    "Choose sales data": "売上表を選択",
+    "Reorder settings": "発注設定",
+    "Revenue cutoffs": "累積売上比率のしきい値",
+    "Sales period (days)": "集計期間（日）",
+    "Default lead time (days)": "標準納期（日）",
+    "Safety days": "安全在庫日数",
+    "Review interval (days)": "見直し間隔（日）",
+    "Use one row per SKU. Count only deliveries due within the lead time. Use one currency.": "SKU ごとに 1 行。納期内に確定した入荷分のみを含め、通貨は統一してください。",
+    "Use non-negative sales in one currency. Repeated SKUs are added together.": "同一通貨で 0 以上の売上を入力します。同じ SKU は合算されます。",
+    "The reorder point covers lead time plus safety days at average sales. Refill to cover the next review too. Blank lead times use the default.": "平均日販に納期と安全日数の合計を掛けて発注点を求めます。次回確認までの需要も補充し、納期が空欄の場合は標準値を使います。",
+    "A group crossing a cutoff keeps its starting grade. Equal sales stay together. Zero sales are C.": "境界をまたぐ場合は開始時のランクを使います。同額は同じランクで、売上ゼロは C です。",
+    "Order cost": "発注金額",
+    "Order qty": "推奨発注数",
+    "Days of cover": "在庫日数",
+    "Reorder point": "発注点",
+    "Target stock": "目標在庫",
+    "Purchase list": "発注リスト",
+    "By supplier": "仕入先別",
+    "All SKUs": "全 SKU",
+    "SKU ranking": "SKU ランキング",
+    "Share %": "売上比率 %",
+    "Cumulative %": "累積比率 %",
+    "Use 1–3650 days. Lead time and safety days may be zero.": "1〜3650 の整数を指定します。納期と安全日数は 0 も可能です。",
+    "Check quantities, lead time and case size.": "数量、納期、入数を確認してください。入数は 1 以上の整数です。",
+    "Use one currency per worksheet.": "シートごとに通貨を統一してください。",
+    "Use one row per SKU.": "SKU ごとに 1 行にしてください。",
+    "Use whole percentages with 0 < A < A+B < 100.": "0 < A < A+B < 100 の整数で指定してください。",
+    "Enter at least one positive sale.": "正の売上を 1 件以上入力してください。",
+    "Select a column for each required field.": "必須項目ごとに列を選択してください。",
+    "No replenishment needed at these settings.": "現在の設定で補充が必要な商品はありません。"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2216,6 +2254,18 @@
       "short": "PDF の文字を抽出し、スキャンを端末内で OCR 処理します。",
       "how": "ページと言語を選び、認識結果を修正して TXT や Markdown で保存します。",
       "example": "25 ファイル・50 MB・100 ページまで。OCR は最大 25 ページです。読み順や誤認識を確認してください。"
+    },
+    "inventory-reorder-calculator": {
+      "name": "在庫補充計算ツール",
+      "short": "SKU 別の発注数と仕入先別の購入額を計算します。",
+      "how": "在庫と販売数を読み込み、納期と安全日数を設定します。最低発注数と入数に合わせて切り上げます。",
+      "example": "CSV または XLSX 1 件、10 MB、各シート 1 万行まで。SKU ごとに 1 行で数量は整数です。平均日販からの推定なので入荷日は別途確認してください。"
+    },
+    "abc-inventory-analysis": {
+      "name": "在庫 ABC 分析",
+      "short": "SKU を売上順に分類し、主力商品を特定します。",
+      "how": "同じ SKU の売上を合算し、累積比率の境界を調整してランキングと集計を Excel に出力します。",
+      "example": "CSV または XLSX 1 件、10 MB、各シート 1 万行まで。同一通貨で 0 以上の売上を使います。標準の境界は 80% と 95% で、同額は同じランクです。"
     }
   }
 }

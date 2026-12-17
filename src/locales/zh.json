@@ -1936,7 +1936,45 @@
     "Try PDF to Excel": "试用 PDF 转 Excel",
     "Popular tools": "常用工具",
     "All {n} tools": "全部 {n} 个工具",
-    "Search tools, e.g. PDF to Excel": "搜索工具，例如 PDF 转 Excel"
+    "Search tools, e.g. PDF to Excel": "搜索工具，例如 PDF 转 Excel",
+    "On hand": "现有库存",
+    "Units sold": "销量",
+    "Due within lead time": "交期内到货量",
+    "Lead time (days)": "交期（天）",
+    "Case size": "每箱数量",
+    "Minimum order": "最低起订量",
+    "Unit cost": "采购单价",
+    "Choose inventory data": "选择库存表",
+    "Choose sales data": "选择销售明细",
+    "Reorder settings": "补货参数",
+    "Revenue cutoffs": "累计销售额占比阈值",
+    "Sales period (days)": "销量统计天数",
+    "Default lead time (days)": "默认交期（天）",
+    "Safety days": "安全库存天数",
+    "Review interval (days)": "补货检查间隔（天）",
+    "Use one row per SKU. Count only deliveries due within the lead time. Use one currency.": "每个 SKU 占一行，只计入交期内确认能到货的数量。整张表使用同一币种。",
+    "Use non-negative sales in one currency. Repeated SKUs are added together.": "销售额不能为负数，整张表使用同一币种。相同 SKU 的销售额会自动合并。",
+    "The reorder point covers lead time plus safety days at average sales. Refill to cover the next review too. Blank lead times use the default.": "补货点按日均销量乘以交期和安全天数之和计算。建议采购量还会覆盖下一次检查前的需求。未填交期时采用默认值。",
+    "A group crossing a cutoff keeps its starting grade. Equal sales stay together. Zero sales are C.": "跨过阈值时按该组起始占比分级。销售额相同的商品归为同一档，零销售额归为 C。",
+    "Order cost": "采购金额",
+    "Order qty": "建议采购量",
+    "Days of cover": "库存可售天数",
+    "Reorder point": "补货点",
+    "Target stock": "目标库存",
+    "Purchase list": "采购清单",
+    "By supplier": "供应商汇总",
+    "All SKUs": "全部 SKU",
+    "SKU ranking": "SKU 排名",
+    "Share %": "销售额占比 %",
+    "Cumulative %": "累计占比 %",
+    "Use 1–3650 days. Lead time and safety days may be zero.": "天数须为 1–3650 的整数，交期和安全天数可为零。",
+    "Check quantities, lead time and case size.": "请检查数量、交期和箱规。数量须为整数，每箱至少 1 件。",
+    "Use one currency per worksheet.": "每张工作表只能使用一种货币。",
+    "Use one row per SKU.": "每个 SKU 只能有一行，请先合并重复项。",
+    "Use whole percentages with 0 < A < A+B < 100.": "请使用整数百分比，满足 0 < A < A+B < 100。",
+    "Enter at least one positive sale.": "请至少填写一笔大于零的销售额。",
+    "Select a column for each required field.": "请为每个必填项选择对应列。",
+    "No replenishment needed at these settings.": "按当前参数，暂无需要补货的商品。"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2220,6 +2258,18 @@
       "short": "提取 PDF 文字，识别扫描件，导出 TXT 或 Markdown。",
       "how": "默认读取文字层，无文字的页面使用本地 OCR。可选择简体中文等六种语言，导出前可编辑。",
       "example": "最多 25 份、50 MB、100 页，OCR 最多识别 25 页。请核对阅读顺序、姓名和数字。"
+    },
+    "inventory-reorder-calculator": {
+      "name": "库存补货计算器",
+      "short": "按 SKU 计算补货量，按供应商汇总采购金额。",
+      "how": "导入库存和销量，设置交期与安全天数，按起订量和整箱数量向上取整。",
+      "example": "单个 CSV 或 XLSX 文件不超过 10 MB，每张表最多 1 万行。每个 SKU 一行，数量用整数。按日均销量估算，请另行核实到货日期。"
+    },
+    "abc-inventory-analysis": {
+      "name": "库存 ABC 分析",
+      "short": "按销售额对 SKU 分级，找出主力商品。",
+      "how": "合并相同 SKU 的销售额，调整累计占比阈值，导出 Excel 排名和分级汇总。",
+      "example": "单个 CSV 或 XLSX 文件不超过 10 MB，每张表最多 1 万行。使用单一币种的非负销售额，默认按累计 80% 和 95% 分界，同额商品不拆分。"
     }
   }
 }

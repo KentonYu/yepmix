@@ -10,6 +10,8 @@ import { checkoutTest } from './mode'
 import type { Workspace } from './workspace'
 import { lazy, Suspense, useState, useRef, useEffect } from 'react'
 import {
+  ClipboardList,
+  ChartColumnDecreasing,
   House,
   CalendarClock,
   ListFilter,
@@ -124,6 +126,8 @@ export const icons: Record<Slug, LucideIcon> = {
   'unit-price-calculator': Calc,
   'discount-calculator': Tag,
   'sku-generator': Barcode,
+  'inventory-reorder-calculator': ClipboardList,
+  'abc-inventory-analysis': ChartColumnDecreasing,
   'marketplace-fee-calculator': Store,
   'roas-calculator': ChartNoAxesCombined,
   'currency-converter': ArrowLeftRight,

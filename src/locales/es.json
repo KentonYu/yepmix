@@ -1932,7 +1932,45 @@
     "Try PDF to Excel": "Probar PDF a Excel",
     "Popular tools": "Herramientas populares",
     "All {n} tools": "Ver las {n} herramientas",
-    "Search tools, e.g. PDF to Excel": "Buscar, p. ej. PDF a Excel"
+    "Search tools, e.g. PDF to Excel": "Buscar, p. ej. PDF a Excel",
+    "On hand": "Existencias",
+    "Units sold": "Unidades vendidas",
+    "Due within lead time": "Entradas dentro del plazo",
+    "Lead time (days)": "Plazo de entrega (días)",
+    "Case size": "Unidades por caja",
+    "Minimum order": "Pedido mínimo",
+    "Unit cost": "Coste unitario",
+    "Choose inventory data": "Elegir inventario",
+    "Choose sales data": "Elegir ventas",
+    "Reorder settings": "Ajustes de reposición",
+    "Revenue cutoffs": "Límites de ingresos",
+    "Sales period (days)": "Periodo de ventas (días)",
+    "Default lead time (days)": "Plazo por defecto (días)",
+    "Safety days": "Días de seguridad",
+    "Review interval (days)": "Intervalo de revisión (días)",
+    "Use one row per SKU. Count only deliveries due within the lead time. Use one currency.": "Usa una fila por SKU y una sola moneda. Cuenta solo las entregas confirmadas dentro del plazo.",
+    "Use non-negative sales in one currency. Repeated SKUs are added together.": "Usa ventas no negativas en una sola moneda. Se suman los importes de cada SKU.",
+    "The reorder point covers lead time plus safety days at average sales. Refill to cover the next review too. Blank lead times use the default.": "El punto de pedido cubre el plazo y los días de seguridad según la venta media. Se añade el intervalo de revisión al reponer. Los plazos vacíos usan el valor por defecto.",
+    "A group crossing a cutoff keeps its starting grade. Equal sales stay together. Zero sales are C.": "Al cruzar un límite se mantiene la clase inicial del grupo. Las ventas iguales van juntas. Las ventas nulas son C.",
+    "Order cost": "Coste del pedido",
+    "Order qty": "Cantidad a pedir",
+    "Days of cover": "Días de cobertura",
+    "Reorder point": "Punto de pedido",
+    "Target stock": "Stock objetivo",
+    "Purchase list": "Lista de compras",
+    "By supplier": "Por proveedor",
+    "All SKUs": "Todos los SKU",
+    "SKU ranking": "Clasificación por SKU",
+    "Share %": "Cuota %",
+    "Cumulative %": "Acumulado %",
+    "Use 1–3650 days. Lead time and safety days may be zero.": "Usa de 1 a 3650 días enteros. Plazo y seguridad admiten cero.",
+    "Check quantities, lead time and case size.": "Comprueba cantidades, plazo y tamaño de caja. Usa unidades enteras.",
+    "Use one currency per worksheet.": "Usa una moneda por hoja.",
+    "Use one row per SKU.": "Usa una sola fila por SKU.",
+    "Use whole percentages with 0 < A < A+B < 100.": "Usa porcentajes enteros con 0 < A < A+B < 100.",
+    "Enter at least one positive sale.": "Introduce al menos una venta positiva.",
+    "Select a column for each required field.": "Elige una columna para cada campo obligatorio.",
+    "No replenishment needed at these settings.": "Con estos ajustes no hace falta reponer existencias."
   },
   "tools": {
     "split-csv-by-column": {
@@ -2216,6 +2254,18 @@
       "short": "Extrae texto de PDF y reconoce escaneos con OCR local.",
       "how": "Elige páginas e idioma, revisa el texto y guárdalo en TXT o Markdown.",
       "example": "25 PDF, 50 MB y 100 páginas, hasta 25 con OCR. Revisa el orden y el texto reconocido."
+    },
+    "inventory-reorder-calculator": {
+      "name": "Calculadora de reposición",
+      "short": "Calcula las cantidades por SKU y el coste por proveedor.",
+      "how": "Importa existencias y ventas, fija el plazo y los días de seguridad. Se redondea a cajas completas respetando el pedido mínimo.",
+      "example": "Un CSV o XLSX de hasta 10 MB y 10 000 filas por hoja. Una fila por SKU con cantidades enteras. La estimación usa la venta media diaria. Verifica las fechas de entrega."
+    },
+    "abc-inventory-analysis": {
+      "name": "Análisis ABC de inventario",
+      "short": "Clasifica los SKU por ventas e identifica los productos clave.",
+      "how": "Suma las ventas por SKU, ajusta los límites y exporta la clasificación y el resumen a Excel.",
+      "example": "Un CSV o XLSX de hasta 10 MB y 10 000 filas por hoja. Usa ventas no negativas en una sola moneda. Los límites iniciales son 80 % y 95 %. Los empates se mantienen juntos."
     }
   }
 }

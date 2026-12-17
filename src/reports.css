@@ -10,6 +10,8 @@
   margin: 14px 0;
   line-height: 1.6;
 }
+.reports textarea { grid-column: 1 / -1; }
+.reportFields label:has(textarea) { grid-column: 1 / -1; }
 .reports .redError,
 .pdfBatch .redError {
   color: #ac392b;

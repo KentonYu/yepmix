@@ -189,6 +189,16 @@ export function workspace(tool: Tool): { entry: string; load: () => Promise<Work
           )
         },
       }
+    case 'inventory-reorder-calculator':
+    case 'abc-inventory-analysis':
+      return {
+        entry: 'src/InventoryReports.tsx',
+        async load() {
+          const { InventoryReports } = await import('./InventoryReports')
+          const mode = slug === 'abc-inventory-analysis' ? 'abc' : 'reorder'
+          return ({ onActive }) => <InventoryReports mode={mode} onActive={onActive} />
+        },
+      }
     case 'sku-generator':
       return {
         entry: 'src/SkuGenerator.tsx',

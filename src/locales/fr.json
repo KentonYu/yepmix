@@ -1932,7 +1932,45 @@
     "Try PDF to Excel": "Essayer PDF vers Excel",
     "Popular tools": "Outils populaires",
     "All {n} tools": "Les {n} outils",
-    "Search tools, e.g. PDF to Excel": "Rechercher, ex. PDF vers Excel"
+    "Search tools, e.g. PDF to Excel": "Rechercher, ex. PDF vers Excel",
+    "On hand": "Stock disponible",
+    "Units sold": "Unités vendues",
+    "Due within lead time": "Réceptions dans le délai",
+    "Lead time (days)": "Délai de livraison (jours)",
+    "Case size": "Unités par carton",
+    "Minimum order": "Minimum de commande",
+    "Unit cost": "Coût unitaire",
+    "Choose inventory data": "Choisir le fichier de stock",
+    "Choose sales data": "Choisir le fichier de ventes",
+    "Reorder settings": "Paramètres de réassort",
+    "Revenue cutoffs": "Seuils de chiffre d’affaires",
+    "Sales period (days)": "Période de vente (jours)",
+    "Default lead time (days)": "Délai par défaut (jours)",
+    "Safety days": "Jours de sécurité",
+    "Review interval (days)": "Intervalle de révision (jours)",
+    "Use one row per SKU. Count only deliveries due within the lead time. Use one currency.": "Une ligne par SKU et une seule devise. Ne comptez que les arrivages confirmés dans le délai.",
+    "Use non-negative sales in one currency. Repeated SKUs are added together.": "Utilisez des ventes positives ou nulles dans une seule devise. Les lignes de même SKU sont additionnées.",
+    "The reorder point covers lead time plus safety days at average sales. Refill to cover the next review too. Blank lead times use the default.": "Le seuil couvre le délai et les jours de sécurité selon les ventes moyennes. La commande couvre aussi l’intervalle de révision. Un délai vide prend la valeur par défaut.",
+    "A group crossing a cutoff keeps its starting grade. Equal sales stay together. Zero sales are C.": "En cas de franchissement, le groupe conserve sa classe de départ. Les montants égaux restent ensemble. Les ventes nulles sont en C.",
+    "Order cost": "Montant de commande",
+    "Order qty": "Quantité à commander",
+    "Days of cover": "Jours de couverture",
+    "Reorder point": "Seuil de réassort",
+    "Target stock": "Stock cible",
+    "Purchase list": "Liste d’achat",
+    "By supplier": "Par fournisseur",
+    "All SKUs": "Tous les SKU",
+    "SKU ranking": "Classement par SKU",
+    "Share %": "Part %",
+    "Cumulative %": "Cumul %",
+    "Use 1–3650 days. Lead time and safety days may be zero.": "Saisissez de 1 à 3650 jours entiers. Le délai et la sécurité peuvent être nuls.",
+    "Check quantities, lead time and case size.": "Vérifiez les quantités, le délai et le conditionnement. Utilisez des entiers.",
+    "Use one currency per worksheet.": "Utilisez une seule devise par feuille.",
+    "Use one row per SKU.": "Utilisez une seule ligne par SKU.",
+    "Use whole percentages with 0 < A < A+B < 100.": "Utilisez des pourcentages entiers avec 0 < A < A+B < 100.",
+    "Enter at least one positive sale.": "Saisissez au moins une vente positive.",
+    "Select a column for each required field.": "Choisissez une colonne pour chaque champ obligatoire.",
+    "No replenishment needed at these settings.": "Aucun réassort nécessaire avec ces paramètres."
   },
   "tools": {
     "split-csv-by-column": {
@@ -2216,6 +2254,18 @@
       "short": "Extrayez le texte des PDF et lisez les scans par OCR local.",
       "how": "Choisissez les pages et la langue puis corrigez et exportez le texte en TXT ou Markdown.",
       "example": "25 PDF, 50 Mo et 100 pages dont 25 avec OCR. Vérifiez l’ordre et le texte reconnu."
+    },
+    "inventory-reorder-calculator": {
+      "name": "Calcul de réapprovisionnement",
+      "short": "Calculez les quantités par SKU et les coûts par fournisseur.",
+      "how": "Importez le stock et les ventes, puis réglez le délai et les jours de sécurité. Le calcul respecte les minimums et les cartons entiers.",
+      "example": "Un CSV ou XLSX de 10 Mo maximum et 10 000 lignes par feuille. Une ligne par SKU, quantités entières. Les ventes moyennes servent d’estimation. Vérifiez les dates de livraison."
+    },
+    "abc-inventory-analysis": {
+      "name": "Analyse ABC des stocks",
+      "short": "Classez les SKU par chiffre d’affaires et repérez les produits clés.",
+      "how": "Cumulez les ventes par SKU, ajustez les seuils et exportez le classement et la synthèse dans Excel.",
+      "example": "Un CSV ou XLSX de 10 Mo maximum et 10 000 lignes par feuille. Ventes positives ou nulles dans une seule devise. Seuils par défaut de 80 % et 95 %. Les ex æquo restent ensemble."
     }
   }
 }

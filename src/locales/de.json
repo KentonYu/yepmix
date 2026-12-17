@@ -1932,7 +1932,45 @@
     "Try PDF to Excel": "PDF in Excel testen",
     "Popular tools": "Beliebte Tools",
     "All {n} tools": "Alle {n} Tools",
-    "Search tools, e.g. PDF to Excel": "Tool suchen, z. B. PDF in Excel"
+    "Search tools, e.g. PDF to Excel": "Tool suchen, z. B. PDF in Excel",
+    "On hand": "Lagerbestand",
+    "Units sold": "Verkaufte Einheiten",
+    "Due within lead time": "Zugang bis Liefertermin",
+    "Lead time (days)": "Lieferzeit (Tage)",
+    "Case size": "Stück pro Karton",
+    "Minimum order": "Mindestbestellmenge",
+    "Unit cost": "Stückkosten",
+    "Choose inventory data": "Bestandsdaten auswählen",
+    "Choose sales data": "Verkaufsdaten auswählen",
+    "Reorder settings": "Nachbestellung",
+    "Revenue cutoffs": "Umsatzgrenzen",
+    "Sales period (days)": "Verkaufszeitraum (Tage)",
+    "Default lead time (days)": "Standardlieferzeit (Tage)",
+    "Safety days": "Sicherheitspuffer (Tage)",
+    "Review interval (days)": "Prüfintervall (Tage)",
+    "Use one row per SKU. Count only deliveries due within the lead time. Use one currency.": "Eine Zeile pro SKU und nur eine Währung. Nur bestätigte Zugänge innerhalb der Lieferzeit zählen.",
+    "Use non-negative sales in one currency. Repeated SKUs are added together.": "Nur nichtnegative Umsätze in einer Währung. Gleiche SKUs werden zusammengefasst.",
+    "The reorder point covers lead time plus safety days at average sales. Refill to cover the next review too. Blank lead times use the default.": "Der Meldebestand deckt Lieferzeit und Puffer bei mittlerem Absatz ab. Bestellungen decken auch das Prüfintervall ab. Bei leerer Lieferzeit gilt der Standardwert.",
+    "A group crossing a cutoff keeps its starting grade. Equal sales stay together. Zero sales are C.": "Bei Überschreitung gilt die Anfangsklasse der Gruppe. Gleiche Umsätze bleiben zusammen. Nullumsätze sind C.",
+    "Order cost": "Bestellwert",
+    "Order qty": "Bestellmenge",
+    "Days of cover": "Reichweite (Tage)",
+    "Reorder point": "Meldebestand",
+    "Target stock": "Zielbestand",
+    "Purchase list": "Einkaufsliste",
+    "By supplier": "Nach Lieferant",
+    "All SKUs": "Alle SKUs",
+    "SKU ranking": "SKU-Rangliste",
+    "Share %": "Anteil %",
+    "Cumulative %": "Kumuliert %",
+    "Use 1–3650 days. Lead time and safety days may be zero.": "1–3650 ganze Tage eingeben. Lieferzeit und Puffer dürfen null sein.",
+    "Check quantities, lead time and case size.": "Mengen, Lieferzeit und Kartongröße prüfen. Nur ganze Stückzahlen.",
+    "Use one currency per worksheet.": "Pro Blatt nur eine Währung verwenden.",
+    "Use one row per SKU.": "Nur eine Zeile je SKU verwenden.",
+    "Use whole percentages with 0 < A < A+B < 100.": "Ganze Prozentwerte mit 0 < A < A+B < 100 verwenden.",
+    "Enter at least one positive sale.": "Mindestens einen positiven Umsatz angeben.",
+    "Select a column for each required field.": "Für jedes Pflichtfeld eine Spalte auswählen.",
+    "No replenishment needed at these settings.": "Mit diesen Einstellungen ist keine Nachbestellung nötig."
   },
   "tools": {
     "split-csv-by-column": {
@@ -2216,6 +2254,18 @@
       "short": "Text aus PDFs auslesen und Scans lokal per OCR erkennen.",
       "how": "Seiten und Sprache wählen, Text prüfen und als TXT oder Markdown speichern.",
       "example": "25 PDFs, 50 MB und 100 Seiten, davon höchstens 25 mit OCR. Reihenfolge und Erkennung prüfen."
+    },
+    "inventory-reorder-calculator": {
+      "name": "Nachbestellrechner",
+      "short": "Bestellmengen je SKU und Kosten je Lieferant berechnen.",
+      "how": "Bestand und Absatz einlesen, Lieferzeit und Puffer angeben. Mindestmengen und volle Kartons werden berücksichtigt.",
+      "example": "Eine CSV- oder XLSX-Datei bis 10 MB und 10.000 Zeilen je Blatt. Ganze Stückzahlen und eine Zeile pro SKU. Die Schätzung nutzt den Tagesdurchschnitt. Liefertermine separat prüfen."
+    },
+    "abc-inventory-analysis": {
+      "name": "ABC-Analyse für Lagerbestände",
+      "short": "SKUs nach Umsatz ordnen und die wichtigsten Artikel erkennen.",
+      "how": "Umsätze je SKU summieren, Grenzwerte einstellen und Rangliste und Klassen als Excel-Datei exportieren.",
+      "example": "Eine CSV- oder XLSX-Datei bis 10 MB und 10.000 Zeilen je Blatt. Nichtnegative Umsätze in einer Währung. Standardgrenzen bei 80 % und 95 %. Gleiche Umsätze bleiben zusammen."
     }
   }
 }

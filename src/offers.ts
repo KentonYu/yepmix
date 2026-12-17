@@ -25,6 +25,8 @@ export const toolSlugs = {
   unit: 'unit-price-calculator',
   discount: 'discount-calculator',
   sku: 'sku-generator',
+  reorder: 'inventory-reorder-calculator',
+  abc: 'abc-inventory-analysis',
   fees: 'marketplace-fee-calculator',
   roas: 'roas-calculator',
   currency: 'currency-converter',

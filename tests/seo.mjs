@@ -101,6 +101,8 @@ for (const lang of languages)
         path === '/invoice-reconciliation'
           ? 25000
           : [
+                '/inventory-reorder-calculator',
+                '/abc-inventory-analysis',
                 '/accounts-receivable-aging',
                 '/bank-transaction-categorizer',
                 '/duplicate-payment-finder',

@@ -47,7 +47,7 @@ def test_site(page, folder):
     page.on("request", audit)
     page.set_default_timeout(8000)
     page.goto(base + "/")
-    expect(page.locator(".card")).to_have_count(47)
+    expect(page.locator(".card")).to_have_count(49)
     page.get_by_label("Search tools").fill("merge csv files")
     expect(page.locator(".card")).to_have_count(1)
     page.locator(".star").click()
@@ -108,7 +108,7 @@ def test_site(page, folder):
     expect(page.get_by_label("Open tools menu")).to_be_focused()
     for category in ["finance", "commerce", "pricing", "data", "images", "pdf"]:
         page.locator(f'.quickNav a[href="#{category}"]').click()
-        count={"finance":7,"data":12,"pdf":14,"commerce":9,"images":2}.get(category,3)
+        count={"finance":7,"data":12,"pdf":14,"commerce":11,"images":2}.get(category,3)
         expect(page.locator(".card")).to_have_count(count)
         expect(page.locator(".card."+category)).to_have_count(count)
     page.goto(base + "/compare-excel-files")
@@ -188,7 +188,7 @@ def test_site(page, folder):
             page.set_viewport_size({"width":width, "height":870})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(path,width)
     assert not errors and not sent, (errors,sent)
-    print("PASS 54 pages at 5 widths, no browser exceptions or unexpected requests")
+    print("PASS 56 pages at 5 widths, no browser exceptions or unexpected requests")
 
 
 if __name__=="__main__":
