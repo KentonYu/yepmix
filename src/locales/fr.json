@@ -2035,7 +2035,8 @@
     "Book stock": "Stock théorique",
     "Counted": "Stock compté",
     "Shortage": "Manquant",
-    "Surplus": "Excédent"
+    "Surplus": "Excédent",
+    "Average cost": "Coût moyen"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2400,6 +2401,11 @@
     "stock-transfer-planner": {
       "name": "Transferts entre entrepôts",
       "short": "Affectez le surplus aux plus grands déficits par SKU, sans tenir compte des distances.",
+      "batch": true
+    },
+    "weighted-stock-valuation": {
+      "name": "Stock au coût moyen pondéré",
+      "short": "Incluez le stock initial dans les entrées. Répétez le stock final par SKU et pondérez les coûts par quantité.",
       "batch": true
     }
   }

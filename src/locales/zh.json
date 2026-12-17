@@ -2039,7 +2039,8 @@
     "Book stock": "账面库存",
     "Counted": "实盘数量",
     "Shortage": "盘亏",
-    "Surplus": "盘盈"
+    "Surplus": "盘盈",
+    "Average cost": "加权均价"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2404,6 +2405,11 @@
     "stock-transfer-planner": {
       "name": "多仓调拨计划",
       "short": "按 SKU 用余量优先补最大缺口，列出调拨后与目标的差额。未考虑距离。",
+      "batch": true
+    },
+    "weighted-stock-valuation": {
+      "name": "加权平均库存估值",
+      "short": "期初库存也作为一笔入库，各行重复填写该 SKU 期末库存，按入库数量加权估值。",
       "batch": true
     }
   }

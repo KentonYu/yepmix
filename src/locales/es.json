@@ -2035,7 +2035,8 @@
     "Book stock": "Stock registrado",
     "Counted": "Recuento",
     "Shortage": "Faltante",
-    "Surplus": "Excedente"
+    "Surplus": "Excedente",
+    "Average cost": "Coste medio"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2400,6 +2401,11 @@
     "stock-transfer-planner": {
       "name": "Traslados entre almacenes",
       "short": "Asigna excedentes primero al mayor déficit por SKU, sin considerar distancias.",
+      "batch": true
+    },
+    "weighted-stock-valuation": {
+      "name": "Valoración media ponderada",
+      "short": "Incluye el saldo inicial como entrada. Repite el stock final por SKU y pondera por unidades.",
       "batch": true
     }
   }

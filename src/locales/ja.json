@@ -2035,7 +2035,8 @@
     "Book stock": "帳簿在庫",
     "Counted": "実棚数",
     "Shortage": "不足",
-    "Surplus": "余剰"
+    "Surplus": "余剰",
+    "Average cost": "平均原価"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2400,6 +2401,11 @@
     "stock-transfer-planner": {
       "name": "倉庫間移動計画",
       "short": "余剰を SKU ごとの不足が大きい順に割り当てます。距離は考慮しません。",
+      "batch": true
+    },
+    "weighted-stock-valuation": {
+      "name": "総平均法の在庫評価",
+      "short": "期首分も入荷に含め、同一 SKU の各行に期末数量を入力し加重平均で評価。",
       "batch": true
     }
   }

@@ -1053,6 +1053,7 @@ const english = [
   batchTool("bundle-component-demand", "commerce", "Bundle Component Demand", "Repeat the bundle order count per component. Multiply by units per kit and consolidate shared parts.", "Bundle|Component|Orders|Per bundle"),
   batchTool("stock-count-variance", "commerce", "Stock Count Variance", "Value stock count discrepancies per SKU. Separate shortages from surpluses by warehouse.", "Warehouse|SKU|Book stock|Counted|Unit cost"),
   batchTool("stock-transfer-planner", "commerce", "Stock Transfer Planner", "Move surplus stock to the largest SKU deficits first. Show gaps left against targets. Ignores distance.", "SKU|Warehouse|On hand|Target stock"),
+  batchTool("weighted-stock-valuation", "finance", "Weighted Stock Valuation", "Include opening stock as a receipt. Repeat closing units on every SKU line. Weight costs by units received.", "SKU|Quantity|Unit cost|On hand"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

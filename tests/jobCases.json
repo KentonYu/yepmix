@@ -148,5 +148,16 @@
       "West",
       9
     ]
+  },
+  "weighted-stock-valuation": {
+    "category": "finance",
+    "expected": [
+      "A",
+      30,
+      180,
+      6,
+      12,
+      72
+    ]
   }
 }

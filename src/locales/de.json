@@ -2035,7 +2035,8 @@
     "Book stock": "Sollbestand",
     "Counted": "Istbestand",
     "Shortage": "Fehlbestand",
-    "Surplus": "Überschuss"
+    "Surplus": "Überschuss",
+    "Average cost": "Ø Kosten"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2400,6 +2401,11 @@
     "stock-transfer-planner": {
       "name": "Umlagerungsplan",
       "short": "Überschüsse zuerst auf größte SKU-Fehlmengen verteilen. Ohne Entfernungen.",
+      "batch": true
+    },
+    "weighted-stock-valuation": {
+      "name": "Gewichteter Lagerwert",
+      "short": "Anfangsbestand als Zugang erfassen. Endbestand je SKU wiederholen, Kosten nach Menge gewichten.",
       "batch": true
     }
   }
