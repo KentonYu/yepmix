@@ -81,6 +81,8 @@ try {
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
       const response = await page.goto(base + path, { waitUntil: 'networkidle' })
+      // On a busy device the performance observer can run after network idle.
+      await page.waitForFunction(() => window.metrics.lcp > 0, undefined, { timeout: 5000 })
       if (!response.ok() || errors.length)
         throw Error([path, response.status(), ...errors].join(' '))
       const metrics = await page.evaluate(() => {

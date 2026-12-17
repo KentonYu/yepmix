@@ -14,7 +14,7 @@ const template = readFileSync('.render/template.html', 'utf8').replace(
   /(<script type="module"[^]*?)(<link rel="stylesheet"[^>]*>)/,
   '$2\n    $1',
 )
-type Asset = { file: string; css?: string[]; imports?: string[]; assets?: string[] }
+type Asset = { file: string; css?: string[]; imports?: string[] }
 const manifest: Record<string, Asset> = JSON.parse(
   readFileSync(out + '/.vite/manifest.json', 'utf8'),
 )
@@ -46,7 +46,6 @@ function hints(entry?: string) {
   if (entry) visit(entry)
   return Array.from(tags).join('\n')
 }
-const font = manifest['index.html'].assets?.find((f) => f.includes('/inter-latin-wght-normal-'))
 const pages = [
   '/',
   ...tools.map((t) => '/' + t.slug),
@@ -230,13 +229,6 @@ for (const path of [...pages, '/404']) {
             '</script>',
         ].join('\n')
   const html = template
-    .replace(
-      '<title>',
-      () =>
-        (font
-          ? '<link rel="preload" href="/' + font + '" as="font" type="font/woff2" crossorigin>'
-          : '') + '<title>',
-    )
     .replace('</head>', () => hints(view?.entry) + '\n' + meta + '</head>')
     .replace('lang="en"', 'lang="' + locale + '"')
     .replace(/<title>.*?<\/title>/, () => '<title>' + escape(title) + '</title>')
