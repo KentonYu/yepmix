@@ -3,8 +3,8 @@ import { toolSlugs, toolFor } from '../src/offers.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-test('all 29 tools have distinct billing identities', () => {
-  assert.equal(Object.keys(toolSlugs).length, 29)
+test('all 30 tools have distinct billing identities', () => {
+  assert.equal(Object.keys(toolSlugs).length, 30)
   for (const [id, slug] of Object.entries(toolSlugs)) assert.equal(toolFor(slug), id)
 })
 test('third new batch exhausts credits, repeats expire after exactly 24 hours', () => {

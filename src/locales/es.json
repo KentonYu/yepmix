@@ -1605,7 +1605,48 @@
     "Use up to 1,200 pages per PDF.": "Máximo 1200 páginas por PDF.",
     "Use up to 5,000 rows and 500 orders.": "Hasta 5000 filas y 500 pedidos.",
     "Variant": "Variante",
-    "Variant and shipping columns": "Variante y datos de envío"
+    "Variant and shipping columns": "Variante y datos de envío",
+    "PDF tools": "Herramientas PDF",
+    "50 PDFs · 100 MB · 1,000 pages total": "50 PDF · 100 MB · 1000 páginas en total",
+    "A watermark does not hide sensitive data. Check for overlaps before sharing.": "Una marca de agua no oculta datos sensibles. Revisa si hay solapamientos antes de compartir.",
+    "Add PDFs": "Añadir PDF",
+    "Bates numbering": "Numeración Bates",
+    "Blue": "Azul",
+    "Bottom center": "Abajo al centro",
+    "Choose PDFs": "Elegir PDF",
+    "Choose up to 50 PDFs and 100 MB in total.": "Elige hasta 50 PDF y 100 MB en total.",
+    "Confidential": "Confidencial",
+    "Could not process the PDF.": "No se pudo procesar el PDF.",
+    "Digits": "Dígitos",
+    "Draft": "Borrador",
+    "Drop PDFs here": "Suelta aquí tus PDF",
+    "Enter a starting number with up to 9 digits.": "Introduce un número inicial de hasta 9 dígitos.",
+    "Enter a watermark or choose numbering.": "Escribe una marca de agua o elige la numeración.",
+    "Gray": "Gris",
+    "Green": "Verde",
+    "Keep each PDF separate. Get a ZIP with a CSV index of file names and page numbers.": "Los PDF se mantienen separados. El ZIP incluye un índice CSV de archivos y números de página.",
+    "No numbering": "Sin numeración",
+    "Number too wide for this page. Shorten the prefix.": "El número no cabe en esta página. Acorta el prefijo.",
+    "Numbering": "Numeración",
+    "One ZIP with a CSV index counts as one batch.": "Un ZIP con índice CSV cuenta como un solo lote.",
+    "One sequence across files": "Numeración continua entre archivos",
+    "Opening files…": "Abriendo archivos…",
+    "Output too large. Try fewer files.": "El resultado es demasiado grande. Elige menos archivos.",
+    "PDF files": "Archivos PDF",
+    "Page numbers": "Números de página",
+    "Prefix": "Prefijo",
+    "Preview unavailable. Try a different PDF.": "Vista previa no disponible. Prueba con otro PDF.",
+    "Red": "Rojo",
+    "Restart for each file": "Reiniciar en cada archivo",
+    "Rotation": "Rotación",
+    "Start at": "Inicio",
+    "This file is unreadable or password protected.": "El archivo es ilegible o está protegido por contraseña.",
+    "Top center": "Arriba al centro",
+    "Unsupported page size or rotation.": "Tamaño o rotación de página no compatible.",
+    "Use an unsigned PDF without form fields.": "Elige un PDF sin firma ni campos de formulario.",
+    "Use my PDFs": "Usar mis PDF",
+    "Use up to 1,000 pages in total.": "Máximo 1000 páginas en total.",
+    "Use up to 24 English letters, numbers or keyboard symbols.": "Usa hasta 24 letras sin acentos, números o símbolos ASCII."
   },
   "tools": {
     "split-csv-by-column": {
@@ -1781,6 +1822,12 @@
       "short": "Imprime un albarán por pedido y una lista de recogida desde Excel o CSV.",
       "how": "Usa una exportación de Shopify o una tabla con una fila por artículo.",
       "example": "Hasta 10 MB, 5000 filas, 500 pedidos y 1200 páginas PDF. Revisa estados y cantidades antes de enviar."
+    },
+    "batch-pdf-watermark": {
+      "name": "Marca de agua y numeración Bates en PDF",
+      "short": "Añade marcas de agua, números de página o numeración continua a varios PDF.",
+      "how": "Ordena los archivos y revisa cada página antes de descargar.",
+      "example": "Hasta 50 PDF, 100 MB y 1000 páginas en total. Sin contraseña, firma ni formularios."
     }
   }
 }

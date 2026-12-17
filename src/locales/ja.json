@@ -1605,7 +1605,48 @@
     "Use up to 1,200 pages per PDF.": "PDFは1,200ページまでです。",
     "Use up to 5,000 rows and 500 orders.": "最大5,000行、500件の注文に対応。",
     "Variant": "バリエーション",
-    "Variant and shipping columns": "バリエーションと配送先の列"
+    "Variant and shipping columns": "バリエーションと配送先の列",
+    "PDF tools": "PDFツール",
+    "50 PDFs · 100 MB · 1,000 pages total": "合計50ファイル・100 MB・1,000ページまで",
+    "A watermark does not hide sensitive data. Check for overlaps before sharing.": "透かしで機密情報を隠すことはできません。共有前に文字の重なりを確認してください。",
+    "Add PDFs": "PDFを追加",
+    "Bates numbering": "ベイツ番号",
+    "Blue": "青",
+    "Bottom center": "下中央",
+    "Choose PDFs": "PDFを選択",
+    "Choose up to 50 PDFs and 100 MB in total.": "最大50ファイル、合計100 MB以内で選択してください。",
+    "Confidential": "社外秘",
+    "Could not process the PDF.": "PDFを処理できませんでした。",
+    "Digits": "桁数",
+    "Draft": "下書き",
+    "Drop PDFs here": "PDFをここにドロップ",
+    "Enter a starting number with up to 9 digits.": "開始番号を9桁以内で入力してください。",
+    "Enter a watermark or choose numbering.": "透かしを入力するか番号を選択してください。",
+    "Gray": "グレー",
+    "Green": "緑",
+    "Keep each PDF separate. Get a ZIP with a CSV index of file names and page numbers.": "各PDFを個別のまま、ファイル名とページ番号の一覧表（CSV）とともにZIPで保存します。",
+    "No numbering": "番号なし",
+    "Number too wide for this page. Shorten the prefix.": "番号がページに収まりません。接頭辞を短くしてください。",
+    "Numbering": "番号の種類",
+    "One ZIP with a CSV index counts as one batch.": "CSV一覧表付きZIP全体で1回分です。",
+    "One sequence across files": "ファイルをまたいで連番を付ける",
+    "Opening files…": "ファイルを開いています…",
+    "Output too large. Try fewer files.": "出力サイズが大きすぎます。ファイル数を減らしてください。",
+    "PDF files": "PDFファイル",
+    "Page numbers": "ページ番号",
+    "Prefix": "接頭辞",
+    "Preview unavailable. Try a different PDF.": "プレビューできません。別のPDFをお試しください。",
+    "Red": "赤",
+    "Restart for each file": "ファイルごとに番号を振り直す",
+    "Rotation": "角度",
+    "Start at": "開始番号",
+    "This file is unreadable or password protected.": "読み込めないファイルか、パスワード付きのファイルです。",
+    "Top center": "上中央",
+    "Unsupported page size or rotation.": "対応していない用紙サイズまたは回転角度です。",
+    "Use an unsigned PDF without form fields.": "署名やフォーム欄のないPDFを選択してください。",
+    "Use my PDFs": "自分のPDFを使う",
+    "Use up to 1,000 pages in total.": "合計1,000ページまでです。",
+    "Use up to 24 English letters, numbers or keyboard symbols.": "半角英数字と記号を24文字以内で入力してください。"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1781,6 +1822,12 @@
       "short": "ExcelやCSVから注文別の納品書と全注文のピッキングリストを作成。",
       "how": "Shopifyの注文データなど、1商品1行の表をご利用ください。",
       "example": "10 MB、5,000行、500注文、PDF 1,200ページまで。出荷前に注文状況と数量をご確認ください。"
+    },
+    "batch-pdf-watermark": {
+      "name": "PDFの透かしとベイツ番号",
+      "short": "複数のPDFに透かし、ページ番号、ファイルをまたぐ連番を追加。",
+      "how": "ファイルの順番を調整し、各ページの仕上がりを確認できます。",
+      "example": "最大50ファイル、合計100 MB、1,000ページ。パスワード、署名、フォーム付きは対象外です。"
     }
   }
 }

@@ -1,3 +1,4 @@
+import { PdfStamp } from './PdfStamp'
 import { Packing } from './Packing'
 import { AddressLabels } from './AddressLabels'
 import { ProductPhotos } from './ProductPhotos'
@@ -19,6 +20,8 @@ import {
   Phone,
   ImageOff,
   PackageCheck,
+  Stamp,
+  FileText,
   Mails,
   Images,
   ScanFace,
@@ -75,6 +78,7 @@ const icons: Record<Slug, LucideIcon> = {
   'csv-to-sqlite': Database,
   'company-name-cleaner': Building2,
   'phone-number-extractor': Phone,
+  'batch-pdf-watermark': Stamp,
   'packing-slip-generator': PackageCheck,
   'address-label-maker': Mails,
   'bulk-product-photo-editor': Images,
@@ -157,6 +161,7 @@ const tabIcons: Record<Tab, LucideIcon> = {
   commerce: ShoppingBag,
   finance: Wallet,
   images: ShieldCheck,
+  pdf:FileText,
 }
 
 function matches(t: Tool, query: string) {
@@ -753,6 +758,8 @@ function Product({
         <Studio slug={tool.slug} onActive={setActive} />
       ) : tool.slug === 'etsy-fee-calculator' || tool.slug === 'ebay-fee-calculator' ? (
         <SellerCalculator etsy={tool.slug === 'etsy-fee-calculator'} />
+      ) : tool.slug === 'batch-pdf-watermark' ? (
+        <PdfStamp onActive={setActive} />
       ) : tool.slug === 'packing-slip-generator' ? (
         <Packing onActive={setActive} />
       ) : tool.slug === 'address-label-maker' ? (

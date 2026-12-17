@@ -31,6 +31,7 @@ export const toolSlugs = {
   tax: 'sales-tax-calculator',
   breakeven: 'break-even-calculator',
   redact: 'image-redactor',
+  pdfstamp: 'batch-pdf-watermark',
   packing: 'packing-slip-generator',
   addresses: 'address-label-maker',
   photos: 'bulk-product-photo-editor',

@@ -6,6 +6,7 @@ export const categories = {
   commerce: tr('E-commerce'),
   finance: tr('Finance'),
   images: tr('Images & Privacy'),
+  pdf: tr('PDF tools'),
 }
 export type Category = keyof typeof categories
 type Definition = {
@@ -296,6 +297,22 @@ const english = [
       ],
     ],
     keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
+  },
+  {
+    slug: 'batch-pdf-watermark',
+    name: 'PDF Watermark & Bates Numbering',
+    title: 'Batch Watermark PDFs, Add Page Numbers & Bates Stamps',
+    category: 'pdf',
+    short: 'Stamp multiple PDFs with text, page numbers or a continuous reference number.',
+    intro: 'Mark quotes, contracts and records in one batch. Arrange files, preview each page and keep the originals intact.',
+    keywords: 'pdf stamp bates numbering watermark bulk confidential draft copy pagination evidence legal documents page numbers contracts proposals batch archive',
+    questions: [
+      ['How do I number several PDFs in order?', 'Arrange files with the arrows. Choose Bates numbering, a prefix, a starting number and the minimum number of digits. Numbers continue across files unless you choose to restart. Page numbers instead show the current page and total within each file.'],
+      ['What do I download?', 'One document produces a PDF. Multiple documents produce a ZIP of separate PDFs and a CSV listing input and output names, page counts and the first and last labels. The entire download counts as one batch.'],
+      ['What are the limits?', 'Use up to 50 PDFs, 100 MB and 1,000 pages in total. Choose unsigned, unencrypted files without interactive forms. Check each layout and font in the preview, especially on scanned or rotated pages.'],
+      ['Can I use a watermark to conceal private data?', 'No. Marks sit over the original page and can be removed. Text, images and metadata may still be accessible. Only share documents that are already safe for the recipient.'],
+      ['Where is my data processed?', 'PDF processing and previews run in your browser. File names, document contents and stamp text stay on this device.'],
+    ],
   },
   {
     slug: 'packing-slip-generator',
@@ -717,7 +734,7 @@ export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
   const limited =
-    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
+    item.category === 'pdf' || item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
   return {
     ...item,
     name: local.name,

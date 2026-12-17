@@ -1605,7 +1605,48 @@
     "Use up to 1,200 pages per PDF.": "Maximum 1 200 pages par PDF.",
     "Use up to 5,000 rows and 500 orders.": "Maximum 5 000 lignes et 500 commandes.",
     "Variant": "Variante",
-    "Variant and shipping columns": "Variante et coordonnées de livraison"
+    "Variant and shipping columns": "Variante et coordonnées de livraison",
+    "PDF tools": "Outils PDF",
+    "50 PDFs · 100 MB · 1,000 pages total": "50 PDF · 100 Mo · 1 000 pages au total",
+    "A watermark does not hide sensitive data. Check for overlaps before sharing.": "Un filigrane ne masque pas les données sensibles. Vérifiez les chevauchements avant l’envoi.",
+    "Add PDFs": "Ajouter des PDF",
+    "Bates numbering": "Numérotation Bates",
+    "Blue": "Bleu",
+    "Bottom center": "En bas au centre",
+    "Choose PDFs": "Choisir des PDF",
+    "Choose up to 50 PDFs and 100 MB in total.": "Choisissez au plus 50 PDF et 100 Mo au total.",
+    "Confidential": "Confidentiel",
+    "Could not process the PDF.": "Impossible de traiter le PDF.",
+    "Digits": "Chiffres",
+    "Draft": "Brouillon",
+    "Drop PDFs here": "Déposez vos PDF ici",
+    "Enter a starting number with up to 9 digits.": "Saisissez un numéro de départ de 9 chiffres maximum.",
+    "Enter a watermark or choose numbering.": "Saisissez un filigrane ou choisissez une numérotation.",
+    "Gray": "Gris",
+    "Green": "Vert",
+    "Keep each PDF separate. Get a ZIP with a CSV index of file names and page numbers.": "Les PDF restent séparés. Le ZIP inclut un index CSV des noms de fichiers et des numéros de page.",
+    "No numbering": "Sans numéro",
+    "Number too wide for this page. Shorten the prefix.": "Numéro trop large pour cette page. Raccourcissez le préfixe.",
+    "Numbering": "Numérotation",
+    "One ZIP with a CSV index counts as one batch.": "Un ZIP avec index CSV compte pour un seul lot.",
+    "One sequence across files": "Une numérotation continue sur plusieurs fichiers",
+    "Opening files…": "Ouverture des fichiers…",
+    "Output too large. Try fewer files.": "Résultat trop volumineux. Sélectionnez moins de fichiers.",
+    "PDF files": "Fichiers PDF",
+    "Page numbers": "Numéros de page",
+    "Prefix": "Préfixe",
+    "Preview unavailable. Try a different PDF.": "Aperçu indisponible. Essayez un autre PDF.",
+    "Red": "Rouge",
+    "Restart for each file": "Recommencer pour chaque fichier",
+    "Rotation": "Rotation",
+    "Start at": "Début",
+    "This file is unreadable or password protected.": "Fichier illisible ou protégé par mot de passe.",
+    "Top center": "En haut au centre",
+    "Unsupported page size or rotation.": "Taille ou rotation de page non prise en charge.",
+    "Use an unsigned PDF without form fields.": "Choisissez un PDF non signé sans champs de formulaire.",
+    "Use my PDFs": "Utiliser mes PDF",
+    "Use up to 1,000 pages in total.": "Maximum 1 000 pages au total.",
+    "Use up to 24 English letters, numbers or keyboard symbols.": "Utilisez 24 lettres non accentuées, chiffres ou symboles ASCII maximum."
   },
   "tools": {
     "split-csv-by-column": {
@@ -1781,6 +1822,12 @@
       "short": "Créez un bon par commande et une liste de prélèvement à partir d’un fichier Excel ou CSV.",
       "how": "Utilisez un export Shopify ou un tableau avec une ligne par article.",
       "example": "10 Mo, 5 000 lignes, 500 commandes et 1 200 pages PDF au maximum. Vérifiez statuts et quantités avant envoi."
+    },
+    "batch-pdf-watermark": {
+      "name": "Filigrane et numérotation Bates PDF",
+      "short": "Ajoutez un filigrane, des numéros de page ou une numérotation continue à plusieurs PDF.",
+      "how": "Classez les fichiers et vérifiez les pages avant l’export.",
+      "example": "50 PDF, 100 Mo et 1 000 pages au total, sans mot de passe, signature ni formulaire."
     }
   }
 }

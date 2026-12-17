@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 base=os.getenv('YEPMIX_URL','http://127.0.0.1:4173').rstrip('/')
 def check(page):
     urls=[e.text.removeprefix('https://yepmix.com') for e in ET.parse('dist/sitemap.xml').iterfind('.//{*}loc')]
-    assert len(set(urls))==180
+    assert len(set(urls))==185
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:errors.append(m.text[:120]) if m.type=='error' else None)
@@ -38,6 +38,14 @@ def check(page):
                 if os.getenv('YM_SHOTS'):page.screenshot(path='/tmp/ym-home-'+lang+'.png')
                 page.get_by_label(tr['Search tools'],exact=True).fill(d['tools']['sku-generator']['name'])
                 expect(page.locator('.card')).to_have_count(1)
+            if slug=='batch-pdf-watermark':
+                expect(page.locator('.exportMeter strong')).to_contain_text(' / 3')
+                page.set_viewport_size({'width':320,'height':820})
+                page.get_by_role('button',name=tr['Try a sample']).click()
+                page.locator('.stampPaper img').wait_for()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
+                page.get_by_role('button',name=tr['Next page']).click()
+                page.locator('.stampPaper img').wait_for()
             if slug=='packing-slip-generator':
                 expect(page.locator('.exportMeter strong')).to_contain_text(' / 3')
                 page.set_viewport_size({'width':320,'height':820})
@@ -107,7 +115,7 @@ def check(page):
     page.get_by_role('option',name='日本語',exact=True).click()
     page.wait_for_url(base+'/ja/merge-csv-files')
     assert not errors, errors[:20]
-    print('PASS 144 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
+    print('PASS 148 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/chromium"))

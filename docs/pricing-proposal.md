@@ -4,7 +4,7 @@ Production policy. The sandbox retains the original four thresholds and test pri
 
 ## Offer
 
-Give one browser **three successful new export batches per calendar month** across all 29 tools, resetting at 00:00 on the first day of the month in the browser's local time. Show remaining uses and the reset date before export. No account required. Browser storage cannot enforce a per-person limit across devices or after clearing site data.
+Give one browser **three successful new export batches per calendar month** across all 30 tools, resetting at 00:00 on the first day of the month in the browser's local time. Show remaining uses and the reset date before export. No account required. Browser storage cannot enforce a per-person limit across devices or after clearing site data.
 
 Use the existing USD prices after the third batch. One batch costs $1.00 with 24 hours of repeat downloads. A $2.99 pass covers all tools for 24 hours from confirmation with no renewal. Pro costs $5.99 per month and renews until canceled. No automatic purchase on the fourth export. Let the user return to their unchanged preview. Preserve existing paid access and never spend free allowance for an already entitled export.
 
@@ -25,4 +25,4 @@ Three is a hypothesis for YepMix. It allows a split, cleanup and merge in one vi
 
 ## Release checks
 
-Verify all 29 tool routes, including quick and advanced modes, image export, batch calculators and alternative downloads. Update pricing, privacy, FAQ, policy and checkout text in every locale before launch. Confirm the expanded scope is reflected in the checkout product descriptions and old receipts still restore access. Test retries, concurrent tabs, month change, active access, expired access, refund and payment recovery without a real purchase. A pricing experiment should compare revenue per exporting browser, repeat use and checkout completion with the previous policy using only permitted aggregate data.
+Verify all 30 tool routes, including quick and advanced modes, image export, batch calculators and alternative downloads. Update pricing, privacy, FAQ, policy and checkout text in every locale before launch. Confirm the expanded scope is reflected in the checkout product descriptions and old receipts still restore access. Test retries, concurrent tabs, month change, active access, expired access, refund and payment recovery without a real purchase. A pricing experiment should compare revenue per exporting browser, repeat use and checkout completion with the previous policy using only permitted aggregate data.

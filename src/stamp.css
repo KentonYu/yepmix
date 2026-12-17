@@ -1,0 +1,167 @@
+.pdf .toolIcon {
+  color: #bd463f;
+}
+.stampExample {
+  display: flex;
+  gap: 10px;
+  background: #f3f5f8;
+  padding: 16px 12px;
+  border-radius: 10px;
+  margin: 20px 0 12px;
+}
+.stampExample div {
+  position: relative;
+  background: white;
+  box-shadow: 0 1px 4px #23324a19;
+  border: 1px solid #d8dee6;
+  border-radius: 4px;
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 0.78;
+  padding: 6% 3%;
+  font-size: clamp(10px, 1vw, 15px);
+}
+.stampExample em {
+  position: absolute;
+  inset: 40% 0 auto;
+  transform: rotate(-32deg);
+  text-align: center;
+  color: #bf485880;
+  font-weight: 750;
+  font-size: 1.25em;
+  text-transform: uppercase;
+}
+.stampExample strong {
+  position: absolute;
+  bottom: 7%;
+  right: 7%;
+  font: 600 clamp(8px, 0.9vw, 12px) monospace;
+}
+.stampExample i {
+  display: block;
+  height: 4px;
+  background: #e7ecf2;
+  margin-top: 10%;
+}
+.stampExample i:nth-of-type(2) {
+  width: 70%;
+}
+.stamp .mailSettings input:not([type]) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cad5e5;
+  border-radius: 8px;
+  padding: 10px;
+  height: 43px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 420;
+}
+.stampSequence {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.stampFiles {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: auto;
+  max-height: 200px;
+}
+.stampFiles.dragging {
+  background: #e6f0ff;
+}
+.stampFile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 34px);
+  align-items: center;
+  padding: 4px;
+}
+.stampFile + .stampFile {
+  border-top: 1px solid var(--line);
+}
+.stampFile button {
+  padding: 8px;
+  border-radius: 6px;
+  text-align: left;
+  color: #475565;
+}
+.stampFile button:hover:not(:disabled) {
+  background: #f2f5f8;
+}
+.stampFile button[aria-pressed='true'] {
+  background: #edf4fd;
+  color: #13427c;
+}
+.stampFile span,
+.stampFile small,
+.stamp .mailNote,
+.stamp .redError {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.stampFile span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.stampFile small {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.stamp .mailSettings .link {
+  font-size: 14px;
+  justify-self: start;
+}
+.stamp .mailOutput {
+  top: 80px;
+  gap: 10px;
+}
+.stampPaper {
+  background: #f0f3f7;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 240px;
+  border-radius: 10px;
+  padding: 16px;
+  overflow: auto;
+  height: clamp(300px, 50vh, 530px);
+}
+.stampPaper img {
+  max-width: 100%;
+  max-height: calc(clamp(300px, 50vh, 530px) - 32px);
+  box-shadow: 0 1px 6px #22395322;
+}
+.stampZoom {
+  display: block;
+}
+.stampZoom img {
+  max-width: none;
+  max-height: none;
+  width: max(890px, 140%);
+}
+.stamp .mailSettings .option {
+  align-items: center;
+}
+.stamp .mailNav {
+  gap: 8px;
+}
+.stamp .mailSettings .dropdown {
+  padding-inline: 9px;
+}
+@media (max-width: 480px) {
+  .stampSequence,
+  .stamp .mailPair {
+    gap: 8px;
+  }
+  .stampExample {
+    padding: 10px 6px;
+    gap: 5px;
+  }
+  .stampExample strong {
+    font-size: 8px;
+  }
+  .stampFile {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 31px);
+  }
+}
