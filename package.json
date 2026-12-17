@@ -29,6 +29,7 @@
     "jsbarcode": "3.12.3",
     "libphonenumber-js": "1.12.31",
     "lucide-react": "1.92.0",
+    "onnxruntime-web": "1.22.0",
     "papaparse": "5.7.2",
     "pdf-lib": "1.17.1",
     "quickjs-emscripten-core": "0.32.0",

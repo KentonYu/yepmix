@@ -253,7 +253,7 @@ const english = [
     category: 'commerce',
     name: 'SKU Generator',
     title: 'Bulk SKU Generator for Product Variants',
-    short: 'Build unique product codes for every color and size.',
+    short: 'Build unique codes for colors, sizes and custom attributes.',
     intro:
       'Enter a product code and comma-separated options. Preview the stock keeping units for each combination and download a CSV.',
     keywords:
@@ -269,7 +269,7 @@ const english = [
       ],
       [
         'What can I download?',
-        'The UTF-8 CSV contains the SKU, product code, color and size. It supports up to 1,000 combinations with codes up to 64 characters. Internal SKUs do not replace UPCs or GTINs.',
+        'The UTF-8 CSV contains the SKU, product code, color, size and any extra attributes. It supports up to 1,000 combinations with codes up to 64 characters. Internal SKUs do not replace UPCs or GTINs.',
       ],
     ],
   },
@@ -277,9 +277,9 @@ const english = [
     slug: 'bulk-barcode-generator',
     name: 'Bulk Barcode Generator',
     category: 'commerce',
-    short: 'Turn product codes into printable labels or SVG files.',
+    short: 'Create PDF labels, SVG files or PNG barcodes in ten formats.',
     intro:
-      'Create Code 128, EAN-13 or UPC-A labels from a spreadsheet. Check each code and download a print-ready PDF or SVG files.',
+      'Paste codes or choose a spreadsheet. Preview barcodes and print a sheet or thermal labels, or save SVG and PNG files.',
     title: 'Bulk Barcode Generator Online',
     questions: [
       [
@@ -288,14 +288,14 @@ const english = [
       ],
       [
         'How can I print multiple copies?',
-        'Choose a quantity column containing positive whole numbers for up to 2,000 labels. Copies apply to PDF only. The ZIP contains one SVG per valid row.',
+        'Choose a quantity column containing positive whole numbers for up to 2,000 labels. Copies apply to PDF only. Image downloads contain one code per valid row.',
       ],
       [
         'How do I print labels?',
-        'Choose A4 or Letter. Print at actual size on plain paper and test a scan before printing the full batch. Long codes use a single column.',
+        'Choose A4, Letter, 5160, L7160 or a thermal roll. Print at actual size. Always test a scan and check alignment before printing a full batch.',
       ],
     ],
-    keywords: 'barcode labels print upc ean code 128',
+    keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
   },
   {
     slug: 'marketplace-fee-calculator',
@@ -319,6 +319,56 @@ const english = [
       [
         'How do I include delivery and tax?',
         'Use the amount on which the platform charges its fee. Include fulfillment, product costs and any amounts you must remit in costs. Tiered fees, refunds and minimum charges need a separate adjustment.',
+      ],
+    ],
+  },
+  {
+    slug: 'etsy-fee-calculator',
+    category: 'commerce',
+    name: 'Etsy Fee Calculator',
+    title: 'Etsy Fee and Profit Calculator with Target Pricing',
+    short: 'Estimate listing, transaction, processing and ad fees for Etsy orders.',
+    intro:
+      'See what you keep after Etsy fees and shipping, or find a price for your target profit.',
+    keywords:
+      'etsy seller shop fees listing payment offsite ads payout margin revenue marketplace pricing',
+    questions: [
+      [
+        'How are Etsy fees estimated?',
+        'Transaction fees apply to item sales and shipping. Payment processing also includes tax collected by the marketplace. Listing charges are per item and the fixed processing charge is per order.',
+      ],
+      [
+        'What should I check?',
+        'Use your payment account currency. Check the listing fee conversion, processing rate, local regulatory fees and any discounts. VAT is applied to the fee subtotal before currency conversion charges. Refunds and deposit fees are excluded.',
+      ],
+      [
+        'Can I compare listings?',
+        'Download the CSV template, enter one order per row and import it using the same shop settings. Each result includes the fee breakdown and target unit price.',
+      ],
+    ],
+  },
+  {
+    slug: 'ebay-fee-calculator',
+    category: 'commerce',
+    name: 'eBay Fee Calculator',
+    title: 'eBay US Fee and Profit Calculator by Category',
+    short: 'Estimate US seller fees and find a price for your profit goal.',
+    intro:
+      'Compare US category and store fees, shipping and promotion costs for a single order or a CSV.',
+    keywords:
+      'ebay seller store fees price profit payout category insertion promoted listing margin return',
+    questions: [
+      [
+        'What does eBay charge fees on?',
+        'This estimate includes shipping and marketplace-collected tax in the final value fee base. The percentage tiers apply per item and the order fee applies once.',
+      ],
+      [
+        'Which listings are supported?',
+        'Choose a US category or enter custom rates. Check your actual listing fees. Special shipping rules, international surcharges, account penalties and subscriptions are not automatically included.',
+      ],
+      [
+        'Can I price a catalog?',
+        'Use the template to import up to 1,000 orders sharing one fee schedule. The result includes an estimated unit price for your target.',
       ],
     ],
   },
@@ -419,6 +469,30 @@ const english = [
     ],
   },
   {
+    slug: 'face-redactor',
+    category: 'images',
+    name: 'Face Redactor',
+    title: 'Blur or Cover Faces in Photos Locally',
+    short: 'Find faces in photos and cover selected faces or all of them.',
+    intro:
+      'Detect faces on your device. Tap a face to cover it, or cover all matches across your photos.',
+    keywords: 'blur faces photo people privacy pixelate anonymize hide portraits group photos',
+    questions: [
+      [
+        'Can I hide just one person?',
+        'Choose Find faces, tap the highlighted faces you want to hide and dismiss the other suggestions. You can also draw rectangles by hand.',
+      ],
+      [
+        'What should I check before sharing?',
+        'Review every face, especially profiles and small faces. Blur may leave people recognizable. Use an opaque mask for stronger protection.',
+      ],
+      [
+        'Where does detection run?',
+        'Your browser downloads the detector only when needed. Up to ten images are processed locally. No images or face data are sent for analysis.',
+      ],
+    ],
+  },
+  {
     slug: 'image-redactor',
     category: 'images',
     name: 'Image Redactor',
@@ -427,15 +501,15 @@ const english = [
     intro:
       'Cover sensitive text with a random mosaic, solid black or stripes. Check the result and save a clean PNG without uploading your image.',
     keywords:
-      'redact image photo screenshot privacy mosaic pixelate mask censor hide sensitive information text email number AI OCR EXIF GPS metadata 打码 马赛克 图片脱敏',
+      'redact image photo screenshot privacy mosaic pixelate mask censor hide sensitive information text email number AI OCR EXIF GPS metadata IP address API keys 打码 马赛克 图片脱敏',
     questions: [
       [
         'Can AI read the covered text?',
-        'Each mask replaces the selected pixels with an opaque pattern or solid color. The mosaic is generated independently of your image. Visible clues may still reveal what was hidden. Cover the full text with a margin and review each exported image.',
+        'Opaque masks replace selected pixels. Soft blur does not provide the same protection. The mosaic is generated independently of your image. Visible clues may still reveal what was hidden. Cover the full text with a margin and review each exported image.',
       ],
       [
         'How do I find sensitive information?',
-        'Select a text language and scan for email addresses, phone numbers, long card numbers and IDs. Choose All text to find other labels. Tap individual highlighted lines or cover them all. Scan again to check the edited pixels. OCR can miss small, rotated or low-contrast text.',
+        'Select a text language and scan for email addresses, phone numbers, long card numbers, IP addresses, API keys and IDs. Choose All text to find other labels. Tap individual highlighted lines or cover them all. Scan again to check the edited pixels. OCR can miss small, rotated or low-contrast text.',
       ],
       [
         'What gets saved?',

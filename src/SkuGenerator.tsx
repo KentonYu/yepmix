@@ -4,15 +4,39 @@ import { route, tr, errorText, locale } from './i18n'
 import { useState } from 'react'
 import { Download, RotateCcw } from 'lucide-react'
 import { asCsv, type DataTable } from './tables'
-import { skus } from './sku'
+import { skus, catalogRows, type Rules } from './sku'
+const defaults: Rules = { attributes: [], productLength: 0, optionLength: 0, productLast: false }
 const sample = ['TEE', 'Navy, Sage', 'S, M, L']
 export function SkuGenerator() {
   const [fields, setFields] = useState(sample)
-  const [divider, setDivider] = useState<'-' | '_'>('-')
+  const [divider, setDivider] = useState('-')
+  const [rules, edit] = useState(defaults)
+  const [kept, keep] = useState<{ table: DataTable; demo: boolean }[]>([])
+  const [problem, fail] = useState('')
+  const demo = fields === sample && rules === defaults
+  const list = catalogRows(kept.map((k) => k.table))
+  function append(retain: boolean) {
+    if (!table) return
+    try {
+      catalogRows([list, table])
+      keep([...kept, { table, demo }])
+      if (!retain) {
+        setFields(['', '', ''])
+        edit(defaults)
+      }
+      fail('')
+    } catch (e) {
+      fail(errorText((e as Error).message))
+    }
+  }
+  const attrs = rules.attributes
+  function change(i: number, values: { name?: string; values?: string }) {
+    edit({ ...rules, attributes: attrs.map((v, j) => (j === i ? { ...v, ...values } : v)) })
+  }
   let table: DataTable | undefined,
     error = ''
   try {
-    table = skus(fields[0], fields[1], fields[2], divider)
+    if (fields[0] || !kept.length) table = skus(fields[0], fields[1], fields[2], divider, rules)
   } catch (e) {
     error = (e as Error).message
   }
@@ -39,20 +63,93 @@ export function SkuGenerator() {
             <Dropdown
               label={tr('Separator')}
               value={divider}
-              onChange={(v) => setDivider(v === '-' ? '-' : '_')}
+              onChange={setDivider}
               options={[
                 { value: '-', label: tr('Hyphen (−)') },
                 { value: '_', label: tr('Underscore (_)') },
+                { value: '.', label: tr('Dot (.)') },
+                { value: '', label: tr('None') },
               ]}
             />
           </label>
         </div>
+        {attrs.map((a, i) => (
+          <div key={i} className="skuAttr">
+            <label>
+              {tr('Attribute')} {i + 1}
+              <input
+                value={a.name}
+                maxLength={30}
+                onChange={(e) => change(i, { name: e.target.value })}
+              />
+            </label>
+            <label>
+              {tr('Values')}
+              <input
+                value={a.values}
+                maxLength={4000}
+                onChange={(e) => change(i, { values: e.target.value })}
+              />
+            </label>
+            <button
+              className="link"
+              onClick={() => edit({ ...rules, attributes: attrs.filter((_, j) => i !== j) })}
+            >
+              {tr('Remove')}
+            </button>
+          </div>
+        ))}
+        {attrs.length < 4 && (
+          <button
+            className="link"
+            onClick={() =>
+              edit({
+                ...rules,
+                attributes: [
+                  ...attrs,
+                  { name: tr('Attribute') + ' ' + (attrs.length + 1), values: '' },
+                ],
+              })
+            }
+          >
+            + {tr('Add attribute')}
+          </button>
+        )}
+        <details className="sellerSettings">
+          <summary>{tr('Code rules')}</summary>
+          <div className="fields">
+            {(['productLength', 'optionLength'] as const).map((key) => (
+              <label key={key}>
+                {tr(key === 'productLength' ? 'Product characters' : 'Variant characters')}
+                <Dropdown
+                  label={tr(key === 'productLength' ? 'Product characters' : 'Variant characters')}
+                  value={String(rules[key])}
+                  options={[0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16].map((n) => ({
+                    label: n ? String(n) : tr('All'),
+                    value: String(n),
+                  }))}
+                  onChange={(value) => edit({ ...rules, [key]: Number(value) })}
+                />
+              </label>
+            ))}
+          </div>
+          <label className="option">
+            <input
+              type="checkbox"
+              checked={rules.productLast}
+              onChange={(e) => edit({ ...rules, productLast: e.target.checked })}
+            />
+            {tr('Product code last')}
+          </label>
+        </details>
         <p className="fine">
           {tr('Separate colors and sizes with commas. Leave unused fields blank.')}
         </p>
         <button
           className="link"
           onClick={() => {
+            edit(defaults)
+            fail('')
             setFields(sample)
             setDivider('-')
           }}
@@ -69,9 +166,7 @@ export function SkuGenerator() {
               </h2>
               <button
                 className="btn"
-                onClick={() =>
-                  save('yepmix-skus.csv', asCsv(output), undefined, { sample: fields === sample })
-                }
+                onClick={() => save('yepmix-skus.csv', asCsv(output), undefined, { sample: demo })}
               >
                 <Download /> {tr('Download CSV')}{' '}
               </button>
@@ -83,27 +178,78 @@ export function SkuGenerator() {
                     <th>SKU</th>
                     <th>{tr('Color')}</th>
                     <th>{tr('Size')}</th>
+                    {output.header.slice(4).map((h) => (
+                      <th key={h}>{h}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {output.rows.map(([sku, , color, size]) => (
+                  {output.rows.map(([sku, , ...values]) => (
                     <tr key={sku}>
                       <td>{sku}</td>
-                      <td>{color}</td>
-                      <td>{size}</td>
+                      {values.map((v, i) => (
+                        <td key={i}>{v}</td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <div className="skuActions">
+              <button className="link" onClick={() => append(false)}>
+                {tr('Add and clear')}
+              </button>
+              <button className="link" onClick={() => append(true)}>
+                {tr('Add and retain')}
+              </button>
+            </div>
             <a className="link add" href={route('/bulk-barcode-generator')}>
               {tr('Print labels from your CSV')} →
             </a>
           </>
-        ) : (
+        ) : error ? (
           <p className="alert" role="alert">
             {errorText(error)}
           </p>
+        ) : null}
+        {problem && (
+          <p className="alert" role="alert">
+            {problem}
+          </p>
+        )}
+        {kept.length > 0 && (
+          <div className="skuSaved">
+            <h2>
+              {tr('Saved list')} · {list.rows.length}
+            </h2>
+            {kept.map(({ table: t }, i) => (
+              <div className="rowTop" key={t.rows[0][0]}>
+                <span>
+                  {t.rows[0][1]} · {t.rows.length}
+                </span>
+                <button
+                  className="link"
+                  onClick={() => {
+                    keep(kept.filter((_, j) => i !== j))
+                    fail('')
+                  }}
+                >
+                  {tr('Remove')}
+                </button>
+              </div>
+            ))}
+            <button
+              className="btn"
+              onClick={() =>
+                save('yepmix-catalog.csv', asCsv(list), undefined, {
+                  sample: kept.every((k) => k.demo),
+                })
+              }
+            >
+              <Download />
+              {tr('Download list')}
+            </button>
+          </div>
         )}
       </div>
     </div>

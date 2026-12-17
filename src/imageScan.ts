@@ -4,8 +4,21 @@ import type { Line } from 'tesseract.js'
 // Mask the whole line so OCR splitting a phone number or ID into several words
 // cannot leave part of the matched line behind. Do not retain recognized text.
 export function sensitiveLine(text: string) {
-  const line = text.normalize('NFKC').replace(/\s+/g, '')
+  const normalized = text.normalize('NFKC')
+  const line = normalized.replace(/\s+/g, '')
+  const addresses = normalized.match(/[\da-f:]{3,}/gi) ?? []
   return (
+    /\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(normalized.replace(/\s*\.\s*/g, '.')) ||
+    addresses.some((ip) => {
+      const parts = ip.split(':')
+      return (ip.includes('::') || parts.length === 8) && parts.every((part) => part.length <= 4)
+    }) ||
+    /(?:api[-_]?key|access[-_]?token|authorization|client[-_]?secret|password|bearer)[:=・-]?["']?[\w.-]{6,}/i.test(
+      line,
+    ) ||
+    /(?:sk[-_](?:live[-_]|test[-_]|proj[-_])?|gh[pousr]_|github_pat_|AKIA|AIza|xox[bpa]-)[a-z\d_-]{12,}/i.test(
+      line,
+    ) ||
     /[^@]+@[^@]+[.。][^@]+/u.test(line) ||
     /(?:\d[.()\-–—/+]*){7}/u.test(line) ||
     /(?:passport|IBAN|SSN|身份证|護照|护照|マイナンバー)[:：#-]?[A-Z0-9-]{4,}/iu.test(line)

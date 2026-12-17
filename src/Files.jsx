@@ -16,7 +16,7 @@ import {
   Download,
 } from 'lucide-react'
 import { check, table, save, csv, merge, lookup, compare, split, dedupe } from './data.js'
-import { labels, svg, pdf } from './bars.js'
+import { labels, svg, pdf, png, sheet } from './bars.js'
 import { tr } from './i18n'
 
 const orders = [
@@ -570,6 +570,7 @@ function Workspace({ files, spec, sample }) {
     dupes: 'stop',
     format: 'CODE128',
     paper: 'A4',
+    scale: '3',
     quantity: sample && id === 'bars' ? 1 : null,
     safe: true,
   })
@@ -771,11 +772,27 @@ function Workspace({ files, spec, sample }) {
                 ['CODE128', 'Code 128'],
                 ['EAN13', 'EAN-13'],
                 ['UPC', 'UPC-A'],
+                ['UPCE', 'UPC-E'],
+                ['EAN8', 'EAN-8'],
+                ['CODE39', 'Code 39'],
+                ['codabar', 'Codabar'],
+                ['ITF', 'ITF'],
+                ['ITF14', 'ITF-14'],
+                ['POSTNET', 'POSTNET'],
               ])}
               {select('Copies per row', 'quantity', [['', 'One per row'], ...fields(left)], true)}
               {select('Paper', 'paper', [
                 ['A4', 'A4'],
                 ['Letter', 'US Letter'],
+                ['5160', '5160 · 3 × 10'],
+                ['L7160', 'L7160 · 3 × 7'],
+                ['thermal', '2 × 1 in'],
+                ['large', '4 × 2 in'],
+              ])}
+              {select('Image scale', 'scale', [
+                ['2', '2×'],
+                ['3', '3×'],
+                ['4', '4×'],
               ])}
             </>
           )}
@@ -954,19 +971,26 @@ function Workspace({ files, spec, sample }) {
           {bar.bad.length > 0 && (
             <>
               <p className="warning">
-                {tr('Invalid rows are excluded from both downloads. Review before printing.')}
+                {tr('Invalid rows are excluded from downloads. Review before printing.')}
               </p>
               <Preview head={['Record', 'Value', 'Problem'].map(tr)} rows={bar.bad} />
             </>
           )}
           {bar.total > 0 && (
             <>
+              <p className="fine">
+                {tr('Labels per page')} ·{' '}
+                {sheet(bar.labels, opts.paper)[2] * sheet(bar.labels, opts.paper)[3]} ·{' '}
+                {tr('Print at actual size and test a scan.')}
+              </p>
               <div className="barcodes">
                 {bar.labels.slice(0, 6).map((b, i) => (
                   <img
                     key={i}
                     alt={b.value}
-                    src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(b))}
+                    src={
+                      'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(b, +opts.scale))
+                    }
                   />
                 ))}
               </div>
@@ -984,12 +1008,27 @@ function Workspace({ files, spec, sample }) {
                       zip(
                         bar.labels.map((b, i) => [
                           'barcode-' + (i + 1) + '.svg',
-                          new TextEncoder().encode(svg(b)),
+                          new TextEncoder().encode(svg(b, +opts.scale)),
                         ]),
                       )
                     }
                   >
                     SVG ZIP
+                  </DownloadButton>
+                  <DownloadButton
+                    name={bar.labels.length === 1 ? 'barcode.png' : 'yepmix-png.zip'}
+                    build={async () => {
+                      if (bar.labels.length === 1) return png(bar.labels[0], +opts.scale)
+                      const files = []
+                      for (const [i, l] of bar.labels.entries())
+                        files.push([
+                          'barcode-' + (i + 1) + '.png',
+                          new Uint8Array(await (await png(l, +opts.scale)).arrayBuffer()),
+                        ])
+                      return zip(files)
+                    }}
+                  >
+                    {bar.labels.length === 1 ? tr('Download PNG') : 'PNG ZIP'}
                   </DownloadButton>
                 </div>,
               )}

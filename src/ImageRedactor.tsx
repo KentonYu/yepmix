@@ -38,6 +38,8 @@ import {
   type Source,
   type Style,
 } from './redaction'
+import { scanFaces } from './scanFaces'
+import astronaut from './media/astronaut.png'
 import { scanImages } from './imageScan'
 import './redactor.css'
 
@@ -80,6 +82,15 @@ function sample() {
   c.fillStyle = '#26304a'
   c.fillText('$48.00', 896, 506)
   return source
+}
+function FaceExample() {
+  return (
+    <div className="example redactExample faceExample">
+      <h2>{tr('Face detection')}</h2>
+      <img width="512" height="512" src={astronaut} alt="Eileen Collins · NASA" />
+      <p>{tr('Select the faces to cover or apply a mask to all matches.')} · NASA</p>
+    </div>
+  )
 }
 function Example() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -275,7 +286,34 @@ function release(source: Source) {
   else source.width = 0
 }
 
-export function ImageRedactor() {
+export function ImageRedactor({ faces = false }: { faces?: boolean }) {
+  const [sensitivity, threshold] = useState('0.7')
+  const [detection, detect] = useState(faces ? 'faces' : 'private')
+  const faceMode = detection === 'faces'
+  function mode(next: string) {
+    detect(next)
+    if (next !== 'faces' && style === 'Soft blur') setStyle('Mosaic')
+    setItems(items.map((it) => ({ ...it, hits: undefined })))
+  }
+  function trySample() {
+    if (!faces) {
+      setItems([blank(sample(), 'sample.png')])
+      return
+    }
+    void run(
+      'Opening images…',
+      async () => {
+        const img = new Image()
+        img.src = astronaut
+        await img.decode()
+        const source = canvas(img.naturalWidth, img.naturalHeight)
+        context(source).drawImage(img, 0, 0)
+        setItems([blank(source, 'NASA.png')])
+      },
+      'Could not open image.',
+    )
+  }
+
   const [items, setItems] = useState<Item[]>([])
   const [index, setIndex] = useState(0)
   const [style, setStyle] = useState<Style>('Mosaic')
@@ -288,7 +326,7 @@ export function ImageRedactor() {
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
   const [language, setLanguage] = useState<string>(languages[locale])
-  const [allText, setAllText] = useState(false)
+  const allText = detection === 'all'
   const input = useRef<HTMLInputElement>(null)
   const lock = useRef(false)
   const controller = useRef<AbortController | null>(null)
@@ -360,6 +398,7 @@ export function ImageRedactor() {
     window.addEventListener('paste', paste)
     return () => window.removeEventListener('paste', paste)
   }, [items, review])
+  useEffect(() => () => controller.current?.abort(), [])
   function remove(all = false) {
     const remaining = items.filter((it, i) => {
       if (all || index === i) {
@@ -396,21 +435,18 @@ export function ImageRedactor() {
   }
   function scan() {
     void run(
-      'Loading local OCR…',
+      faceMode ? 'Loading face detector…' : 'Loading local OCR…',
       async () => {
         const control = new AbortController()
         controller.current = control
         const timer = setTimeout(() => control.abort(), 120000)
         try {
+          const progress = (n: number, p: number) =>
+            setBusy(tr('Scanning') + ' ' + (n + 1) + ' / ' + items.length + ' · ' + p + '%')
           const result = await Promise.race([
-            scanImages(
-              items,
-              language,
-              allText,
-              (n, p) =>
-                setBusy(tr('Scanning') + ' ' + (n + 1) + ' / ' + items.length + ' · ' + p + '%'),
-              control.signal,
-            ),
+            faceMode
+              ? scanFaces(items, Number(sensitivity), progress, control.signal)
+              : scanImages(items, language, allText, progress, control.signal),
             new Promise<never>((_, reject) =>
               control.signal.addEventListener('abort', () => reject(Error('aborted')), {
                 once: true,
@@ -513,7 +549,7 @@ export function ImageRedactor() {
                 onClick={(e) => {
                   e.stopPropagation()
                   setError('')
-                  setItems([blank(sample(), 'sample.png')])
+                  trySample()
                 }}
               >
                 {tr('Try a sample')}
@@ -531,7 +567,7 @@ export function ImageRedactor() {
           </p>
           {notice}
         </div>
-        <Example />
+        {faces ? <FaceExample /> : <Example />}
       </div>
     )
   const count = item.hits?.length
@@ -599,6 +635,7 @@ export function ImageRedactor() {
                 <button
                   aria-pressed={brush && !pan}
                   onClick={() => {
+                    if (style === 'Soft blur') setStyle('Mosaic')
                     setBrush(true)
                     setPan(false)
                   }}
@@ -618,7 +655,7 @@ export function ImageRedactor() {
                 />
               )}
               <div className="redSegment">
-                {styles.map((s) => (
+                {(faceMode && !brush ? [...styles, 'Soft blur' as const] : styles).map((s) => (
                   <button key={s} aria-pressed={s === style} onClick={() => setStyle(s)}>
                     <i className={'swatch ' + s} />
                     {tr(s)}
@@ -680,6 +717,12 @@ export function ImageRedactor() {
             ? tr('Check every image before sharing. PNG copies omit the original metadata.')
             : tr('Drag on the image to cover private details. Leave a margin around the text.')}
         </p>
+        {(style === 'Soft blur' ||
+          items.some((x) => x.masks.some((m) => m.style === 'Soft blur'))) && (
+          <p className="redGuide blurNotice">
+            {tr('Blur can leave people recognizable. Use an opaque mask for private details.')}
+          </p>
+        )}
         <Editor
           key={index}
           {...{ item, zoom, brush, style, width, pan }}
@@ -689,31 +732,53 @@ export function ImageRedactor() {
         />
         <div className="redScan">
           <div className="redRow">
-            <Dropdown
-              label={tr('Text language')}
-              value={language}
-              onChange={setLanguage}
-              options={Object.entries({
-                eng: 'English',
-                deu: 'Deutsch',
-                spa: 'Español',
-                fra: 'Français',
-                jpn: '日本語',
-                chi_sim: '简体中文',
-              }).map(([value, label]) => ({ value, label }))}
-            />
+            {faceMode ? (
+              <Dropdown
+                label={tr('Sensitivity')}
+                value={sensitivity}
+                onChange={threshold}
+                options={[
+                  ['0.85', 'High confidence'],
+                  ['0.7', 'Balanced'],
+                  ['0.5', 'Find more faces'],
+                ].map(([value, k]) => ({ value, label: tr(k) }))}
+              />
+            ) : (
+              <Dropdown
+                label={tr('Text language')}
+                value={language}
+                onChange={setLanguage}
+                options={Object.entries({
+                  eng: 'English',
+                  deu: 'Deutsch',
+                  spa: 'Español',
+                  fra: 'Français',
+                  jpn: '日本語',
+                  chi_sim: '简体中文',
+                }).map(([value, label]) => ({ value, label }))}
+              />
+            )}
             <Dropdown
               label={tr('Detection mode')}
-              value={allText ? 'all' : 'private'}
-              onChange={(v) => setAllText(v === 'all')}
+              value={detection}
+              onChange={mode}
               options={[
                 { value: 'private', label: tr('Emails, phones and IDs') },
                 { value: 'all', label: tr('All text') },
+                { value: 'faces', label: tr('Faces') },
               ]}
             />
             <button onClick={scan}>
               <ScanText />
-              {tr(multi ? 'Scan all images' : 'Scan image')}
+              {tr(
+                faceMode
+                  ? multi
+                    ? 'Find faces in all images'
+                    : 'Find faces'
+                  : multi
+                    ? 'Scan all images'
+                    : 'Scan image',
+              )}
             </button>
             {total > 0 && (
               <button onClick={coverAll}>
@@ -725,9 +790,18 @@ export function ImageRedactor() {
             {count === 0
               ? tr('No matches on this image.') + ' '
               : count
-                ? tr('Tap a highlighted line to cover it.') + ' '
+                ? tr(
+                    faceMode
+                      ? 'Tap a highlighted face to cover it.'
+                      : 'Tap a highlighted line to cover it.',
+                  ) + ' '
                 : ''}
-            {tr('Local OCR can miss text. Review the result manually.')}
+            {tr(
+              faceMode
+                ? 'Detection can miss faces. Check every image and cover missed faces manually.'
+                : 'Local OCR can miss text. Review the result manually.',
+            )}
+            {!faceMode && !allText && ' ' + tr('Also checks for cards, IP addresses and API keys.')}
           </p>
         </div>
         <div className="redRow redExport">
@@ -748,7 +822,11 @@ export function ImageRedactor() {
             <>
               <small>
                 {total
-                  ? tr('Cover the highlighted lines or dismiss the suggestions.')
+                  ? tr(
+                      faceMode
+                        ? 'Cover or dismiss the remaining faces.'
+                        : 'Cover the highlighted lines or dismiss the suggestions.',
+                    )
                   : !complete
                     ? tr('Add a redaction to each image to export.')
                     : ''}

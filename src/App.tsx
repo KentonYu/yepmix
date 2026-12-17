@@ -1,3 +1,4 @@
+import { SellerCalculator } from './SellerCalculator'
 import ExportAccess from './ExportAccess'
 import { BatchHint } from './PlanPicker'
 import Studio from './Studio.jsx'
@@ -14,6 +15,9 @@ import {
   Database,
   Phone,
   ImageOff,
+  ScanFace,
+  ShoppingBasket,
+  BadgeDollarSign,
   CopyMinus,
   TableProperties,
   ScanBarcode,
@@ -66,6 +70,9 @@ const icons: Record<Slug, LucideIcon> = {
   'company-name-cleaner': Building2,
   'phone-number-extractor': Phone,
   'image-redactor': ImageOff,
+  'face-redactor': ScanFace,
+  'etsy-fee-calculator': ShoppingBasket,
+  'ebay-fee-calculator': BadgeDollarSign,
   'split-csv-by-column': Columns2,
   'split-excel-by-column': FileSpreadsheet,
   'remove-duplicates-csv': CopyMinus,
@@ -735,8 +742,10 @@ function Product({
         tool.slug === 'company-name-cleaner' ||
         tool.slug === 'phone-number-extractor' ? (
         <Studio slug={tool.slug} onActive={setActive} />
-      ) : tool.slug === 'image-redactor' ? (
-        <ImageRedactor />
+      ) : tool.slug === 'etsy-fee-calculator' || tool.slug === 'ebay-fee-calculator' ? (
+        <SellerCalculator etsy={tool.slug === 'etsy-fee-calculator'} />
+      ) : tool.category === 'images' ? (
+        <ImageRedactor faces={tool.slug === 'face-redactor'} />
       ) : tool.slug === 'split-excel-by-column' ||
         tool.slug === 'remove-duplicates-csv' ||
         tool.slug === 'excel-lookup-merge' ||
@@ -783,21 +792,19 @@ function Product({
           </details>
         ))}
       </section>
-      {tool.category !== 'images' && (
-        <section>
-          <h2 className="categoryName">{tr('Related tools')}</h2>
-          <div className="related">
-            {tools
-              .filter((t) => t.category === tool.category && t.slug !== tool.slug)
-              .map((t) => (
-                <a key={t.slug} href={route('/' + t.slug)}>
-                  {t.name}
-                  <ArrowRight size={16} />
-                </a>
-              ))}
-          </div>
-        </section>
-      )}
+      <section>
+        <h2 className="categoryName">{tr('Related tools')}</h2>
+        <div className="related">
+          {tools
+            .filter((t) => t.category === tool.category && t.slug !== tool.slug)
+            .map((t) => (
+              <a key={t.slug} href={route('/' + t.slug)}>
+                {t.name}
+                <ArrowRight size={16} />
+              </a>
+            ))}
+        </div>
+      </section>
     </main>
   )
 }
@@ -816,7 +823,7 @@ function Info({ path }: { path: string }) {
           </p>
           <p>
             {tr(
-              'Images and detected text stay in your browser. Scanning downloads OCR software and language data from YepMix.',
+              'Photos, face locations and detected text stay in your browser. Scanning downloads the required models from YepMix.',
             )}
           </p>
           <p>

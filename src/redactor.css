@@ -202,3 +202,9 @@
     order: -1;
   }
 }
+
+.faceExample img { display:block; width:min(100%,280px); height:auto; border-radius:10px; margin:14px auto; }
+.redactor .blurNotice {background:#fff7df;color:#825210;padding:8px 14px;}
+.redRow .swatch.Soft {
+  background: linear-gradient(120deg, #566480, #eff3fa, #8191ae);
+}

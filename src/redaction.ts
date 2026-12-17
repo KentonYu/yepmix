@@ -1,6 +1,6 @@
 export type Point = { x: number; y: number }
 export type Box = Point & { w: number; h: number }
-export type Style = 'Mosaic' | 'Black' | 'Stripes'
+export type Style = 'Mosaic' | 'Black' | 'Stripes' | 'Soft blur'
 export type Mask = {
   style: Style
   pattern?: HTMLCanvasElement
@@ -36,7 +36,7 @@ export function context(el: HTMLCanvasElement) {
 // All pattern pixels are generated independently of the image. Reuse the same
 // tile for the preview and export. No sampling, alpha blending or blur.
 export function mask(style: Style, boxes: Box[], source: Source): Mask {
-  if (style === 'Black') return { style, boxes }
+  if (style === 'Black' || style === 'Soft blur') return { style, boxes }
   const step = Math.max(3, Math.min(24, Math.round(Math.max(source.width, source.height) / 80)))
   const pattern = canvas(16 * step, 16 * step)
   const ctx = context(pattern)
@@ -74,6 +74,19 @@ export function mask(style: Style, boxes: Box[], source: Source): Mask {
 }
 
 export function paint(ctx: CanvasRenderingContext2D, m: Mask) {
+  // Soft blur is an opt-in cosmetic effect for faces. Sample only the
+  // current flattened preview so it cannot overwrite a prior opaque cover.
+  if (m.style === 'Soft blur') {
+    const small = canvas(5, 5)
+    const c = context(small)
+    c.imageSmoothingQuality = 'high'
+    for (const { x, y, w, h } of m.boxes) {
+      c.drawImage(ctx.canvas, x, y, w, h, 0, 0, 5, 5)
+      ctx.drawImage(small, x, y, w, h)
+    }
+    small.width = 0
+    return
+  }
   ctx.fillStyle = m.pattern ? (ctx.createPattern(m.pattern, 'repeat') ?? '#000') : '#000'
   for (const b of m.boxes) ctx.fillRect(b.x, b.y, b.w, b.h)
   if (!m.stroke) return

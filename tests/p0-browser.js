@@ -48,7 +48,7 @@ try {
   }
   const snap = async (name) => page.screenshot({ path: folder + '/' + name + '.png' })
   await go()
-  assert.equal(await page.locator('.card').count(), 23)
+  assert.equal(await page.locator('.card').count(), 26)
   await snap('home')
   await click('Favorite Split Excel by Column')
   await page.locator('aside a[href="#favorites"]').click()

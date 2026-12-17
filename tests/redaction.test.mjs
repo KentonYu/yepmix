@@ -78,3 +78,17 @@ test('identical opaque masks fully replace different source pixels inside the se
       } else assert.notEqual(a[y][x], b[y][x])
     }
 })
+
+test('sensitive line hints include network addresses, keys and payment numbers', () => {
+  for (const sample of [
+    'IP 10 . 0 . 0 . 1',
+    '2001:db8::1',
+    '::1',
+    'API Key: DEMOabcdef',
+    'Bearer exampletoken',
+    '4242 4242 4242 4242',
+  ]) assert.equal(sensitiveLine(sample), true, sample)
+  for (const sample of ['Order A123', 'Time 12:00:04']) {
+    assert.equal(sensitiveLine(sample), false)
+  }
+})

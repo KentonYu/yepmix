@@ -88,17 +88,23 @@ Use Large CSV on `/split-csv-by-column` for a single UTF-8 CSV, TSV or delimited
 
 The input and total output data limits are each 16 GiB. Column mode supports 25,000 groups, other modes support 10,000 files. Device capacity can limit practical size. See [large CSV verification](docs/data-tools.md#large-csv-verification) for memory, storage and test requirements. Up to three files are free. A local digest of block hashes and settings identifies a paid batch in this browser. Only the random batch ID, tool and plan go to the payment status endpoint. File contents, filenames, hashes and grouping values stay local. Repeating the same split with a different filename prefix retains its batch ID.
 
+## Seller tools
+
+See [marketplace estimates](docs/seller-pricing.md) for Etsy and US eBay fee assumptions. SKU lists, barcodes, order worksheets and privacy tools use the shared [export allowance](docs/pricing-proposal.md).
+
 ## Image Redactor
 
-The free `/image-redactor` works entirely in the browser. Use a rectangle or brush to cover content with an opaque black fill, stripes or a random tile pattern independent of source pixels. Review each image. Download a flattened PNG or a ZIP of PNGs with generic names. Only IHDR, IDAT and IEND PNG chunks are retained. Transparent areas flatten to white and animated inputs yield a single frame. Limits are 10 images, 12 MiB and 16 megapixels each, 8192 pixels per side and 24 megapixels per batch.
+The `/image-redactor` works entirely in the browser. Use a rectangle or brush to cover content with an opaque black fill, stripes or a random tile pattern independent of source pixels. Review each image. Download a flattened PNG or a ZIP of PNGs with generic names. Only IHDR, IDAT and IEND PNG chunks are retained. Transparent areas flatten to white and animated inputs yield a single frame. Limits are 10 images, 12 MiB and 16 megapixels each, 8192 pixels per side and 24 megapixels per batch.
 
-The optional OCR scan reads the currently rendered pixels. It suggests full lines with email addresses, phone numbers or long IDs, or all detected text. It may miss text. Cover extra space and check visible context. No recognizer can certify anonymity. Tesseract.js, its WebAssembly core and the six compact language models are copied from locked npm packages by `scripts/ocr.mjs` during dev and build. The OCR worker has its own same-origin CSP. Keep the general public page policy at `connect-src 'none'`. No images, names or OCR results are sent to a server.
+The optional OCR scan reads the currently rendered pixels. It suggests full lines with email addresses, phone numbers, IP addresses, payment numbers, credentials or long IDs, or all detected text. It may miss text. Cover extra space and check visible context. No recognizer can certify anonymity. Tesseract.js, its WebAssembly core and the six compact language models are copied from locked npm packages by `scripts/ocr.mjs` during dev and build. The OCR worker has its own same-origin CSP. No images, names or OCR results are sent to a server.
+
+The optional face scan in `/face-redactor` loads a local WebAssembly worker and [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) on demand. The March 2023 model SHA-256 is `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`. Model and runtime notices are in public/yunet-license.txt, public/onnx-license.txt and public/onnx-notices.txt. The [example photograph](https://github.com/scikit-image/scikit-image/blob/v0.24.0/skimage/data/astronaut.png) of Eileen Collins is public domain, courtesy of NASA. Detections can miss faces and do not identify people. Review every image and use opaque masks for sensitive areas. Soft blur is a visual effect and may leave identifiable features.
 
 ## Languages
 
 English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 150 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 165 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 ## Validation
 
@@ -131,6 +137,8 @@ node tests/duplicates-browser.mjs
 node tests/cross-browser.mjs
 node tests/large-csv-browser.mjs
 node tests/redactor-browser.mjs
+node tests/face-browser.mjs
+node tests/seller-browser.mjs
 ```
 
 The tests use generated examples. To check a deployed build set YEPMIX_URL to its HTTPS origin. Never use real customer spreadsheets as test data.
