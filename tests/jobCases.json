@@ -139,5 +139,14 @@
       -3,
       -13.5
     ]
+  },
+  "stock-transfer-planner": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      "East",
+      "West",
+      9
+    ]
   }
 }

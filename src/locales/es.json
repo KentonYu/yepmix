@@ -2396,6 +2396,11 @@
       "name": "Diferencias de inventario",
       "short": "Valora las diferencias por SKU y separa faltantes y sobrantes por almacén.",
       "batch": true
+    },
+    "stock-transfer-planner": {
+      "name": "Traslados entre almacenes",
+      "short": "Asigna excedentes primero al mayor déficit por SKU, sin considerar distancias.",
+      "batch": true
     }
   }
 }

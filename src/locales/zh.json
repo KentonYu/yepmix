@@ -2400,6 +2400,11 @@
       "name": "库存盘点差异",
       "short": "逐 SKU 核对账面与实盘数量，分仓列出盘盈和盘亏金额。",
       "batch": true
+    },
+    "stock-transfer-planner": {
+      "name": "多仓调拨计划",
+      "short": "按 SKU 用余量优先补最大缺口，列出调拨后与目标的差额。未考虑距离。",
+      "batch": true
     }
   }
 }

@@ -2396,6 +2396,11 @@
       "name": "Écarts d’inventaire",
       "short": "Valorisez les écarts par SKU et distinguez manquants et excédents par entrepôt.",
       "batch": true
+    },
+    "stock-transfer-planner": {
+      "name": "Transferts entre entrepôts",
+      "short": "Affectez le surplus aux plus grands déficits par SKU, sans tenir compte des distances.",
+      "batch": true
     }
   }
 }

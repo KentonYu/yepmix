@@ -75,6 +75,7 @@ export const toolSlugs = {
   picklist: 'warehouse-pick-list',
   components: 'bundle-component-demand',
   variance: 'stock-count-variance',
+  transfer: 'stock-transfer-planner',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

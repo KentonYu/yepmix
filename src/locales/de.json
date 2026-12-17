@@ -2396,6 +2396,11 @@
       "name": "Inventurdifferenzen",
       "short": "Bestandsdifferenzen je SKU bewerten und Fehlmengen und Überschüsse je Lager trennen.",
       "batch": true
+    },
+    "stock-transfer-planner": {
+      "name": "Umlagerungsplan",
+      "short": "Überschüsse zuerst auf größte SKU-Fehlmengen verteilen. Ohne Entfernungen.",
+      "batch": true
     }
   }
 }

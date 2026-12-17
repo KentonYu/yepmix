@@ -2396,6 +2396,11 @@
       "name": "棚卸差異",
       "short": "帳簿と実棚の差異を金額換算し、倉庫別に不足と余剰を集計。",
       "batch": true
+    },
+    "stock-transfer-planner": {
+      "name": "倉庫間移動計画",
+      "short": "余剰を SKU ごとの不足が大きい順に割り当てます。距離は考慮しません。",
+      "batch": true
     }
   }
 }
