@@ -2112,7 +2112,14 @@
     "Tax rate": "税率 %",
     "Collected": "徴収税額",
     "Calculated tax": "計算税額",
-    "Account": "勘定科目"
+    "Account": "勘定科目",
+    "Asset": "資産番号",
+    "Residual": "残存価額",
+    "Elapsed": "経過月数",
+    "Accumulated": "償却累計",
+    "Book value": "帳簿価額",
+    "Next month": "翌月償却",
+    "Remaining months": "残月数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2592,6 +2599,11 @@
     "journal-balance-check": {
       "name": "仕訳の貸借チェック",
       "short": "伝票別の貸借不一致と勘定別の残高を集計。使わない側はゼロを入力。",
+      "batch": true
+    },
+    "depreciation-schedule": {
+      "name": "定額法減価償却",
+      "short": "耐用月数と経過月数で残存価額を考慮した帳簿価額と翌月償却額を計算。",
       "batch": true
     }
   }

@@ -2112,7 +2112,14 @@
     "Tax rate": "Tipo %",
     "Collected": "Impuesto cobrado",
     "Calculated tax": "Impuesto calculado",
-    "Account": "Cuenta"
+    "Account": "Cuenta",
+    "Asset": "Activo",
+    "Residual": "Valor residual",
+    "Elapsed": "Meses transcurridos",
+    "Accumulated": "Acumulado",
+    "Book value": "Valor contable",
+    "Next month": "Próximo mes",
+    "Remaining months": "Meses restantes"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2592,6 +2599,11 @@
     "journal-balance-check": {
       "name": "Control de asientos",
       "short": "Detecta descuadres por asiento y saldos por cuenta. Escribe cero en el lado sin importe.",
+      "batch": true
+    },
+    "depreciation-schedule": {
+      "name": "Depreciación lineal",
+      "short": "Calcula valor contable y gasto del próximo mes por vida útil, meses completos y residual.",
       "batch": true
     }
   }

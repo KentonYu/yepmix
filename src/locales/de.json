@@ -2112,7 +2112,14 @@
     "Tax rate": "Steuersatz %",
     "Collected": "Erhobene Steuer",
     "Calculated tax": "Errechnete Steuer",
-    "Account": "Konto"
+    "Account": "Konto",
+    "Asset": "Anlage",
+    "Residual": "Restwert",
+    "Elapsed": "Vergangene Monate",
+    "Accumulated": "Abgeschrieben",
+    "Book value": "Buchwert",
+    "Next month": "Nächster Monat",
+    "Remaining months": "Restmonate"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2592,6 +2599,11 @@
     "journal-balance-check": {
       "name": "Buchungssätze prüfen",
       "short": "Unausgeglichene Belege und Kontensalden ermitteln. Auf ungenutzter Seite null eintragen.",
+      "batch": true
+    },
+    "depreciation-schedule": {
+      "name": "Lineare Abschreibung",
+      "short": "Buchwert und nächste Monatsrate anhand Nutzungsdauer, voller Monate und Restwert berechnen.",
       "batch": true
     }
   }

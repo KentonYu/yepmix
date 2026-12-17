@@ -392,5 +392,16 @@
       90,
       10
     ]
+  },
+  "depreciation-schedule": {
+    "category": "finance",
+    "expected": [
+      "A",
+      1000,
+      250,
+      750,
+      25,
+      26
+    ]
   }
 }

@@ -2116,7 +2116,14 @@
     "Tax rate": "税率 %",
     "Collected": "实收税额",
     "Calculated tax": "应计税额",
-    "Account": "会计科目"
+    "Account": "会计科目",
+    "Asset": "资产编号",
+    "Residual": "预计残值",
+    "Elapsed": "已计提月数",
+    "Accumulated": "累计折旧",
+    "Book value": "账面净值",
+    "Next month": "下月折旧",
+    "Remaining months": "剩余月数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2596,6 +2603,11 @@
     "journal-balance-check": {
       "name": "凭证借贷平衡检查",
       "short": "按凭证号找出借贷不平的分录，分科目汇总余额。未用的一方填零。",
+      "batch": true
+    },
+    "depreciation-schedule": {
+      "name": "固定资产直线折旧",
+      "short": "按使用寿命和已计提月数计算累计折旧、账面净值和下月折旧，保留残值。",
       "batch": true
     }
   }
