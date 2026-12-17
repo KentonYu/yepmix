@@ -1,0 +1,133 @@
+.excelPdf .panel .mailSettings {
+  margin-top: 19px;
+}
+.excelPdf .mailGrid {
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 42px);
+}
+.excelPdf .mailOutput {
+  top: 85px;
+}
+.excelPdf .mailNote,
+.excelPdf .mailWarning,
+.excelPdf .redError {
+  overflow-wrap: anywhere;
+}
+.excelPdf .mailWarning {
+  margin-top: 12px;
+  max-height: 180px;
+  overflow: auto;
+}
+.excelPdf summary {
+  cursor: pointer;
+}
+.extractChoice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.extractChoice .mailNav {
+  padding-bottom: 5px;
+  gap: 6px;
+}
+.extractChoice .dropdown {
+  width: 100%;
+}
+.extractTable {
+  overflow: auto;
+  border: 1px solid #d8dfe7;
+  border-radius: 9px;
+  max-height: 354px;
+}
+.extractTable table {
+  margin: 0;
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+.extractTable tr > * {
+  padding: 0;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid #e2e7ec;
+  border-right: 1px solid #e2e7ec;
+  text-align: left;
+}
+.extractTable tr:last-child > * {
+  border-bottom: none;
+}
+.extractTable tr > *:last-child {
+  border-right: none;
+}
+.extractTable th {
+  background: #f4f6f9;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.extractTable th label {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  font-size: 12px;
+  gap: 6px;
+  color: var(--muted);
+  padding: 0 9px;
+  font-weight: 450;
+}
+.extractTable td input {
+  margin: 0;
+  height: 38px;
+  min-width: 100%;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: none;
+  padding: 0 9px;
+}
+.extractTable td input:focus {
+  background: #fff6dc;
+}
+.extractTable .headerRow td {
+  font-weight: 600;
+  color: #173c35;
+  background: #eef7f4;
+}
+.extractTable .mutedRow td {
+  color: #84929e;
+  text-decoration: line-through;
+}
+.extractOptions {
+  display: grid;
+  gap: 11px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.excelPdf .mailSettings .dropdownText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 820px) {
+  .excelPdf .mailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .excelPdf .mailOutput {
+    position: static;
+    grid-row: 1;
+  }
+  .excelPdf .stampPaper {
+    height: 290px;
+    min-height: 0;
+  }
+  .excelPdf .stampPaper:not(.stampZoom) img {
+    max-height: 258px;
+  }
+  .extractTable td input {
+    font-size: 16px;
+  }
+}

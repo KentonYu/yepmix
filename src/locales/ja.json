@@ -1671,7 +1671,35 @@
     "Show all": "すべて表示",
     "Start a file on this page": "このページから新しいファイルにする",
     "Text after label": "項目名の後の文字",
-    "Use 1 to 1,000 pages per file.": "1ファイルあたり1から1,000ページまで指定できます。"
+    "Use 1 to 1,000 pages per file.": "1ファイルあたり1から1,000ページまで指定できます。",
+    "50 PDFs · 100 MB · 300 pages total": "合計50ファイル・100 MB・300ページまで",
+    "Add source file and page": "元のファイル名とページを追加",
+    "Column spacing": "列の間隔",
+    "Tight": "狭い",
+    "Standard": "標準",
+    "Wide": "広い",
+    "Combine matching headers or keep each table on its own sheet. Review and edit cells before export.": "見出しが一致する表をまとめるか、表ごとにシートを作成します。出力前にセルを確認・編集できます。",
+    "Combine tables with matching headers": "見出しが一致する表を結合",
+    "Data rows": "データ行数",
+    "Edit cells or uncheck rows to omit them.": "セルを編集できます。除外する行のチェックを外してください。",
+    "From PDF rows to one workbook": "PDFの表を1つのExcelファイルに",
+    "Include a data row or turn off the header option.": "データ行を1行以上選択するか、見出し設定をオフにしてください。",
+    "Include this table": "この表を含める",
+    "Keep as text": "文字列のまま",
+    "Next table": "次の表",
+    "No aligned tables found. Try closer columns or enable OCR for scans.": "表が見つかりません。列の間隔を狭くするか、スキャン画像にはOCRをお試しください。",
+    "Number format": "数値形式",
+    "OCR checks the first 10 pages without detected tables. Verify every value.": "表を検出できなかった先頭10ページにOCRを使用します。各値を確認してください。",
+    "Pages without a table": "表が見つからなかったページ",
+    "Previous table": "前の表",
+    "Select at least one table.": "表を1つ以上選択してください。",
+    "Sheets": "シート数",
+    "Source page": "元のページ",
+    "Table": "表",
+    "Tables": "表の数",
+    "Use fewer tables or pages.": "表またはページを減らしてください。",
+    "Use local OCR on missed pages": "表を検出できないページに端末内OCRを使用",
+    "Use up to 300 PDF pages in total.": "PDFは合計300ページ以内にしてください。"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1859,6 +1887,12 @@
       "short": "請求書番号、注文番号、テキストを使ってPDFを分割し、名前を付けます。",
       "how": "番号やページ数で区切るほか、ファイル名だけ変更できます。",
       "example": "最大50ファイル、100 MB、1,000ページ。暗号化・署名・フォーム付きは対象外です。自動命名には選択可能なテキストが必要です。"
+    },
+    "pdf-to-excel": {
+      "name": "PDFの表をExcelに変換",
+      "short": "複数のPDFから表を抽出して1つのExcelファイルにまとめます。",
+      "how": "元のページと照合し、出力前にセルを修正できます。",
+      "example": "上限は50ファイル、100 MB、300ページ、300表、20万セル。端末内OCRは10ページまで。結果をご確認ください。"
     }
   }
 }

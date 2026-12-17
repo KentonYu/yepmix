@@ -1671,7 +1671,35 @@
     "Show all": "Alle anzeigen",
     "Start a file on this page": "Neue Datei ab dieser Seite",
     "Text after label": "Text nach Feldname",
-    "Use 1 to 1,000 pages per file.": "1 bis 1.000 Seiten pro Datei wählen."
+    "Use 1 to 1,000 pages per file.": "1 bis 1.000 Seiten pro Datei wählen.",
+    "50 PDFs · 100 MB · 300 pages total": "50 PDFs · 100 MB · insgesamt 300 Seiten",
+    "Add source file and page": "Quelldatei und Seite hinzufügen",
+    "Column spacing": "Spaltenabstand",
+    "Tight": "Eng",
+    "Standard": "Standard",
+    "Wide": "Weit",
+    "Combine matching headers or keep each table on its own sheet. Review and edit cells before export.": "Tabellen mit gleichen Überschriften zusammenführen oder einzeln speichern. Zellen vor dem Export prüfen und bearbeiten.",
+    "Combine tables with matching headers": "Tabellen mit gleichen Überschriften zusammenführen",
+    "Data rows": "Datenzeilen",
+    "Edit cells or uncheck rows to omit them.": "Zellen bearbeiten oder Zeilen abwählen, um sie auszulassen.",
+    "From PDF rows to one workbook": "PDF-Tabellen in einer Excel-Datei",
+    "Include a data row or turn off the header option.": "Mindestens eine Datenzeile auswählen oder die Kopfzeile deaktivieren.",
+    "Include this table": "Diese Tabelle einbeziehen",
+    "Keep as text": "Als Text beibehalten",
+    "Next table": "Nächste Tabelle",
+    "No aligned tables found. Try closer columns or enable OCR for scans.": "Keine Tabelle erkannt. Kleineren Spaltenabstand wählen oder OCR für Scans aktivieren.",
+    "Number format": "Zahlenformat",
+    "OCR checks the first 10 pages without detected tables. Verify every value.": "OCR prüft die ersten 10 Seiten ohne erkannte Tabelle. Alle Werte überprüfen.",
+    "Pages without a table": "Seiten ohne erkannte Tabelle",
+    "Previous table": "Vorherige Tabelle",
+    "Select at least one table.": "Mindestens eine Tabelle auswählen.",
+    "Sheets": "Blätter",
+    "Source page": "Originalseite",
+    "Table": "Tabelle",
+    "Tables": "Tabellen",
+    "Use fewer tables or pages.": "Weniger Tabellen oder Seiten verwenden.",
+    "Use local OCR on missed pages": "Lokale OCR auf Seiten ohne erkannte Tabelle anwenden",
+    "Use up to 300 PDF pages in total.": "Insgesamt bis zu 300 PDF-Seiten verwenden."
   },
   "tools": {
     "split-csv-by-column": {
@@ -1859,6 +1887,12 @@
       "short": "PDFs teilen und nach Rechnungsnummer, Bestellnummer oder Text benennen.",
       "how": "Nach Kennung oder Seitenzahl trennen oder nur die Dateinamen ändern.",
       "example": "Bis 50 PDFs, 100 MB und 1.000 Seiten. Keine verschlüsselten oder signierten PDFs und keine Formularfelder. Automatische Namen erfordern auswählbaren Text."
+    },
+    "pdf-to-excel": {
+      "name": "PDF-Tabellen in Excel umwandeln",
+      "short": "Tabellen aus mehreren PDFs in eine Excel-Datei übertragen.",
+      "how": "Werte mit dem Original vergleichen und vor dem Export korrigieren.",
+      "example": "Bis zu 50 PDFs, 100 MB, 300 Seiten, 300 Tabellen und 200.000 Zellen. Lokale OCR für bis zu 10 Seiten. Ergebnisse überprüfen."
     }
   }
 }

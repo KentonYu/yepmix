@@ -299,6 +299,22 @@ const english = [
     keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
   },
   {
+    slug: 'pdf-to-excel',
+    name: 'PDF Tables to Excel',
+    title: 'Batch PDF to Excel – Extract Tables to XLSX Locally',
+    category: 'pdf',
+    short: 'Extract tables from multiple PDFs and combine matching rows in one Excel workbook.',
+    intro: 'Turn statements, invoices and reports into editable Excel tables. Check the source pages and fix cells before you download.',
+    keywords: 'pdf to excel xlsx table scanner bank statements extract rows invoices batch spreadsheets reports convert ocr',
+    questions: [
+      ['Which pages work best?', 'Use tables with at least two aligned rows and two columns. Choose closer spacing for tight columns or wider spacing to keep words together. Wrapped text, merged cells and complex layouts may need manual corrections. Check the list of missed pages before relying on totals.'],
+      ['How do I combine pages?', 'Keep the header option on to merge tables with identical nonempty headers in the same order. The workbook uses one header per sheet. Turn off grouping for separate sheets. Source file and page columns help trace each row.'],
+      ['What happens to account numbers?', 'Text export preserves the displayed digits. To calculate amounts, choose the decimal format that matches your PDF. Values with leading zeros or more than 15 digits stay as text. Check uncertain values before using them.'],
+      ['Can I use scanned documents?', 'Enable local OCR before selecting files. It tries the first 10 pages where no table was found. Review every value. It can miss rows or misread numbers.'],
+      ['What are the limits?', 'Use up to 50 unlocked PDFs, 100 MB and 300 pages in total. Export up to 300 tables, 100 columns per table and 200,000 cells. A workbook counts as one batch. The sample is free. Files and extracted text stay in the browser.'],
+    ],
+  },
+  {
     slug: 'split-rename-pdf',
     name: 'Split & Rename PDFs',
     title: 'Batch Split PDF by Text or Page Count and Rename Invoices',

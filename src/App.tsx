@@ -1,3 +1,4 @@
+import { PdfTables } from './PdfTables'
 import { PdfSplit } from './PdfSplit'
 import { PdfStamp } from './PdfStamp'
 import { Packing } from './Packing'
@@ -21,6 +22,7 @@ import {
   Phone,
   ImageOff,
   PackageCheck,
+  Sheet,
   Scissors,
   Stamp,
   FileText,
@@ -80,6 +82,7 @@ const icons: Record<Slug, LucideIcon> = {
   'csv-to-sqlite': Database,
   'company-name-cleaner': Building2,
   'phone-number-extractor': Phone,
+  'pdf-to-excel': Sheet,
   'split-rename-pdf': Scissors,
   'batch-pdf-watermark': Stamp,
   'packing-slip-generator': PackageCheck,
@@ -761,6 +764,8 @@ function Product({
         <Studio slug={tool.slug} onActive={setActive} />
       ) : tool.slug === 'etsy-fee-calculator' || tool.slug === 'ebay-fee-calculator' ? (
         <SellerCalculator etsy={tool.slug === 'etsy-fee-calculator'} />
+      ) : tool.slug === 'pdf-to-excel' ? (
+        <PdfTables onActive={setActive} />
       ) : tool.slug === 'split-rename-pdf' ? (
         <PdfSplit onActive={setActive} />
       ) : tool.slug === 'batch-pdf-watermark' ? (
