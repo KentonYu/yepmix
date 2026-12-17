@@ -2108,7 +2108,10 @@
     "Past due": "已逾期",
     "0–7": "0–7 天",
     "8–30": "8–30 天",
-    "31+": "31 天及以后"
+    "31+": "31 天及以后",
+    "Discount date": "折扣截止日",
+    "Payment": "付款额",
+    "APR": "简单年化 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2573,6 +2576,11 @@
     "vendor-payment-calendar": {
       "name": "供应商付款排期",
       "short": "以统一截止日分供应商汇总逾期、0–7 天、8–30 天和更晚到期的应付账款。",
+      "batch": true
+    },
+    "early-payment-discounts": {
+      "name": "提前付款折扣评估",
+      "short": "按折扣截止日付款，核算未失效的节省额和按 365 天折算的简单年化回报率。",
       "batch": true
     }
   }

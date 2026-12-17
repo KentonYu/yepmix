@@ -2104,7 +2104,10 @@
     "Past due": "Überfällig",
     "0–7": "0–7 Tage",
     "8–30": "8–30 Tage",
-    "31+": "Ab 31 Tagen"
+    "31+": "Ab 31 Tagen",
+    "Discount date": "Skontofrist",
+    "Payment": "Zahlung",
+    "APR": "Jahresrate %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2569,6 +2572,11 @@
     "vendor-payment-calendar": {
       "name": "Zahlungskalender",
       "short": "Je Lieferant fällige Rechnungen am Stichtag nach überfällig, 0–7, 8–30 Tagen und später gruppieren.",
+      "batch": true
+    },
+    "early-payment-discounts": {
+      "name": "Skontoprüfung",
+      "short": "Verfügbares Skonto und einfache Jahresrendite bei Zahlung am Skontotag berechnen (365 Tage).",
       "batch": true
     }
   }

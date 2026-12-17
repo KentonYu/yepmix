@@ -363,5 +363,15 @@
       40,
       180
     ]
+  },
+  "early-payment-discounts": {
+    "category": "finance",
+    "expected": [
+      "A",
+      "2026-01-10",
+      20,
+      980,
+      37.24
+    ]
   }
 }

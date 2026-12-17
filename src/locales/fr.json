@@ -2104,7 +2104,10 @@
     "Past due": "Échu",
     "0–7": "0–7 jours",
     "8–30": "8–30 jours",
-    "31+": "31 jours et plus"
+    "31+": "31 jours et plus",
+    "Discount date": "Date d’escompte",
+    "Payment": "Paiement",
+    "APR": "Taux annuel %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2569,6 +2572,11 @@
     "vendor-payment-calendar": {
       "name": "Échéancier fournisseurs",
       "short": "Utilisez une date commune. Regroupez les factures par fournisseur et délai de paiement.",
+      "batch": true
+    },
+    "early-payment-discounts": {
+      "name": "Escomptes de règlement",
+      "short": "Calculez les économies disponibles et le taux annuel simple au dernier jour d’escompte (365 jours).",
       "batch": true
     }
   }

@@ -2104,7 +2104,10 @@
     "Past due": "Vencido",
     "0–7": "0–7 días",
     "8–30": "8–30 días",
-    "31+": "31 días o más"
+    "31+": "31 días o más",
+    "Discount date": "Fecha de descuento",
+    "Payment": "Pago",
+    "APR": "Tasa anual %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2569,6 +2572,11 @@
     "vendor-payment-calendar": {
       "name": "Calendario de pagos",
       "short": "Usa una fecha común. Agrupa por proveedor facturas vencidas, a 0–7 días, 8–30 días y posteriores.",
+      "batch": true
+    },
+    "early-payment-discounts": {
+      "name": "Descuentos por pronto pago",
+      "short": "Calcula ahorros vigentes y tasa anual simple por pagar al límite del descuento (365 días).",
       "batch": true
     }
   }

@@ -2104,7 +2104,10 @@
     "Past due": "延滞",
     "0–7": "0–7 日",
     "8–30": "8–30 日",
-    "31+": "31 日以降"
+    "31+": "31 日以降",
+    "Discount date": "割引期限",
+    "Payment": "支払額",
+    "APR": "単利年率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2569,6 +2572,11 @@
     "vendor-payment-calendar": {
       "name": "支払予定表",
       "short": "同じ基準日で仕入先ごとに延滞、0〜7日、8〜30日、以降の未払金を集計。",
+      "batch": true
+    },
+    "early-payment-discounts": {
+      "name": "早期支払割引",
+      "short": "割引期限で支払う場合の有効な割引額と365日単利年換算率を計算。",
       "batch": true
     }
   }
