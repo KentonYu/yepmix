@@ -2073,7 +2073,12 @@
     "Standard total": "标准金额",
     "Actual total": "实际金额",
     "Threshold": "起始数量",
-    "Savings": "节省额"
+    "Savings": "节省额",
+    "Increase": "涨幅 %",
+    "Floor": "最低限价",
+    "Calculated": "计算价",
+    "New price": "新价格",
+    "Discount rate": "折扣率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2493,6 +2498,11 @@
     "volume-price-breaks": {
       "name": "阶梯采购价优化",
       "short": "每行一档全量单价，比较按需采购与凑到更高档位的总价。",
+      "batch": true
+    },
+    "catalog-price-update": {
+      "name": "商品目录批量调价",
+      "short": "每个 SKU 先涨价再打折，应用最低限价，导出两列新价表和变更明细。",
       "batch": true
     }
   }

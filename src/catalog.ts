@@ -1064,6 +1064,7 @@ const english = [
   batchTool("landed-cost-allocation", "pricing", "Landed Cost Allocation", "Repeat shipment freight and duty totals on each line. Allocate by goods value and calculate unit costs.", "Shipment|SKU|Quantity|Goods|Freight|Duty"),
   batchTool("purchase-price-variance", "pricing", "Purchase Price Variance", "Multiply actual minus standard unit price by quantity. Total overspend or savings by supplier.", "Supplier|SKU|Quantity|Standard|Actual"),
   batchTool("volume-price-breaks", "pricing", "Volume Price Breaks", "Use one row per all-unit price tier. Check whether ordering extra to reach a tier lowers total spend.", "SKU|Demand|Threshold|Unit price"),
+  batchTool("catalog-price-update", "pricing", "Catalog Price Update", "Apply the increase, then discount, then a floor per SKU. Export a two-column price list and audit trail.", "SKU|Category|Price|Increase|Discount rate|Floor"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

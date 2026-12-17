@@ -264,5 +264,16 @@
       800,
       100
     ]
+  },
+  "catalog-price-update": {
+    "category": "pricing",
+    "expected": [
+      "A",
+      "Shoes",
+      100,
+      88,
+      90,
+      -10
+    ]
   }
 }

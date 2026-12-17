@@ -2069,7 +2069,12 @@
     "Standard total": "Total estándar",
     "Actual total": "Total real",
     "Threshold": "Umbral",
-    "Savings": "Ahorro"
+    "Savings": "Ahorro",
+    "Increase": "Aumento %",
+    "Floor": "Precio mínimo",
+    "Calculated": "Precio calculado",
+    "New price": "Nuevo precio",
+    "Discount rate": "Descuento %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2489,6 +2494,11 @@
     "volume-price-breaks": {
       "name": "Precios por volumen",
       "short": "Una fila por tramo de precio para todas las unidades. Comprueba si pedir más reduce el total.",
+      "batch": true
+    },
+    "catalog-price-update": {
+      "name": "Actualizar tarifas",
+      "short": "Aplica subida, descuento y mínimo por SKU. Exporta precios y cambios.",
       "batch": true
     }
   }

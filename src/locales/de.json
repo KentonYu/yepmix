@@ -2069,7 +2069,12 @@
     "Standard total": "Sollwert",
     "Actual total": "Istwert",
     "Threshold": "Ab Menge",
-    "Savings": "Ersparnis"
+    "Savings": "Ersparnis",
+    "Increase": "Aufschlag %",
+    "Floor": "Preisuntergrenze",
+    "Calculated": "Rechenpreis",
+    "New price": "Neuer Preis",
+    "Discount rate": "Rabatt %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2489,6 +2494,11 @@
     "volume-price-breaks": {
       "name": "Mengenstaffelvergleich",
       "short": "Je Staffel einen Preis für alle Einheiten eingeben und die günstigste Bestellmenge finden.",
+      "batch": true
+    },
+    "catalog-price-update": {
+      "name": "Preislisten aktualisieren",
+      "short": "Erhöhung, Rabatt und Preisuntergrenze je SKU anwenden und neue Preisliste mit Änderungen exportieren.",
       "batch": true
     }
   }

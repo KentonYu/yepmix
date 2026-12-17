@@ -2069,7 +2069,12 @@
     "Standard total": "Total standard",
     "Actual total": "Total réel",
     "Threshold": "Seuil",
-    "Savings": "Économie"
+    "Savings": "Économie",
+    "Increase": "Hausse %",
+    "Floor": "Prix plancher",
+    "Calculated": "Prix calculé",
+    "New price": "Nouveau prix",
+    "Discount rate": "Remise %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2489,6 +2494,11 @@
     "volume-price-breaks": {
       "name": "Tarifs dégressifs",
       "short": "Un prix par palier pour toutes les unités. Vérifiez si acheter plus réduit le coût total.",
+      "batch": true
+    },
+    "catalog-price-update": {
+      "name": "Mise à jour des tarifs",
+      "short": "Appliquez hausse, remise et plancher par SKU. Exportez le nouveau tarif et le détail.",
       "batch": true
     }
   }

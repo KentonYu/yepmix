@@ -2069,7 +2069,12 @@
     "Standard total": "標準総額",
     "Actual total": "実績総額",
     "Threshold": "下限数量",
-    "Savings": "節約額"
+    "Savings": "節約額",
+    "Increase": "値上げ率 %",
+    "Floor": "最低価格",
+    "Calculated": "計算価格",
+    "New price": "新価格",
+    "Discount rate": "割引率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2489,6 +2494,11 @@
     "volume-price-breaks": {
       "name": "数量割引の比較",
       "short": "全数に適用される段階単価を1行ずつ入力し、追加購入で総額が下がるか確認。",
+      "batch": true
+    },
+    "catalog-price-update": {
+      "name": "商品価格の一括更新",
+      "short": "値上げ、割引、最低価格の順に適用し、SKU と新価格の一覧と変更明細を出力。",
       "batch": true
     }
   }
