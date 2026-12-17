@@ -2056,7 +2056,8 @@
     "Ordered": "订购数量",
     "Received": "实收数量",
     "OTIF %": "准时足量率 %",
-    "Fill %": "满足率 %"
+    "Fill %": "满足率 %",
+    "Committed": "待交金额"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2446,6 +2447,11 @@
     "supplier-otif-report": {
       "name": "供应商准时足量交付率",
       "short": "每张已交付采购单一行。统计按约定日期足量到货的比例，超收不抵缺货。",
+      "batch": true
+    },
+    "open-purchase-orders": {
+      "name": "未完成采购订单",
+      "short": "按采购明细扣除累计到货量，按供应商统计未交数量和待交货值。",
       "batch": true
     }
   }

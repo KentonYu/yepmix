@@ -2052,7 +2052,8 @@
     "Ordered": "Pedido en unidades",
     "Received": "Recibido",
     "OTIF %": "OTIF %",
-    "Fill %": "Cobertura %"
+    "Fill %": "Cobertura %",
+    "Committed": "Importe pendiente"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2442,6 +2443,11 @@
     "supplier-otif-report": {
       "name": "Evaluación OTIF de proveedores",
       "short": "Una fila por pedido entregado. Cuenta entregas completas a tiempo sin compensar faltantes con excesos.",
+      "batch": true
+    },
+    "open-purchase-orders": {
+      "name": "Pedidos de compra pendientes",
+      "short": "Resta recepciones acumuladas por línea y suma unidades e importes pendientes por proveedor.",
       "batch": true
     }
   }

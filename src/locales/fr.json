@@ -2052,7 +2052,8 @@
     "Ordered": "Quantité commandée",
     "Received": "Quantité reçue",
     "OTIF %": "OTIF %",
-    "Fill %": "Taux de service %"
+    "Fill %": "Taux de service %",
+    "Committed": "Engagé"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2442,6 +2443,11 @@
     "supplier-otif-report": {
       "name": "Évaluation OTIF des fournisseurs",
       "short": "Une ligne par commande livrée. Comptez les livraisons complètes à temps sans compenser les manquants.",
+      "batch": true
+    },
+    "open-purchase-orders": {
+      "name": "Commandes fournisseurs ouvertes",
+      "short": "Déduisez les réceptions cumulées et totalisez quantités et montants en attente par fournisseur.",
       "batch": true
     }
   }

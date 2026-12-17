@@ -200,5 +200,15 @@
       50,
       90
     ]
+  },
+  "open-purchase-orders": {
+    "category": "pricing",
+    "expected": [
+      "PO1",
+      "North",
+      "A",
+      5,
+      20
+    ]
   }
 }

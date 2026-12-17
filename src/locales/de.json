@@ -2052,7 +2052,8 @@
     "Ordered": "Bestellt",
     "Received": "Erhalten",
     "OTIF %": "OTIF %",
-    "Fill %": "Lieferquote %"
+    "Fill %": "Lieferquote %",
+    "Committed": "Offener Wert"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2442,6 +2443,11 @@
     "supplier-otif-report": {
       "name": "OTIF-Lieferantenbewertung",
       "short": "Eine Zeile je Lieferung. Termingerechte Vollaufträge zählen, Übermengen ausklammern.",
+      "batch": true
+    },
+    "open-purchase-orders": {
+      "name": "Offene Bestellungen",
+      "short": "Kumulierte Zugänge je Position abziehen und offene Mengen und Werte je Lieferant summieren.",
       "batch": true
     }
   }

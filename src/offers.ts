@@ -81,6 +81,7 @@ export const toolSlugs = {
   expiry: 'fefo-batch-allocation',
   gmroi: 'inventory-roi-report',
   otif: 'supplier-otif-report',
+  openpo: 'open-purchase-orders',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

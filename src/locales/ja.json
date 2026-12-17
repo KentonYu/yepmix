@@ -2052,7 +2052,8 @@
     "Ordered": "発注数",
     "Received": "入荷数",
     "OTIF %": "OTIF %",
-    "Fill %": "充足率 %"
+    "Fill %": "充足率 %",
+    "Committed": "発注残額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2442,6 +2443,11 @@
     "supplier-otif-report": {
       "name": "仕入先別 OTIF 評価",
       "short": "納品済み注文ごとに1行。期限内の完納率を求め、超過分は不足分に充当しません。",
+      "batch": true
+    },
+    "open-purchase-orders": {
+      "name": "発注残一覧",
+      "short": "発注明細から累計入荷を引き、仕入先別の発注残数と金額を集計。",
       "batch": true
     }
   }
