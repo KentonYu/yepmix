@@ -2085,7 +2085,9 @@
     "Leakage %": "折损率 %",
     "Invoiced": "开票金额",
     "Target margin": "目标利润率 %",
-    "Gap": "差距"
+    "Gap": "差距",
+    "Spend %": "采购占比 %",
+    "Suppliers": "供应商数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2520,6 +2522,11 @@
     "minimum-selling-prices": {
       "name": "商品保利底价",
       "short": "扣除固定和按售价计提的费用，以分向上取整，找出低于目标利润率的商品。",
+      "batch": true
+    },
+    "supplier-spend-concentration": {
+      "name": "供应商采购集中度",
+      "short": "按类别对供应商采购额排名，汇总采购占比百分数的平方和（HHI）。",
       "batch": true
     }
   }

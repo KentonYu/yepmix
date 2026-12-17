@@ -9,7 +9,9 @@ export default define(
   (rows) => {
     distinct(rows, (r) => r[0])
     const prices = rows.map(([sku, k, p, up, off, floor]) => {
-      const calc = round(p * (1 + up / 100) * (1 - off / 100))
+      // Multiply both rates in basis points, rounding once at the final cent.
+      const scaled = BigInt(p) * BigInt(10000 + round(up * 100)) * BigInt(10000 - round(off * 100))
+      const calc = Number((scaled + 50000000n) / 100000000n)
       return { sku, k, p, calc, next: Math.max(calc, floor) }
     })
     return [

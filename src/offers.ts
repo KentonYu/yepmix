@@ -90,6 +90,7 @@ export const toolSlugs = {
   repricing: 'catalog-price-update',
   waterfall: 'price-waterfall',
   floor: 'minimum-selling-prices',
+  spend: 'supplier-spend-concentration',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

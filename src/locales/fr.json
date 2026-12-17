@@ -2081,7 +2081,9 @@
     "Leakage %": "Érosion %",
     "Invoiced": "Facturé",
     "Target margin": "Marge cible %",
-    "Gap": "Écart"
+    "Gap": "Écart",
+    "Spend %": "Part des achats %",
+    "Suppliers": "Fournisseurs"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2516,6 +2518,11 @@
     "minimum-selling-prices": {
       "name": "Prix de vente minimaux",
       "short": "Calculez le prix minimal au centime supérieur pour la marge visée après frais fixes et variables.",
+      "batch": true
+    },
+    "supplier-spend-concentration": {
+      "name": "Concentration des achats",
+      "short": "Classez les fournisseurs par catégorie et additionnez les carrés des parts en pourcentage (HHI).",
       "batch": true
     }
   }

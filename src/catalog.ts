@@ -1067,6 +1067,7 @@ const english = [
   batchTool("catalog-price-update", "pricing", "Catalog Price Update", "Apply the increase, then discount, then a floor per SKU. Export a two-column price list and audit trail.", "SKU|Category|Price|Increase|Discount rate|Floor"),
   batchTool("price-waterfall", "pricing", "Price Waterfall", "From list price per unit deduct line totals for discounts, rebates and freight. Compare realized prices by customer.", "Customer|SKU|Quantity|List price|Discount|Rebate|Freight"),
   batchTool("minimum-selling-prices", "pricing", "Minimum Selling Prices", "Find prices below target margin after fixed and percentage fees. Round required prices up to the cent.", "SKU|Unit cost|Fixed fee|Rate %|Target margin|Price"),
+  batchTool("supplier-spend-concentration", "pricing", "Supplier Spend Concentration", "Rank suppliers by spend within each category and calculate concentration as the sum of squared percentage shares (HHI).", "Category|Supplier|Amount"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

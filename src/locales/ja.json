@@ -2081,7 +2081,9 @@
     "Leakage %": "減少率 %",
     "Invoiced": "請求額",
     "Target margin": "目標利益率 %",
-    "Gap": "不足額"
+    "Gap": "不足額",
+    "Spend %": "仕入比率 %",
+    "Suppliers": "仕入先数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2516,6 +2518,11 @@
     "minimum-selling-prices": {
       "name": "利益率を守る最低価格",
       "short": "固定費と料率を引いた目標利益率から最低価格を小数第2位に切り上げます。",
+      "batch": true
+    },
+    "supplier-spend-concentration": {
+      "name": "仕入先の集中度",
+      "short": "カテゴリ別の仕入先シェアを順位付けし、百分率の二乗和（HHI）を算出。",
       "batch": true
     }
   }

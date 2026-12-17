@@ -48,3 +48,44 @@ for (const [slug, { expected }] of Object.entries(cases)) {
       )
   })
 }
+
+test('Catalog discounts round half cents up after applying both rate changes', async () => {
+  const { default: job } = await import('../src/jobs/catalog-price-update.ts')
+  const [result] = job.run(
+    [
+      ['A', 'Books', '2,50', '0', '7', '0'],
+      ['B', 'Toys', '0,01', '50', '50', '0,09'],
+    ],
+    true,
+  )
+  assert.deepEqual(result.rows, [
+    ['A', 'Books', 2.5, 2.33, 2.33, -0.17],
+    ['B', 'Toys', 0.01, 0.01, 0.09, 0.08],
+  ])
+})
+
+test('Landed cost splits exact half cents and reconciles freight without double counting', async () => {
+  const { default: job } = await import('../src/jobs/landed-cost-allocation.ts')
+  const [result] = job.run(
+    [
+      ['1', 'A', '1', '4.10', '0.10', '0.05'],
+      ['1', 'B', '1', '5.90', '0.10', '0.05'],
+    ],
+    false,
+  )
+  assert.deepEqual(
+    result.rows.map((r) => r[3]),
+    [0.06, 0.09],
+  )
+  const [tie] = job.run(
+    [
+      ['2', 'A', '1', '0.29', '0.50', '0'],
+      ['2', 'B', '1', '0.71', '0.50', '0'],
+    ],
+    false,
+  )
+  assert.deepEqual(
+    tie.rows.map((r) => r[3]),
+    [0.15, 0.35],
+  )
+})

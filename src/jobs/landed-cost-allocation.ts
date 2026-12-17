@@ -1,4 +1,4 @@
-import { define, table, group, sum, check, round } from '../batch.ts'
+import { define, table, group, sum, check } from '../batch.ts'
 
 export default define(
   'Shipment SKU +Quantity $Goods $Freight $Duty',
@@ -19,7 +19,9 @@ export default define(
             spent = 0
           return g.map(([, sku, qty, cost]) => {
             rolling += cost
-            const cumulative = round((rolling / total) * (fee + duty)),
+            // Round cumulative cost exactly so the last row absorbs only the remaining cents.
+            const numerator = BigInt(rolling) * BigInt(fee + duty)
+            const cumulative = Number((numerator + BigInt(total) / 2n) / BigInt(total)),
               share = cumulative - spent
             spent = cumulative
             return [id, sku, cost, share, cost + share, (cost + share) / qty]

@@ -297,5 +297,15 @@
       8,
       13.91
     ]
+  },
+  "supplier-spend-concentration": {
+    "category": "pricing",
+    "expected": [
+      "Paper",
+      "A",
+      300,
+      75,
+      75
+    ]
   }
 }

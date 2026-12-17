@@ -2081,7 +2081,9 @@
     "Leakage %": "Pérdida %",
     "Invoiced": "Facturado",
     "Target margin": "Margen objetivo %",
-    "Gap": "Brecha"
+    "Gap": "Brecha",
+    "Spend %": "Cuota de gasto %",
+    "Suppliers": "Proveedores"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2516,6 +2518,11 @@
     "minimum-selling-prices": {
       "name": "Precios mínimos de venta",
       "short": "Calcula precios mínimos al céntimo superior según margen objetivo y comisiones fijas y variables.",
+      "batch": true
+    },
+    "supplier-spend-concentration": {
+      "name": "Concentración de compras",
+      "short": "Ordena proveedores por categoría y suma los cuadrados de sus cuotas porcentuales (HHI).",
       "batch": true
     }
   }

@@ -2081,7 +2081,9 @@
     "Leakage %": "Erlösminderung %",
     "Invoiced": "Rechnungswert",
     "Target margin": "Zielmarge %",
-    "Gap": "Lücke"
+    "Gap": "Lücke",
+    "Spend %": "Einkaufsanteil %",
+    "Suppliers": "Lieferanten"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2516,6 +2518,11 @@
     "minimum-selling-prices": {
       "name": "Mindestverkaufspreise",
       "short": "Mindestpreise nach fixen und prozentualen Gebühren auf volle Cent aufrunden und Lücken finden.",
+      "batch": true
+    },
+    "supplier-spend-concentration": {
+      "name": "Lieferantenkonzentration",
+      "short": "Lieferanten je Kategorie ordnen und die quadrierten Prozentanteile summieren (HHI).",
       "batch": true
     }
   }
