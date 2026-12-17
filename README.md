@@ -2,6 +2,20 @@
 
 A static multilingual directory of browser tools for spreadsheets, purchasing, e-commerce, finance, image privacy and PDF documents. Node 24 and npm are used to build the site.
 
+See the [Chinese directory of all 100 tools](docs/100-tools.md) for links, use cases, file requirements and product references.
+
+## Workbook reports
+
+Each operation in `src/jobs` is loaded on demand. Register a new tool in the catalog, icon map, billing keys and five translation dictionaries. Supply an independently calculated example in `tests/jobCases.json`. Use `npm test` for calculation, invalid-input and mapping checks. The browser suites below expect a local production build with a local Worker configured for allowance checks. They use synthetic data and a fresh browser context per tool. Set `YEPMIX_URL` to change the default origin at `http://127.0.0.1:4173`.
+
+```sh
+node tests/batch-browser.mjs
+node tests/workbook-files-browser.mjs
+node tests/workbook-limits-browser.mjs
+```
+
+Append a space-separated list of tool slugs to either of the first two commands to run a subset. The first suite checks six locales, file exports, request privacy and free batches. The second downloads each Chinese CSV template, imports a two-sheet Excel workbook with reversed columns and numeric date cells, then checks every exported sheet and cell. The third checks full-size orders and unpivot exports and verifies that over-limit inputs and outputs are rejected.
+
 ## Development
 
 ```sh

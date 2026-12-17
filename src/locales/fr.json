@@ -2694,6 +2694,11 @@
       "name": "Contrôle de complétude",
       "short": "Choisissez un ID et comptez vides et valeurs distinctes des autres colonnes. Jusqu’à 50 000 lacunes.",
       "batch": true
+    },
+    "pseudonymize-spreadsheet": {
+      "name": "Pseudonymiser les identifiants",
+      "short": "Remplacez un identifiant par des codes séquentiels. Les autres colonnes restent lisibles, vérifiez-les avant partage.",
+      "batch": true
     }
   }
 }

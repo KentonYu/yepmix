@@ -512,5 +512,13 @@
       2,
       66.67
     ]
+  },
+  "pseudonymize-spreadsheet": {
+    "category": "data",
+    "expected": [
+      "ID-000001",
+      "78",
+      "12"
+    ]
   }
 }

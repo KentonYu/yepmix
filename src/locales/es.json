@@ -2694,6 +2694,11 @@
       "name": "Integridad de tablas",
       "short": "Elige un ID y cuenta vacíos y valores distintos en las demás columnas. Hasta 50 000 huecos.",
       "batch": true
+    },
+    "pseudonymize-spreadsheet": {
+      "name": "Seudonimizar identificadores",
+      "short": "Sustituye una columna por códigos correlativos. Revisa las demás columnas legibles antes de compartir.",
+      "batch": true
     }
   }
 }

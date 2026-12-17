@@ -2694,6 +2694,11 @@
       "name": "Vollständigkeit prüfen",
       "short": "ID wählen, Leerstellen und unterschiedliche Werte aller anderen Spalten zählen. Bis zu 50.000 Lücken.",
       "batch": true
+    },
+    "pseudonymize-spreadsheet": {
+      "name": "Kennungen pseudonymisieren",
+      "short": "Eine ID-Spalte durch fortlaufende Codes ersetzen. Andere Spalten bleiben lesbar. Vor dem Teilen prüfen.",
+      "batch": true
     }
   }
 }

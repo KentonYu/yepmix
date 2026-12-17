@@ -84,6 +84,7 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 export const icons: Record<Slug, LucideIcon> = {
+  'pseudonymize-spreadsheet': FileLock2,
   'spreadsheet-completeness': ClipboardList,
   'flatten-category-hierarchy': ListFilter,
   'gtin-check-digit-audit': ScanBarcode,

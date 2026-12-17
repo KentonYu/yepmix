@@ -112,6 +112,7 @@ export const toolSlugs = {
   gtin: 'gtin-check-digit-audit',
   trees: 'flatten-category-hierarchy',
   quality: 'spreadsheet-completeness',
+  pseudonym: 'pseudonymize-spreadsheet',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

@@ -1089,6 +1089,7 @@ const english = [
   batchTool("gtin-check-digit-audit", "data", "GTIN Check Digit Audit", "Check 8, 12, 13 and 14 digit GTINs. Show candidate check digits without verifying registration. Keep leading zeros.", "SKU|GTIN"),
   batchTool("flatten-category-hierarchy", "data", "Flatten Category Trees", "Leave root parents blank. Build paths from IDs and flag cycles, missing parents and paths over 100 levels.", "ID|Parent|Name"),
   batchTool("spreadsheet-completeness", "data", "Spreadsheet Completeness Audit", "Select an ID and profile every other column for blanks and distinct values. Locate up to 50,000 gaps by record.", "ID|…"),
+  batchTool("pseudonymize-spreadsheet", "data", "Replace IDs with Pseudonyms", "Replace one ID column with sequential codes within this file. Other columns stay readable. Review them before sharing.", "ID|…"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>
