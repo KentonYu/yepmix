@@ -598,6 +598,7 @@ aside a svg,
   gap: 24px;
 }
 .toolSearch {
+  background: #fff;
   border: 1px solid #cfd4dd;
   border-radius: 8px;
   gap: 10px;
@@ -608,6 +609,13 @@ aside a svg,
   color: #606875;
 }
 .toolSearch input {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0;
+  text-overflow: ellipsis;
   font-size: 14px;
   padding: 0;
   width: 100%;
@@ -616,6 +624,13 @@ aside a svg,
   outline: none;
   min-width: 0;
   color: #19212f;
+}
+.toolSearch input::placeholder {
+  color: #687180;
+  opacity: 1;
+}
+.toolSearch kbd {
+  background: transparent;
 }
 kbd {
   font: 13px inherit;
@@ -1444,7 +1459,9 @@ aside a small {
 .quickNav {
   display: none;
 }
+.toolSearch input::-webkit-search-decoration,
 .toolSearch input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
   appearance: none;
 }
 .toolSearch button {

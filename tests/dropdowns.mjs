@@ -38,6 +38,26 @@ try {
     const list = page.getByRole('listbox')
     const language = combo('Language')
     await open(page, '/')
+    const search = page.getByRole('searchbox', { name: 'Search tools' })
+    const searchBox = page.locator('.toolSearch')
+    await press(search)
+    assert.equal(
+      await searchBox.evaluate((el) => getComputedStyle(el).backgroundColor),
+      'rgb(255, 255, 255)',
+    )
+    assert.deepEqual(
+      await search.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return [style.appearance, style.backgroundColor, style.boxShadow]
+      }),
+      ['none', 'rgba(0, 0, 0, 0)', 'none'],
+    )
+    await noOutline(search)
+    await noOutline(searchBox)
+    await search.fill('merge csv')
+    await press(page.getByRole('button', { name: 'Clear search' }))
+    assert.equal(await search.inputValue(), '')
+    assert.equal(await page.locator('.card').count(), 23)
     await press(language)
     await checkMenu(page)
     await noOutline(language)
@@ -48,10 +68,6 @@ try {
     await press(page.locator('h1'))
     await list.waitFor({ state: 'hidden' })
     if (!touch) {
-      const search = page.locator('.toolSearch input')
-      await search.click()
-      await noOutline(search)
-      await noOutline(page.locator('.toolSearch'))
       const card = page.locator('.card a').first()
       await card.hover()
       await noOutline(card)
