@@ -2139,7 +2139,8 @@
     "Series": "Serie",
     "Sequence": "Número",
     "First missing": "Primer ausente",
-    "Last missing": "Último ausente"
+    "Last missing": "Último ausente",
+    "First record": "Primer registro"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2664,6 +2665,11 @@
     "conflicting-records": {
       "name": "Registros contradictorios",
       "short": "Detecta valores distintos por ID y campo con frecuencia y primera fila. Separa los válidos.",
+      "batch": true
+    },
+    "email-list-audit": {
+      "name": "Auditoría de correos",
+      "short": "Revisa formatos ASCII comunes y separa duplicados sin distinguir mayúsculas. Sin comprobar entrega.",
       "batch": true
     }
   }

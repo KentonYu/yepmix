@@ -108,6 +108,7 @@ export const toolSlugs = {
   unpivot: 'unpivot-spreadsheet',
   sequences: 'missing-invoice-numbers',
   conflicts: 'conflicting-records',
+  mailcheck: 'email-list-audit',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

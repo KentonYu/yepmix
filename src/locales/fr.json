@@ -2139,7 +2139,8 @@
     "Series": "Série",
     "Sequence": "Numéro",
     "First missing": "Premier manquant",
-    "Last missing": "Dernier manquant"
+    "Last missing": "Dernier manquant",
+    "First record": "Première ligne"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2664,6 +2665,11 @@
     "conflicting-records": {
       "name": "Valeurs contradictoires",
       "short": "Repérez les valeurs divergentes par ID et champ, leur fréquence et la première ligne. Isolez les lignes cohérentes.",
+      "batch": true
+    },
+    "email-list-audit": {
+      "name": "Contrôle des adresses e-mail",
+      "short": "Vérifiez les formats ASCII courants et séparez les doublons sans tenir compte de la casse. Sans test de livraison.",
       "batch": true
     }
   }

@@ -2139,7 +2139,8 @@
     "Series": "Serie",
     "Sequence": "Laufnummer",
     "First missing": "Erste Lücke",
-    "Last missing": "Letzte Lücke"
+    "Last missing": "Letzte Lücke",
+    "First record": "Erste Zeile"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2664,6 +2665,11 @@
     "conflicting-records": {
       "name": "Widersprüchliche Datensätze",
       "short": "Abweichende Werte je ID und Feld mit Häufigkeit und erster Zeile finden. Eindeutige Daten separat ausgeben.",
+      "batch": true
+    },
+    "email-list-audit": {
+      "name": "E-Mail-Liste prüfen",
+      "short": "Übliche ASCII-Adressen prüfen und Duplikate ohne Großschreibung trennen. Keine Zustellprüfung.",
       "batch": true
     }
   }

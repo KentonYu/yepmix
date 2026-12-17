@@ -2143,7 +2143,8 @@
     "Series": "系列",
     "Sequence": "数字序号",
     "First missing": "缺号起点",
-    "Last missing": "缺号终点"
+    "Last missing": "缺号终点",
+    "First record": "首次记录号"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2668,6 +2669,11 @@
     "conflicting-records": {
       "name": "同一编号多值冲突检查",
       "short": "按编号和字段找出不同值，列出次数和首次出现的记录号，另存无冲突条目。",
+      "batch": true
+    },
+    "email-list-audit": {
+      "name": "邮箱名单清洗",
+      "short": "检查常见 ASCII 邮箱格式，忽略大小写分离重复项。不联网验证邮箱是否存在。",
       "batch": true
     }
   }

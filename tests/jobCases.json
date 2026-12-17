@@ -477,5 +477,13 @@
       1,
       1
     ]
+  },
+  "email-list-audit": {
+    "category": "data",
+    "expected": [
+      "Ada@shop.com",
+      "shop.com",
+      1
+    ]
   }
 }

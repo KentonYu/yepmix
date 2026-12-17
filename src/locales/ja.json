@@ -2139,7 +2139,8 @@
     "Series": "系列",
     "Sequence": "連番",
     "First missing": "欠番開始",
-    "Last missing": "欠番終了"
+    "Last missing": "欠番終了",
+    "First record": "初出行"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2664,6 +2665,11 @@
     "conflicting-records": {
       "name": "値の矛盾チェック",
       "short": "同一 ID・項目の異なる値と件数、初出位置を抽出し、矛盾のない行を分離。",
+      "batch": true
+    },
+    "email-list-audit": {
+      "name": "メールリスト点検",
+      "short": "一般的な ASCII メールの書式と大文字小文字を無視した重複を検査。受信可否は確認しません。",
       "batch": true
     }
   }
