@@ -6,20 +6,21 @@ from playwright.sync_api import sync_playwright, expect
 base=os.getenv('YEPMIX_URL','http://127.0.0.1:4173').rstrip('/')
 def check(page):
     urls=[e.text.removeprefix('https://yepmix.com') for e in ET.parse('dist/sitemap.xml').iterfind('.//{*}loc')]
-    assert len(set(urls))==270
+    assert len(set(urls))==324
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:errors.append(m.text[:120]) if m.type=='error' else None)
     page.set_default_timeout(10000)
-    for lang in ['de','fr','ja','es']:
+    for lang in ['zh','ja','es','de','fr']:
         d=json.loads(Path('src/locales/'+lang+'.json').read_text())
         tr=d['messages']
         for path in (s for s in urls if s=='/'+lang or s.startswith('/'+lang+'/')):
             r=page.goto(base+path)
+            page.locator('#root[data-ready]').wait_for()
             assert r.status==200 and 'no-transform' in r.headers['cache-control'],path
             assert page.locator('html').get_attribute('lang')==lang
             assert page.locator('link[rel=canonical]').get_attribute('href')=='https://yepmix.com'+path
-            assert page.locator('link[hreflang]').count()==6
+            assert page.locator('link[hreflang]').count()==7
             assert page.locator('h1').count()==1
             slug=path.split('/')[-1]
             if slug in d['tools']:
@@ -125,9 +126,9 @@ def check(page):
                 page.get_by_role('option',name=tr['Tripods & supports'],exact=True).click()
                 expect(hint).to_have_count(0)
             if slug=='discount-calculator':
-                page.locator('.fields input').first.fill('9.99' if lang=='ja' else '9,99')
+                page.locator('.fields input').first.fill('9.99' if lang in ['ja','zh'] else '9,99')
                 page.locator('.fields input').last.fill('50')
-                expect(page.locator('.results strong').first).to_have_text('USD 5.00' if lang=='ja' else 'USD 5,00')
+                expect(page.locator('.results strong').first).to_have_text('USD 5.00' if lang in ['ja','zh'] else 'USD 5,00')
             if slug=='split-csv-by-column':
                 page.set_viewport_size({'width':375,'height':845})
                 page.get_by_text(tr['Try a sample'],exact=True).click()
@@ -149,7 +150,7 @@ def check(page):
     page.get_by_role('option',name='日本語',exact=True).click()
     page.wait_for_url(base+'/ja/merge-csv-files')
     assert not errors, errors[:20]
-    print('PASS 216 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
+    print('PASS 270 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/chromium"))

@@ -195,6 +195,14 @@ function matches(t: Tool, query: string) {
   const text = normalize(
     [t.name, t.short, t.intro, t.keywords, categories[t.category], t.title].join(' '),
   ).replaceAll('-', ' ')
+  // A Chinese query can combine Latin format names and Han characters without spaces.
+  if (locale === 'zh' && /\p{Script=Han}/u.test(query)) {
+    const compact = (s: string) => s.replace(/\s+/g, '')
+    const haystack = compact(text)
+    if (haystack.includes(compact(normalize(query)))) return true
+    const parts = normalize(query).match(/\p{Script=Han}+|[a-z0-9]+/gu) ?? []
+    return parts.every((part) => haystack.includes(part))
+  }
   const ignore = new Set([
     'a',
     'an',

@@ -67,9 +67,9 @@ function defaults(head: string[], sample: boolean) {
       : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
     [
       tr('Software') + ' = adobe,microsoft,github',
-      tr('Shipping') + ' = fedex,dhl,ups ground',
+      tr('Shipping') + ' = fedex,dhl,ups ground' + (locale === 'zh' ? ',顺丰,京东物流' : ''),
       tr('Sales') + ' = shopify,stripe,etsy',
-      tr('Travel') + ' = uber,lyft,hotel',
+      tr('Travel') + ' = uber,lyft,hotel' + (locale === 'zh' ? ',滴滴,酒店,铁路' : ''),
     ].join('\n'),
   )
 }

@@ -1980,22 +1980,22 @@ aside a small {
 :lang(es) .drop h2 {
   font-size: 23px;
 }
-:lang(ja) h1,
-:lang(ja) h2,
-:lang(ja) h3 {
+:is(:lang(ja), :lang(zh)) h1,
+:is(:lang(ja), :lang(zh)) h2,
+:is(:lang(ja), :lang(zh)) h3 {
   letter-spacing: 0;
   line-height: 1.4;
 }
-:lang(ja) .drop h2 {
+:is(:lang(ja), :lang(zh)) .drop h2 {
   font-size: 21px;
 }
-:lang(ja) .card h3 {
+:is(:lang(ja), :lang(zh)) .card h3 {
   font-size: 16px;
 }
-:lang(ja) .card p {
+:is(:lang(ja), :lang(zh)) .card p {
   font-size: 13px;
 }
-:lang(ja) .toolTop details {
+:is(:lang(ja), :lang(zh)) .toolTop details {
   white-space: nowrap;
 }
 .checkout .link {

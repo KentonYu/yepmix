@@ -47,7 +47,7 @@ const snap = async (name) => {
     await page.screenshot({ path: process.env.YM_SHOTS + '/' + name + '.png' })
 }
 try {
-  for (const lang of ['', '/de', '/es', '/ja', '/fr']) {
+  for (const lang of ['', '/zh', '/de', '/es', '/ja', '/fr']) {
     await page.setViewportSize({ width: lang ? 320 : 1360, height: lang ? 660 : 850 })
     await page.goto(base + lang + '/pricing', { waitUntil: 'networkidle' })
     await fit()
@@ -93,7 +93,7 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log(
-    'PASS five locales, keyboard, mobile, single batch, day status, explicit checkout, Pro and pending states',
+    'PASS six locales, keyboard, mobile, single batch, day status, explicit checkout, Pro and pending states',
   )
 } finally {
   await browser.close()

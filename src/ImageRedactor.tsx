@@ -44,7 +44,7 @@ import { scanImages } from './imageScan'
 
 type Item = { file?: File; source: Source; name: string; masks: Mask[]; redo: Mask[]; hits?: Box[] }
 type Drawing = { start: Point; id: number; mark: Mask }
-const languages = { en: 'eng', de: 'deu', es: 'spa', fr: 'fra', ja: 'jpn' }
+const languages = { en: 'eng', de: 'deu', es: 'spa', fr: 'fra', ja: 'jpn', zh: 'chi_sim' }
 const styles: Style[] = ['Mosaic', 'Black', 'Stripes']
 function sample() {
   const source = canvas(1040, 550)

@@ -6,7 +6,7 @@ import { cents, toolSlugs } from '../src/offers.ts'
 
 const read = (file) => readFileSync('dist/' + file, 'utf8')
 const origin = 'https://yepmix.com'
-const languages = ['en', 'de', 'fr', 'es', 'ja']
+const languages = ['en', 'de', 'fr', 'es', 'ja', 'zh']
 const catalog = Object.values(toolSlugs)
 const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
 const directory = read('llms.txt')

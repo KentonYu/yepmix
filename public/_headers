@@ -11,6 +11,8 @@
   Cache-Control: public, no-transform, max-age=0, must-revalidate
 /de/:page
   Cache-Control: public, no-transform, max-age=0, must-revalidate
+/zh/:page
+  Cache-Control: public, no-transform, max-age=0, must-revalidate
 /ja/:page
   Cache-Control: public, no-transform, max-age=0, must-revalidate
 /es/:page

@@ -30,7 +30,18 @@ export type Table = { name: string; head: string[]; rows: (number | string)[][];
 export type Report = { tables: Table[]; count: number }
 const periods = ['Current', '1–30', '31–60', '61–90', '91+', 'Credits']
 const aliases: Record<Field, string[]> = {
-  party: ['customer', 'client', 'company', 'kunde', 'cliente', '顧客', '取引先'],
+  party: [
+    'customer',
+    'client',
+    'company',
+    'kunde',
+    'cliente',
+    '顧客',
+    '取引先',
+    '客户',
+    '客户名称',
+    '客户名',
+  ],
   vendor: [
     'payee',
     'vendor',
@@ -40,6 +51,10 @@ const aliases: Record<Field, string[]> = {
     'fournisseur',
     'proveedor',
     '支払先',
+    '收款方',
+    '收款人',
+    '供应商',
+    '对方户名',
   ],
   ref: [
     'invoice',
@@ -51,10 +66,42 @@ const aliases: Record<Field, string[]> = {
     'numérodefacture',
     'númerodefactura',
     '請求書番号',
+    '发票号',
+    '发票号码',
+    '发票编号',
   ],
-  id: ['paymentid', 'transactionid', '取引id'],
-  date: ['date', 'paymentdate', 'transactiondate', 'datum', 'fecha', '日付'],
-  due: ['duedate', 'due', 'fälligkeitsdatum', 'échéance', 'vencimiento', '支払期限'],
+  id: [
+    'paymentid',
+    'transactionid',
+    '取引id',
+    '交易编号',
+    '交易流水号',
+    '流水号',
+    '付款编号',
+    '交易id',
+  ],
+  date: [
+    'date',
+    'paymentdate',
+    'transactiondate',
+    'datum',
+    'fecha',
+    '日付',
+    '日期',
+    '付款日期',
+    '交易日期',
+  ],
+  due: [
+    'duedate',
+    'due',
+    'fälligkeitsdatum',
+    'échéance',
+    'vencimiento',
+    '支払期限',
+    '到期日',
+    '到期日期',
+    '应收日期',
+  ],
   balance: [
     'balancedue',
     'balance',
@@ -64,6 +111,11 @@ const aliases: Record<Field, string[]> = {
     'soldedû',
     'saldopendiente',
     '未収残高',
+    '未收余额',
+    '未收金额',
+    '未结余额',
+    '余额',
+    '应收余额',
   ],
   memo: [
     'description',
@@ -74,11 +126,38 @@ const aliases: Record<Field, string[]> = {
     'beschreibung',
     'descripción',
     '摘要',
+    '描述',
+    '交易摘要',
+    '交易说明',
+    '商户名称',
+    '备注',
   ],
-  amount: ['amount', 'paymentamount', 'amountpaid', 'betrag', 'montant', 'importe', '金額'],
-  debit: ['debit', 'withdrawal', 'soll', 'débit', 'débito', '出金'],
-  credit: ['credit', 'deposit', 'haben', 'crédit', 'crédito', '入金'],
-  currency: ['currency', 'currencycode', 'währung', 'devise', 'moneda', '通貨'],
+  amount: [
+    'amount',
+    'paymentamount',
+    'amountpaid',
+    'betrag',
+    'montant',
+    'importe',
+    '金額',
+    '金额',
+    '交易金额',
+    '付款金额',
+    '收付款金额',
+  ],
+  debit: ['debit', 'withdrawal', 'soll', 'débit', 'débito', '出金', '支出', '借方', '借方金额'],
+  credit: ['credit', 'deposit', 'haben', 'crédit', 'crédito', '入金', '收入', '贷方', '贷方金额'],
+  currency: [
+    'currency',
+    'currencycode',
+    'währung',
+    'devise',
+    'moneda',
+    '通貨',
+    '币种',
+    '货币',
+    '货币代码',
+  ],
 }
 export function fields(mode: Mode, split: boolean): Field[] {
   if (mode === 'aging') return ['party', 'ref', 'due', 'balance', 'currency']
@@ -160,8 +239,8 @@ export function analyze(
           .split(/\r?\n/)
           .filter((s) => s.trim())
           .map((line) => {
-            const [label, ...words] = line.split('=').map((s) => s.trim())
-            const phrases = words[0]?.split(',').map((s) => normalized(s.trim()))
+            const [label, ...words] = line.split(/[=＝]/).map((s) => s.trim())
+            const phrases = words[0]?.split(/[,，]/).map((s) => normalized(s.trim()))
             if (
               !label ||
               label.length > 60 ||

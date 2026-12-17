@@ -215,7 +215,7 @@ for (const path of [...pages, '/404']) {
             url,
             type: 'website',
             site_name: 'YepMix',
-            locale: { en: 'en_US', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', ja: 'ja_JP' }[locale],
+            locale: { en: 'en_US', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', ja: 'ja_JP', zh: 'zh_CN' }[locale],
             image: domain + '/site-card.png',
             'image:alt': 'YepMix',
             'image:width': '1200',

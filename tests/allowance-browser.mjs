@@ -43,7 +43,7 @@ const download = async (tab, btn = button(tab)) => {
   assert.equal(await dl.failure(), null)
 }
 try {
-  for (const lang of ['', '/ja', '/fr', '/de', '/es']) {
+  for (const lang of ['', '/zh', '/ja', '/fr', '/de', '/es']) {
     await p.goto(base + (lang || '/'), { waitUntil: 'networkidle' })
     const modes = p.locator('.mode button')
     for (const index of [1, 0]) {
@@ -60,7 +60,7 @@ try {
       assert.deepEqual([...new Set(colors)], ['rgb(17, 146, 84)'])
     }
   }
-  console.log('PASS all CSV icons green in grid and list in five languages')
+  console.log('PASS all CSV icons green in grid and list in six languages')
   for (const slug of Object.values(toolSlugs)) {
     const response = await p.goto(base + '/' + slug)
     assert.equal(response.status(), 200)

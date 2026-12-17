@@ -73,22 +73,22 @@ type Field = keyof typeof fields
 export type Mapping = Record<Field, number>
 const names: Record<Field, string> = {
   order:
-    'order number|order|order id|order no|bestellnummer|commande|numéro de commande|pedido|número de pedido|注文番号|注文ID',
-  item: 'lineitem name|item name|product name|item|product|title|artikel|produkt|article|produit|producto|artículo|商品名',
-  qty: 'lineitem quantity|quantity|qty|units|menge|anzahl|quantité|cantidad|数量',
-  sku: 'lineitem sku|sku|item sku|product sku|artikelnummer|référence|商品番号',
-  variant: 'lineitem variant|variant|option|variation|variante|バリエーション',
+    'order number|order|order id|order no|bestellnummer|commande|numéro de commande|pedido|número de pedido|注文番号|注文ID|订单号|订单编号|订单ID',
+  item: 'lineitem name|item name|product name|item|product|title|artikel|produkt|article|produit|producto|artículo|商品名|商品|商品名称|产品名称',
+  qty: 'lineitem quantity|quantity|qty|units|menge|anzahl|quantité|cantidad|数量|商品数量|件数',
+  sku: 'lineitem sku|sku|item sku|product sku|artikelnummer|référence|商品番号|商品编码|货号',
+  variant: 'lineitem variant|variant|option|variation|variante|バリエーション|规格|商品规格',
   recipient:
-    'shipping name|ship to name|recipient|recipient name|customer name|ship to|empfänger|destinataire|destinatario|氏名|宛名',
-  company: 'shipping company|company|firma|société|empresa|会社名',
+    'shipping name|ship to name|recipient|recipient name|customer name|ship to|empfänger|destinataire|destinatario|氏名|宛名|收件人|收货人|收货人姓名',
+  company: 'shipping company|company|firma|société|empresa|会社名|公司|公司名称',
   street:
-    'shipping address1|shipping street|address 1|street|address|straße|adresse|dirección|住所|住所1',
-  extra: 'shipping address2|address 2|address line 2|adresse 2|dirección 2|住所2',
-  city: 'shipping city|city|town|ort|ville|ciudad|市区町村',
+    'shipping address1|shipping street|address 1|street|address|straße|adresse|dirección|住所|住所1|地址|收货地址|详细地址',
+  extra: 'shipping address2|address 2|address line 2|adresse 2|dirección 2|住所2|地址第二行',
+  city: 'shipping city|city|town|ort|ville|ciudad|市区町村|城市|市',
   state:
-    'shipping province|shipping province name|shipping state|state|province|region|bundesland|provincia|都道府県',
-  zip: 'shipping zip|zip|zip code|postal code|postcode|plz|code postal|código postal|郵便番号',
-  country: 'shipping country|country|land|pays|país|国',
+    'shipping province|shipping province name|shipping state|state|province|region|bundesland|provincia|都道府県|省|省份',
+  zip: 'shipping zip|zip|zip code|postal code|postcode|plz|code postal|código postal|郵便番号|邮编|邮政编码',
+  country: 'shipping country|country|land|pays|país|国|国家|国家或地区',
 }
 function norm(s: string) {
   return s

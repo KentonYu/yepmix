@@ -60,12 +60,12 @@ export const columns = [
   'Tax rate (%)',
 ]
 const aliases = [
-  'number|document number|invoice|invoice no|invoice number|invoice id|quote number|order|order number|order id|rechnungsnummer|facture|n° facture|factura|請求書番号|单号',
-  'customer|customer name|client|bill to|company|name|kunde|cliente|宛名|客户',
+  'number|document number|invoice|invoice no|invoice number|invoice id|quote number|order|order number|order id|rechnungsnummer|facture|n° facture|factura|請求書番号|单号|单据编号|发票号|发票号码|订单号|报价单号',
+  'customer|customer name|client|bill to|company|name|kunde|cliente|宛名|客户|客户名称',
   'address|billing address|customer address|adresse|dirección|住所|地址',
-  'date|issued|invoice date|issue date|datum|fecha|日付|日期',
+  'date|issued|invoice date|issue date|datum|fecha|日付|日期|开票日期',
   'due|due date|expires|valid until|fällig|échéance|vencimiento|期限|到期日',
-  'item|product|description|service|item name|artikel|article|producto|品名|商品',
+  'item|product|description|service|item name|artikel|article|producto|品名|商品|商品名称|产品名称',
   'qty|quantity|hours|menge|quantité|cantidad|数量',
   'price|unit price|rate|unit cost|einzelpreis|prix unitaire|precio unitario|単価|单价',
   'tax|tax %|tax rate|vat|vat rate|mwst|tva|iva|税率',

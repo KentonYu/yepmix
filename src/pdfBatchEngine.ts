@@ -267,12 +267,25 @@ export async function prepare(
       )
       signal.throwIfAborted()
     }
-    const { c } = await paint(page, 200, signal)
-    try {
-      return (await worker.recognize(c)).data.text
-    } finally {
-      c.width = 0
+    const engine = worker
+    async function readAt(dpi: number) {
+      const { c } = await paint(page, dpi, signal)
+      try {
+        const { data } = await engine.recognize(c)
+        return { text: data.text, confidence: data.confidence }
+      } finally {
+        c.width = 0
+      }
     }
+    if (o.language !== 'chi_sim') return (await readAt(200)).text
+    // Avoid enlarging large Han glyphs. Retry small or unclear print at a higher resolution.
+    let result = await readAt(144)
+    if ((!result.text.trim() || result.confidence < 90) && !signal.aborted) {
+      const retry = await readAt(200)
+      if (retry.text.trim() && (!result.text.trim() || retry.confidence > result.confidence))
+        result = retry
+    }
+    return result.text.replace(/(\p{Script=Han}) (?=\p{Script=Han})/gu, '$1')
   }
   try {
     for (const [i, row] of rows.entries()) {

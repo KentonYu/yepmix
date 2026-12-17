@@ -84,17 +84,17 @@ const normalize = (s: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, '')
 const aliases = {
-  name: 'name|full name|recipient|recipient name|customer|contact|customer name|nom complet|destinataire|nombre completo|empfänger|vollständiger name|氏名|宛名|お名前|收件人|姓名',
+  name: 'name|full name|recipient|recipient name|customer|contact|customer name|nom complet|destinataire|nombre completo|empfänger|vollständiger name|氏名|宛名|お名前|收件人|姓名|收货人|收货人姓名',
   first: 'first name|first|vorname|prénom|nombre|名',
   last: 'last name|last|surname|nachname|nom|apellido|apellidos|姓',
   company:
-    'company|company name|business|organization|firma|société|entreprise|empresa|会社名|公司',
+    'company|company name|business|organization|firma|société|entreprise|empresa|会社名|公司|公司名称',
   street:
-    'address 1|address line 1|street address|street|address|address line|straße|strasse|adresse|adresse 1|dirección|dirección 1|calle|住所1|住所|地址',
-  unit: 'address 2|address line 2|apt|suite|apartment|unit|adresse 2|dirección 2|住所2|建物名',
+    'address 1|address line 1|street address|street|address|address line|straße|strasse|adresse|adresse 1|dirección|dirección 1|calle|住所1|住所|地址|收货地址|详细地址',
+  unit: 'address 2|address line 2|apt|suite|apartment|unit|adresse 2|dirección 2|住所2|建物名|地址第二行',
   city: 'city|town|locality|ville|ort|stadt|ciudad|市区町村|城市',
-  state: 'state|province|province code|region|county|bundesland|région|provincia|都道府県|省',
-  zip: 'zip|zip code|postal code|postcode|post code|postal|plz|postleitzahl|code postal|código postal|郵便番号|邮编',
+  state: 'state|province|province code|region|county|bundesland|région|provincia|都道府県|省|省份',
+  zip: 'zip|zip code|postal code|postcode|post code|postal|plz|postleitzahl|code postal|código postal|郵便番号|邮编|邮政编码',
   country: 'country|country code|land|pays|país|国|国家',
 }
 export type Order = 'City first' | 'Postal code first' | 'Japan'

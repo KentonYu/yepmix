@@ -61,7 +61,7 @@ try {
     await press(language)
     await checkMenu(page)
     await noOutline(language)
-    assert.equal(await list.getByRole('option').count(), 5)
+    assert.equal(await list.getByRole('option').count(), 6)
     if (process.env.YM_SHOTS) {
       await page.screenshot({ path: '/tmp/ym-menu-' + (touch ? 'phone' : 'desktop') + '.png' })
     }

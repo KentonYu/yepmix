@@ -27,7 +27,7 @@ const languages = {
   jpn: '日本語',
   chi_sim: '简体中文',
 }
-const code = { en: 'eng', de: 'deu', es: 'spa', fr: 'fra', ja: 'jpn' }
+const code = { en: 'eng', de: 'deu', es: 'spa', fr: 'fra', ja: 'jpn', zh: 'chi_sim' }
 function option(
   label: string,
   items: Record<string, string>,

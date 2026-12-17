@@ -124,9 +124,11 @@ The optional face scan in `/face-redactor` loads a local WebAssembly worker and 
 
 ## Languages
 
-English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
+English keeps its original URLs. German, French, Spanish, Japanese and Simplified Chinese use /de, /fr, /es, /ja and /zh with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 270 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The Simplified Chinese pages use the same USD plans and allowance as the other languages. The PDF text extractor tries Chinese OCR at 144 DPI first, then retries low-confidence pages at 200 DPI. Text, numbers and reading order still need review. Run `node tests/chinese-browser.mjs` with Chromium and a Simplified Chinese font (such as Noto Sans CJK SC) for the synthetic scan test. No real payment is made.
+
+The build renders each language from the same HTML template. It generates 324 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 See [splitting and renaming PDFs](docs/pdf-split.md) for document boundaries, text matching and archive output. The [PDF stamping guide](docs/pdf-stamps.md) covers local rendering, numbering and export limits. See [PDF tables to Excel](docs/pdf-tables.md) for column spacing, optional local OCR and workbook settings. See [batch documents](docs/batch-documents.md) for redaction, form filling, invoices and quotes. Install Poppler's `pdftotext` and `pdftoppm` to run the PDF regression tests.
 
@@ -146,6 +148,8 @@ wrangler dev --local --port 4173 --var CREEM_API_KEY:creem_local_fixture --var C
 # In a second terminal
 python3 tests/browser.py
 python3 tests/locales.py
+node tests/chinese-browser.mjs
+node tests/local-tools-browser.mjs
 node tests/p0-browser.js
 node tests/dropdowns.mjs
 node tests/site-pages.mjs

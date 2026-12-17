@@ -3,6 +3,12 @@ import { isTool, toolSlugs, isLegacy } from '../src/offers.ts'
 import { deliver, order, dayOrder, monthlyOrder, type Env, type EventBody } from './orders.ts'
 
 const returnCopy = {
+  zh: [
+    '返回 CSV 标签页',
+    'YepMix 与 Creem 核实付款后即可下载 ZIP。你可以关闭此标签页。',
+    '如果原标签页已关闭，请在此浏览器重新选择相同的 CSV 文件、分隔符和列来恢复订单。',
+    '重新打开按列拆分 CSV',
+  ],
   en: [
     'Return to your CSV tab',
     'YepMix checks payment with Creem before unlocking your ZIP. You can close this tab.',
@@ -35,6 +41,12 @@ const returnCopy = {
   ],
 }
 const genericReturn = {
+  zh: [
+    '返回工具',
+    'YepMix 与 Creem 核实付款后即可下载。',
+    '在此浏览器使用相同文件和设置即可恢复购买。',
+    '重新打开工具',
+  ],
   en: [
     'Return to your tool',
     'YepMix verifies payment with Creem before enabling downloads.',
@@ -67,6 +79,7 @@ const genericReturn = {
   ],
 }
 const dayReturn = {
+  zh: ['付款确认后，此浏览器即可畅用全部工具 24 小时，不自动续费。', '全部工具'],
   en: [
     'After confirmation, all tools are unlocked for 24 hours in this browser. No automatic renewal.',
     'All tools',
@@ -89,6 +102,7 @@ const dayReturn = {
   ],
 }
 const proReturn = {
+  zh: '付款确认后，Pro 每月自动续费，直至取消。使用购买邮箱登录 Creem 可管理账单或查找恢复密钥。',
   en: 'After confirmation, Pro renews monthly until canceled. Sign in to Creem with your purchase email to manage billing or find your recovery key.',
   de: 'Nach Bestätigung verlängert sich Pro monatlich bis zur Kündigung. Melden Sie sich mit Ihrer Kauf-E-Mail bei Creem an, um das Abo zu verwalten oder Ihren Lizenzschlüssel abzurufen.',
   fr: 'Après confirmation, Pro est renouvelé chaque mois jusqu’à résiliation. Connectez-vous à Creem avec votre e-mail d’achat pour gérer votre abonnement ou retrouver votre clé.',
@@ -197,7 +211,7 @@ async function route(req: Request, env: Env) {
   if (req.method === 'GET' && test && env.TEST_INVITE && pathname === '/try/' + env.TEST_INVITE)
     return enter(env, owner)
   if (pathname === '/robots.txt' && test) return new Response('User-agent: *\nDisallow: /\n')
-  const returned = /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/([a-z]+))?$/.exec(pathname)
+  const returned = /^\/(?:(de|es|fr|ja|zh)\/)?checkout\/return(?:\/([a-z]+))?$/.exec(pathname)
   if (req.method === 'GET' && returned) {
     if (returned[2] && !isTool(returned[2]) && !['day', 'month'].includes(returned[2]))
       return fail(404)
@@ -213,6 +227,7 @@ async function route(req: Request, env: Env) {
       fr: 'Pass 24 h',
       es: 'Pase de 24 horas',
       ja: '24時間パス',
+      zh: '24 小时通行证',
     }[lang]
     const title = monthly ? 'YepMix Pro' : pass ? passLabel : defaultTitle
     const [recover, back] = monthly

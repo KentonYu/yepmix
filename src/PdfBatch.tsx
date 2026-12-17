@@ -152,7 +152,7 @@ export function PdfBatch({ mode, onActive }: { mode: Mode; onActive: (a: boolean
   const [drag, hover] = useState(false)
   const [o, set] = useState<Settings>({
     ...defaults,
-    language: { en: 'eng', de: 'deu', ja: 'jpn', es: 'spa', fr: 'fra' }[locale],
+    language: { en: 'eng', de: 'deu', ja: 'jpn', zh: 'chi_sim', es: 'spa', fr: 'fra' }[locale],
   })
   const [outputs, show] = useState<Output[]>([])
   const [text, edit] = useState('')

@@ -4,6 +4,7 @@ export const languages = {
   fr: 'Français',
   es: 'Español',
   ja: '日本語',
+  zh: '简体中文',
 }
 export type Locale = keyof typeof languages
 const segment = typeof window === 'undefined' ? process.argv[2] : location.pathname.split('/')[1]

@@ -303,6 +303,22 @@ test('unconfigured and unsupported products cannot create an order', async (t) =
   assert.equal(calls(), 0)
 })
 
+test('Chinese checkout returns keep the tool and language for every plan', async (t) => {
+  const { send } = await suite(t)
+  for (const [suffix, path, label] of [
+    ['', '/split-csv-by-column', '重新打开按列拆分 CSV'],
+    ['/pdftext', '/pdf-to-text-ocr', '重新打开工具'],
+    ['/day', '', '24 小时'],
+    ['/month', '/help#pro', '每月自动续费'],
+  ]) {
+    const page = await send('/zh/checkout/return' + suffix)
+    assert.equal(page.status, 200)
+    const html = await page.text()
+    assert.ok(html.includes('<html lang="zh">') && html.includes(label))
+    assert.ok(html.includes('href="/zh' + path + '"'))
+  }
+})
+
 test('a day pass is shared across tools and batches for one session and expires once', async (t) => {
   const { request, enter, calls, event, webhook, sql, returnURL, send } = await suite(t)
   const start = (tool) => request('start', undefined, crypto.randomUUID(), tool, 'day')

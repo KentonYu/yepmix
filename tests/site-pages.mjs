@@ -9,7 +9,7 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({ javaScriptEnabled: false })
-  for (const locale of ['', '/fr', '/es', '/de', '/ja']) {
+  for (const locale of ['', '/zh', '/fr', '/es', '/de', '/ja']) {
     for (const path of [
       '/',
       '/pricing',
@@ -69,7 +69,7 @@ try {
     }
   }
   console.log(
-    'PASS five languages, public pricing, allowances, policy links and mailto without JavaScript',
+    'PASS six languages, public pricing, allowances, policy links and mailto without JavaScript',
   )
 } finally {
   await browser.close()

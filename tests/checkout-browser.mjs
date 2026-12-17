@@ -242,7 +242,7 @@ try {
   await upload(inputs.excel(11))
   if (live) await take('Download ZIP')
   else await button('Download ZIP').waitFor()
-  for (const lang of ['', 'ja/', 'de/', 'es/', 'fr/']) {
+  for (const lang of ['', 'zh/', 'ja/', 'de/', 'es/', 'fr/']) {
     await page.goto('http://127.0.0.1:4192/' + lang + 'help#pro')
     await page.locator('#pro .proLinks button.link').waitFor()
     assert.ok(
@@ -251,7 +251,7 @@ try {
     )
   }
   console.log(
-    'PASS Pro pricing, renewal disclosure, sign-out, recovery, cancellation, all five locales',
+    'PASS Pro pricing, renewal disclosure, sign-out, recovery, cancellation, all six locales',
   )
   assert.deepEqual(errors, [])
 } finally {
