@@ -2095,7 +2095,9 @@
     "Budget": "Presupuesto",
     "Spent": "Gasto",
     "Remaining budget": "Presupuesto restante",
-    "Usage %": "Uso %"
+    "Usage %": "Uso %",
+    "Expenses": "Gastos operativos",
+    "Operating profit": "Resultado operativo"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2545,6 +2547,11 @@
     "budget-vs-actual": {
       "name": "Presupuesto frente a gasto",
       "short": "Una fila por departamento y categoría. Calcula el consumo y muestra excesos primero.",
+      "batch": true
+    },
+    "monthly-profit-loss": {
+      "name": "Resultados mensuales",
+      "short": "Agrupa ventas netas, costes y gastos operativos por mes. Usa costes positivos.",
       "batch": true
     }
   }

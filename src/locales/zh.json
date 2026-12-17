@@ -2099,7 +2099,9 @@
     "Budget": "预算",
     "Spent": "实际支出",
     "Remaining budget": "剩余预算",
-    "Usage %": "使用率 %"
+    "Usage %": "使用率 %",
+    "Expenses": "经营费用",
+    "Operating profit": "营业利润"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2549,6 +2551,11 @@
     "budget-vs-actual": {
       "name": "预算执行差异",
       "short": "每个部门每个科目一行，核算预算使用率，优先列出超支科目。",
+      "batch": true
+    },
+    "monthly-profit-loss": {
+      "name": "月度损益表",
+      "short": "按月归集销售净额、商品成本和经营费用，计算毛利与营业利润。成本费用填正数。",
       "batch": true
     }
   }

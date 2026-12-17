@@ -93,6 +93,7 @@ export const toolSlugs = {
   spend: 'supplier-spend-concentration',
   marketindex: 'price-benchmark',
   budgets: 'budget-vs-actual',
+  pl: 'monthly-profit-loss',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

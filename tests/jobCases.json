@@ -329,5 +329,17 @@
       30,
       90
     ]
+  },
+  "monthly-profit-loss": {
+    "category": "finance",
+    "expected": [
+      "2026-01",
+      300,
+      110,
+      190,
+      60,
+      130,
+      43.33
+    ]
   }
 }

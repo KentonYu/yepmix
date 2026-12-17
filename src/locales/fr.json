@@ -2095,7 +2095,9 @@
     "Budget": "Budget",
     "Spent": "Dépenses",
     "Remaining budget": "Budget restant",
-    "Usage %": "Utilisation %"
+    "Usage %": "Utilisation %",
+    "Expenses": "Charges",
+    "Operating profit": "Résultat d’exploitation"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2545,6 +2547,11 @@
     "budget-vs-actual": {
       "name": "Budget et dépenses",
       "short": "Une ligne par service et catégorie. Calculez la consommation et affichez les dépassements en premier.",
+      "batch": true
+    },
+    "monthly-profit-loss": {
+      "name": "Résultat mensuel",
+      "short": "Regroupez ventes nettes, coûts et charges par mois. Saisissez les coûts en positif.",
       "batch": true
     }
   }

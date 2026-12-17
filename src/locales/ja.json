@@ -2095,7 +2095,9 @@
     "Budget": "予算",
     "Spent": "支出額",
     "Remaining budget": "予算残",
-    "Usage %": "消化率 %"
+    "Usage %": "消化率 %",
+    "Expenses": "経費",
+    "Operating profit": "営業利益"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2545,6 +2547,11 @@
     "budget-vs-actual": {
       "name": "予実管理",
       "short": "部門と費目ごとに1行で消化率を確認し、予算超過を先に表示。",
+      "batch": true
+    },
+    "monthly-profit-loss": {
+      "name": "月次損益計算",
+      "short": "純売上、原価、経費を月別に集計し営業利益を計算。費用は正の数で入力。",
       "batch": true
     }
   }

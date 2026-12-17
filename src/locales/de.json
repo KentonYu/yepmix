@@ -2095,7 +2095,9 @@
     "Budget": "Budget",
     "Spent": "Ausgaben",
     "Remaining budget": "Restbudget",
-    "Usage %": "Auslastung %"
+    "Usage %": "Auslastung %",
+    "Expenses": "Betriebskosten",
+    "Operating profit": "Betriebsergebnis"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2545,6 +2547,11 @@
     "budget-vs-actual": {
       "name": "Budget und Istkosten",
       "short": "Eine Zeile je Abteilung und Kategorie. Auslastung prüfen und Überschreitungen zuerst anzeigen.",
+      "batch": true
+    },
+    "monthly-profit-loss": {
+      "name": "Monatliche Gewinnrechnung",
+      "short": "Nettoumsatz, Wareneinsatz und Betriebskosten monatlich auswerten. Kosten positiv angeben.",
       "batch": true
     }
   }
