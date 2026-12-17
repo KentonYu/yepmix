@@ -307,5 +307,17 @@
       75,
       75
     ]
+  },
+  "price-benchmark": {
+    "category": "pricing",
+    "expected": [
+      "A",
+      2,
+      12,
+      8,
+      10,
+      12,
+      120
+    ]
   }
 }

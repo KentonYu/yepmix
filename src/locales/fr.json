@@ -2083,7 +2083,14 @@
     "Target margin": "Marge cible %",
     "Gap": "Écart",
     "Spend %": "Part des achats %",
-    "Suppliers": "Fournisseurs"
+    "Suppliers": "Fournisseurs",
+    "Seller": "Vendeur",
+    "Sellers": "Vendeurs",
+    "Offer price": "Prix concurrent",
+    "Low": "Minimum",
+    "Median": "Médiane",
+    "High": "Maximum",
+    "Price index": "Indice de prix"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2523,6 +2530,11 @@
     "supplier-spend-concentration": {
       "name": "Concentration des achats",
       "short": "Classez les fournisseurs par catégorie et additionnez les carrés des parts en pourcentage (HHI).",
+      "batch": true
+    },
+    "price-benchmark": {
+      "name": "Indice de prix concurrentiel",
+      "short": "Une offre par vendeur et SKU. Comparez votre prix à la médiane du marché en base 100.",
       "batch": true
     }
   }

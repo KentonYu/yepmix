@@ -2087,7 +2087,14 @@
     "Target margin": "目标利润率 %",
     "Gap": "差距",
     "Spend %": "采购占比 %",
-    "Suppliers": "供应商数"
+    "Suppliers": "供应商数",
+    "Seller": "卖家",
+    "Sellers": "卖家数",
+    "Offer price": "竞品报价",
+    "Low": "最低价",
+    "Median": "中位价",
+    "High": "最高价",
+    "Price index": "价格指数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2527,6 +2534,11 @@
     "supplier-spend-concentration": {
       "name": "供应商采购集中度",
       "short": "按类别对供应商采购额排名，汇总采购占比百分数的平方和（HHI）。",
+      "batch": true
+    },
+    "price-benchmark": {
+      "name": "竞品价格指数",
+      "short": "每个卖家的每个 SKU 一条报价，以市场中位价为 100，对比自己的定价。",
       "batch": true
     }
   }

@@ -2083,7 +2083,14 @@
     "Target margin": "Margen objetivo %",
     "Gap": "Brecha",
     "Spend %": "Cuota de gasto %",
-    "Suppliers": "Proveedores"
+    "Suppliers": "Proveedores",
+    "Seller": "Vendedor",
+    "Sellers": "Vendedores",
+    "Offer price": "Precio ofertado",
+    "Low": "Mínimo",
+    "Median": "Mediana",
+    "High": "Máximo",
+    "Price index": "Índice de precio"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2523,6 +2530,11 @@
     "supplier-spend-concentration": {
       "name": "Concentración de compras",
       "short": "Ordena proveedores por categoría y suma los cuadrados de sus cuotas porcentuales (HHI).",
+      "batch": true
+    },
+    "price-benchmark": {
+      "name": "Índice de precios",
+      "short": "Una oferta por vendedor y SKU. Compara tu precio con la mediana de mercado igual a 100.",
       "batch": true
     }
   }

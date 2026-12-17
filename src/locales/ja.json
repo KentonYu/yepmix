@@ -2083,7 +2083,14 @@
     "Target margin": "目標利益率 %",
     "Gap": "不足額",
     "Spend %": "仕入比率 %",
-    "Suppliers": "仕入先数"
+    "Suppliers": "仕入先数",
+    "Seller": "販売者",
+    "Sellers": "販売者数",
+    "Offer price": "競合価格",
+    "Low": "最安値",
+    "Median": "中央値",
+    "High": "最高値",
+    "Price index": "価格指数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2523,6 +2530,11 @@
     "supplier-spend-concentration": {
       "name": "仕入先の集中度",
       "short": "カテゴリ別の仕入先シェアを順位付けし、百分率の二乗和（HHI）を算出。",
+      "batch": true
+    },
+    "price-benchmark": {
+      "name": "競合価格指数",
+      "short": "販売者・SKU ごとに1つの価格を読み込み、競合中央値を100として比較。",
       "batch": true
     }
   }

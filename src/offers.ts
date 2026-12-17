@@ -91,6 +91,7 @@ export const toolSlugs = {
   waterfall: 'price-waterfall',
   floor: 'minimum-selling-prices',
   spend: 'supplier-spend-concentration',
+  marketindex: 'price-benchmark',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers
