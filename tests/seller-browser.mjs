@@ -84,6 +84,24 @@ try {
   await profit.filter({ hasText: 'GBP' }).waitFor()
   await visit('ebay-fee-calculator')
   assert.equal(await profit.innerText(), 'USD 61.64')
+  for (const field of ['Item cost', 'Shipping charged', 'Shipping cost']) {
+    await p.getByLabel(field, { exact: true }).fill('0')
+  }
+  await p.getByLabel('Item price', { exact: true }).fill('1000')
+  await choose('Listing category', 'Electronics')
+  const hint = p.locator('.categoryHint')
+  assert.equal(await hint.count(), 0)
+  await p.getByLabel('Basic or higher eBay Store').check()
+  assert.match(await hint.innerText(), /Tripods and supports.*Most categories/)
+  assert.match(await hint.locator('a').getAttribute('href'), /store-selling-fees\?id=4809$/)
+  assert.equal(await profit.innerText(), 'USD 906.10')
+  for (const category of ['Tripods & supports', 'Most categories']) {
+    await choose('Listing category', category)
+    assert.equal(await hint.count(), 0)
+    assert.equal(await profit.innerText(), 'USD 872.60')
+    assert.equal(await p.locator('.saleSummary summary b').innerText(), 'USD -127.40')
+  }
+  await click('Reset')
   await choose('Listing category', 'Books and movies')
   assert.equal(await profit.innerText(), 'USD 59.77')
   await download('Download CSV')

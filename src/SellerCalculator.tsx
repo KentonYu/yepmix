@@ -323,6 +323,16 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
                 })
               })}
           {field('qty')}
+          {!etsy && store && category === 'Electronics' && (
+            <p className="fine categoryHint" role="status">
+              {tr(
+                'Tripods and supports use the standard rate. For camera replacement parts and camera accessories (except memory cards), choose “Most categories”.',
+              )}{' '}
+              <a target="_blank" rel="noreferrer" href={feeSource}>
+                {tr('Fee schedule')} <ArrowUpRight size={13} />
+              </a>
+            </p>
+          )}
           {field('price')}
           {field('cost')}
           {field('shipping')}

@@ -17,6 +17,11 @@
   font-size: 13px;
   margin: 10px 0;
 }
+.seller .categoryHint {
+  grid-column: 1 / -1;
+  margin: 0;
+  line-height: 1.5;
+}
 .seller .fine a {
   color: #1659b7;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { estimate, targetPrice, regions } from '../src/seller.ts'
+import { categories, estimate, targetPrice, regions } from '../src/seller.ts'
 import { skus, catalogRows } from '../src/sku.ts'
 import { encode, pdf } from '../src/bars.js'
 import { PDFDocument } from 'pdf-lib'
@@ -43,6 +43,24 @@ test('eBay US applies the order threshold once and tiers per item', () => {
   assert.equal(fee(3000, 1, { ...ebay, store: true }).transaction, 329.25)
   const shoes = fee(150, 1, { ...ebay, category: 'Athletic shoes' })
   assert.equal(shoes.fees, 12)
+})
+test('US Basic Store tripods use standard fees, including the per-order charge', () => {
+  const item = { price: 1000, qty: 1, cost: 0, shipping: 0, postage: 0, extra: 0 }
+  const store = { ...ebay, store: true }
+  const tripod = { ...store, category: 'Tripods & supports' }
+  assert.ok(categories.includes(tripod.category))
+  const result = estimate(item, tripod)
+  assert.deepEqual(result, estimate(item, store))
+  assert.deepEqual(
+    [result.transaction, result.processing, result.fees, result.profit],
+    [127, 0.4, 127.4, 872.6],
+  )
+  const electronics = estimate(item, { ...store, category: 'Electronics' })
+  assert.equal(electronics.fees, 93.9)
+  assert.equal(electronics.profit - result.profit, 33.5)
+  assert.equal(targetPrice(item, { ...tripod, target: 872.6 }), 1000)
+  assert.equal(estimate({ ...item, price: 3000 }, tripod).fees, 329.65)
+  assert.equal(estimate(item, { ...tripod, store: false }).fees, 136.4)
 })
 test('target price meets goal after rounding, discounts, taxes and ads', () => {
   for (const options of [setup, ebay])

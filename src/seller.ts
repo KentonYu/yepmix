@@ -57,6 +57,7 @@ export const categories = [
   'Bullion',
   'Heavy equipment',
   'Electronics',
+  'Tripods & supports',
   'Laptops',
   'Custom rate',
 ] as const
@@ -130,7 +131,8 @@ function finalValue(amount: number, s: Setup) {
       return tier(store ? 7.35 : standard)
     case 'Custom rate':
       return (amount * s.fee) / 100
-    default:
+    case 'Tripods & supports':
+    case 'Most categories':
       return tier(standard)
   }
 }

@@ -38,6 +38,18 @@ def check(page):
                 if os.getenv('YM_SHOTS'):page.screenshot(path='/tmp/ym-home-'+lang+'.png')
                 page.get_by_label(tr['Search tools'],exact=True).fill(d['tools']['sku-generator']['name'])
                 expect(page.locator('.card')).to_have_count(1)
+            if slug=='ebay-fee-calculator':
+                page.set_viewport_size({'width':320,'height':820})
+                page.get_by_label(tr['Basic or higher eBay Store']).check()
+                category=page.get_by_role('combobox',name=tr['Listing category'])
+                category.click()
+                page.get_by_role('option',name=tr['Electronics'],exact=True).click()
+                hint=page.locator('.categoryHint')
+                expect(hint).to_contain_text(tr['Most categories'])
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
+                category.click()
+                page.get_by_role('option',name=tr['Tripods & supports'],exact=True).click()
+                expect(hint).to_have_count(0)
             if slug=='discount-calculator':
                 page.locator('.fields input').first.fill('9.99' if lang=='ja' else '9,99')
                 page.locator('.fields input').last.fill('50')
