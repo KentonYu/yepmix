@@ -2127,7 +2127,12 @@
     "Interest": "利息",
     "Annual rate": "年率 %",
     "Term": "返済月数",
-    "Weight": "配賦比"
+    "Weight": "配賦比",
+    "Employee": "従業員",
+    "Project": "案件",
+    "Minutes": "分数",
+    "Break minutes": "休憩分",
+    "Hourly rate": "時給"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2627,6 +2632,11 @@
     "shared-expense-allocation": {
       "name": "共通費の配賦",
       "short": "費用番号ごとに総額を繰り返し、整数比で配賦。余りの大きい順に端数を配分。",
+      "batch": true
+    },
+    "timesheet-cost-report": {
+      "name": "工数原価集計",
+      "short": "勤務時間から休憩分を引き、時給で従業員別・案件別に集計。割増なし。",
       "batch": true
     }
   }

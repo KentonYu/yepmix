@@ -103,6 +103,7 @@ export const toolSlugs = {
   deferral: 'revenue-recognition-schedule',
   loans: 'loan-amortization-schedule',
   allocate: 'shared-expense-allocation',
+  timesheets: 'timesheet-cost-report',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

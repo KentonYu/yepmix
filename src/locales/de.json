@@ -2127,7 +2127,12 @@
     "Interest": "Zinsen",
     "Annual rate": "Jahreszins %",
     "Term": "Laufzeit in Monaten",
-    "Weight": "Gewicht"
+    "Weight": "Gewicht",
+    "Employee": "Mitarbeiter",
+    "Project": "Projekt",
+    "Minutes": "Minuten",
+    "Break minutes": "Pausenminuten",
+    "Hourly rate": "Stundensatz"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2627,6 +2632,11 @@
     "shared-expense-allocation": {
       "name": "Gemeinkosten aufteilen",
       "short": "Gesamtbetrag je Beleg wiederholen. Nach ganzen Gewichten teilen, Restcent nach größten Resten verteilen.",
+      "batch": true
+    },
+    "timesheet-cost-report": {
+      "name": "Arbeitszeitkosten",
+      "short": "Pausenminuten abziehen und Stundensatz ohne Zuschläge je Person und Projekt auswerten.",
       "batch": true
     }
   }

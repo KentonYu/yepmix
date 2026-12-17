@@ -433,5 +433,13 @@
       1,
       33.34
     ]
+  },
+  "timesheet-cost-report": {
+    "category": "finance",
+    "expected": [
+      "Ada",
+      720,
+      300
+    ]
   }
 }

@@ -2127,7 +2127,12 @@
     "Interest": "Interés",
     "Annual rate": "Tipo anual %",
     "Term": "Plazo en meses",
-    "Weight": "Peso"
+    "Weight": "Peso",
+    "Employee": "Empleado",
+    "Project": "Proyecto",
+    "Minutes": "Minutos",
+    "Break minutes": "Minutos de pausa",
+    "Hourly rate": "Tarifa por hora"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2627,6 +2632,11 @@
     "shared-expense-allocation": {
       "name": "Reparto de gastos",
       "short": "Repite el total por referencia. Reparte por pesos enteros y asigna céntimos a los mayores restos.",
+      "batch": true
+    },
+    "timesheet-cost-report": {
+      "name": "Coste de horas trabajadas",
+      "short": "Resta pausas en minutos y aplica la tarifa horaria sin recargos por empleado y proyecto.",
       "batch": true
     }
   }
