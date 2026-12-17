@@ -8,6 +8,10 @@ import { tr, locale, errorText } from './i18n'
 import { save } from './download'
 import './reports.css'
 
+// Imported column names are data, even when a header matches a translation key.
+function header(t: Table, i: number) {
+  return t.rawColumns?.includes(i) ? t.head[i] : tr(t.head[i])
+}
 function workbook(tables: Table[]) {
   return new Promise<ArrayBuffer>((resolve, reject) => {
     const worker = new Worker(new URL('./report.worker.ts', import.meta.url), { type: 'module' })
@@ -20,7 +24,7 @@ function workbook(tables: Table[]) {
     const timer = setTimeout(() => finish(), 60000)
     worker.onerror = () => finish()
     worker.onmessage = (e) => finish(e.data)
-    worker.postMessage(tables.map((t) => ({ ...t, name: tr(t.name), head: t.head.map(tr) })))
+    worker.postMessage(tables.map((t) => ({ ...t, name: tr(t.name), head: t.head.map((_, i) => header(t, i)) })))
   })
 }
 const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -64,8 +68,8 @@ function Preview({ table }: { table: Table }) {
         <table>
           <thead>
             <tr>
-              {table.head.map((h, i) => (
-                <th key={i}>{tr(h)}</th>
+              {table.head.map((_, i) => (
+                <th key={i}>{header(table,i)}</th>
               ))}
             </tr>
           </thead>
@@ -73,8 +77,8 @@ function Preview({ table }: { table: Table }) {
             {rows.slice(page * 25, page * 25 + 25).map((row, i) => (
               <tr key={i}>
                 {row.map((v, j) => (
-                  <td key={j} data-label={tr(table.head[j])}>
-                    {table.money.includes(j) ? format.format(Number(v)) : v === '' ? '—' : v}
+                  <td key={j} data-label={header(table,j)}>
+                    {v === '' ? '—' : table.money.includes(j) ? format.format(Number(v)) : v}
                   </td>
                 ))}
               </tr>
@@ -258,7 +262,7 @@ export function SheetReport<T extends object>({
       prompt={prompt}
       limit="Use 1 to 10,000 rows per sheet."
     >
-      <div className="example mailExample">
+      <div className="example mailExample sheetSample">
         <h2>{tr('Free sample')}</h2>
         <div className="mailTable">
           <table>

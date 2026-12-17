@@ -441,5 +441,14 @@
       720,
       300
     ]
+  },
+  "pivot-table-builder": {
+    "category": "data",
+    "expected": [
+      "East",
+      110,
+      200,
+      310
+    ]
   }
 }

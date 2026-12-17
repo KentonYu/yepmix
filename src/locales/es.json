@@ -2638,6 +2638,11 @@
       "name": "Coste de horas trabajadas",
       "short": "Resta pausas en minutos y aplica la tarifa horaria sin recargos por empleado y proyecto.",
       "batch": true
+    },
+    "pivot-table-builder": {
+      "name": "Tabla dinámica",
+      "short": "Suma importes por grupo y convierte hasta 98 categorías en columnas con totales.",
+      "batch": true
     }
   }
 }

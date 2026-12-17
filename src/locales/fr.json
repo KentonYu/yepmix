@@ -2638,6 +2638,11 @@
       "name": "Coût des heures travaillées",
       "short": "Déduisez les pauses en minutes et appliquez le taux horaire sans majoration par personne et projet.",
       "batch": true
+    },
+    "pivot-table-builder": {
+      "name": "Tableau croisé",
+      "short": "Totalisez les montants par groupe et transformez jusqu’à 98 catégories en colonnes.",
+      "batch": true
     }
   }
 }

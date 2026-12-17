@@ -2638,6 +2638,11 @@
       "name": "Arbeitszeitkosten",
       "short": "Pausenminuten abziehen und Stundensatz ohne Zuschläge je Person und Projekt auswerten.",
       "batch": true
+    },
+    "pivot-table-builder": {
+      "name": "Kreuztabelle erstellen",
+      "short": "Beträge nach Gruppe und Kategorie summieren. Bis zu 98 Kategorien in Spalten umwandeln.",
+      "batch": true
     }
   }
 }

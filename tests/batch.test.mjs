@@ -32,7 +32,7 @@ for (const [slug, { expected }] of Object.entries(cases)) {
     for (const { messages, tools } of locales) {
       assert.ok(tools[slug].short && tools[slug].name)
       const tr = (x) => messages[x] ?? x
-      const keys = [...head, ...result.tables.flatMap((t) => [t.name, ...t.head])]
+      const keys = [...head, ...result.tables.flatMap((t) => [t.name, ...t.head.filter((_,i)=>!t.rawColumns?.includes(i))])]
       for (const k of keys) assert.ok(messages[k] || /^[A-Z0-9]+$/.test(k), slug + ' ' + k)
       const sheet = { head: head.map(tr).reverse(), rows: rows.map((r) => [...r].reverse()) }
       assert.deepEqual(run(job, sheet, mapping(job, sheet.head, tr)), result)

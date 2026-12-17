@@ -26,7 +26,7 @@ export type Options = {
   window: number
   rules: string
 }
-export type Table = { name: string; head: string[]; rows: (number | string)[][]; money: number[] }
+export type Table = { name: string; head: string[]; rows: (number | string)[][]; money: number[]; rawColumns?: number[] }
 export type Report = { tables: Table[]; count: number }
 const periods = ['Current', '1–30', '31–60', '61–90', '91+', 'Credits']
 const aliases: Record<Field, string[]> = {

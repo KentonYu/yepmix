@@ -1081,6 +1081,7 @@ const english = [
   batchTool("loan-amortization-schedule", "finance", "Loan Amortization Schedules", "Fixed monthly payments at annual rate divided by 12. Adjust the last payment. Up to 600 months each and 50,000 total.", "Reference|Principal|Annual rate|Term"),
   batchTool("shared-expense-allocation", "finance", "Shared Expense Allocation", "Repeat the total per reference. Split costs by whole weights and distribute spare cents to the largest remainders.", "Reference|Department|Amount|Weight"),
   batchTool("timesheet-cost-report", "finance", "Timesheet Cost Report", "Subtract break minutes per shift and apply the hourly rate. Summarize by employee and project without overtime premiums.", "Employee|Project|Date|Minutes|Break minutes|Hourly rate"),
+  batchTool("pivot-table-builder", "data", "Pivot Table Builder", "Sum amounts by group and category. Turn up to 98 categories into columns with totals.", "Group|Category|Amount"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>
