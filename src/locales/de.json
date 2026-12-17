@@ -2142,7 +2142,10 @@
     "Last missing": "Letzte Lücke",
     "First record": "Erste Zeile",
     "Check digit": "Prüfziffer",
-    "Candidate": "Vorschlag"
+    "Candidate": "Vorschlag",
+    "Parent": "Eltern-ID",
+    "Depth": "Tiefe",
+    "Path": "Pfad"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2677,6 +2680,11 @@
     "gtin-check-digit-audit": {
       "name": "GTIN-Prüfziffern",
       "short": "GTIN mit 8, 12, 13 oder 14 Stellen prüfen. Führende Nullen beibehalten. Keine Registerabfrage.",
+      "batch": true
+    },
+    "flatten-category-hierarchy": {
+      "name": "Kategoriepfade erstellen",
+      "short": "Oberste Elternfelder leer lassen. Pfade bilden und Zyklen, fehlende Eltern und mehr als 100 Ebenen melden.",
       "batch": true
     }
   }

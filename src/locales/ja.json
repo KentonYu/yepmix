@@ -2142,7 +2142,10 @@
     "Last missing": "欠番終了",
     "First record": "初出行",
     "Check digit": "検査数字",
-    "Candidate": "候補コード"
+    "Candidate": "候補コード",
+    "Parent": "親 ID",
+    "Depth": "深さ",
+    "Path": "パス"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2677,6 +2680,11 @@
     "gtin-check-digit-audit": {
       "name": "GTIN チェックデジット検査",
       "short": "8・12・13・14桁の検査数字を計算。登録確認なし。先頭ゼロは保持してください。",
+      "batch": true
+    },
+    "flatten-category-hierarchy": {
+      "name": "カテゴリ階層の展開",
+      "short": "最上位の親は空欄。ID からパスを作り、循環、親の欠落、100階層超を抽出。",
       "batch": true
     }
   }

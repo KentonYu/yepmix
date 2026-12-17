@@ -2142,7 +2142,10 @@
     "Last missing": "Dernier manquant",
     "First record": "Première ligne",
     "Check digit": "Clé",
-    "Candidate": "Proposition"
+    "Candidate": "Proposition",
+    "Parent": "ID parent",
+    "Depth": "Profondeur",
+    "Path": "Chemin"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2677,6 +2680,11 @@
     "gtin-check-digit-audit": {
       "name": "Contrôle des GTIN",
       "short": "Vérifiez les GTIN de 8, 12, 13 ou 14 chiffres sans consulter le registre. Conservez les zéros initiaux.",
+      "batch": true
+    },
+    "flatten-category-hierarchy": {
+      "name": "Chemins de catégories",
+      "short": "Parent vide à la racine. Créez les chemins et repérez cycles, parents manquants et plus de 100 niveaux.",
       "batch": true
     }
   }

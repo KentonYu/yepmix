@@ -110,6 +110,7 @@ export const toolSlugs = {
   conflicts: 'conflicting-records',
   mailcheck: 'email-list-audit',
   gtin: 'gtin-check-digit-audit',
+  trees: 'flatten-category-hierarchy',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

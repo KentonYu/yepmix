@@ -494,5 +494,13 @@
       "1",
       "4006381333931"
     ]
+  },
+  "flatten-category-hierarchy": {
+    "category": "data",
+    "expected": [
+      "1",
+      0,
+      "Home"
+    ]
   }
 }

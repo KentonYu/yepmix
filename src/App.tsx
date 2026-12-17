@@ -84,6 +84,7 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 export const icons: Record<Slug, LucideIcon> = {
+  'flatten-category-hierarchy': ListFilter,
   'gtin-check-digit-audit': ScanBarcode,
   'email-list-audit': Mails,
   'conflicting-records': CopyCheck,

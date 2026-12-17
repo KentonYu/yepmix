@@ -2142,7 +2142,10 @@
     "Last missing": "Último ausente",
     "First record": "Primer registro",
     "Check digit": "Dígito de control",
-    "Candidate": "Candidato"
+    "Candidate": "Candidato",
+    "Parent": "ID padre",
+    "Depth": "Profundidad",
+    "Path": "Ruta"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2677,6 +2680,11 @@
     "gtin-check-digit-audit": {
       "name": "Control de GTIN",
       "short": "Revisa GTIN de 8, 12, 13 y 14 dígitos sin verificar registro. Conserva ceros iniciales.",
+      "batch": true
+    },
+    "flatten-category-hierarchy": {
+      "name": "Rutas de categorías",
+      "short": "Deja la raíz sin padre. Detecta ciclos, padres ausentes y rutas de más de 100 niveles.",
       "batch": true
     }
   }
