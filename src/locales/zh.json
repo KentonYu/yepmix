@@ -2019,7 +2019,9 @@
     "Promised": "约定送达日",
     "Delivered": "实际送达日",
     "Late": "延误单数",
-    "On time %": "准时率 %"
+    "On time %": "准时率 %",
+    "Campaign": "广告活动",
+    "Target ROAS": "保本 ROAS"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2349,6 +2351,11 @@
     "shipping-delay-report": {
       "name": "承运商时效核查",
       "short": "核对约定和实际送达日，列出延误订单和各承运商准时率。",
+      "batch": true
+    },
+    "campaign-contribution": {
+      "name": "广告活动利润分析",
+      "short": "按活动汇总广告后利润、每单广告费、实际与保本 ROAS。成本列不含广告费。",
       "batch": true
     }
   }

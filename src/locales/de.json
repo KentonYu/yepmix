@@ -2015,7 +2015,9 @@
     "Promised": "Solltermin",
     "Delivered": "Lieferdatum",
     "Late": "Verspätet",
-    "On time %": "Pünktlich %"
+    "On time %": "Pünktlich %",
+    "Campaign": "Kampagne",
+    "Target ROAS": "Break-even-ROAS"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2345,6 +2347,11 @@
     "shipping-delay-report": {
       "name": "Liefertermintreue",
       "short": "Soll- und Ist-Termine abgleichen und verspätete Bestellungen je Dienst auflisten.",
+      "batch": true
+    },
+    "campaign-contribution": {
+      "name": "Kampagnenbeitrag",
+      "short": "Gewinn nach Werbung, CPA, ROAS und Gewinnschwelle je Kampagne. Kosten ohne Werbung.",
       "batch": true
     }
   }

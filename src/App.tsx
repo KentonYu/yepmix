@@ -84,6 +84,7 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 export const icons: Record<Slug, LucideIcon> = {
+  'campaign-contribution': ChartNoAxesCombined,
   'shipping-delay-report': PackageCheck,
   'coupon-performance': Tags,
   'rfm-customer-segmentation': ChartColumnDecreasing,

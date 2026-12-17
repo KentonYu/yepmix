@@ -2015,7 +2015,9 @@
     "Promised": "Fecha prevista",
     "Delivered": "Fecha real",
     "Late": "Retrasos",
-    "On time %": "Puntualidad %"
+    "On time %": "Puntualidad %",
+    "Campaign": "Campaña",
+    "Target ROAS": "ROAS de equilibrio"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2345,6 +2347,11 @@
     "shipping-delay-report": {
       "name": "Puntualidad de entregas",
       "short": "Detecta entregas tardías y calcula la puntualidad por transportista.",
+      "batch": true
+    },
+    "campaign-contribution": {
+      "name": "Rentabilidad de campañas",
+      "short": "Compara beneficio, CPA, ROAS y umbral por campaña. Coste sin publicidad.",
       "batch": true
     }
   }

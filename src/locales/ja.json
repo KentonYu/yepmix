@@ -2015,7 +2015,9 @@
     "Promised": "配達予定日",
     "Delivered": "配達日",
     "Late": "遅延件数",
-    "On time %": "定時率 %"
+    "On time %": "定時率 %",
+    "Campaign": "キャンペーン",
+    "Target ROAS": "損益分岐 ROAS"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2345,6 +2347,11 @@
     "shipping-delay-report": {
       "name": "配送遅延チェック",
       "short": "予定日と配達日を比較し、遅延注文と業者別の定時率を集計。",
+      "batch": true
+    },
+    "campaign-contribution": {
+      "name": "広告別貢献利益",
+      "short": "広告以外の原価を使い、広告後利益、CPA、ROAS と損益分岐 ROAS を比較。",
       "batch": true
     }
   }

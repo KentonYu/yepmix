@@ -2015,7 +2015,9 @@
     "Promised": "Date prévue",
     "Delivered": "Date réelle",
     "Late": "Retards",
-    "On time %": "À temps %"
+    "On time %": "À temps %",
+    "Campaign": "Campagne",
+    "Target ROAS": "ROAS seuil"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2345,6 +2347,11 @@
     "shipping-delay-report": {
       "name": "Ponctualité des livraisons",
       "short": "Comparez les dates et listez les retards et taux de ponctualité par transporteur.",
+      "batch": true
+    },
+    "campaign-contribution": {
+      "name": "Rentabilité des campagnes",
+      "short": "Comparez bénéfice, CPA, ROAS et seuil par campagne. Coût hors publicité.",
       "batch": true
     }
   }

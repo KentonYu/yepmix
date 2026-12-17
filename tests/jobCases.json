@@ -74,5 +74,17 @@
       50,
       2
     ]
+  },
+  "campaign-contribution": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      1000,
+      200,
+      300,
+      10,
+      5,
+      2
+    ]
   }
 }
