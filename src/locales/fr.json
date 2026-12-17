@@ -2074,7 +2074,12 @@
     "Floor": "Prix plancher",
     "Calculated": "Prix calculé",
     "New price": "Nouveau prix",
-    "Discount rate": "Remise %"
+    "Discount rate": "Remise %",
+    "List price": "Prix catalogue",
+    "List value": "Total catalogue",
+    "Rebate": "Ristourne",
+    "Leakage %": "Érosion %",
+    "Invoiced": "Facturé"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2499,6 +2504,11 @@
     "catalog-price-update": {
       "name": "Mise à jour des tarifs",
       "short": "Appliquez hausse, remise et plancher par SKU. Exportez le nouveau tarif et le détail.",
+      "batch": true
+    },
+    "price-waterfall": {
+      "name": "Cascade de prix",
+      "short": "Du prix catalogue multiplié par la quantité, déduisez remises, ristournes et fret par ligne.",
       "batch": true
     }
   }

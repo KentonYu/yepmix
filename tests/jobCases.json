@@ -275,5 +275,17 @@
       90,
       -10
     ]
+  },
+  "price-waterfall": {
+    "category": "pricing",
+    "expected": [
+      "K1",
+      "A",
+      200,
+      175,
+      160,
+      16,
+      20
+    ]
   }
 }

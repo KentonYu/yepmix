@@ -2074,7 +2074,12 @@
     "Floor": "最低価格",
     "Calculated": "計算価格",
     "New price": "新価格",
-    "Discount rate": "割引率 %"
+    "Discount rate": "割引率 %",
+    "List price": "定価",
+    "List value": "定価総額",
+    "Rebate": "リベート",
+    "Leakage %": "減少率 %",
+    "Invoiced": "請求額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2499,6 +2504,11 @@
     "catalog-price-update": {
       "name": "商品価格の一括更新",
       "short": "値上げ、割引、最低価格の順に適用し、SKU と新価格の一覧と変更明細を出力。",
+      "batch": true
+    },
+    "price-waterfall": {
+      "name": "実質販売単価",
+      "short": "定価と数量の積から行別値引、リベート、運賃を引き取引先別の実質単価を計算。",
       "batch": true
     }
   }

@@ -2074,7 +2074,12 @@
     "Floor": "Preisuntergrenze",
     "Calculated": "Rechenpreis",
     "New price": "Neuer Preis",
-    "Discount rate": "Rabatt %"
+    "Discount rate": "Rabatt %",
+    "List price": "Listenpreis",
+    "List value": "Listenwert",
+    "Rebate": "Bonus",
+    "Leakage %": "Erlösminderung %",
+    "Invoiced": "Rechnungswert"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2499,6 +2504,11 @@
     "catalog-price-update": {
       "name": "Preislisten aktualisieren",
       "short": "Erhöhung, Rabatt und Preisuntergrenze je SKU anwenden und neue Preisliste mit Änderungen exportieren.",
+      "batch": true
+    },
+    "price-waterfall": {
+      "name": "Preiskaskade",
+      "short": "Von Stücklistenpreis mal Menge die Rabatte, Boni und Fracht je Zeile abziehen und Nettoerlöse vergleichen.",
       "batch": true
     }
   }

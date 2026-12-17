@@ -2078,7 +2078,12 @@
     "Floor": "最低限价",
     "Calculated": "计算价",
     "New price": "新价格",
-    "Discount rate": "折扣率 %"
+    "Discount rate": "折扣率 %",
+    "List price": "标价",
+    "List value": "标价总额",
+    "Rebate": "返点",
+    "Leakage %": "折损率 %",
+    "Invoiced": "开票金额"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2503,6 +2508,11 @@
     "catalog-price-update": {
       "name": "商品目录批量调价",
       "short": "每个 SKU 先涨价再打折，应用最低限价，导出两列新价表和变更明细。",
+      "batch": true
+    },
+    "price-waterfall": {
+      "name": "实际成交价还原",
+      "short": "按标价乘数量，逐行扣除折扣、返点和运费总额，还原客户实际成交单价。",
       "batch": true
     }
   }

@@ -2074,7 +2074,12 @@
     "Floor": "Precio mínimo",
     "Calculated": "Precio calculado",
     "New price": "Nuevo precio",
-    "Discount rate": "Descuento %"
+    "Discount rate": "Descuento %",
+    "List price": "Precio de lista",
+    "List value": "Total de lista",
+    "Rebate": "Bonificación",
+    "Leakage %": "Pérdida %",
+    "Invoiced": "Facturado"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2499,6 +2504,11 @@
     "catalog-price-update": {
       "name": "Actualizar tarifas",
       "short": "Aplica subida, descuento y mínimo por SKU. Exporta precios y cambios.",
+      "batch": true
+    },
+    "price-waterfall": {
+      "name": "Cascada de precios",
+      "short": "Del precio de lista por cantidad resta descuentos, bonificaciones y flete totales de cada línea.",
       "batch": true
     }
   }
