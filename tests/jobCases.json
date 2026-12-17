@@ -99,5 +99,17 @@
       200,
       -1
     ]
+  },
+  "shipping-cost-recovery": {
+    "category": "commerce",
+    "expected": [
+      "East",
+      2,
+      15,
+      20,
+      5,
+      75,
+      2.5
+    ]
   }
 }

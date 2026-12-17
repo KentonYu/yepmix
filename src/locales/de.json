@@ -2020,7 +2020,12 @@
     "Target ROAS": "Break-even-ROAS",
     "Settlement": "Abrechnung",
     "Payout": "Auszahlung",
-    "Expected": "Erwartet"
+    "Expected": "Erwartet",
+    "Zone": "Zone",
+    "Shipping paid": "Berechnetes Porto",
+    "Subsidy": "Zuschuss",
+    "Recovery %": "Deckung %",
+    "Per order": "Je Bestellung"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2360,6 +2365,11 @@
     "marketplace-payout-audit": {
       "name": "Marktplatzabrechnung",
       "short": "Auszahlungsbetrag je Zeile wiederholen. Einmal pro Abrechnung mit dem Nettoerlös abgleichen.",
+      "batch": true
+    },
+    "shipping-cost-recovery": {
+      "name": "Versandkostendeckung",
+      "short": "Kundenporto und Versandkosten je Zone vergleichen und Zuschuss pro Auftrag berechnen.",
       "batch": true
     }
   }

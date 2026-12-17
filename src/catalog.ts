@@ -1048,6 +1048,7 @@ const english = [
   batchTool("shipping-delay-report", "commerce", "Carrier Delivery Audit", "Compare promised and actual dates, list late orders and rank on-time rates by carrier.", "Order|Carrier|Promised|Delivered"),
   batchTool("campaign-contribution", "commerce", "Campaign Contribution Report", "Group rows by campaign. Compare profit after ad spend, CPA, ROAS and break-even ROAS. Costs exclude ads.", "Campaign|Sales|Cost|Ad spend|Orders"),
   batchTool("marketplace-payout-audit", "finance", "Marketplace Payout Audit", "Repeat the payout total on each settlement line. Compare it once with sales less refunds and fees.", "Settlement|Order|Sales|Refunds|Fees|Payout"),
+  batchTool("shipping-cost-recovery", "commerce", "Shipping Cost Recovery", "Compare shipping paid by buyers with carrier costs by zone and measure the subsidy per order.", "Order|Zone|Shipping paid|Shipping cost"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

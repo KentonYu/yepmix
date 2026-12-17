@@ -2020,7 +2020,12 @@
     "Target ROAS": "ROAS de equilibrio",
     "Settlement": "Liquidación",
     "Payout": "Pago recibido",
-    "Expected": "Previsto"
+    "Expected": "Previsto",
+    "Zone": "Zona",
+    "Shipping paid": "Envío cobrado",
+    "Subsidy": "Subsidio",
+    "Recovery %": "Cobertura %",
+    "Per order": "Por pedido"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2360,6 +2365,11 @@
     "marketplace-payout-audit": {
       "name": "Conciliación de liquidaciones",
       "short": "Repite el pago total en cada fila. Compáralo una vez con ventas menos devoluciones y comisiones.",
+      "batch": true
+    },
+    "shipping-cost-recovery": {
+      "name": "Cobertura de envíos",
+      "short": "Compara portes cobrados y costes por zona. Calcula el subsidio por pedido.",
       "batch": true
     }
   }

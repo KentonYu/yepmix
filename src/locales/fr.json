@@ -2020,7 +2020,12 @@
     "Target ROAS": "ROAS seuil",
     "Settlement": "Règlement",
     "Payout": "Versement",
-    "Expected": "Attendu"
+    "Expected": "Attendu",
+    "Zone": "Zone",
+    "Shipping paid": "Port facturé",
+    "Subsidy": "Reste à charge",
+    "Recovery %": "Couverture %",
+    "Per order": "Par commande"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2360,6 +2365,11 @@
     "marketplace-payout-audit": {
       "name": "Rapprochement des versements",
       "short": "Répétez le versement total par ligne. Comparez-le une seule fois aux ventes nettes de remboursements et frais.",
+      "batch": true
+    },
+    "shipping-cost-recovery": {
+      "name": "Couverture des frais de port",
+      "short": "Comparez port facturé et coût par zone et calculez le reste à charge par commande.",
       "batch": true
     }
   }

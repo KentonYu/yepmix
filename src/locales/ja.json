@@ -2020,7 +2020,12 @@
     "Target ROAS": "損益分岐 ROAS",
     "Settlement": "精算番号",
     "Payout": "入金額",
-    "Expected": "予定額"
+    "Expected": "予定額",
+    "Zone": "地域",
+    "Shipping paid": "顧客負担送料",
+    "Subsidy": "送料負担",
+    "Recovery %": "回収率 %",
+    "Per order": "注文別負担"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2360,6 +2365,11 @@
     "marketplace-payout-audit": {
       "name": "モール入金照合",
       "short": "各明細に同じ入金総額を記入し、入金単位で売上から返金と手数料を引いた額と照合。",
+      "batch": true
+    },
+    "shipping-cost-recovery": {
+      "name": "送料回収率",
+      "short": "地域別に購入者負担額と配送原価を比較し、注文当たりの負担を計算。",
       "batch": true
     }
   }

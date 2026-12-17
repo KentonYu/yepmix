@@ -2024,7 +2024,12 @@
     "Target ROAS": "保本 ROAS",
     "Settlement": "结算单号",
     "Payout": "实际到账",
-    "Expected": "应收金额"
+    "Expected": "应收金额",
+    "Zone": "区域",
+    "Shipping paid": "买家支付运费",
+    "Subsidy": "运费补贴",
+    "Recovery %": "回收率 %",
+    "Per order": "每单补贴"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2364,6 +2369,11 @@
     "marketplace-payout-audit": {
       "name": "平台结算核对",
       "short": "同一结算单每行填写相同的实际到账总额，只计一次，与销售额扣除退款和费用后的净额对账。",
+      "batch": true
+    },
+    "shipping-cost-recovery": {
+      "name": "运费补贴分析",
+      "short": "分区核算买家支付运费与承运费用，计算回收率和每单补贴。",
       "batch": true
     }
   }
