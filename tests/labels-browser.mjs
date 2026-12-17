@@ -98,6 +98,7 @@ try {
   await p.getByText('Duplicates skipped · 1').waitFor()
   await p.getByText('Blank rows skipped · 1').waitFor()
   await choose('First label', '30')
+  await p.locator('.mailNav').filter({ hasText: '1 / 2' }).waitFor()
   await ready()
   assert.equal(await p.locator('.mailSlot').count(), 1)
   await click('Next page')

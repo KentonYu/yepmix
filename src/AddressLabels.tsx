@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   CloudUpload,
   Download,
@@ -216,7 +216,8 @@ function Editor({ source, close }: { source: Source; close: () => void }) {
   function change(patch: Partial<Options>) {
     set((v) => ({ ...v, ...patch }))
   }
-  useEffect(() => {
+  // Invalidate the previous plan before a new slot or sheet can be displayed or printed.
+  useLayoutEffect(() => {
     let live = true
     show(undefined)
     fail('')
