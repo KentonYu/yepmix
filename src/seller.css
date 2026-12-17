@@ -10,6 +10,15 @@
   flex-direction: column;
   justify-content: space-between;
 }
+.seller .fields .dropdown {
+  min-height: 48px;
+  height: auto;
+  padding-block: 9px;
+}
+.seller .fields .dropdownText {
+  white-space: normal;
+  text-align: left;
+}
 .seller .inputs .option {
   margin: 0 0 16px;
 }

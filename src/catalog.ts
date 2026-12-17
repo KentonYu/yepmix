@@ -335,7 +335,7 @@ const english = [
     questions: [
       [
         'How are Etsy fees estimated?',
-        'Transaction fees apply to item sales and shipping. Payment processing also includes tax collected by the marketplace. Listing charges are per item and the fixed processing charge is per order.',
+        'Transaction fees apply to item sales, shipping and gift wrap. Payment processing also includes tax collected by the marketplace. Listing charges are per item and the fixed processing charge is per order.',
       ],
       [
         'What should I check?',
@@ -364,7 +364,7 @@ const english = [
       ],
       [
         'Which listings are supported?',
-        'Choose a US category or enter custom rates. Check your actual listing fees. Special shipping rules, international surcharges, account penalties and subscriptions are not automatically included.',
+        'For US item sales, choose a category or enter a custom rate. Under Fees, ads and tax, check insertion fees, shipping exceptions, international fees and seller performance. Vehicle sales, real estate and subscriptions are excluded.',
       ],
       [
         'Can I price a catalog?',

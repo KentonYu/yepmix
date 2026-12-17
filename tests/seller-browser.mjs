@@ -55,13 +55,11 @@ try {
   await p.locator('.bulk summary').click()
   const template = await download('Download template')
   assert.equal(requests.length, 0)
-  await p
-    .locator('.bulk input')
-    .setInputFiles({
-      name: 'bad.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from('Cost,Quantity\n1,3'),
-    })
+  await p.locator('.bulk input').setInputFiles({
+    name: 'bad.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('Cost,Quantity\n1,3'),
+  })
   await p.locator('.bulk [role=alert]').waitFor()
   assert.equal(requests.length, 0)
   const report = await download(() =>
@@ -82,6 +80,39 @@ try {
   await choose('Bank country', 'United Kingdom')
   await p.getByLabel('Listing fee per item').fill('0.16')
   await profit.filter({ hasText: 'GBP' }).waitFor()
+  await click('Reset')
+  const fill = (key, value) => p.getByLabel(key, { exact: true }).fill(String(value))
+  const line = async (label, value) => {
+    const entry = p
+      .locator('.saleSummary .saleLine')
+      .filter({ has: p.getByText(label, { exact: true }) })
+    assert.equal(await entry.locator('span, b').last().innerText(), value, label)
+  }
+  for (const [country, currency] of [
+    ['Australia', 'AUD'],
+    ['New Zealand', 'NZD'],
+    ['Canada', 'CAD'],
+  ]) {
+    await choose('Bank country', country)
+    await fill('Listing fee per item', 0.25)
+    const foreign = p.getByRole('checkbox', {
+      name: country === 'Canada' ? /outside Canada and the US/ : /International order/,
+    })
+    assert.equal(await foreign.isChecked(), false)
+    await line('Payment processing', currency + (country === 'New Zealand' ? ' 3.60' : ' 3.55'))
+    await foreign.check()
+    await line('Payment processing', currency + (country === 'New Zealand' ? ' 4.70' : ' 4.65'))
+  }
+  await line('Regulatory fee', 'CAD 0.55')
+  await fill('Gift wrap per order', 10)
+  await line('Regulatory fee', 'CAD 0.60')
+  await line('Payment processing', 'CAD 5.05')
+  await choose('Offsite Ads', '12%')
+  await fill('Ad fee cap', 125)
+  await fill('Item price', 2000)
+  await line('Advertising', 'CAD 125.00')
+  await choose('Bank country', 'United States')
+  assert.equal(await p.getByLabel('Processing rate (%)').inputValue(), '3')
   await visit('ebay-fee-calculator')
   assert.equal(await profit.innerText(), 'USD 61.64')
   for (const field of ['Item cost', 'Shipping charged', 'Shipping cost']) {
@@ -101,11 +132,53 @@ try {
     assert.equal(await profit.innerText(), 'USD 872.60')
     assert.equal(await p.locator('.saleSummary summary b').innerText(), 'USD -127.40')
   }
+  await choose('Listing category', 'Heavy equipment')
+  await line('Insertion fee', 'USD 20.00')
+  await line('Total fees', 'USD -45.40')
+  await p.getByLabel('Basic or higher eBay Store').uncheck()
+  await line('Total fees', 'USD -50.40')
+  await p.getByLabel('Basic or higher eBay Store').check()
+  await choose('Listing category', 'Motors tires')
+  await fill('Item price', 2000)
+  await line('Final value fee', 'USD 118.50')
+  await p.locator('.sellerSettings summary').click()
+  await p.getByRole('checkbox', { name: /US seller/ }).check()
+  await line('International fee', 'USD 33.00')
+  await choose('Seller performance', 'Below Standard (4+ months) · 7%')
+  await line('Performance fee', 'USD 140.00')
+  await line('Total fees', 'USD -291.90')
+  await p.locator('.bulk summary').click()
+  const batch = await download(() =>
+    p.locator('.bulk input').setInputFiles({
+      name: 'tires.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        'SKU,Price,Cost,Quantity,Shipping,Postage,Extra\nT1,2000,0,1,0,0,0\nT2,1000,0,2,0,0,0',
+      ),
+    }),
+  )
+  const [header, first, second] = batch.toString().trim().split(/\r?\n/)
+  assert.match(header, /International fee,Performance fee,Total fees/)
+  assert.match(first, /33.00,140.00,291.90,1708.10,1708.10/)
+  assert.match(second, /33.00,140.00,363.40,1636.60,1636.60/)
+  await left(1)
+  await fill('Shipping charged', 10)
+  await fill('Shipping subject to final value fees', 0)
+  await line('Final value fee', 'USD 118.50')
+  await line('Revenue', 'USD 2,010.00')
   await click('Reset')
   await choose('Listing category', 'Books and movies')
   assert.equal(await profit.innerText(), 'USD 59.77')
-  await download('Download CSV')
-  await left(1)
+  await fill('Item price', 9.26)
+  await fill('Item cost', 0)
+  await fill('Shipping charged', 0)
+  await fill('Shipping cost', 0)
+  await choose('Listing category', 'Most categories')
+  await fill('Sales tax (%)', 8)
+  await fill('Target', 7.6)
+  await line('Order fee', 'USD 0.30')
+  assert.equal(await profit.innerText(), 'USD 7.60')
+  assert.match(await p.locator('.targetPrice button').innerText(), /USD 9.26/)
   await visit('sku-generator')
   await click(/Add attribute/)
   await p.getByLabel('Attribute 1').fill('Fabric')

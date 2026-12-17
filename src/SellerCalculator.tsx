@@ -4,6 +4,11 @@ import { Dropdown } from './Dropdown'
 import { parseAmount, showAmount, tr, locale, errorText } from './i18n'
 import {
   regulatory,
+  crossBorder,
+  processingRate,
+  insertionFee,
+  performanceRates,
+  type Performance,
   regions,
   categories,
   estimate,
@@ -17,7 +22,34 @@ import { readCSV, csv } from './data.js'
 import { save } from './download'
 import './seller.css'
 
+const categoryHints: Partial<Record<Category, string>> = {
+  'Camera & phone accessories':
+    'Memory cards use Electronics. Other camera and phone accessories use the standard rate.',
+  'Selected computer hardware':
+    'CPUs, RAM, motherboards, HDDs, SSDs, NAS, monitors and printers qualify. Use Electronics for other eligible hardware.',
+  'Computer accessories':
+    'Use Electronics for tablet memory card and USB adapters. Cables, keyboards, mice and laptop accessories use the standard rate.',
+  'Motors tires':
+    'Select Motors tires only for eligible tire categories. Most wheels and other parts use Motors parts & tools.',
+  'Comics & trading cards':
+    'Includes comic memorabilia, sports and non-sport trading cards and collectible card games. Select NFTs separately.',
+  'Heavy equipment':
+    'Includes commercial printing presses and food trucks, trailers and carts. The $20 insertion fee is separate from any reserve price fee.',
+  'Musical instruments': 'Choose separate rates for guitars, basses, DJ and pro audio equipment.',
+  'Motors parts & tools':
+    'For parts and tools only. Tires, apparel and in-car technology have separate rates. Vehicle sales are excluded.',
+  'Athletic shoes':
+    'Men’s and women’s athletic shoes only. The $150 order-fee waiver uses the sale total per pair. Free insertion depends on a starting price of at least $150.',
+  Handbags: 'Women’s bags and handbags only. Use Most categories for other bags.',
+  Watches: 'Includes watch parts and accessories. Other jewelry has a separate rate.',
+  Music: 'Select Vinyl records or NFTs separately.',
+  'Books and movies': 'Select Vinyl records or NFTs separately.',
+  Electronics:
+    'Tripods and supports use the standard rate. For camera replacement parts and camera accessories (except memory cards), choose “Most categories”.',
+}
 const fields = {
+  feeShipping: 'Shipping subject to final value fees',
+  giftWrap: 'Gift wrap per order',
   discount: 'Discount',
   vat: 'VAT on fees',
   roas: 'Etsy Ads ROAS',
@@ -39,6 +71,8 @@ const fields = {
 }
 const keys = ['price', 'cost', 'qty', 'shipping', 'postage', 'extra'] as const
 const initial = {
+  feeShipping: '',
+  giftWrap: '0',
   discount: '0',
   vat: '0',
   roas: '0',
@@ -85,6 +119,9 @@ const outputs = [
   'Other fees',
   'FX fee',
   'VAT on fees',
+  'Gift wrap',
+  'International fee',
+  'Performance fee',
   'Total fees',
   'Payout',
   'Profit',
@@ -106,6 +143,9 @@ function resultRow(order: Order, setup: Setup) {
     r.other,
     r.conversion,
     r.vatAmount,
+    setup.giftWrap ?? 0,
+    r.international,
+    r.performance,
     r.fees,
     r.payout,
     r.profit,
@@ -117,6 +157,8 @@ function resultRow(order: Order, setup: Setup) {
 export function SellerCalculator({ etsy }: { etsy: boolean }) {
   const [v, set] = useState(() => sample(etsy))
   const [region, choose] = useState('US')
+  const [international, setInternational] = useState(false)
+  const [performance, setPerformance] = useState<Performance>('No surcharge')
   const [store, subscribe] = useState(false)
   const [category, select] = useState<Category>('Most categories')
   const [goal, setGoal] = useState<Goal>('Net profit')
@@ -132,6 +174,8 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
   const edit = (key: string, text: string) => set({ ...v, [key]: text })
   function reset() {
     convert(false)
+    setInternational(false)
+    setPerformance('No surcharge')
     name('')
     set(sample(etsy))
     choose('US')
@@ -144,6 +188,7 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
   function changeCountry(id: string) {
     const [code, rate, fixed] = regions[id]
     choose(id)
+    setInternational(false)
     set({
       ...v,
       fx: conversion ? '' : '1',
@@ -153,6 +198,7 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
       listing: code === 'USD' ? showAmount('0.20') : '',
       cap: code === 'USD' ? '100' : '',
       ads: '0',
+      roas: '0',
     })
   }
   function field(k: keyof typeof fields, title = fields[k], pct = false) {
@@ -196,6 +242,10 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
   }
   function settings(): Setup {
     return {
+      giftWrap: etsy ? number(v.giftWrap) : 0,
+      feeShipping: !etsy && v.feeShipping.trim() ? number(v.feeShipping) : undefined,
+      internationalFee: !etsy && international,
+      performance,
       discount: number(v.discount),
       vat: number(v.vat),
       roas: etsy ? number(v.roas) : 0,
@@ -282,12 +332,17 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
   const demo =
     !sku &&
     !conversion &&
+    !international &&
+    performance === 'No surcharge' &&
     region === 'US' &&
     !store &&
     category === 'Most categories' &&
     goal === 'Net profit' &&
     taxShipping &&
     JSON.stringify(v) === JSON.stringify(sample(etsy))
+  const fixedInsertion =
+    !etsy && (category === 'Heavy equipment' || category === 'Guitars and basses')
+  const hint = etsy || (!store && category === 'Electronics') ? undefined : categoryHints[category]
   const feeSource = etsy
     ? 'https://www.etsy.com/legal/fees/'
     : store
@@ -318,16 +373,16 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
                 select(k as Category)
                 set({
                   ...v,
-                  listing: k === 'Heavy equipment' ? (store ? '5' : '20') : '0',
+                  listing: k === 'Heavy equipment' || k === 'Guitars and basses' ? '0' : v.listing,
                   fee: showAmount(store ? '12.7' : '13.6'),
                 })
               })}
           {field('qty')}
-          {!etsy && store && category === 'Electronics' && (
+          {hint && (
             <p className="fine categoryHint" role="status">
-              {tr(
-                'Tripods and supports use the standard rate. For camera replacement parts and camera accessories (except memory cards), choose “Most categories”.',
-              )}{' '}
+              {tr(hint)}{' '}
+              {category === 'Electronics' &&
+                tr('Check separate rates for computers, consoles and Motors.')}{' '}
               <a target="_blank" rel="noreferrer" href={feeSource}>
                 {tr('Fee schedule')} <ArrowUpRight size={13} />
               </a>
@@ -340,15 +395,23 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
         </div>
         {!etsy && (
           <label className="option">
+            <input type="checkbox" checked={store} onChange={(e) => subscribe(e.target.checked)} />
+            {tr('Basic or higher eBay Store')}
+          </label>
+        )}
+        {etsy && crossBorder.includes(region) && (
+          <label className="option">
             <input
               type="checkbox"
-              checked={store}
+              checked={international}
               onChange={(e) => {
-                subscribe(e.target.checked)
-                if (category === 'Heavy equipment') edit('listing', e.target.checked ? '5' : '20')
+                const checked = e.target.checked
+                setInternational(checked)
+                edit('fee', showAmount(String(processingRate(region, checked))))
               }}
             />
-            {tr('Basic or higher eBay Store')}
+            {tr(region === 'CA' ? 'Order from outside Canada and the US' : 'International order')}{' '}
+            (4%)
           </label>
         )}
         {etsy && currency !== 'USD' && (
@@ -365,7 +428,14 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
         >
           <summary>{tr('Fees, ads and tax')}</summary>
           <div className="fields">
-            {field('listing', etsy ? 'Listing fee per item' : 'Insertion fee')}
+            {fixedInsertion ? (
+              <label>
+                {tr('Insertion fee')}
+                <input readOnly value={amount(insertionFee(category, 0))} />
+              </label>
+            ) : (
+              field('listing', etsy ? 'Listing fee per item' : 'Insertion fee')
+            )}
             {field('extra')}
             {field('discount', 'Discount', true)}
             {field('vat', 'VAT on fees', true)}
@@ -386,12 +456,42 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
                   (k) => k + '%',
                 )
               : field('ads', 'Promoted listing', true)}
-            {etsy && v.ads !== '0' && field('cap')}
+            {etsy &&
+              v.ads !== '0' &&
+              (currency === 'USD' ? (
+                <label>
+                  {tr('Ad fee cap')}
+                  <input readOnly value={amount(100)} />
+                </label>
+              ) : (
+                field('cap')
+              ))}
+            {etsy && field('giftWrap')}
+            {!etsy && field('feeShipping')}
+            {!etsy &&
+              dropdown(
+                'Seller performance',
+                performance,
+                Object.keys(performanceRates),
+                (k) => setPerformance(k as Performance),
+                (k) => tr(k) + ' · ' + performanceRates[k as Performance] + '%',
+              )}
             {etsy && field('roas')}
             {conversion && field('fx')}
             {field('otherRate', etsy ? 'Regulatory fee' : 'Additional fees', true)}
             {field('tax', 'Sales tax', true)}
           </div>
+          {!etsy && (
+            <label className="option">
+              <input
+                type="checkbox"
+                checked={international}
+                onChange={(e) => setInternational(e.target.checked)}
+              />
+              {tr('US seller with a foreign buyer or address, outside eBay International Shipping')}{' '}
+              (+1.65%)
+            </label>
+          )}
           {etsy && (
             <label className="option">
               <input
@@ -413,13 +513,36 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
             />
             {tr('Tax shipping')}
           </label>
-          <p className="fine">
-            {tr(
-              etsy
-                ? 'Domestic processing rates. Adjust for international orders and local charges.'
-                : 'Use your actual insertion fee after free listings. Prices in USD.',
-            )}
-          </p>
+          {!fixedInsertion && (
+            <p className="fine">
+              {tr(
+                etsy
+                  ? 'Only enter tax collected separately by Etsy. Include personalization and any tax already in the listing price once. Check the regulatory rate for your seller location.'
+                  : store
+                    ? 'After free listings, enter the fixed-price or auction fee. Basic $0.25 for both, Premium $0.10 or $0.15, Anchor and Enterprise $0.05 or $0.10.'
+                    : 'After free listings, enter $0.35 without a store or $0.30 with Starter.',
+              )}
+            </p>
+          )}
+          {etsy && v.ads !== '0' && (
+            <p className="fine">
+              {tr(
+                'Offsite Ads apply only to attributed orders. Use 15% until the shop qualifies for 12% at $10,000 in 365 days. The lower rate then continues.',
+              )}
+            </p>
+          )}
+          {!etsy && (
+            <p className="fine">
+              {tr(
+                'Enter shipping for the final value fee only if it differs, e.g. the cheapest domestic option for express delivery. Enter 0 for exempt shipping.',
+              )}
+            </p>
+          )}
+          {!etsy && performance !== 'No surcharge' && (
+            <p className="fine">
+              {tr('Use Below Standard if both penalties apply. INAD means item not as described.')}
+            </p>
+          )}
         </details>
         <div className="fields">
           {dropdown('Pricing goal', goal, ['Net profit', 'Profit margin', 'Return on cost'], (k) =>
@@ -467,7 +590,12 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
               >
                 <rect width={Math.max(0, r.profit)} height="1" fill="#098559" />
                 <rect x={Math.max(0, r.profit)} width={r.fees} height="1" fill="#cf7820" />
-                <rect x={Math.max(0, r.profit) + r.fees} width={r.costs} height="1" fill="#74859e" />
+                <rect
+                  x={Math.max(0, r.profit) + r.fees}
+                  width={r.costs}
+                  height="1"
+                  fill="#74859e"
+                />
               </svg>
             )}
             <div className="saleLine">
@@ -488,6 +616,8 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
                 [etsy ? 'Transaction fee' : 'Final value fee', r.transaction],
                 [etsy ? 'Payment processing' : 'Order fee', r.processing],
                 ['Advertising', r.ads],
+                ['International fee', r.international],
+                ['Performance fee', r.performance],
                 [etsy ? 'Regulatory fee' : 'Additional fees', r.other],
                 ['Currency conversion', r.conversion],
                 ['VAT on fees', r.vatAmount],
