@@ -2660,6 +2660,11 @@
       "name": "Huecos de facturación",
       "short": "Separa prefijo y número para detectar huecos internos y duplicados por serie.",
       "batch": true
+    },
+    "conflicting-records": {
+      "name": "Registros contradictorios",
+      "short": "Detecta valores distintos por ID y campo con frecuencia y primera fila. Separa los válidos.",
+      "batch": true
     }
   }
 }

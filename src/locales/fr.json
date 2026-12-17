@@ -2660,6 +2660,11 @@
       "name": "Ruptures de numérotation",
       "short": "Séparez préfixe et numéro pour détecter les intervalles manquants et les doublons par série.",
       "batch": true
+    },
+    "conflicting-records": {
+      "name": "Valeurs contradictoires",
+      "short": "Repérez les valeurs divergentes par ID et champ, leur fréquence et la première ligne. Isolez les lignes cohérentes.",
+      "batch": true
     }
   }
 }

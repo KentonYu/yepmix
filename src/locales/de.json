@@ -2660,6 +2660,11 @@
       "name": "Fehlende Rechnungsnummern",
       "short": "Präfix und Nummer trennen und je Serie interne Lücken und doppelte Nummern finden.",
       "batch": true
+    },
+    "conflicting-records": {
+      "name": "Widersprüchliche Datensätze",
+      "short": "Abweichende Werte je ID und Feld mit Häufigkeit und erster Zeile finden. Eindeutige Daten separat ausgeben.",
+      "batch": true
     }
   }
 }

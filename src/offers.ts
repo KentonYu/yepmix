@@ -107,6 +107,7 @@ export const toolSlugs = {
   crosstab: 'pivot-table-builder',
   unpivot: 'unpivot-spreadsheet',
   sequences: 'missing-invoice-numbers',
+  conflicts: 'conflicting-records',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

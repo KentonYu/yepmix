@@ -467,5 +467,15 @@
       11,
       1
     ]
+  },
+  "conflicting-records": {
+    "category": "data",
+    "expected": [
+      "P1",
+      "Color",
+      "Blue",
+      1,
+      1
+    ]
   }
 }

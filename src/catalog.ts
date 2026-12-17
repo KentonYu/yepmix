@@ -1084,6 +1084,7 @@ const english = [
   batchTool("pivot-table-builder", "data", "Pivot Table Builder", "Sum amounts by group and category. Turn up to 98 categories into columns with totals.", "Group|Category|Amount"),
   batchTool("unpivot-spreadsheet", "data", "Unpivot a Spreadsheet", "Select an ID column. Turn all other columns into field and value rows, retaining blanks. Up to 50,000 output rows.", "ID|…"),
   batchTool("missing-invoice-numbers", "data", "Missing Invoice Numbers", "Find internal gaps and duplicate numbers per series. Enter numeric suffixes separately from prefixes.", "Series|Sequence"),
+  batchTool("conflicting-records", "data", "Conflicting Records Finder", "Find conflicting values per ID and field with counts and first record numbers. Separate clean entries.", "ID|Field|Value"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>
