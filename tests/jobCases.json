@@ -169,5 +169,16 @@
       90,
       30
     ]
+  },
+  "fefo-batch-allocation": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      "L1",
+      "2026-08-01",
+      4,
+      4,
+      0
+    ]
   }
 }

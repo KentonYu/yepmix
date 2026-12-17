@@ -78,6 +78,7 @@ export const toolSlugs = {
   transfer: 'stock-transfer-planner',
   valuation: 'weighted-stock-valuation',
   dormant: 'slow-moving-stock',
+  expiry: 'fefo-batch-allocation',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

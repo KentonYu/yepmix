@@ -2038,7 +2038,13 @@
     "Surplus": "Excédent",
     "Average cost": "Coût moyen",
     "Last sale": "Dernière vente",
-    "At risk": "Immobilisé"
+    "At risk": "Immobilisé",
+    "Lot": "Lot",
+    "Expiry": "Expiration",
+    "Demand": "Demande",
+    "Allocated": "Attribué",
+    "Remaining": "Restant",
+    "Expired": "Expiré"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2413,6 +2419,11 @@
     "slow-moving-stock": {
       "name": "Stocks dormants",
       "short": "Identifiez les SKU sans vente depuis le délai indiqué et totalisez le coût immobilisé.",
+      "batch": true
+    },
+    "fefo-batch-allocation": {
+      "name": "Allocation des lots FEFO",
+      "short": "Répétez la demande par SKU. Attribuez par péremption en excluant les lots expirant au plus tard à la date du rapport.",
       "batch": true
     }
   }

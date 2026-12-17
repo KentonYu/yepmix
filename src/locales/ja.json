@@ -2038,7 +2038,13 @@
     "Surplus": "余剰",
     "Average cost": "平均原価",
     "Last sale": "最終販売日",
-    "At risk": "滞留原価"
+    "At risk": "滞留原価",
+    "Lot": "ロット",
+    "Expiry": "有効期限",
+    "Demand": "需要数",
+    "Allocated": "引当数",
+    "Remaining": "残数",
+    "Expired": "期限切れ"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2413,6 +2419,11 @@
     "slow-moving-stock": {
       "name": "滞留在庫チェック",
       "short": "SKU ごとの未販売日数の基準を超えた在庫と拘束額を集計。",
+      "batch": true
+    },
+    "fefo-batch-allocation": {
+      "name": "期限順ロット引当",
+      "short": "SKU ごとの総需要を各行に入力。基準日以前に失効するロットを除き、期限順に引当。",
       "batch": true
     }
   }

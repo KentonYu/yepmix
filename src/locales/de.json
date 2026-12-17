@@ -2038,7 +2038,13 @@
     "Surplus": "Überschuss",
     "Average cost": "Ø Kosten",
     "Last sale": "Letzter Verkauf",
-    "At risk": "Gebunden"
+    "At risk": "Gebunden",
+    "Lot": "Charge",
+    "Expiry": "Ablauf",
+    "Demand": "Bedarf",
+    "Allocated": "Zugeteilt",
+    "Remaining": "Rest",
+    "Expired": "Abgelaufen"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2413,6 +2419,11 @@
     "slow-moving-stock": {
       "name": "Ladenhüteranalyse",
       "short": "Bestand ab der je SKU festgelegten Anzahl verkaufsfreier Tage bewerten.",
+      "batch": true
+    },
+    "fefo-batch-allocation": {
+      "name": "FEFO-Chargenzuteilung",
+      "short": "Bedarf je SKU wiederholen und nach Ablaufdatum zuteilen. Nur nach dem Stichtag gültige Chargen.",
       "batch": true
     }
   }

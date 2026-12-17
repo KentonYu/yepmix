@@ -2038,7 +2038,13 @@
     "Surplus": "Excedente",
     "Average cost": "Coste medio",
     "Last sale": "Última venta",
-    "At risk": "Inmovilizado"
+    "At risk": "Inmovilizado",
+    "Lot": "Lote",
+    "Expiry": "Caducidad",
+    "Demand": "Demanda",
+    "Allocated": "Asignado",
+    "Remaining": "Restante",
+    "Expired": "Caducado"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2413,6 +2419,11 @@
     "slow-moving-stock": {
       "name": "Inventario sin movimiento",
       "short": "Detecta SKU sin ventas durante el plazo indicado y suma el capital inmovilizado.",
+      "batch": true
+    },
+    "fefo-batch-allocation": {
+      "name": "Asignación de lotes FEFO",
+      "short": "Repite la demanda por SKU. Asigna por caducidad, excluyendo lotes que vencen hasta la fecha indicada.",
       "batch": true
     }
   }
