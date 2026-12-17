@@ -719,9 +719,6 @@ h1 {
   color: #119254;
   margin-bottom: 21px;
 }
-.card[data-tool='split-csv-by-column'] .toolIcon {
-  color: var(--blue);
-}
 .pricing .toolIcon {
   color: #de690f;
 }
