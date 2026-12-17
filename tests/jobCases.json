@@ -319,5 +319,15 @@
       12,
       120
     ]
+  },
+  "budget-vs-actual": {
+    "category": "finance",
+    "expected": [
+      "IT",
+      300,
+      270,
+      30,
+      90
+    ]
   }
 }

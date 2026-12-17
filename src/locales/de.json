@@ -2090,7 +2090,12 @@
     "Low": "Minimum",
     "Median": "Median",
     "High": "Maximum",
-    "Price index": "Preisindex"
+    "Price index": "Preisindex",
+    "Department": "Abteilung",
+    "Budget": "Budget",
+    "Spent": "Ausgaben",
+    "Remaining budget": "Restbudget",
+    "Usage %": "Auslastung %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2535,6 +2540,11 @@
     "price-benchmark": {
       "name": "Marktpreisindex",
       "short": "Je Anbieter und SKU ein Angebot einlesen. Den eigenen Preis zum Median von 100 vergleichen.",
+      "batch": true
+    },
+    "budget-vs-actual": {
+      "name": "Budget und Istkosten",
+      "short": "Eine Zeile je Abteilung und Kategorie. Auslastung prüfen und Überschreitungen zuerst anzeigen.",
       "batch": true
     }
   }

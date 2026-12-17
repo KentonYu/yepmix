@@ -2090,7 +2090,12 @@
     "Low": "Mínimo",
     "Median": "Mediana",
     "High": "Máximo",
-    "Price index": "Índice de precio"
+    "Price index": "Índice de precio",
+    "Department": "Departamento",
+    "Budget": "Presupuesto",
+    "Spent": "Gasto",
+    "Remaining budget": "Presupuesto restante",
+    "Usage %": "Uso %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2535,6 +2540,11 @@
     "price-benchmark": {
       "name": "Índice de precios",
       "short": "Una oferta por vendedor y SKU. Compara tu precio con la mediana de mercado igual a 100.",
+      "batch": true
+    },
+    "budget-vs-actual": {
+      "name": "Presupuesto frente a gasto",
+      "short": "Una fila por departamento y categoría. Calcula el consumo y muestra excesos primero.",
       "batch": true
     }
   }

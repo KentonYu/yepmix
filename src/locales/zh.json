@@ -2094,7 +2094,12 @@
     "Low": "最低价",
     "Median": "中位价",
     "High": "最高价",
-    "Price index": "价格指数"
+    "Price index": "价格指数",
+    "Department": "部门",
+    "Budget": "预算",
+    "Spent": "实际支出",
+    "Remaining budget": "剩余预算",
+    "Usage %": "使用率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2539,6 +2544,11 @@
     "price-benchmark": {
       "name": "竞品价格指数",
       "short": "每个卖家的每个 SKU 一条报价，以市场中位价为 100，对比自己的定价。",
+      "batch": true
+    },
+    "budget-vs-actual": {
+      "name": "预算执行差异",
+      "short": "每个部门每个科目一行，核算预算使用率，优先列出超支科目。",
       "batch": true
     }
   }

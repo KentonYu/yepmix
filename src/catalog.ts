@@ -1069,6 +1069,7 @@ const english = [
   batchTool("minimum-selling-prices", "pricing", "Minimum Selling Prices", "Find prices below target margin after fixed and percentage fees. Round required prices up to the cent.", "SKU|Unit cost|Fixed fee|Rate %|Target margin|Price"),
   batchTool("supplier-spend-concentration", "pricing", "Supplier Spend Concentration", "Rank suppliers by spend within each category and calculate concentration as the sum of squared percentage shares (HHI).", "Category|Supplier|Amount"),
   batchTool("price-benchmark", "pricing", "Competitor Price Index", "Import one offer per seller and SKU. Compare your price with the median offer indexed to 100.", "SKU|Price|Seller|Offer price"),
+  batchTool("budget-vs-actual", "finance", "Budget vs Actual", "Use one row per department and category. Check utilization and list overruns first.", "Department|Category|Budget|Spent"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

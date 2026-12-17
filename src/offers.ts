@@ -92,6 +92,7 @@ export const toolSlugs = {
   floor: 'minimum-selling-prices',
   spend: 'supplier-spend-concentration',
   marketindex: 'price-benchmark',
+  budgets: 'budget-vs-actual',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

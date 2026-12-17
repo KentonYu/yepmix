@@ -2090,7 +2090,12 @@
     "Low": "Minimum",
     "Median": "Médiane",
     "High": "Maximum",
-    "Price index": "Indice de prix"
+    "Price index": "Indice de prix",
+    "Department": "Service",
+    "Budget": "Budget",
+    "Spent": "Dépenses",
+    "Remaining budget": "Budget restant",
+    "Usage %": "Utilisation %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2535,6 +2540,11 @@
     "price-benchmark": {
       "name": "Indice de prix concurrentiel",
       "short": "Une offre par vendeur et SKU. Comparez votre prix à la médiane du marché en base 100.",
+      "batch": true
+    },
+    "budget-vs-actual": {
+      "name": "Budget et dépenses",
+      "short": "Une ligne par service et catégorie. Calculez la consommation et affichez les dépassements en premier.",
       "batch": true
     }
   }
