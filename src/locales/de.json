@@ -2079,7 +2079,9 @@
     "List value": "Listenwert",
     "Rebate": "Bonus",
     "Leakage %": "Erlösminderung %",
-    "Invoiced": "Rechnungswert"
+    "Invoiced": "Rechnungswert",
+    "Target margin": "Zielmarge %",
+    "Gap": "Lücke"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2509,6 +2511,11 @@
     "price-waterfall": {
       "name": "Preiskaskade",
       "short": "Von Stücklistenpreis mal Menge die Rabatte, Boni und Fracht je Zeile abziehen und Nettoerlöse vergleichen.",
+      "batch": true
+    },
+    "minimum-selling-prices": {
+      "name": "Mindestverkaufspreise",
+      "short": "Mindestpreise nach fixen und prozentualen Gebühren auf volle Cent aufrunden und Lücken finden.",
       "batch": true
     }
   }

@@ -89,6 +89,7 @@ export const toolSlugs = {
   tiers: 'volume-price-breaks',
   repricing: 'catalog-price-update',
   waterfall: 'price-waterfall',
+  floor: 'minimum-selling-prices',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

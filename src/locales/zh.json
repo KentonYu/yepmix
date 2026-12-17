@@ -2083,7 +2083,9 @@
     "List value": "标价总额",
     "Rebate": "返点",
     "Leakage %": "折损率 %",
-    "Invoiced": "开票金额"
+    "Invoiced": "开票金额",
+    "Target margin": "目标利润率 %",
+    "Gap": "差距"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2513,6 +2515,11 @@
     "price-waterfall": {
       "name": "实际成交价还原",
       "short": "按标价乘数量，逐行扣除折扣、返点和运费总额，还原客户实际成交单价。",
+      "batch": true
+    },
+    "minimum-selling-prices": {
+      "name": "商品保利底价",
+      "short": "扣除固定和按售价计提的费用，以分向上取整，找出低于目标利润率的商品。",
       "batch": true
     }
   }

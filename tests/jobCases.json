@@ -287,5 +287,15 @@
       16,
       20
     ]
+  },
+  "minimum-selling-prices": {
+    "category": "pricing",
+    "expected": [
+      "A",
+      92,
+      100,
+      8,
+      13.91
+    ]
   }
 }

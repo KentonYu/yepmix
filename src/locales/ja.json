@@ -2079,7 +2079,9 @@
     "List value": "定価総額",
     "Rebate": "リベート",
     "Leakage %": "減少率 %",
-    "Invoiced": "請求額"
+    "Invoiced": "請求額",
+    "Target margin": "目標利益率 %",
+    "Gap": "不足額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2509,6 +2511,11 @@
     "price-waterfall": {
       "name": "実質販売単価",
       "short": "定価と数量の積から行別値引、リベート、運賃を引き取引先別の実質単価を計算。",
+      "batch": true
+    },
+    "minimum-selling-prices": {
+      "name": "利益率を守る最低価格",
+      "short": "固定費と料率を引いた目標利益率から最低価格を小数第2位に切り上げます。",
       "batch": true
     }
   }

@@ -2079,7 +2079,9 @@
     "List value": "Total de lista",
     "Rebate": "Bonificación",
     "Leakage %": "Pérdida %",
-    "Invoiced": "Facturado"
+    "Invoiced": "Facturado",
+    "Target margin": "Margen objetivo %",
+    "Gap": "Brecha"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2509,6 +2511,11 @@
     "price-waterfall": {
       "name": "Cascada de precios",
       "short": "Del precio de lista por cantidad resta descuentos, bonificaciones y flete totales de cada línea.",
+      "batch": true
+    },
+    "minimum-selling-prices": {
+      "name": "Precios mínimos de venta",
+      "short": "Calcula precios mínimos al céntimo superior según margen objetivo y comisiones fijas y variables.",
       "batch": true
     }
   }

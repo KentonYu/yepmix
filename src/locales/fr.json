@@ -2079,7 +2079,9 @@
     "List value": "Total catalogue",
     "Rebate": "Ristourne",
     "Leakage %": "Érosion %",
-    "Invoiced": "Facturé"
+    "Invoiced": "Facturé",
+    "Target margin": "Marge cible %",
+    "Gap": "Écart"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2509,6 +2511,11 @@
     "price-waterfall": {
       "name": "Cascade de prix",
       "short": "Du prix catalogue multiplié par la quantité, déduisez remises, ristournes et fret par ligne.",
+      "batch": true
+    },
+    "minimum-selling-prices": {
+      "name": "Prix de vente minimaux",
+      "short": "Calculez le prix minimal au centime supérieur pour la marge visée après frais fixes et variables.",
       "batch": true
     }
   }
