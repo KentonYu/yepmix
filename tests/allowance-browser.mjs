@@ -66,7 +66,7 @@ try {
     assert.equal(response.status(), 200)
     await meter(p, 3)
   }
-  console.log('PASS 49 tools show shared allowance')
+  console.log('PASS '+Object.keys(toolSlugs).length+' tools show shared allowance')
   await p.goto(base + '/sku-generator')
   await meter(p, 3)
   await download(p)

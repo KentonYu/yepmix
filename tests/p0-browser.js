@@ -1,3 +1,4 @@
+import { toolSlugs } from '../src/offers.ts'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { readFile, mkdtemp } from 'node:fs/promises'
@@ -48,7 +49,7 @@ try {
   }
   const snap = async (name) => page.screenshot({ path: folder + '/' + name + '.png' })
   await go()
-  assert.equal(await page.locator('.card').count(), 49)
+  assert.equal(await page.locator('.card').count(), Object.keys(toolSlugs).length)
   await snap('home')
   await click('Favorite Split Excel by Column')
   await page.locator('aside a[href="#favorites"]').click()

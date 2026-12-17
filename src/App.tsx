@@ -84,6 +84,7 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 export const icons: Record<Slug, LucideIcon> = {
+  'order-profit-report': BadgeDollarSign,
   'accounts-receivable-aging': CalendarClock,
   'bank-transaction-categorizer': ListFilter,
   'duplicate-payment-finder': CopyCheck,
@@ -236,6 +237,8 @@ function matches(t: Tool, query: string) {
   )
 }
 function Directory() {
+  const [interactive, ready] = useState(false)
+  useEffect(() => ready(true), [])
   const [tab, setTab] = useState<Tab>('home')
   const [list, setList] = useState(false)
   const [search, setSearch] = useState('')
@@ -371,15 +374,15 @@ function Directory() {
     return (
       <article className={'toolCard ' + (pinned ? 'featuredTool ' : 'card ') + t.category} data-tool={pinned ? undefined : t.slug} key={t.slug}>
         <a href={cardUrl(t)}>
-          {import.meta.env.DEV ? <Icon className="toolIcon" strokeWidth={1.7} /> : (
+          {(!home || pinned || interactive) && (import.meta.env.DEV ? <Icon className="toolIcon" strokeWidth={1.7} /> : (
             <svg className="toolIcon" aria-hidden="true"><use href={'/tool-icons.svg#'+t.slug} /></svg>
-          )}
+          ))}
           <div>
             <h3>{t.name}</h3>
-            <p>{detail}</p>
+            {(!home || pinned) && <p>{detail}</p>}
           </div>
         </a>
-        <button
+        {(!home || pinned || interactive) && <button
           className="star"
           aria-label={tr('Favorite') + ' ' + t.name}
           title={saved ? tr('Remove from favorites') : tr('Add to favorites')}
@@ -389,7 +392,7 @@ function Directory() {
           <svg aria-hidden="true">
             <use href="#favorite-icon" />
           </svg>
-        </button>
+        </button>}
       </article>
     )
   }
@@ -546,7 +549,7 @@ function Directory() {
               </a>
             </div>
           )}
-          <div className={list ? 'list' : ''}>
+          <div className={(home ? 'compactIndex ' : '') + (list ? 'list' : '')}>
             {!search && (tab === 'recent' || tab === 'favorites') ? (
               <div className="cards">
                 {[...visible]
@@ -561,7 +564,7 @@ function Directory() {
                 const group = visible.filter((t) => t.category === c)
                 return group.length ? (
                   <section key={c}>
-                    {tab !== c || search ? <h2 className="categoryName">{categories[c]}</h2> : null}
+                    {tab !== c || search ? <h2 className="categoryName">{home ? <a href={'#'+c} onClick={()=>window.scrollTo(0,0)}>{categories[c]} <ArrowRight size={16}/></a> : categories[c]}</h2> : null}
                     <div className="cards">{group.map(t => card(t))}</div>
                   </section>
                 ) : null

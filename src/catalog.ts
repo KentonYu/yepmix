@@ -19,6 +19,25 @@ type Definition = {
   questions: [string, string][]
   keywords: string
 }
+// Batch workspaces share limits, pricing and privacy disclosures across locales.
+function batchTool<S extends string,C extends Category>(slug:S,category:C,name:string,short:string,inputs:string) {
+  const local=translated(slug)
+  const title=local?.name??name
+  const summary=local?.short??short
+  const fields=inputs.split('|').map(tr).join(' · ')
+  return {
+    slug,category,name:title,title:title+' – CSV & Excel',short:summary,
+    intro:summary,
+    keywords:name+' '+fields,
+    questions:[
+      [tr('Which columns do I need?'),fields],
+      [tr('What are the limits?'),tr('One CSV or XLSX file up to 10 MB. Use up to 10,000 rows per sheet. Preview the sample before exporting to Excel.')],
+      [tr('Where is my data processed?'),tr('Files and values are processed in this browser. You do not need an account.')],
+      [tr('Pricing'),batchPricing(slug)||tr('Free to use.')],
+    ] as [string,string][],
+    batch:true as const
+  }
+}
 const english = [
   {
     slug: 'split-csv-by-column',
@@ -1020,13 +1039,15 @@ const english = [
       ],
     ],
   },
+  batchTool("order-profit-report", "commerce", "Order Profit Report", "Deduct refunds, product costs, shipping and fees per order. Compare profit by channel.", "Order|Channel|Sales|Refunds|Product cost|Shipping cost|Fees"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>
 type PickCategory<T extends Definition> = T extends Definition
-  ? Pick<T, 'slug' | 'category'>
+  ? Pick<T, 'slug' | 'category'> & (T extends {batch:boolean} ? {batch:true} : {batch?:never})
   : never
 export const tools: Tool[] = english.map((item) => {
+  if ('batch' in item) return item
   const local = translated(item.slug)
   if (!local) return item
   const limited =

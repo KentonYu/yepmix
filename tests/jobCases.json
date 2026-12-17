@@ -1,0 +1,13 @@
+{
+  "order-profit-report": {
+    "category": "commerce",
+    "expected": [
+      "1001",
+      "Shop",
+      90,
+      50,
+      40,
+      44.44
+    ]
+  }
+}

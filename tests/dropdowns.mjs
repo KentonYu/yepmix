@@ -1,3 +1,4 @@
+import { toolSlugs } from '../src/offers.ts'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
@@ -57,7 +58,7 @@ try {
     await search.fill('merge csv')
     await press(page.getByRole('button', { name: 'Clear search' }))
     assert.equal(await search.inputValue(), '')
-    assert.equal(await page.locator('.card').count(), 49)
+    assert.equal(await page.locator('.card').count(), Object.keys(toolSlugs).length)
     await press(language)
     await checkMenu(page)
     await noOutline(language)

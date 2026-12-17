@@ -28,7 +28,7 @@ const manifest: Record<string, Asset> = JSON.parse(
 )
 // Discover only the initial screen, its static imports and the active locale.
 // Workers and user-triggered exports remain lazy.
-function hints(entry?: string) {
+function hints(entry?: string, job?:string) {
   const seen = new Set<string>(),
     tags = new Set<string>()
   function add(file: string, css = false) {
@@ -52,6 +52,7 @@ function hints(entry?: string) {
   }
   if (locale !== 'en') visit('src/locales/' + locale + '.json')
   if (entry) visit(entry)
+  if (job) visit('src/jobs/'+job+'.ts')
   return Array.from(tags).join('\n')
 }
 const pages = [
@@ -132,7 +133,6 @@ for (const path of [...pages, '/404']) {
       itemListElement: tools.map((t, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        name: t.name,
         url: domain + route('/' + t.slug),
       })),
     })
@@ -237,7 +237,7 @@ for (const path of [...pages, '/404']) {
             '</script>',
         ].join('\n')
   const html = template
-    .replace('</head>', () => hints(view?.entry) + '\n' + meta + '</head>')
+    .replace('</head>', () => hints(view?.entry, tool?.batch ? tool.slug : undefined) + '\n' + meta + '</head>')
     .replace('lang="en"', 'lang="' + locale + '"')
     .replace(/<title>.*?<\/title>/, () => '<title>' + escape(title) + '</title>')
     .replace(

@@ -1970,7 +1970,31 @@
     "Use whole percentages with 0 < A < A+B < 100.": "Usa porcentajes enteros con 0 < A < A+B < 100.",
     "Enter at least one positive sale.": "Introduce al menos una venta positiva.",
     "Select a column for each required field.": "Elige una columna para cada campo obligatorio.",
-    "No replenishment needed at these settings.": "Con estos ajustes no hace falta reponer existencias."
+    "No replenishment needed at these settings.": "Con estos ajustes no hace falta reponer existencias.",
+    "Match each field to a column before previewing.": "Asigna cada campo a una columna antes de la vista previa.",
+    "Which columns do I need?": "¿Qué columnas necesito?",
+    "One CSV or XLSX file up to 10 MB. Use up to 10,000 rows per sheet. Preview the sample before exporting to Excel.": "Un CSV o XLSX de hasta 10 MB y 10 000 filas por hoja. Prueba el ejemplo antes de exportar a Excel.",
+    "Check whole unit counts.": "Revisa las cantidades enteras.",
+    "Check the selected fields and values.": "Comprueba las columnas y los valores.",
+    "Use YYYY-MM-DD for dates.": "Usa fechas con formato YYYY-MM-DD.",
+    "Enter 15 for 15%.": "Para el 15 % escribe 15.",
+    "Reduce the output to 50,000 rows, 100 columns and 500,000 cells.": "Limita el resultado a 50 000 filas, 100 columnas y 500 000 celdas.",
+    "Order": "Pedido",
+    "Product cost": "Coste del producto",
+    "Fees": "Comisiones",
+    "Profit": "Beneficio",
+    "Margin %": "Margen %",
+    "Channel": "Canal",
+    "Refunds": "Reembolsos",
+    "Net sales": "Ventas netas",
+    "Product": "Producto",
+    "Count": "Cantidad",
+    "Difference": "Diferencia",
+    "Reference": "Referencia",
+    "Month": "Mes",
+    "Price": "Precio",
+    "Rate %": "Tasa %",
+    "Cost": "Coste"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2266,6 +2290,11 @@
       "short": "Clasifica los SKU por ventas e identifica los productos clave.",
       "how": "Suma las ventas por SKU, ajusta los límites y exporta la clasificación y el resumen a Excel.",
       "example": "Un CSV o XLSX de hasta 10 MB y 10 000 filas por hoja. Usa ventas no negativas en una sola moneda. Los límites iniciales son 80 % y 95 %. Los empates se mantienen juntos."
+    },
+    "order-profit-report": {
+      "name": "Beneficio por pedido",
+      "short": "Descuenta reembolsos, costes, envíos y comisiones por pedido y compara el beneficio por canal.",
+      "batch": true
     }
   }
 }

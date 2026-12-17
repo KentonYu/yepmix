@@ -1,3 +1,4 @@
+import { toolSlugs } from '../src/offers.ts'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 const base = process.env.YEPMIX_URL || 'http://127.0.0.1:4173'
@@ -55,7 +56,7 @@ try {
     const before = sent.length
     await tiers.nth(1).click()
     await dialog.waitFor()
-    assert.equal(await dialog.locator('.batchChoices a').count(), 49)
+    assert.equal(await dialog.locator('.batchChoices a').count(), Object.keys(toolSlugs).length)
     assert.equal(await dialog.locator('.batchChoices small').count(), 0)
     assert.equal(sent.length, before)
     await fit()
@@ -86,7 +87,7 @@ try {
     if (state === 'member' || state === 'paid') {
       await dialog.locator('.passGranted').waitFor()
       assert.equal(await dialog.locator('.btn').count(), 0)
-      assert.equal(await dialog.locator('.batchChoices a').count(), 49)
+      assert.equal(await dialog.locator('.batchChoices a').count(), Object.keys(toolSlugs).length)
     } else if (state === 'pending') await dialog.getByText(/Resume checkout/).waitFor()
     else await dialog.getByText(/New payments are unavailable/).waitFor()
     await page.goto(base + '/pricing')

@@ -305,3 +305,47 @@
     right: 3px;
   }
 }
+/* Reserve both controls before hydration, including in the link-only static directory. */
+.compactIndex .categoryName a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.compactIndex .categoryName svg {
+  color: var(--muted);
+}
+.compactIndex .card a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+  padding: 17px 48px 17px 52px;
+}
+.compactIndex .card h3 {
+  font-size: 16px;
+  margin: 0;
+  line-height: 1.45;
+}
+.compactIndex .card .toolIcon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 23px;
+  height: 23px;
+  margin: 0;
+}
+.compactIndex .card .star {
+  top: 50%;
+  transform: translateY(-50%);
+  right: 5px;
+}
+.compactIndex .cards {
+  gap: 10px 14px;
+}
+.compactIndex.list .cards {
+  gap: 6px;
+}
+.compactIndex.list .card a {
+  padding-block: 12px;
+}

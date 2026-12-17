@@ -98,6 +98,7 @@ export type Setup<T> = {
   mode: string
   sample: Sheet
   hint: string
+  customFormat?: boolean
   guidance?: string
   summary?: (report: Report) => ReactNode
   prompt: string
@@ -196,7 +197,7 @@ function Editor<T extends object>({ source, close, config }: EditorProps & { con
         </div>
         <p>
           {tr(hint)} {config.guidance && tr(config.guidance)}{' '}
-          {tr('Use plain amounts without thousands separators.')}
+          {!config.customFormat && tr('Use plain amounts without thousands separators.')}
         </p>
         {!report && (
           <button className="btn" onClick={run}>

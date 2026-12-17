@@ -205,11 +205,23 @@ export function workspace(tool: Tool): { entry: string; load: () => Promise<Work
         load: async () => (await import('./SkuGenerator')).SkuGenerator,
       }
     default:
+      if (tool.batch) {
+        const name = tool.slug
+        return {
+          entry: 'src/BatchReport.tsx',
+          async load() {
+            const [{BatchReport},{default:job}] = await Promise.all([
+              import('./BatchReport'), import(`./jobs/${name}.ts`)
+            ])
+            return ({onActive})=><BatchReport slug={name} job={job} onActive={onActive}/>
+          }
+        }
+      }
       return {
         entry: 'src/Calculator.tsx',
         async load() {
           const { Calculator } = await import('./Calculator')
-          return () => <Calculator id={slug} />
+          return () => <Calculator id={tool.slug} />
         },
       }
   }

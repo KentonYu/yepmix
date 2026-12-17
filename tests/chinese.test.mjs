@@ -13,7 +13,7 @@ test('Simplified Chinese covers each tool and shared interface string', () => {
   const zh = read('zh')
   assert.deepEqual(new Set(Object.keys(zh.tools)), new Set(Object.values(toolSlugs)))
   for (const tool of Object.values(zh.tools)) {
-    for (const field of ['name', 'short', 'how', 'example'])
+    for (const field of tool.batch ? ['name','short'] : ['name', 'short', 'how', 'example'])
       assert.match(tool[field], /\p{Script=Han}/u)
   }
   for (const key of Object.keys(read('ja').messages)) assert.ok(zh.messages[key]?.trim(), key)

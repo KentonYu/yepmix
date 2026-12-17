@@ -1970,7 +1970,31 @@
     "Use whole percentages with 0 < A < A+B < 100.": "Utilisez des pourcentages entiers avec 0 < A < A+B < 100.",
     "Enter at least one positive sale.": "Saisissez au moins une vente positive.",
     "Select a column for each required field.": "Choisissez une colonne pour chaque champ obligatoire.",
-    "No replenishment needed at these settings.": "Aucun réassort nécessaire avec ces paramètres."
+    "No replenishment needed at these settings.": "Aucun réassort nécessaire avec ces paramètres.",
+    "Match each field to a column before previewing.": "Associez chaque champ à une colonne avant l’aperçu.",
+    "Which columns do I need?": "Quelles colonnes faut-il ?",
+    "One CSV or XLSX file up to 10 MB. Use up to 10,000 rows per sheet. Preview the sample before exporting to Excel.": "Un fichier CSV ou XLSX de 10 Mo maximum et 10 000 lignes par feuille. Testez l’exemple avant l’export Excel.",
+    "Check whole unit counts.": "Vérifiez les quantités entières.",
+    "Check the selected fields and values.": "Vérifiez les colonnes et les valeurs.",
+    "Use YYYY-MM-DD for dates.": "Utilisez des dates au format YYYY-MM-DD.",
+    "Enter 15 for 15%.": "Saisissez 15 pour 15 %.",
+    "Reduce the output to 50,000 rows, 100 columns and 500,000 cells.": "Limitez le résultat à 50 000 lignes, 100 colonnes et 500 000 cellules.",
+    "Order": "Commande",
+    "Product cost": "Coût du produit",
+    "Fees": "Frais",
+    "Profit": "Bénéfice",
+    "Margin %": "Marge %",
+    "Channel": "Canal",
+    "Refunds": "Remboursements",
+    "Net sales": "Ventes nettes",
+    "Product": "Produit",
+    "Count": "Nombre",
+    "Difference": "Écart",
+    "Reference": "Référence",
+    "Month": "Mois",
+    "Price": "Prix",
+    "Rate %": "Taux %",
+    "Cost": "Coût"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2266,6 +2290,11 @@
       "short": "Classez les SKU par chiffre d’affaires et repérez les produits clés.",
       "how": "Cumulez les ventes par SKU, ajustez les seuils et exportez le classement et la synthèse dans Excel.",
       "example": "Un CSV ou XLSX de 10 Mo maximum et 10 000 lignes par feuille. Ventes positives ou nulles dans une seule devise. Seuils par défaut de 80 % et 95 %. Les ex æquo restent ensemble."
+    },
+    "order-profit-report": {
+      "name": "Bénéfice par commande",
+      "short": "Déduisez les remboursements, les coûts, le port et les frais par commande et comparez les bénéfices par canal.",
+      "batch": true
     }
   }
 }

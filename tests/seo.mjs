@@ -97,7 +97,7 @@ for (const lang of languages)
       const extra = scripts
         .filter((f) => !homeScripts.get(lang).has(f))
         .reduce((n, f) => n + statSync('dist' + f).size, 0)
-      const budget =
+      const budget = Object.hasOwn(JSON.parse(readFileSync('tests/jobCases.json','utf8')),path.slice(1)) ? 60000 :
         path === '/invoice-reconciliation'
           ? 25000
           : [
