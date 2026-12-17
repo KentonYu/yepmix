@@ -2058,7 +2058,12 @@
     "Billed price": "請求単価",
     "Received gap": "入荷差",
     "Billed gap": "請求差",
-    "Price gap": "単価差"
+    "Price gap": "単価差",
+    "Shipment": "出荷番号",
+    "Goods": "商品金額",
+    "Freight": "総運賃",
+    "Duty": "関税合計",
+    "Allocated cost": "配賦費用"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2463,6 +2468,11 @@
     "supplier-quote-comparison": {
       "name": "仕入先見積比較",
       "short": "同じ SKU の需要数を統一し、最低数、箱単位、送料を含めて比較。",
+      "batch": true
+    },
+    "landed-cost-allocation": {
+      "name": "輸入諸費用の配賦",
+      "short": "各行に便ごとの送料・関税総額を入れ、商品金額に応じて配賦し単価を算出。",
       "batch": true
     }
   }

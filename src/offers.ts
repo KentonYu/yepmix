@@ -84,6 +84,7 @@ export const toolSlugs = {
   openpo: 'open-purchase-orders',
   threeway: 'three-way-invoice-match',
   bids: 'supplier-quote-comparison',
+  landed: 'landed-cost-allocation',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

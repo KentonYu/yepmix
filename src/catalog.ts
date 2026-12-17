@@ -1061,6 +1061,7 @@ const english = [
   batchTool("open-purchase-orders", "pricing", "Open Purchase Orders", "Deduct cumulative receipts on each PO line. Total outstanding units and committed spend by supplier.", "Order|Supplier|SKU|Ordered|Received|Unit cost"),
   batchTool("three-way-invoice-match", "finance", "Three-Way Invoice Match", "One PO and SKU per row. Compare billed cost with the smaller of ordered and received units at PO price.", "Order|SKU|Ordered|Received|Billed|Unit price|Billed price"),
   batchTool("supplier-quote-comparison", "pricing", "Supplier Quote Comparison", "Use equal demand per SKU. Rank bids by total cost including minimums, full cases and freight.", "SKU|Supplier|Demand|Unit price|Minimum order|Case size|Shipping cost"),
+  batchTool("landed-cost-allocation", "pricing", "Landed Cost Allocation", "Repeat shipment freight and duty totals on each line. Allocate by goods value and calculate unit costs.", "Shipment|SKU|Quantity|Goods|Freight|Duty"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

@@ -2058,7 +2058,12 @@
     "Billed price": "Precio facturado",
     "Received gap": "Diferencia recibida",
     "Billed gap": "Diferencia facturada",
-    "Price gap": "Diferencia de precio"
+    "Price gap": "Diferencia de precio",
+    "Shipment": "Envío",
+    "Goods": "Valor de mercancía",
+    "Freight": "Flete",
+    "Duty": "Arancel",
+    "Allocated cost": "Coste asignado"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2463,6 +2468,11 @@
     "supplier-quote-comparison": {
       "name": "Comparación de proveedores",
       "short": "Usa la misma demanda por SKU y compara mínimos, cajas completas y portes.",
+      "batch": true
+    },
+    "landed-cost-allocation": {
+      "name": "Coste de importación",
+      "short": "Repite flete y arancel totales de cada envío y reparte según el valor de la mercancía.",
       "batch": true
     }
   }

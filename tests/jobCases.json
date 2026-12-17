@@ -231,5 +231,16 @@
       48,
       0
     ]
+  },
+  "landed-cost-allocation": {
+    "category": "pricing",
+    "expected": [
+      "F1",
+      "A",
+      100,
+      10,
+      110,
+      11
+    ]
   }
 }

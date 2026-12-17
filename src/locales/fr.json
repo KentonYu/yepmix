@@ -2058,7 +2058,12 @@
     "Billed price": "Prix facturé",
     "Received gap": "Écart reçu",
     "Billed gap": "Écart facturé",
-    "Price gap": "Écart de prix"
+    "Price gap": "Écart de prix",
+    "Shipment": "Envoi",
+    "Goods": "Valeur des biens",
+    "Freight": "Fret",
+    "Duty": "Droits de douane",
+    "Allocated cost": "Frais répartis"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2463,6 +2468,11 @@
     "supplier-quote-comparison": {
       "name": "Comparaison des devis",
       "short": "À demande égale par SKU, comparez les coûts avec minimums, cartons entiers et port.",
+      "batch": true
+    },
+    "landed-cost-allocation": {
+      "name": "Coût de revient importé",
+      "short": "Répétez fret et droits de chaque envoi, répartissez au prorata de la valeur et calculez le coût unitaire.",
       "batch": true
     }
   }

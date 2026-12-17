@@ -2062,7 +2062,12 @@
     "Billed price": "开票单价",
     "Received gap": "实收减订购",
     "Billed gap": "开票减实收",
-    "Price gap": "单价差"
+    "Price gap": "单价差",
+    "Shipment": "货运批次",
+    "Goods": "货值",
+    "Freight": "整批运费",
+    "Duty": "整批关税",
+    "Allocated cost": "分摊费用"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2467,6 +2472,11 @@
     "supplier-quote-comparison": {
       "name": "供应商询价比价",
       "short": "同一 SKU 填相同需求量，考虑起订量、整箱采购和运费后对比总价，保留并列最低报价。",
+      "batch": true
+    },
+    "landed-cost-allocation": {
+      "name": "到岸成本分摊",
+      "short": "各行重复填整批运费和关税，按货值分摊到各 SKU 并算出单位到岸成本。",
       "batch": true
     }
   }

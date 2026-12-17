@@ -2058,7 +2058,12 @@
     "Billed price": "Rechnungspreis",
     "Received gap": "Eingangsdifferenz",
     "Billed gap": "Rechnungsdifferenz",
-    "Price gap": "Preisdifferenz"
+    "Price gap": "Preisdifferenz",
+    "Shipment": "Sendung",
+    "Goods": "Warenwert",
+    "Freight": "Fracht",
+    "Duty": "Zoll",
+    "Allocated cost": "Zugewiesene Kosten"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2463,6 +2468,11 @@
     "supplier-quote-comparison": {
       "name": "Angebotsvergleich",
       "short": "Je SKU den gleichen Bedarf ansetzen und Mindestmengen, volle Kartons und Fracht einrechnen.",
+      "batch": true
+    },
+    "landed-cost-allocation": {
+      "name": "Einstandskosten verteilen",
+      "short": "Fracht und Zoll je Sendung wiederholen und nach Warenwert auf Artikel verteilen.",
       "batch": true
     }
   }
