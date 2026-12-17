@@ -1,0 +1,75 @@
+.batchDocs .mailSettings > *,
+.batchDocs .mailPair > div,
+.redactDocs .mailSettings > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.batchDocs .dropdownText,
+.redactDocs .dropdownText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.batchDocs .mailSettings .dropdown {
+  width: 100%;
+}
+.batchDocs .mailSettings textarea {
+  margin-top: 0;
+  font: inherit;
+  line-height: 1.45;
+}
+.batchDocs .mailOutput {
+  gap: 13px;
+}
+.batchDocs .mailNav {
+  gap: 5px;
+}
+.batchDocs .mailPair small {
+  display: block;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.batchDocs .mailPair {
+  align-items: end;
+}
+.batchDocs .mailSettings summary {
+  display: list-item;
+}
+.redactDocs .areaCanvas span,
+.stampExample i.maskExample {
+  background: #000;
+  border: 0;
+}
+.redactDocs .maskList {
+  max-height: 175px;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.redactDocs .areaCanvas {
+  width: 100%;
+  max-width: 650px;
+  justify-self: center;
+}
+.redactDocs .mailWarning .link {
+  display: inline;
+  margin-left: 4px;
+}
+.redactDocs fieldset:disabled .areaCanvas {
+  pointer-events: none;
+}
+@media (max-width: 460px) {
+  .batchDocs .mailPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .batchDocs .btn {
+    white-space: normal;
+    height: auto;
+  }
+  .redactDocs .areaCanvas {
+    touch-action: pinch-zoom;
+  }
+}

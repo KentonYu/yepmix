@@ -55,8 +55,6 @@ export function PdfAreas({
   const [src, image] = useState('')
   const [page, go] = useState(0)
   const [count, pages] = useState(0)
-  const [draft, draw] = useState<Box>()
-  const anchor = useRef<Point | null>(null)
   useEffect(() => {
     const control = new AbortController()
     const signal = control.signal
@@ -90,24 +88,6 @@ export function PdfAreas({
       fail('')
     } catch {
       fail(tr('Could not save in this browser.'))
-    }
-  }
-  function point(e: PointerEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const clamp = (n: number) => Math.min(1, Math.max(0, n))
-    return {
-      x: clamp((e.clientX - rect.left) / rect.width),
-      y: clamp((e.clientY - rect.top) / rect.height),
-    }
-  }
-  function box(e: PointerEvent<HTMLDivElement>) {
-    const a = anchor.current!,
-      b = point(e)
-    return {
-      x: Math.min(a.x, b.x),
-      y: Math.min(a.y, b.y),
-      w: Math.abs(a.x - b.x),
-      h: Math.abs(a.y - b.y),
     }
   }
   const keys = mode === 'invoice' ? ['page', ...invoiceFields] : ['page']
@@ -151,43 +131,13 @@ export function PdfAreas({
           ) : !src ? (
             <p role="status">{tr('Preparing preview…')}</p>
           ) : (
-            <div
-              className="areaCanvas"
-              onPointerDown={(e) => {
-                if (!e.isPrimary || e.button !== 0) return
-                e.currentTarget.setPointerCapture(e.pointerId)
-                anchor.current = point(e)
-              }}
-              onPointerMove={(e) => {
-                if (e.isPrimary && anchor.current) draw(box(e))
-              }}
-              onPointerCancel={() => {
-                anchor.current = null
-                draw(undefined)
-              }}
-              onPointerUp={(e) => {
-                if (!anchor.current || !e.isPrimary) return
-                const b = box(e)
-                anchor.current = null
-                draw(undefined)
-                if (b.w > 0.008 && b.h > 0.006) change({ ...areas, [target]: b })
-              }}
-            >
-              <img draggable={false} src={src} alt={tr('Source page')} />
-              {Object.entries(draft ? { ...areas, [target]: draft } : areas).map(([k, b]) => (
-                <span
-                  key={k}
-                  className={k === target ? 'current' : ''}
-                  style={{
-                    left: b.x * 100 + '%',
-                    top: b.y * 100 + '%',
-                    width: b.w * 100 + '%',
-                    height: b.h * 100 + '%',
-                  }}
-                  title={label(k)}
-                />
-              ))}
-            </div>
+            <AreaCanvas
+              src={src}
+              label={label}
+              target={target}
+              areas={areas}
+              onBox={(b) => change({ ...areas, [target]: b })}
+            />
           )}
         </div>
         <div className="mailOutput mailSettings">
@@ -271,5 +221,79 @@ export function PdfAreas({
         </div>
       </div>
     </section>
+  )
+}
+
+export function AreaCanvas({
+  src,
+  areas,
+  target,
+  label,
+  onBox,
+}: {
+  src: string
+  areas: Areas
+  target: string
+  label: (key: string) => string
+  onBox: (box: Box) => void
+}) {
+  const [draft, draw] = useState<Box>()
+  const anchor = useRef<Point | null>(null)
+  function point(e: PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const clamp = (n: number) => Math.min(1, Math.max(0, n))
+    return {
+      x: clamp((e.clientX - rect.left) / rect.width),
+      y: clamp((e.clientY - rect.top) / rect.height),
+    }
+  }
+  function box(e: PointerEvent<HTMLDivElement>) {
+    const a = anchor.current!,
+      b = point(e)
+    return {
+      x: Math.min(a.x, b.x),
+      y: Math.min(a.y, b.y),
+      w: Math.abs(a.x - b.x),
+      h: Math.abs(a.y - b.y),
+    }
+  }
+  return (
+    <div
+      className="areaCanvas"
+      onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        anchor.current = point(e)
+      }}
+      onPointerMove={(e) => {
+        if (e.isPrimary && anchor.current) draw(box(e))
+      }}
+      onPointerCancel={() => {
+        anchor.current = null
+        draw(undefined)
+      }}
+      onPointerUp={(e) => {
+        if (!anchor.current || !e.isPrimary) return
+        const b = box(e)
+        anchor.current = null
+        draw(undefined)
+        if (b.w > 0.008 && b.h > 0.006) onBox(b)
+      }}
+    >
+      <img draggable={false} src={src} alt={tr('Source page')} />
+      {Object.entries(draft ? { ...areas, [target]: draft } : areas).map(([k, b]) => (
+        <span
+          key={k}
+          className={k === target ? 'current' : ''}
+          style={{
+            left: b.x * 100 + '%',
+            top: b.y * 100 + '%',
+            width: b.w * 100 + '%',
+            height: b.h * 100 + '%',
+          }}
+          title={label(k)}
+        />
+      ))}
+    </div>
   )
 }

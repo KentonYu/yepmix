@@ -1,3 +1,5 @@
+import { BatchDocs } from './BatchDocs'
+import { RedactPdfs } from './RedactPdfs'
 import { PdfTables } from './PdfTables'
 import { PdfSplit } from './PdfSplit'
 import { PdfStamp } from './PdfStamp'
@@ -24,6 +26,9 @@ import {
   PackageCheck,
   Sheet,
   ReceiptText,
+  FilePenLine,
+  FileLock2,
+  FilePlus2,
   Landmark,
   Scissors,
   Stamp,
@@ -84,6 +89,9 @@ const icons: Record<Slug, LucideIcon> = {
   'csv-to-sqlite': Database,
   'company-name-cleaner': Building2,
   'phone-number-extractor': Phone,
+  'batch-pdf-redactor': FileLock2,
+  'bulk-fill-pdf-forms': FilePenLine,
+  'invoice-quote-generator': FilePlus2,
   'invoice-to-excel': ReceiptText,
   'bank-statement-to-excel': Landmark,
   'pdf-to-excel': Sheet,
@@ -768,6 +776,10 @@ function Product({
         <Studio slug={tool.slug} onActive={setActive} />
       ) : tool.slug === 'etsy-fee-calculator' || tool.slug === 'ebay-fee-calculator' ? (
         <SellerCalculator etsy={tool.slug === 'etsy-fee-calculator'} />
+      ) : tool.slug === 'batch-pdf-redactor' ? (
+        <RedactPdfs onActive={setActive} />
+      ) : tool.slug === 'bulk-fill-pdf-forms' || tool.slug === 'invoice-quote-generator' ? (
+        <BatchDocs key={tool.slug} forms={tool.slug === 'bulk-fill-pdf-forms'} onActive={setActive} />
       ) : tool.slug === 'pdf-to-excel' ||
         tool.slug === 'invoice-to-excel' ||
         tool.slug === 'bank-statement-to-excel' ? (

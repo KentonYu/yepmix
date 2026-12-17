@@ -108,9 +108,9 @@ The optional face scan in `/face-redactor` loads a local WebAssembly worker and 
 
 English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 205 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 220 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
-See [splitting and renaming PDFs](docs/pdf-split.md) for document boundaries, text matching and archive output. The [PDF stamping guide](docs/pdf-stamps.md) covers local rendering, numbering and export limits. See [PDF tables to Excel](docs/pdf-tables.md) for column spacing, optional local OCR and workbook settings. Install Poppler's `pdftotext` to run the PDF regression tests.
+See [splitting and renaming PDFs](docs/pdf-split.md) for document boundaries, text matching and archive output. The [PDF stamping guide](docs/pdf-stamps.md) covers local rendering, numbering and export limits. See [PDF tables to Excel](docs/pdf-tables.md) for column spacing, optional local OCR and workbook settings. See [batch documents](docs/batch-documents.md) for redaction, form filling, invoices and quotes. Install Poppler's `pdftotext` and `pdftoppm` to run the PDF regression tests.
 
 ## Validation
 
@@ -152,6 +152,7 @@ node tests/stamp-browser.mjs
 node tests/pdf-split-browser.mjs
 node tests/pdf-tables-browser.mjs
 node tests/pdf-finance-browser.mjs
+node tests/batch-docs-browser.mjs
 ```
 
 The tests use generated examples. To check a deployed build set YEPMIX_URL to its HTTPS origin. Never use real customer spreadsheets as test data.
