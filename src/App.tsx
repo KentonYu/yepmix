@@ -1,3 +1,4 @@
+import { Home, featured } from './Home'
 import ExportAccess from './ExportAccess'
 import { BatchHint } from './PlanPicker'
 import { sitePages, SitePage, SupportLinks, SupportEmail, PaymentPrivacy } from './SitePages'
@@ -9,6 +10,7 @@ import { checkoutTest } from './mode'
 import type { Workspace } from './workspace'
 import { lazy, Suspense, useState, useRef, useEffect } from 'react'
 import {
+  House,
   CalendarClock,
   ListFilter,
   CopyCheck,
@@ -79,7 +81,7 @@ const Studio = lazy(() => import('./Studio.jsx'))
 const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
-const icons: Record<Slug, LucideIcon> = {
+export const icons: Record<Slug, LucideIcon> = {
   'accounts-receivable-aging': CalendarClock,
   'bank-transaction-categorizer': ListFilter,
   'duplicate-payment-finder': CopyCheck,
@@ -171,6 +173,7 @@ function saveList(key: string, items: string[]) {
   }
 }
 const tabs = {
+  home: tr('Home'),
   all: tr('All tools'),
   favorites: tr('Favorites'),
   recent: tr('Recent'),
@@ -178,6 +181,7 @@ const tabs = {
 }
 type Tab = keyof typeof tabs
 const tabIcons: Record<Tab, LucideIcon> = {
+  home: House,
   all: LayoutGrid,
   favorites: Star,
   recent: Clock3,
@@ -228,7 +232,7 @@ function matches(t: Tool, query: string) {
   )
 }
 function Directory() {
-  const [tab, setTab] = useState<Tab>('all')
+  const [tab, setTab] = useState<Tab>('home')
   const [list, setList] = useState(false)
   const [search, setSearch] = useState('')
   const [favorites, setFavorites] = useState<string[]>([])
@@ -269,7 +273,8 @@ function Directory() {
         setList(localStorage.getItem('layout') === 'list')
       } catch {}
       const hash = location.hash.slice(1)
-      setTab(Object.hasOwn(tabs, hash) ? (hash as Tab) : 'all')
+      if (hash === 'all' || hash === 'home') window.scrollTo(0, 0)
+      setTab(Object.hasOwn(tabs, hash) ? (hash as Tab) : 'home')
       setFavorites(getList('favorites'))
       setRecent(getList('recent'))
       setSearch('')
@@ -327,7 +332,7 @@ function Directory() {
   const visible = tools.filter((t) =>
     search
       ? matches(t, search)
-      : tab === 'all' ||
+      : tab === 'home' || tab === 'all' ||
         tab === t.category ||
         (tab === 'favorites' && favorites.includes(t.slug)) ||
         (tab === 'recent' && recent.includes(t.slug)),
@@ -346,7 +351,8 @@ function Directory() {
     const entry = entryFor(t)
     return route('/' + t.slug) + (entry ? '#' + entry : '')
   }
-  function card(t: Tool) {
+  const home = tab === 'home' && !search
+  function card(t: Tool, pinned = false) {
     const entry = entryFor(t)
     const detail =
       entry === 'vcard'
@@ -359,9 +365,11 @@ function Directory() {
     const Icon = icons[t.slug],
       saved = favorites.includes(t.slug)
     return (
-      <article className={'card ' + t.category} data-tool={t.slug} key={t.slug}>
+      <article className={'toolCard ' + (pinned ? 'featuredTool ' : 'card ') + t.category} data-tool={pinned ? undefined : t.slug} key={t.slug}>
         <a href={cardUrl(t)}>
-          <Icon className="toolIcon" strokeWidth={1.7} />
+          {import.meta.env.DEV ? <Icon className="toolIcon" strokeWidth={1.7} /> : (
+            <svg className="toolIcon" aria-hidden="true"><use href={'/tool-icons.svg#'+t.slug} /></svg>
+          )}
           <div>
             <h3>{t.name}</h3>
             <p>{detail}</p>
@@ -402,6 +410,7 @@ function Directory() {
           </button>
         </div>
         <nav aria-label={tr('Browse tools')}>
+          {nav('home')}
           {nav('all')}
           {nav('favorites')}
           {nav('recent')}
@@ -440,7 +449,7 @@ function Directory() {
               ref={input}
               type="search"
               aria-label={tr('Search tools')}
-              placeholder={tr('Search tools by name or task')}
+              placeholder={tr('Search tools, e.g. PDF to Excel')}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value)
@@ -473,8 +482,18 @@ function Directory() {
               <Star id="favorite-icon" size={19} fill="inherit" />
             </defs>
           </svg>
-          <div className="rowTop">
-            <h1>{search ? tr('Search results') : tabs[tab]}</h1>
+          {home && <>
+            <Home />
+            <section className="featured">
+              <div className="rowTop">
+                <h2>{tr('Popular tools')}</h2>
+                <a href="#all">{tr('All {n} tools').replace('{n}',String(tools.length))}<ArrowRight size={18}/></a>
+              </div>
+              <div className="cards">{featured.map(slug => card(tools.find(t => t.slug === slug)!, true))}</div>
+            </section>
+          </>}
+          <div className="rowTop" id={home ? 'all' : undefined}>
+            {home ? <h2>{tabs.all}</h2> : <h1>{search ? tr('Search results') : tabs[tab]}</h1>}
             <div className="mode">
               {[false, true].map((v) => (
                 <button
@@ -488,7 +507,7 @@ function Directory() {
               ))}
             </div>
           </div>
-          <p>
+          {!home && <p>
             {search
               ? visible.length +
                 (visible.length === 1 ? ' ' + tr('matching tool') : ' ' + tr('matching tools'))
@@ -501,7 +520,7 @@ function Directory() {
                     : tools.filter((t) => t.category === tab).length +
                       ' ' +
                       tr('tools · No account required')}
-          </p>
+          </p>}
           {!search && tab !== 'recent' && tab !== 'favorites' && (
             <nav ref={filters} className="quickNav" aria-label={tr('Filter by category')}>
               {nav('all')}
@@ -531,7 +550,7 @@ function Directory() {
                     const order = tab === 'recent' ? recent : favorites
                     return order.indexOf(a.slug) - order.indexOf(b.slug)
                   })
-                  .map(card)}
+                  .map(t => card(t))}
               </div>
             ) : (
               sections.map((c) => {
@@ -539,13 +558,13 @@ function Directory() {
                 return group.length ? (
                   <section key={c}>
                     {tab !== c || search ? <h2 className="categoryName">{categories[c]}</h2> : null}
-                    <div className="cards">{group.map(card)}</div>
+                    <div className="cards">{group.map(t => card(t))}</div>
                   </section>
                 ) : null
               })
             )}
           </div>
-          {tab === 'all' && !search && !checkoutTest && (
+          {(home || tab === 'all') && !search && !checkoutTest && (
             <section className="directoryNotes">
               <h2 className="categoryName">{tr('Using YepMix')}</h2>
               <p>{tr('Files and values are processed in this browser. You do not need an account.')} <a href={route('/privacy')}>{tr('Privacy')}</a></p>

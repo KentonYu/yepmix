@@ -2,13 +2,21 @@ import { sitePages, supportEmail } from './SitePages'
 import { checkoutTest, price } from './mode'
 import { monthlyAllowance } from './offers'
 import { tr, locale, route, languages, type Locale } from './i18n'
-import { renderToString } from 'react-dom/server'
+import { renderToString, renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { workspace } from './workspace'
-import { App } from './App'
+import { App, icons } from './App'
 import { domain, tools, toolAt, tagline, categories } from './catalog'
 
 const out = import.meta.env.VITE_CHECKOUT === 'test' ? 'dist-test' : 'dist'
+// Keep the full directory in static HTML while sharing icon paths across locales.
+if (locale === 'en') {
+  const symbols = Object.entries(icons).map(([slug, Icon]) => {
+    const paths = renderToStaticMarkup(<Icon />).replace(/^<svg[^>]*>|<\/svg>$/g, '')
+    return '<symbol id="' + slug + '" viewBox="0 0 24 24">' + paths + '</symbol>'
+  })
+  writeFileSync(out + '/tool-icons.svg', '<svg xmlns="http://www.w3.org/2000/svg">' + symbols.join('') + '</svg>')
+}
 // Discover render-blocking styles before the module preload queue on cold loads.
 const template = readFileSync('.render/template.html', 'utf8').replace(
   /(<script type="module"[^]*?)(<link rel="stylesheet"[^>]*>)/,

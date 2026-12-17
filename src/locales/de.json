@@ -1922,7 +1922,17 @@
     "Use up to 25 OCR pages.": "Maximal 25 Seiten für OCR.",
     "Use up to 25 files, 50 MB and 100 pages.": "Maximal 25 Dateien, 50 MB und 100 Seiten.",
     "Verify OCR text before use. Pages are separated by file and page number.": "OCR-Text vor Verwendung prüfen. Trennung nach Datei und Seitenzahl.",
-    "auto": "Automatisch"
+    "auto": "Automatisch",
+    "Home": "Startseite",
+    "Batch process files.": "Dateien im Stapel verarbeiten.",
+    "No uploads.": "Ohne Upload.",
+    "Clean up spreadsheets, convert PDFs, redact images and check your profit on each sale.": "Bereinige Tabellen, konvertiere PDFs, schwärze Bilder und berechne den Gewinn pro Verkauf.",
+    "No sign-up": "Ohne Anmeldung",
+    "{n} free exports per month": "{n} kostenlose Exporte pro Monat",
+    "Try PDF to Excel": "PDF in Excel testen",
+    "Popular tools": "Beliebte Tools",
+    "All {n} tools": "Alle {n} Tools",
+    "Search tools, e.g. PDF to Excel": "Tool suchen, z. B. PDF in Excel"
   },
   "tools": {
     "split-csv-by-column": {

@@ -150,7 +150,10 @@ export function PdfTables({
   const [drag, hover] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const task = useRef<AbortController | null>(null)
-  useEffect(() => () => task.current?.abort(), [])
+  useEffect(() => {
+    if (mode === 'tables' && location.hash === '#sample') void load()
+    return () => task.current?.abort()
+  }, [])
   const [list, update] = useState(() => templates(mode))
   const [method, pick] = useState('auto')
   const [editing, edit] = useState<{ files: File[]; sample: boolean }>()

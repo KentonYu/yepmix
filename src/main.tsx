@@ -14,6 +14,7 @@ import './seller.css'
 import './redactor.css'
 import '@fontsource-variable/inter'
 import './style.css'
+import './home.css'
 import './extensions.css'
 
 // Text fields can match :focus-visible even after a pointer click. Only show

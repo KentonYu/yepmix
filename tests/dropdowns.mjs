@@ -65,7 +65,9 @@ try {
     if (process.env.YM_SHOTS) {
       await page.screenshot({ path: '/tmp/ym-menu-' + (touch ? 'phone' : 'desktop') + '.png' })
     }
-    await press(page.locator('h1'))
+    // The popup can cover the center of the heading on narrow screens.
+    if (touch) await page.locator('h1').tap({ position: { x: 6, y: 8 } })
+    else await press(page.locator('h1'))
     await list.waitFor({ state: 'hidden' })
     if (!touch) {
       const card = page.locator('.card a').first()

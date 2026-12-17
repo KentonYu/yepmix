@@ -1922,7 +1922,17 @@
     "Use up to 25 OCR pages.": "OCR は 25 ページまでです。",
     "Use up to 25 files, 50 MB and 100 pages.": "最大 25 ファイル、50 MB、100 ページです。",
     "Verify OCR text before use. Pages are separated by file and page number.": "OCR 結果は使用前に確認してください。ファイル名とページ番号で区切られます。",
-    "auto": "自動"
+    "auto": "自動",
+    "Home": "ホーム",
+    "Batch process files.": "ファイルを一括処理。",
+    "No uploads.": "アップロード不要",
+    "Clean up spreadsheets, convert PDFs, redact images and check your profit on each sale.": "表の整理、PDF 変換、画像のマスキング、注文ごとの利益計算をブラウザで。",
+    "No sign-up": "登録不要",
+    "{n} free exports per month": "毎月 {n} 回まで無料で出力",
+    "Try PDF to Excel": "PDF → Excel を試す",
+    "Popular tools": "よく使うツール",
+    "All {n} tools": "全 {n} ツール",
+    "Search tools, e.g. PDF to Excel": "ツールを検索（例：PDF 変換）"
   },
   "tools": {
     "split-csv-by-column": {
