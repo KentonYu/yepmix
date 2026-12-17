@@ -106,6 +106,7 @@ export const toolSlugs = {
   timesheets: 'timesheet-cost-report',
   crosstab: 'pivot-table-builder',
   unpivot: 'unpivot-spreadsheet',
+  sequences: 'missing-invoice-numbers',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

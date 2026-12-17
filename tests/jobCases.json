@@ -458,5 +458,14 @@
       "Q1",
       "11"
     ]
+  },
+  "missing-invoice-numbers": {
+    "category": "data",
+    "expected": [
+      "A",
+      11,
+      11,
+      1
+    ]
   }
 }

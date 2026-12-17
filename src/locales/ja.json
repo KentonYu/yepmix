@@ -2135,7 +2135,11 @@
     "Hourly rate": "時給",
     "Field": "項目",
     "Q1": "Q1",
-    "Q2": "Q2"
+    "Q2": "Q2",
+    "Series": "系列",
+    "Sequence": "連番",
+    "First missing": "欠番開始",
+    "Last missing": "欠番終了"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2650,6 +2654,11 @@
     "unpivot-spreadsheet": {
       "name": "ピボット解除",
       "short": "ID 列を選び、残りの列を空欄も含め項目と値の行に展開。最大5万行。",
+      "batch": true
+    },
+    "missing-invoice-numbers": {
+      "name": "請求書の欠番チェック",
+      "short": "接頭辞と数字を分け、系列ごとに最小・最大番号間の欠番と重複を抽出。",
       "batch": true
     }
   }

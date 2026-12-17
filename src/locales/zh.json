@@ -2139,7 +2139,11 @@
     "Hourly rate": "时薪",
     "Field": "字段",
     "Q1": "Q1",
-    "Q2": "Q2"
+    "Q2": "Q2",
+    "Series": "系列",
+    "Sequence": "数字序号",
+    "First missing": "缺号起点",
+    "Last missing": "缺号终点"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2654,6 +2658,11 @@
     "unpivot-spreadsheet": {
       "name": "宽表转长表",
       "short": "选择标识列，将其余所有列展开为字段名与值，保留空值，最多输出 5 万行。",
+      "batch": true
+    },
+    "missing-invoice-numbers": {
+      "name": "发票断号与重号检查",
+      "short": "将前缀与数字序号分列，按系列列出起止号码之间的断号区间和重复号。",
       "batch": true
     }
   }

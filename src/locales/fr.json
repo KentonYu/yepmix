@@ -2135,7 +2135,11 @@
     "Hourly rate": "Taux horaire",
     "Field": "Champ",
     "Q1": "Q1",
-    "Q2": "Q2"
+    "Q2": "Q2",
+    "Series": "Série",
+    "Sequence": "Numéro",
+    "First missing": "Premier manquant",
+    "Last missing": "Dernier manquant"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2650,6 +2654,11 @@
     "unpivot-spreadsheet": {
       "name": "Dépivoter un tableau",
       "short": "Sélectionnez un ID et convertissez les autres colonnes en lignes champ-valeur, vides inclus. Maximum 50 000 lignes.",
+      "batch": true
+    },
+    "missing-invoice-numbers": {
+      "name": "Ruptures de numérotation",
+      "short": "Séparez préfixe et numéro pour détecter les intervalles manquants et les doublons par série.",
       "batch": true
     }
   }
