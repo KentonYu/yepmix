@@ -1994,7 +1994,10 @@
     "Month": "月",
     "Price": "価格",
     "Rate %": "料率 %",
-    "Cost": "原価"
+    "Cost": "原価",
+    "Returned": "返品数",
+    "Return %": "返品率 %",
+    "Per return": "平均返金額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2294,6 +2297,11 @@
     "order-profit-report": {
       "name": "注文別利益レポート",
       "short": "注文ごとに返金、原価、送料、手数料を差し引き、チャネル別に利益を集計します。",
+      "batch": true
+    },
+    "product-return-rates": {
+      "name": "商品別返品率",
+      "short": "SKU 別に販売数と返品数を集計し、返品率と平均返金額を算出します。",
       "batch": true
     }
   }

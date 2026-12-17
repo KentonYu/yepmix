@@ -1998,7 +1998,10 @@
     "Month": "月份",
     "Price": "价格",
     "Rate %": "费率 %",
-    "Cost": "成本"
+    "Cost": "成本",
+    "Returned": "退货数量",
+    "Return %": "退货率 %",
+    "Per return": "平均退款"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2298,6 +2301,11 @@
     "order-profit-report": {
       "name": "订单利润核算",
       "short": "逐单扣除退款、商品成本、运费和手续费，按渠道汇总利润。",
+      "batch": true
+    },
+    "product-return-rates": {
+      "name": "商品退货率分析",
+      "short": "按 SKU 汇总同期销量、退货率和每件退货的平均退款。",
       "batch": true
     }
   }

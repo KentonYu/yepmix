@@ -1040,6 +1040,7 @@ const english = [
     ],
   },
   batchTool("order-profit-report", "commerce", "Order Profit Report", "Deduct refunds, product costs, shipping and fees per order. Compare profit by channel.", "Order|Channel|Sales|Refunds|Product cost|Shipping cost|Fees"),
+  batchTool("product-return-rates", "commerce", "Product Return Rates", "Rank SKUs by units returned per unit sold and compute the average refund.", "SKU|Units sold|Returned|Refunds"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

@@ -1994,7 +1994,10 @@
     "Month": "Mes",
     "Price": "Precio",
     "Rate %": "Tasa %",
-    "Cost": "Coste"
+    "Cost": "Coste",
+    "Returned": "Unidades devueltas",
+    "Return %": "Devolución %",
+    "Per return": "Por devolución"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2294,6 +2297,11 @@
     "order-profit-report": {
       "name": "Beneficio por pedido",
       "short": "Descuenta reembolsos, costes, envíos y comisiones por pedido y compara el beneficio por canal.",
+      "batch": true
+    },
+    "product-return-rates": {
+      "name": "Devoluciones por producto",
+      "short": "Ordena los SKU por tasa de devolución y calcula el reembolso medio.",
       "batch": true
     }
   }

@@ -1994,7 +1994,10 @@
     "Month": "Monat",
     "Price": "Preis",
     "Rate %": "Satz %",
-    "Cost": "Kosten"
+    "Cost": "Kosten",
+    "Returned": "Retouren",
+    "Return %": "Retourenquote %",
+    "Per return": "Je Retoure"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2294,6 +2297,11 @@
     "order-profit-report": {
       "name": "Gewinn je Bestellung",
       "short": "Erstattungen, Warenkosten, Versand und Gebühren je Bestellung abziehen und den Gewinn je Kanal vergleichen.",
+      "batch": true
+    },
+    "product-return-rates": {
+      "name": "Retourenquote je SKU",
+      "short": "Retouren je verkauftem Stück und mittlere Erstattung je SKU ermitteln.",
       "batch": true
     }
   }

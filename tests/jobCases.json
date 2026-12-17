@@ -9,5 +9,16 @@
       40,
       44.44
     ]
+  },
+  "product-return-rates": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      25,
+      3,
+      12,
+      75,
+      25
+    ]
   }
 }

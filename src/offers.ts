@@ -63,6 +63,7 @@ export const toolSlugs = {
   sqlite: 'csv-to-sqlite',
   company: 'company-name-cleaner',
   orderprofit: 'order-profit-report',
+  returns: 'product-return-rates',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers
