@@ -2048,7 +2048,11 @@
     "Demand": "需求量",
     "Allocated": "分配量",
     "Remaining": "剩余量",
-    "Expired": "已到期"
+    "Expired": "已到期",
+    "Opening stock": "期初库存成本",
+    "Closing stock": "期末库存成本",
+    "Average stock": "平均库存成本",
+    "Turnover": "周转次数"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2428,6 +2432,11 @@
     "fefo-batch-allocation": {
       "name": "按效期分配批次",
       "short": "每个 SKU 各行重复填总需求。先分配临期批次，剔除截至报表日已到期的批次。",
+      "batch": true
+    },
+    "inventory-roi-report": {
+      "name": "库存毛利回报与周转",
+      "short": "按类别以期初、期末库存成本均值为分母，计算毛利回报倍数和存货周转次数。",
       "batch": true
     }
   }

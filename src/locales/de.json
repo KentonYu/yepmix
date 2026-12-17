@@ -2044,7 +2044,11 @@
     "Demand": "Bedarf",
     "Allocated": "Zugeteilt",
     "Remaining": "Rest",
-    "Expired": "Abgelaufen"
+    "Expired": "Abgelaufen",
+    "Opening stock": "Anfangswert",
+    "Closing stock": "Endwert",
+    "Average stock": "Mittlerer Bestand",
+    "Turnover": "Umschlag"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2424,6 +2428,11 @@
     "fefo-batch-allocation": {
       "name": "FEFO-Chargenzuteilung",
       "short": "Bedarf je SKU wiederholen und nach Ablaufdatum zuteilen. Nur nach dem Stichtag gültige Chargen.",
+      "batch": true
+    },
+    "inventory-roi-report": {
+      "name": "Lagerertrag und Umschlag",
+      "short": "Rohertrag und Wareneinsatz je Kategorie durch den mittleren Lagerwert zu Kosten teilen.",
       "batch": true
     }
   }

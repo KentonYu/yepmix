@@ -79,6 +79,7 @@ export const toolSlugs = {
   valuation: 'weighted-stock-valuation',
   dormant: 'slow-moving-stock',
   expiry: 'fefo-batch-allocation',
+  gmroi: 'inventory-roi-report',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

@@ -1056,6 +1056,7 @@ const english = [
   batchTool("weighted-stock-valuation", "finance", "Weighted Stock Valuation", "Include opening stock as a receipt. Repeat closing units on every SKU line. Weight costs by units received.", "SKU|Quantity|Unit cost|On hand"),
   batchTool("slow-moving-stock", "commerce", "Slow-Moving Stock", "Flag stock at or beyond each SKU’s no-sale day limit and total the cost tied up.", "SKU|On hand|Unit cost|Last sale|As of|Days"),
   batchTool("fefo-batch-allocation", "commerce", "FEFO Lot Allocation", "Repeat demand per SKU. Allocate the earliest expiry first, excluding lots expiring on or before the report date.", "SKU|Lot|Expiry|On hand|Demand|As of"),
+  batchTool("inventory-roi-report", "finance", "Inventory ROI & Turnover", "Divide gross profit and cost of goods sold by mean opening and closing inventory at cost, per category.", "Category|Sales|Cost|Opening stock|Closing stock"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

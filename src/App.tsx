@@ -84,6 +84,7 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 export const icons: Record<Slug, LucideIcon> = {
+  'inventory-roi-report': ChartNoAxesCombined,
   'fefo-batch-allocation': ListFilter,
   'slow-moving-stock': CalendarClock,
   'weighted-stock-valuation': Wallet,

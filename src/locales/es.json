@@ -2044,7 +2044,11 @@
     "Demand": "Demanda",
     "Allocated": "Asignado",
     "Remaining": "Restante",
-    "Expired": "Caducado"
+    "Expired": "Caducado",
+    "Opening stock": "Valor inicial",
+    "Closing stock": "Valor final",
+    "Average stock": "Stock medio",
+    "Turnover": "Rotación"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2424,6 +2428,11 @@
     "fefo-batch-allocation": {
       "name": "Asignación de lotes FEFO",
       "short": "Repite la demanda por SKU. Asigna por caducidad, excluyendo lotes que vencen hasta la fecha indicada.",
+      "batch": true
+    },
+    "inventory-roi-report": {
+      "name": "Retorno y rotación de stock",
+      "short": "Divide margen bruto y coste vendido por inventario medio inicial y final a coste, por categoría.",
       "batch": true
     }
   }

@@ -180,5 +180,15 @@
       4,
       0
     ]
+  },
+  "inventory-roi-report": {
+    "category": "finance",
+    "expected": [
+      "X",
+      400,
+      200,
+      2,
+      4
+    ]
   }
 }

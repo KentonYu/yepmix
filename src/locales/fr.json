@@ -2044,7 +2044,11 @@
     "Demand": "Demande",
     "Allocated": "Attribué",
     "Remaining": "Restant",
-    "Expired": "Expiré"
+    "Expired": "Expiré",
+    "Opening stock": "Stock initial",
+    "Closing stock": "Stock final",
+    "Average stock": "Stock moyen",
+    "Turnover": "Rotation"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2424,6 +2428,11 @@
     "fefo-batch-allocation": {
       "name": "Allocation des lots FEFO",
       "short": "Répétez la demande par SKU. Attribuez par péremption en excluant les lots expirant au plus tard à la date du rapport.",
+      "batch": true
+    },
+    "inventory-roi-report": {
+      "name": "Rentabilité et rotation du stock",
+      "short": "Divisez marge brute et coût des ventes par le stock moyen initial et final au coût par catégorie.",
       "batch": true
     }
   }
