@@ -2014,7 +2014,12 @@
     "Active": "活跃客户",
     "Retention %": "留存率 %",
     "Coupon": "优惠码",
-    "Average order": "客单价"
+    "Average order": "客单价",
+    "Carrier": "承运商",
+    "Promised": "约定送达日",
+    "Delivered": "实际送达日",
+    "Late": "延误单数",
+    "On time %": "准时率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2339,6 +2344,11 @@
     "coupon-performance": {
       "name": "优惠券效果分析",
       "short": "每单一行，使用折前销售额，按优惠码对比折后客单价和利润。",
+      "batch": true
+    },
+    "shipping-delay-report": {
+      "name": "承运商时效核查",
+      "short": "核对约定和实际送达日，列出延误订单和各承运商准时率。",
       "batch": true
     }
   }

@@ -2010,7 +2010,12 @@
     "Active": "Activos",
     "Retention %": "Retención %",
     "Coupon": "Cupón",
-    "Average order": "Pedido medio"
+    "Average order": "Pedido medio",
+    "Carrier": "Transportista",
+    "Promised": "Fecha prevista",
+    "Delivered": "Fecha real",
+    "Late": "Retrasos",
+    "On time %": "Puntualidad %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2335,6 +2340,11 @@
     "coupon-performance": {
       "name": "Rendimiento de cupones",
       "short": "Una fila por pedido con ventas antes del descuento. Compara importe medio y beneficio por código.",
+      "batch": true
+    },
+    "shipping-delay-report": {
+      "name": "Puntualidad de entregas",
+      "short": "Detecta entregas tardías y calcula la puntualidad por transportista.",
       "batch": true
     }
   }

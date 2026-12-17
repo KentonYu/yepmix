@@ -1045,6 +1045,7 @@ const english = [
   batchTool("customer-retention-cohorts", "commerce", "Customer Retention Cohorts", "Group by first order month and track monthly buyers through month 24 or the last order.", "Customer|Date"),
   batchTool("rfm-customer-segmentation", "commerce", "RFM Customer Segmentation", "Score recency, order count and spend from 1 to 5 by distinct rank. Use one row per order.", "Customer|Order|Date|Sales"),
   batchTool("coupon-performance", "commerce", "Coupon Performance", "Compare net order value and profit by code using sales before discounts, one row per order.", "Coupon|Order|Sales|Discount|Cost"),
+  batchTool("shipping-delay-report", "commerce", "Carrier Delivery Audit", "Compare promised and actual dates, list late orders and rank on-time rates by carrier.", "Order|Carrier|Promised|Delivered"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

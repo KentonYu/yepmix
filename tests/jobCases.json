@@ -64,5 +64,15 @@
       30,
       70
     ]
+  },
+  "shipping-delay-report": {
+    "category": "commerce",
+    "expected": [
+      "East",
+      2,
+      1,
+      50,
+      2
+    ]
   }
 }

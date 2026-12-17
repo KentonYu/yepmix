@@ -68,6 +68,7 @@ export const toolSlugs = {
   cohorts: 'customer-retention-cohorts',
   rfm: 'rfm-customer-segmentation',
   coupon: 'coupon-performance',
+  fulfil: 'shipping-delay-report',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

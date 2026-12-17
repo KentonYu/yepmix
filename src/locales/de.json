@@ -2010,7 +2010,12 @@
     "Active": "Aktiv",
     "Retention %": "Bindung %",
     "Coupon": "Gutschein",
-    "Average order": "Ø Bestellwert"
+    "Average order": "Ø Bestellwert",
+    "Carrier": "Versanddienst",
+    "Promised": "Solltermin",
+    "Delivered": "Lieferdatum",
+    "Late": "Verspätet",
+    "On time %": "Pünktlich %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2335,6 +2340,11 @@
     "coupon-performance": {
       "name": "Gutscheinauswertung",
       "short": "Pro Auftrag eine Zeile mit Umsatz vor Rabatt. Bestellwert und Gewinn je Code vergleichen.",
+      "batch": true
+    },
+    "shipping-delay-report": {
+      "name": "Liefertermintreue",
+      "short": "Soll- und Ist-Termine abgleichen und verspätete Bestellungen je Dienst auflisten.",
       "batch": true
     }
   }

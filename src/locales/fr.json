@@ -2010,7 +2010,12 @@
     "Active": "Actifs",
     "Retention %": "Rétention %",
     "Coupon": "Coupon",
-    "Average order": "Panier moyen"
+    "Average order": "Panier moyen",
+    "Carrier": "Transporteur",
+    "Promised": "Date prévue",
+    "Delivered": "Date réelle",
+    "Late": "Retards",
+    "On time %": "À temps %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2335,6 +2340,11 @@
     "coupon-performance": {
       "name": "Performance des coupons",
       "short": "Une ligne par commande avant remise. Comparez panier moyen et bénéfice par code.",
+      "batch": true
+    },
+    "shipping-delay-report": {
+      "name": "Ponctualité des livraisons",
+      "short": "Comparez les dates et listez les retards et taux de ponctualité par transporteur.",
       "batch": true
     }
   }
