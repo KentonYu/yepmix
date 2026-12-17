@@ -2459,6 +2459,11 @@
       "name": "Cotejo de tres documentos",
       "short": "Por pedido y SKU, compara la factura con el menor entre pedido y recibido al precio pactado.",
       "batch": true
+    },
+    "supplier-quote-comparison": {
+      "name": "Comparación de proveedores",
+      "short": "Usa la misma demanda por SKU y compara mínimos, cajas completas y portes.",
+      "batch": true
     }
   }
 }

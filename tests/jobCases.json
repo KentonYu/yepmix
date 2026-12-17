@@ -221,5 +221,15 @@
       1,
       20
     ]
+  },
+  "supplier-quote-comparison": {
+    "category": "pricing",
+    "expected": [
+      "A",
+      "West",
+      10,
+      48,
+      0
+    ]
   }
 }

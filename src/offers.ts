@@ -83,6 +83,7 @@ export const toolSlugs = {
   otif: 'supplier-otif-report',
   openpo: 'open-purchase-orders',
   threeway: 'three-way-invoice-match',
+  bids: 'supplier-quote-comparison',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

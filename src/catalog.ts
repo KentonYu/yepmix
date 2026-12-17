@@ -1060,6 +1060,7 @@ const english = [
   batchTool("supplier-otif-report", "pricing", "Supplier OTIF Scorecard", "One row per delivered order. Count complete orders received by the promised date and cap excess units.", "Supplier|Order|Ordered|Received|Promised|Delivered"),
   batchTool("open-purchase-orders", "pricing", "Open Purchase Orders", "Deduct cumulative receipts on each PO line. Total outstanding units and committed spend by supplier.", "Order|Supplier|SKU|Ordered|Received|Unit cost"),
   batchTool("three-way-invoice-match", "finance", "Three-Way Invoice Match", "One PO and SKU per row. Compare billed cost with the smaller of ordered and received units at PO price.", "Order|SKU|Ordered|Received|Billed|Unit price|Billed price"),
+  batchTool("supplier-quote-comparison", "pricing", "Supplier Quote Comparison", "Use equal demand per SKU. Rank bids by total cost including minimums, full cases and freight.", "SKU|Supplier|Demand|Unit price|Minimum order|Case size|Shipping cost"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

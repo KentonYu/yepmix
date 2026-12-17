@@ -2459,6 +2459,11 @@
       "name": "発注・入荷・請求の三点照合",
       "short": "注文と SKU ごとに請求額を発注数と入荷数の小さい方に発注単価を掛けた額と照合。",
       "batch": true
+    },
+    "supplier-quote-comparison": {
+      "name": "仕入先見積比較",
+      "short": "同じ SKU の需要数を統一し、最低数、箱単位、送料を含めて比較。",
+      "batch": true
     }
   }
 }

@@ -2459,6 +2459,11 @@
       "name": "Rapprochement à trois voies",
       "short": "Par commande et SKU, comparez la facture au minimum commandé ou reçu au prix prévu.",
       "batch": true
+    },
+    "supplier-quote-comparison": {
+      "name": "Comparaison des devis",
+      "short": "À demande égale par SKU, comparez les coûts avec minimums, cartons entiers et port.",
+      "batch": true
     }
   }
 }

@@ -2459,6 +2459,11 @@
       "name": "Drei-Wege-Abgleich",
       "short": "Rechnung mit kleinerer Bestell- oder Eingangsmenge zum Bestellpreis je Auftrag und SKU abgleichen.",
       "batch": true
+    },
+    "supplier-quote-comparison": {
+      "name": "Angebotsvergleich",
+      "short": "Je SKU den gleichen Bedarf ansetzen und Mindestmengen, volle Kartons und Fracht einrechnen.",
+      "batch": true
     }
   }
 }
