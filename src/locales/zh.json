@@ -2008,7 +2008,11 @@
     "SKU A": "SKU A",
     "SKU B": "SKU B",
     "A → B %": "A → B %",
-    "B → A %": "B → A %"
+    "B → A %": "B → A %",
+    "Cohort": "首购月",
+    "Customers": "客户数",
+    "Active": "活跃客户",
+    "Retention %": "留存率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2318,6 +2322,11 @@
     "market-basket-analysis": {
       "name": "商品关联购买分析",
       "short": "找出常被一起购买的商品组合，按订单去重，计算共购占比和提升度。",
+      "batch": true
+    },
+    "customer-retention-cohorts": {
+      "name": "客户留存分群",
+      "short": "按首次下单月分群，统计截至末笔订单的月度回购率，最长 24 个月。",
       "batch": true
     }
   }

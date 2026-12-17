@@ -2004,7 +2004,11 @@
     "SKU A": "SKU A",
     "SKU B": "SKU B",
     "A → B %": "A → B %",
-    "B → A %": "B → A %"
+    "B → A %": "B → A %",
+    "Cohort": "初回購入月",
+    "Customers": "顧客数",
+    "Active": "購入者",
+    "Retention %": "継続率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2314,6 +2318,11 @@
     "market-basket-analysis": {
       "name": "バスケット分析",
       "short": "同時購入された SKU の組を注文ごとに一度数え、支持度とリフトを算出。",
+      "batch": true
+    },
+    "customer-retention-cohorts": {
+      "name": "顧客コホート分析",
+      "short": "初回注文月ごとに最終注文月まで最長24か月の購入率を集計。",
       "batch": true
     }
   }

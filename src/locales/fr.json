@@ -2004,7 +2004,11 @@
     "SKU A": "SKU A",
     "SKU B": "SKU B",
     "A → B %": "A → B %",
-    "B → A %": "B → A %"
+    "B → A %": "B → A %",
+    "Cohort": "Cohorte",
+    "Customers": "Clients",
+    "Active": "Actifs",
+    "Retention %": "Rétention %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2314,6 +2318,11 @@
     "market-basket-analysis": {
       "name": "Analyse des paniers",
       "short": "Comptez chaque paire de SKU une fois par commande et comparez le lift.",
+      "batch": true
+    },
+    "customer-retention-cohorts": {
+      "name": "Rétention par cohorte",
+      "short": "Suivez les acheteurs par mois de première commande sur 24 mois au maximum.",
       "batch": true
     }
   }
