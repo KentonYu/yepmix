@@ -55,7 +55,7 @@ try {
     const before = sent.length
     await tiers.nth(1).click()
     await dialog.waitFor()
-    assert.equal(await dialog.locator('.batchChoices a').count(), 26)
+    assert.equal(await dialog.locator('.batchChoices a').count(), 27)
     assert.equal(await dialog.locator('.batchChoices small').count(), 0)
     assert.equal(sent.length, before)
     await fit()
@@ -86,7 +86,7 @@ try {
     if (state === 'member' || state === 'paid') {
       await dialog.locator('.passGranted').waitFor()
       assert.equal(await dialog.locator('.btn').count(), 0)
-      assert.equal(await dialog.locator('.batchChoices a').count(), 26)
+      assert.equal(await dialog.locator('.batchChoices a').count(), 27)
     } else if (state === 'pending') await dialog.getByText(/Resume checkout/).waitFor()
     else await dialog.getByText(/New payments are unavailable/).waitFor()
     await page.goto(base + '/pricing')

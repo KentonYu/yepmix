@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="1080" viewBox="288 0 864 1080">
+ <defs>
+  <linearGradient id="wall" x2=".7" y2="1">
+   <stop stop-color="#d09b7e"/><stop offset=".58" stop-color="#f6d7b9"/><stop offset="1" stop-color="#faf4d8"/>
+  </linearGradient>
+  <linearGradient id="glass">
+   <stop stop-color="#452219"/><stop offset=".05" stop-color="#864926"/><stop offset=".1" stop-color="#b26437"/><stop offset=".17" stop-color="#f5b676"/><stop offset=".25" stop-color="#c17746"/><stop offset=".63" stop-color="#9f4825"/><stop offset=".88" stop-color="#571e11"/><stop offset=".975" stop-color="#773510"/><stop offset="1" stop-color="#6e341d"/>
+  </linearGradient>
+  <linearGradient id="paper">
+   <stop stop-color="#bcb291"/><stop offset=".14" stop-color="#f6f3df"/><stop offset=".43" stop-color="#fffbed"/><stop offset=".82" stop-color="#e6e1cb"/><stop offset="1" stop-color="#aaa489"/>
+  </linearGradient>
+  <linearGradient id="cap">
+   <stop stop-color="#171714"/><stop offset=".23" stop-color="#44433a"/><stop offset=".65" stop-color="#21201c"/><stop offset="1" stop-color="#10100d"/>
+  </linearGradient>
+  <filter id="blur" x="-30%" y="-100%" width="180%" height="300%"><feGaussianBlur stdDeviation="19"/></filter>
+  <pattern id="ribs" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M1 0v8" stroke="#0009" stroke-width="2"/></pattern>
+ </defs>
+ <path fill="url(#wall)" d="M0 0h1440v1080H0z"/>
+ <path fill="#ffffee" opacity=".32" d="M0 0h1000L0 824zm0 936L1140 0h224L0 1080z"/>
+ <g filter="url(#blur)" fill="#5b653c" opacity=".23">
+ <ellipse rx="120" ry="410" transform="translate(108 248) rotate(-41)"/>
+ <ellipse rx="100" ry="300" transform="translate(160 512) rotate(-68)"/>
+ <ellipse rx="70" ry="245" transform="translate(307 176) rotate(-14)"/>
+ </g>
+ <path d="M0 770L1440 704V1080H0Z" fill="#ecc19e"/>
+ <path d="M560 915l347-74 592 133v130h-328z" fill="#584527" opacity=".36" filter="url(#blur)"/>
+ <ellipse cx="740" cy="911" rx="210" ry="26" fill="#34290e" opacity=".43" filter="url(#blur)"/>
+ <rect width="192" height="90" x="624" y="211" rx="20" fill="url(#glass)"/>
+ <path d="M625 244h190c0 58 104 26 104 153v455q0 66-62 68H583q-62-2-62-68V397c0-127 104-95 104-153Z" fill="url(#glass)"/>
+ <path d="M583 382q0-54 65-75" fill="none" stroke="#fff" opacity=".25" stroke-width="17" stroke-linecap="round"/>
+ <rect width="228" height="135" x="606" y="118" rx="16" fill="url(#cap)"/>
+ <rect width="222" height="113" x="609" y="124" rx="10" fill="url(#ribs)"/>
+ <path d="M521 424q199-8 398 0v365q-199 9-398 0z" fill="url(#paper)"/>
+ <g fill="#283124" text-anchor="middle" font-family="Arial,sans-serif">
+  <text x="721" y="508" font-family="Georgia,serif" font-size="74" letter-spacing="7">ORME</text>
+  <path d="M597 543h246M597 709h246" stroke="#283124" stroke-width="2"/>
+  <text x="720" y="607" font-size="26" letter-spacing="6">NEROLI</text>
+  <text x="720" y="656" font-size="21" letter-spacing="2">HAND WASH</text>
+  <text x="720" y="753" font-size="18" letter-spacing="3">300 ML</text>
+ </g>
+</svg>

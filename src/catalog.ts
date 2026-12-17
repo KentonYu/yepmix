@@ -298,6 +298,22 @@ const english = [
     keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
   },
   {
+    slug: 'bulk-product-photo-editor',
+    name: 'Bulk Product Photo Editor',
+    title: 'Bulk Product Photo Editor – Resize, Compress and Watermark',
+    category: 'commerce',
+    short: 'Resize, compress and rename product photos for multiple listings.',
+    intro: 'Prepare listing photos in several sizes at once. Preview crops, add a watermark and download the whole batch.',
+    keywords: 'bulk batch resize photos images compress jpeg png webp convert watermark logo thumbnail ecommerce Shopify Etsy eBay Amazon crop square file size KB',
+
+    questions: [
+      ['Which files can I use?', 'Choose up to 100 JPG, PNG or WebP files, 12 MB and 16 megapixels each, up to 240 MB in total. The longest side can be 8,192 pixels. Animated inputs produce a still image.'],
+      ['How do I keep my product in frame?', 'Fit whole image adds space around the photo. Crop to fill trims the edges. Select each size to check the crop and adjust the position for each photo. Check your marketplace rules before adding text or logos.'],
+      ['Can I set a file size limit?', 'Set Max KB per image for JPG or WebP. If compression cannot reach it, reduce the dimensions. The whole export must fit within 120 MB. Multiple sizes in one download count as one batch.'],
+      ['Where is my data processed?', 'Images, filenames and watermarks stay in your browser. The example is free to export.'],
+    ],
+  },
+  {
     slug: 'marketplace-fee-calculator',
     category: 'commerce',
     name: 'Marketplace Fee Calculator',
@@ -670,7 +686,7 @@ export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
   const limited =
-    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator'
+    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor'
   return {
     ...item,
     name: local.name,

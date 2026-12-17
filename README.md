@@ -12,7 +12,7 @@ npm run build
 npm run preview
 ```
 
-`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, twenty-three tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
+`src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, twenty-seven tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
 Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. All tools share three free export batches per browser each calendar month. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
@@ -88,6 +88,10 @@ Use Large CSV on `/split-csv-by-column` for a single UTF-8 CSV, TSV or delimited
 
 The input and total output data limits are each 16 GiB. Column mode supports 25,000 groups, other modes support 10,000 files. Device capacity can limit practical size. See [large CSV verification](docs/data-tools.md#large-csv-verification) for memory, storage and test requirements. Up to three files are free. A local digest of block hashes and settings identifies a paid batch in this browser. Only the random batch ID, tool and plan go to the payment status endpoint. File contents, filenames, hashes and grouping values stay local. Repeating the same split with a different filename prefix retains its batch ID.
 
+## Product photos
+
+The [product photo editor](docs/product-photos.md) combines resizing, conversion, compression, watermarking and renaming in one local export. Run the browser acceptance test with the built Worker.
+
 ## Seller tools
 
 See [marketplace estimates](docs/seller-pricing.md) for Etsy and US eBay fee assumptions. SKU lists, barcodes, order worksheets and privacy tools use the shared [export allowance](docs/pricing-proposal.md).
@@ -104,7 +108,7 @@ The optional face scan in `/face-redactor` loads a local WebAssembly worker and 
 
 English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 165 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 170 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 ## Validation
 
@@ -139,6 +143,7 @@ node tests/large-csv-browser.mjs
 node tests/redactor-browser.mjs
 node tests/face-browser.mjs
 node tests/seller-browser.mjs
+node tests/photos-browser.mjs
 ```
 
 The tests use generated examples. To check a deployed build set YEPMIX_URL to its HTTPS origin. Never use real customer spreadsheets as test data.

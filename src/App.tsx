@@ -1,3 +1,4 @@
+import { ProductPhotos } from './ProductPhotos'
 import { SellerCalculator } from './SellerCalculator'
 import ExportAccess from './ExportAccess'
 import { BatchHint } from './PlanPicker'
@@ -15,6 +16,7 @@ import {
   Database,
   Phone,
   ImageOff,
+  Images,
   ScanFace,
   ShoppingBasket,
   BadgeDollarSign,
@@ -69,6 +71,7 @@ const icons: Record<Slug, LucideIcon> = {
   'csv-to-sqlite': Database,
   'company-name-cleaner': Building2,
   'phone-number-extractor': Phone,
+  'bulk-product-photo-editor': Images,
   'image-redactor': ImageOff,
   'face-redactor': ScanFace,
   'etsy-fee-calculator': ShoppingBasket,
@@ -744,6 +747,8 @@ function Product({
         <Studio slug={tool.slug} onActive={setActive} />
       ) : tool.slug === 'etsy-fee-calculator' || tool.slug === 'ebay-fee-calculator' ? (
         <SellerCalculator etsy={tool.slug === 'etsy-fee-calculator'} />
+      ) : tool.slug === 'bulk-product-photo-editor' ? (
+        <ProductPhotos onActive={setActive} />
       ) : tool.category === 'images' ? (
         <ImageRedactor faces={tool.slug === 'face-redactor'} />
       ) : tool.slug === 'split-excel-by-column' ||
