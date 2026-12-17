@@ -1077,6 +1077,7 @@ const english = [
   batchTool("sales-tax-audit", "finance", "Sales Tax Audit", "Apply your supplied rate to each tax-exclusive amount, round per line and compare with collected tax by zone.", "Reference|Zone|Taxable|Tax rate|Collected"),
   batchTool("journal-balance-check", "finance", "Journal Balance Check", "Find unbalanced entries by reference and total debits and credits by account. Enter zero on the unused side.", "Reference|Account|Debit|Credit"),
   batchTool("depreciation-schedule", "finance", "Straight-Line Depreciation", "Use useful life and elapsed whole months to calculate carrying value and next month’s expense above residual value.", "Asset|Cost|Residual|Months|Elapsed"),
+  batchTool("revenue-recognition-schedule", "finance", "Contract Revenue Schedule", "Spread each contract across months by calendar days including both endpoints. Up to 3,661 days per contract.", "Contract|Start date|End date|Amount"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

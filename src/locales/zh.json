@@ -2123,7 +2123,10 @@
     "Accumulated": "累计折旧",
     "Book value": "账面净值",
     "Next month": "下月折旧",
-    "Remaining months": "剩余月数"
+    "Remaining months": "剩余月数",
+    "Contract": "合同号",
+    "Start date": "开始日期",
+    "End date": "结束日期"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2608,6 +2611,11 @@
     "depreciation-schedule": {
       "name": "固定资产直线折旧",
       "short": "按使用寿命和已计提月数计算累计折旧、账面净值和下月折旧，保留残值。",
+      "batch": true
+    },
+    "revenue-recognition-schedule": {
+      "name": "合同收入月度分摊",
+      "short": "起止日都计入，按自然日将合同额分摊到各月，单份合同最长 3661 天。",
       "batch": true
     }
   }

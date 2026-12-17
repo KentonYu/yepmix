@@ -100,6 +100,7 @@ export const toolSlugs = {
   taxaudit: 'sales-tax-audit',
   journal: 'journal-balance-check',
   assets: 'depreciation-schedule',
+  deferral: 'revenue-recognition-schedule',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

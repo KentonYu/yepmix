@@ -2119,7 +2119,10 @@
     "Accumulated": "Abgeschrieben",
     "Book value": "Buchwert",
     "Next month": "Nächster Monat",
-    "Remaining months": "Restmonate"
+    "Remaining months": "Restmonate",
+    "Contract": "Vertrag",
+    "Start date": "Beginn",
+    "End date": "Ende"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2604,6 +2607,11 @@
     "depreciation-schedule": {
       "name": "Lineare Abschreibung",
       "short": "Buchwert und nächste Monatsrate anhand Nutzungsdauer, voller Monate und Restwert berechnen.",
+      "batch": true
+    },
+    "revenue-recognition-schedule": {
+      "name": "Vertragserlöse abgrenzen",
+      "short": "Vertragswert nach Kalendertagen auf Monate verteilen, beide Grenztage inklusive. Maximal 3661 Tage.",
       "batch": true
     }
   }

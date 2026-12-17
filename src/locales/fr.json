@@ -2119,7 +2119,10 @@
     "Accumulated": "Cumul",
     "Book value": "Valeur nette",
     "Next month": "Mois suivant",
-    "Remaining months": "Mois restants"
+    "Remaining months": "Mois restants",
+    "Contract": "Contrat",
+    "Start date": "Début",
+    "End date": "Fin"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2604,6 +2607,11 @@
     "depreciation-schedule": {
       "name": "Amortissement linéaire",
       "short": "Calculez la valeur nette et la dotation du mois suivant selon la durée en mois et la valeur résiduelle.",
+      "batch": true
+    },
+    "revenue-recognition-schedule": {
+      "name": "Ventilation des recettes",
+      "short": "Répartissez les contrats par mois au prorata des jours calendaires, bornes incluses. Maximum 3661 jours.",
       "batch": true
     }
   }

@@ -403,5 +403,15 @@
       25,
       26
     ]
+  },
+  "revenue-recognition-schedule": {
+    "category": "finance",
+    "expected": [
+      "A",
+      "2026-01",
+      2,
+      50,
+      50
+    ]
   }
 }

@@ -2119,7 +2119,10 @@
     "Accumulated": "Acumulado",
     "Book value": "Valor contable",
     "Next month": "Próximo mes",
-    "Remaining months": "Meses restantes"
+    "Remaining months": "Meses restantes",
+    "Contract": "Contrato",
+    "Start date": "Inicio",
+    "End date": "Fin"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2604,6 +2607,11 @@
     "depreciation-schedule": {
       "name": "Depreciación lineal",
       "short": "Calcula valor contable y gasto del próximo mes por vida útil, meses completos y residual.",
+      "batch": true
+    },
+    "revenue-recognition-schedule": {
+      "name": "Ingresos por contrato",
+      "short": "Reparte por días naturales entre meses, incluidos ambos extremos. Hasta 3661 días por contrato.",
       "batch": true
     }
   }

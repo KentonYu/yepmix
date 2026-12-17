@@ -2119,7 +2119,10 @@
     "Accumulated": "償却累計",
     "Book value": "帳簿価額",
     "Next month": "翌月償却",
-    "Remaining months": "残月数"
+    "Remaining months": "残月数",
+    "Contract": "契約番号",
+    "Start date": "開始日",
+    "End date": "終了日"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2604,6 +2607,11 @@
     "depreciation-schedule": {
       "name": "定額法減価償却",
       "short": "耐用月数と経過月数で残存価額を考慮した帳簿価額と翌月償却額を計算。",
+      "batch": true
+    },
+    "revenue-recognition-schedule": {
+      "name": "契約収益の月次配分",
+      "short": "開始日と終了日を含む暦日数で契約額を月別に配分。最長3661日。",
       "batch": true
     }
   }
