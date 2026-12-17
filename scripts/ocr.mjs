@@ -1,5 +1,13 @@
 // Serve OCR locally so selecting a file never contacts a third party.
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+
+// Precompress the local inference runtime. Vite fingerprints the generated asset.
+writeFileSync(
+  'src/media/ort.wasm.gz',
+  gzipSync(readFileSync('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm')),
+)
+
 const target = 'public/ocr'
 mkdirSync(target, { recursive: true })
 function copy(source, name = source.split('/').pop()) {

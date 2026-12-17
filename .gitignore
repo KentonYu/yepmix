@@ -163,3 +163,4 @@ dist-test/
 .dev.vars*
 
 /public/ocr/
+/src/media/ort.wasm.gz
