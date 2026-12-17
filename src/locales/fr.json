@@ -2030,7 +2030,12 @@
     "Bundle": "Lot",
     "Bundles": "Lots",
     "Component": "Composant",
-    "Per bundle": "Par lot"
+    "Per bundle": "Par lot",
+    "Warehouse": "Entrepôt",
+    "Book stock": "Stock théorique",
+    "Counted": "Stock compté",
+    "Shortage": "Manquant",
+    "Surplus": "Excédent"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2385,6 +2390,11 @@
     "bundle-component-demand": {
       "name": "Besoins en composants",
       "short": "Répétez la quantité de lots par composant, multipliez par les unités par lot et regroupez les pièces.",
+      "batch": true
+    },
+    "stock-count-variance": {
+      "name": "Écarts d’inventaire",
+      "short": "Valorisez les écarts par SKU et distinguez manquants et excédents par entrepôt.",
       "batch": true
     }
   }

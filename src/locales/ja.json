@@ -2030,7 +2030,12 @@
     "Bundle": "セット",
     "Bundles": "セット数",
     "Component": "部品",
-    "Per bundle": "セット当たり"
+    "Per bundle": "セット当たり",
+    "Warehouse": "倉庫",
+    "Book stock": "帳簿在庫",
+    "Counted": "実棚数",
+    "Shortage": "不足",
+    "Surplus": "余剰"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2385,6 +2390,11 @@
     "bundle-component-demand": {
       "name": "セット品の所要量",
       "short": "セットの注文数を各部品行に記入し、必要数を掛けて共通部品を集計。",
+      "batch": true
+    },
+    "stock-count-variance": {
+      "name": "棚卸差異",
+      "short": "帳簿と実棚の差異を金額換算し、倉庫別に不足と余剰を集計。",
       "batch": true
     }
   }

@@ -74,6 +74,7 @@ export const toolSlugs = {
   freight: 'shipping-cost-recovery',
   picklist: 'warehouse-pick-list',
   components: 'bundle-component-demand',
+  variance: 'stock-count-variance',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

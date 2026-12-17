@@ -2030,7 +2030,12 @@
     "Bundle": "Kit",
     "Bundles": "Kits",
     "Component": "Componente",
-    "Per bundle": "Por kit"
+    "Per bundle": "Por kit",
+    "Warehouse": "Almacén",
+    "Book stock": "Stock registrado",
+    "Counted": "Recuento",
+    "Shortage": "Faltante",
+    "Surplus": "Excedente"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2385,6 +2390,11 @@
     "bundle-component-demand": {
       "name": "Demanda de componentes",
       "short": "Repite los pedidos por componente, multiplica por unidades por kit y suma piezas comunes.",
+      "batch": true
+    },
+    "stock-count-variance": {
+      "name": "Diferencias de inventario",
+      "short": "Valora las diferencias por SKU y separa faltantes y sobrantes por almacén.",
       "batch": true
     }
   }

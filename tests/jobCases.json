@@ -128,5 +128,16 @@
       11,
       2
     ]
+  },
+  "stock-count-variance": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      "X",
+      20,
+      17,
+      -3,
+      -13.5
+    ]
   }
 }

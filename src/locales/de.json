@@ -2030,7 +2030,12 @@
     "Bundle": "Set",
     "Bundles": "Sets",
     "Component": "Bauteil",
-    "Per bundle": "Pro Set"
+    "Per bundle": "Pro Set",
+    "Warehouse": "Lager",
+    "Book stock": "Sollbestand",
+    "Counted": "Istbestand",
+    "Shortage": "Fehlbestand",
+    "Surplus": "Überschuss"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2385,6 +2390,11 @@
     "bundle-component-demand": {
       "name": "Stücklistenbedarf",
       "short": "Setbestellungen je Bauteil wiederholen, mit Stückbedarf multiplizieren und gleiche Teile bündeln.",
+      "batch": true
+    },
+    "stock-count-variance": {
+      "name": "Inventurdifferenzen",
+      "short": "Bestandsdifferenzen je SKU bewerten und Fehlmengen und Überschüsse je Lager trennen.",
       "batch": true
     }
   }
