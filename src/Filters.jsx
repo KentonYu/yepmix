@@ -278,6 +278,7 @@ export default function Filters({ data, action, call, apply, saved, store }) {
                 'yepmix-filter.json',
                 JSON.stringify({ name: validName, filter }),
                 'application/json',
+                { sample: true },
               )
             }
           >

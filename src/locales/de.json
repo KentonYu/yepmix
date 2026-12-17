@@ -1286,14 +1286,36 @@
     "Split CSV files": "CSV-Dateien aufteilen",
     "Split by row count, file size or column. Preview the files before downloading your ZIP.": "Nach Zeilenzahl, Dateigröße oder Spalte aufteilen. Prüfen Sie die Dateien vor dem ZIP-Download.",
     "Use Advanced to split by rows, size or file count.": "Für Zeilen, Größe oder Dateianzahl „Erweitert“ wählen.",
-    "This download includes every row.": "Dieser Download enthält alle Zeilen."
+    "This download includes every row.": "Dieser Download enthält alle Zeilen.",
+    "3 free batches per month": "3 kostenlose Exporte pro Monat",
+    "Free batches left": "Kostenlose Exporte übrig",
+    "Resets": "Zurücksetzung am",
+    "Download failed. Try again.": "Download fehlgeschlagen. Erneut versuchen.",
+    "Repeat download · No credit used": "Erneuter Download ohne Abzug",
+    "Checking access…": "Zugriff wird geprüft…",
+    "Could not check export access": "Exportberechtigung konnte nicht geprüft werden",
+    "Free batches used": "Kostenlose Exporte aufgebraucht",
+    "Check your connection and enable browser storage. Your preview is still here.": "Prüfen Sie Ihre Verbindung und erlauben Sie das Speichern im Browser. Die Vorschau bleibt erhalten.",
+    "Keep this preview open to download after payment.": "Lassen Sie die Vorschau bis zum Download nach der Zahlung geöffnet.",
+    "Back to preview": "Zurück zur Vorschau",
+    "This browser stores your monthly count and repeat downloads. To check access, we send the tool, plan and a random batch ID. We never send file names, contents or fingerprints.": "Dieser Browser speichert den Monatszähler und erkennt erneute Downloads. Zur Prüfung senden wir Tool, Tarif und eine zufällige Export-ID. Dateinamen, Inhalte und Fingerabdrücke bleiben lokal.",
+    "Unlimited batches across all tools in this browser. Starts at payment and ends after 24 hours. No renewal.": "Unbegrenzte Exporte mit allen Tools in diesem Browser. Ab Zahlung 24 Stunden gültig. Keine Verlängerung.",
+    "Use all tools across browsers. Renews monthly until you cancel in Creem.": "Alle Tools in mehreren Browsern nutzen. Monatliche Verlängerung bis zur Kündigung bei Creem.",
+    "Previews, calculations, samples and templates are always free. Only result downloads count.": "Vorschauen, Berechnungen, Beispiele und Vorlagen sind immer kostenlos. Nur Ergebnisdownloads zählen.",
+    "3 free export batches each month, shared across all tools in this browser. No account required.": "3 kostenlose Exporte pro Monat für alle Tools zusammen in diesem Browser. Kein Konto erforderlich.",
+    "Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.": "In diesem Browser stehen für alle Tools zusammen 3 kostenlose Exporte zur Verfügung. Der Zähler wird am Monatsersten um 0 Uhr Ortszeit zurückgesetzt.",
+    "One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.": "Eine ZIP-Datei zählt als ein Export. Dasselbe Ergebnis können Sie innerhalb von 24 Stunden in jedem Format ohne weiteren Abzug herunterladen.",
+    "New input or different processing settings start a new batch. We never charge automatically when your free batches run out.": "Geänderte Daten oder Einstellungen starten einen neuen Export. Sind die kostenlosen Exporte aufgebraucht, wird nichts automatisch berechnet.",
+    "One payment covers all tools in this browser. The 24 hours start when payment is confirmed. No automatic renewal.": "Eine Zahlung gilt für alle Tools in diesem Browser. Die 24 Stunden beginnen mit der Zahlungsbestätigung. Keine automatische Verlängerung.",
+    "All tools for 24 hours": "Alle Tools für 24 Stunden",
+    "Choose a tool to preview your results. Pay only when you download after your free batches run out.": "Wählen Sie ein Tool für die Vorschau. Erst wenn die kostenlosen Exporte aufgebraucht sind, zahlen Sie beim Download."
   },
   "tools": {
     "split-csv-by-column": {
       "name": "CSV nach Spalte aufteilen",
       "short": "Für jeden Spaltenwert eine eigene CSV erstellen und als ZIP speichern.",
       "how": "Wählen Sie eine CSV und die Spalte Store. Alle Bestellungen eines Geschäfts kommen in dieselbe Datei.",
-      "example": "Schnellmodus mit Kopfzeile bis 10 MiB, 100.000 Zeilen und 200 Gruppen. Große CSV verarbeitet UTF-8 bis 16 GiB und 25.000 Spaltenwerte oder 10.000 Dateien nach Zeilen, Datensätzen, Größe oder Anzahl. Drei Dateien kostenlos."
+      "example": "Schnellmodus mit Kopfzeile bis 10 MiB, 100.000 Zeilen und 200 Gruppen. Große CSV verarbeitet UTF-8 bis 16 GiB und 25.000 Spaltenwerte oder 10.000 Dateien nach Zeilen, Datensätzen, Größe oder Anzahl."
     },
     "compare-excel-files": {
       "name": "Excel-Dateien vergleichen",

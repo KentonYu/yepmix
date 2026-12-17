@@ -1,3 +1,4 @@
+import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { route, tr, errorText, locale } from './i18n'
 import { useState } from 'react'
@@ -5,14 +6,6 @@ import { Download, RotateCcw } from 'lucide-react'
 import { asCsv, type DataTable } from './tables'
 import { skus } from './sku'
 const sample = ['TEE', 'Navy, Sage', 'S, M, L']
-function download(table: DataTable) {
-  const a = document.createElement('a')
-  const url = URL.createObjectURL(asCsv(table))
-  a.href = url
-  a.download = 'yepmix-skus.csv'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 30000)
-}
 export function SkuGenerator() {
   const [fields, setFields] = useState(sample)
   const [divider, setDivider] = useState<'-' | '_'>('-')
@@ -74,7 +67,12 @@ export function SkuGenerator() {
               <h2>
                 {output.rows.length} {output.rows.length === 1 ? 'SKU' : tr('SKUs')}
               </h2>
-              <button className="btn" onClick={() => download(output)}>
+              <button
+                className="btn"
+                onClick={() =>
+                  save('yepmix-skus.csv', asCsv(output), undefined, { sample: fields === sample })
+                }
+              >
                 <Download /> {tr('Download CSV')}{' '}
               </button>
             </div>

@@ -1,3 +1,5 @@
+import { save } from './download'
+import { checkoutTest } from './mode'
 import { useRef, useState, useEffect } from 'react'
 import { ArrowRight, Download, FileUp, X } from 'lucide-react'
 import { columnChoices } from './csv'
@@ -16,31 +18,18 @@ const methods = {
   column: 'Split by column',
 } as const
 const delimiters = { ',': 'CSV (,)', '\t': 'Tab', ';': ';', '|': '|', ':': ':', custom: 'Custom' }
-function FreeDownload({ zip, accepted }: { zip: Blob; accepted: boolean }) {
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    const href = URL.createObjectURL(zip)
-    setUrl(href)
-    return () => URL.revokeObjectURL(href)
-  }, [zip])
-  if (!url || !accepted)
-    return (
-      <button disabled className="btn">
-        {tr('Download ZIP')}
-      </button>
-    )
-  return (
-    <a className="btn" download="yepmix-split.zip" href={url}>
-      <Download size={16} />
-      {tr('Download ZIP')}
-    </a>
-  )
-}
-
 function Results({ result, options }: { result: LargeResult; options: LargeOptions }) {
   const [accept, setAccept] = useState(false)
   const { groups, rows, zip, warning } = result
   const accepted = !warning || accept
+  const settings = JSON.stringify([
+    'large-v1',
+    options.method,
+    options.amount,
+    options.delimiter,
+    options.skip,
+    options.headers,
+  ])
   return (
     <section className="stBox">
       <h2>
@@ -65,17 +54,10 @@ function Results({ result, options }: { result: LargeResult; options: LargeOptio
           </label>
         </div>
       )}
-      {requiresPayment('csv', groups.length, false) ? (
+      {checkoutTest && requiresPayment('csv', groups.length, false) ? (
         <Checkout
           file={result.digest}
-          sep={JSON.stringify([
-            'large-v1',
-            options.method,
-            options.amount,
-            options.delimiter,
-            options.skip,
-            options.headers,
-          ])}
+          sep={settings}
           column={0}
           zip={zip}
           count={groups.length}
@@ -84,7 +66,16 @@ function Results({ result, options }: { result: LargeResult; options: LargeOptio
         />
       ) : (
         <div className="stRow">
-          <FreeDownload zip={zip} accepted={accepted} />
+          <button
+            className="btn"
+            disabled={!accepted}
+            onClick={() =>
+              save('yepmix-split.zip', zip, undefined, { file: result.digest, sep: settings })
+            }
+          >
+            <Download size={16} />
+            {tr('Download ZIP')}
+          </button>
         </div>
       )}
     </section>
@@ -286,7 +277,7 @@ export default function LargeCsv({ file, choose }: { file?: File; choose: (f?: F
             <small>
               {tr('Use up to 16 GiB, including repeated headers.')}{' '}
               {tr(opts.method === 'column' ? 'Use up to 25,000 files' : 'Use up to 10,000 files')} ·{' '}
-              {tr('Up to 3 groups free.')}
+              {tr('Preview for free.')}
             </small>
           </div>
           <div className="stBox">

@@ -48,7 +48,7 @@ def check(page):
                 page.get_by_role('combobox',name=tr['Split by column'],exact=True).click()
                 page.get_by_role('option',name='Store',exact=True).click()
                 page.get_by_text(tr['Prepare ZIP'],exact=True).click()
-                expect(page.locator('a[download]')).to_be_visible()
+                expect(page.get_by_role('button',name=tr['Download ZIP'],exact=True)).to_be_visible()
                 if os.getenv('YM_SHOTS'): page.screenshot(path='/tmp/ym-split-'+lang+'.png',full_page=True)
                 page.locator('input[type=file]').set_input_files({'name':'bad.csv','mimeType':'text/csv','buffer':b'x,x\n1,1\n'})
                 expect(page.get_by_role('alert')).to_have_text(tr['Give each column a unique, non-empty header.'])

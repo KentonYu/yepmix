@@ -15,7 +15,7 @@ let granted
 await page.route('**/*', (route) => {
   const req = route.request()
   if (req.method() === 'GET') return route.continue()
-  if (req.url() !== base + '/api/payments/status') {
+  if (![base + '/api/payments/access', base + '/api/payments/status'].includes(req.url())) {
     errors.push('Unexpected upload or order')
     return route.abort()
   }
@@ -72,20 +72,29 @@ try {
   await scope.locator('.warning').waitFor()
   assert.ok(await button('Download ZIP').isDisabled())
   await scope.getByRole('checkbox').check()
-  const parts = await download(scope.locator('a[download]'))
+  const parts = await download(button('Download ZIP'))
   assert.equal(Object.keys(parts).length, 3)
   assert.equal(strFromU8(parts['001-_42.csv']), 'A\tB\n01\t=42\n')
   assert.equal(strFromU8(parts['003-d.csv']), 'A\tB\n03\td\n')
   await field('Header rows').fill('0')
   await field('Column number').fill('1')
-  assert.equal(await scope.locator('a[download]').count(), 0)
+  assert.equal(await button('Download ZIP').count(), 0)
   await select('Split method', 'File count')
   await prepare()
   await scope.locator('.stFiles').waitFor()
   assert.equal(await scope.locator('.stFiles div').count(), 2)
-  assert.equal(requests.length, 0)
+  assert.equal(requests.length, 1)
+  await scope.getByRole('checkbox').check()
+  await download(button('Download ZIP'))
+  await field('File count').fill('3')
+  await prepare()
+  await scope.getByRole('checkbox').check()
+  await download(button('Download ZIP'))
+  await page.locator('.exportMeter strong').filter({ hasText: '0 / 3' }).waitFor()
+  assert.equal(requests.length, 3)
+  requests.length = 0
   console.log(
-    'PASS invalid quotes, reset, TSV header picker, formula guard, three free groups, no headers and count',
+    'PASS invalid quotes, reset, TSV header picker, formula guard, three free batches, no headers and count',
   )
   const data =
     'ID,Name\n' +
@@ -109,11 +118,11 @@ try {
   assert.match(await scope.locator('.stFiles').innerText(), /No matching groups/)
   await search.fill('PRIVATE25000')
   assert.equal(await scope.locator('.stFiles div').count(), 1)
+  await button('Download ZIP').click()
   await button('Pay $1.00').waitFor()
   await snap('large-25000')
   assert.equal(await scope.locator('[download]').count(), 0)
-  assert.equal(await button('Download ZIP').count(), 0)
-  assert.equal(requests.length, 1)
+  assert.equal(requests.length, 2)
   granted = requests[0].batch
   await high()
   const result = await download(button('Download ZIP'))
@@ -129,6 +138,7 @@ try {
   await select('Split method', 'File count')
   await field('File count').fill('4')
   await prepare()
+  await button('Download ZIP').click()
   await button('Pay $1.00').waitFor()
   assert.notEqual(requests.at(-1).batch, granted)
   for (const body of requests) {
@@ -153,7 +163,7 @@ try {
     await fit()
     await file('a,b\n1,x\n2,y\n3,z', '長いファイル名'.repeat(8) + '.csv')
     await scope.locator('fieldset button.btn').click()
-    await scope.locator('a[download]').waitFor()
+    await scope.locator('.stBox > .stRow > button.btn').waitFor()
     await fit()
     if (lang === '/de') await snap('large-mobile')
   }

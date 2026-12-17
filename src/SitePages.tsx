@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
 import { PlanPicker } from './PlanPicker'
-import { ArrowUpRight, Check, Clock3, Files, FolderOpen, Mail, Sparkles } from 'lucide-react'
-import { toolAt } from './catalog'
+import { ArrowUpRight, Clock3, Files, FolderOpen, Mail, Sparkles } from 'lucide-react'
 import { route, tr } from './i18n'
 import { checkoutTest, price } from './mode'
-import { offers } from './offers'
 import './sitePages.css'
 
 export const supportEmail = 'support@yepmix.com'
@@ -75,6 +73,11 @@ export function PaymentPrivacy() {
       <h2>{tr('Payment and access')}</h2>
       <p>
         {tr(
+          'This browser stores your monthly count and repeat downloads. To check access, we send the tool, plan and a random batch ID. We never send file names, contents or fingerprints.',
+        )}
+      </p>
+      <p>
+        {tr(
           'Creem collects billing and payment details. YepMix uses order and customer IDs, amounts, status and timestamps to verify access, handle refunds and keep required records. We do not receive your full card number.',
         )}
       </p>
@@ -100,7 +103,9 @@ const tiers = [
     icon: FolderOpen,
     name: tr('Free'),
     amount: '$0',
-    text: tr('Try every tool without an account. All built-in samples are free.'),
+    text: tr(
+      '3 free export batches each month, shared across all tools in this browser. No account required.',
+    ),
   },
   {
     action: 'single' as const,
@@ -117,7 +122,7 @@ const tiers = [
     name: tr('24-hour pass'),
     amount: price('day'),
     text: tr(
-      'Unlimited batches across all four tools in this browser. Starts at payment and ends after 24 hours. No renewal.',
+      'Unlimited batches across all tools in this browser. Starts at payment and ends after 24 hours. No renewal.',
     ),
   },
   {
@@ -125,7 +130,7 @@ const tiers = [
     name: 'YepMix Pro',
     amount: price('month'),
     interval: tr('/month'),
-    text: tr('Use all four tools across browsers. Renews monthly until you cancel in Creem.'),
+    text: tr('Use all tools across browsers. Renews monthly until you cancel in Creem.'),
   },
 ]
 
@@ -153,7 +158,7 @@ function Pricing() {
         {checkoutTest
           ? tr('Test checkout · No real charges')
           : tr(
-              'Start free. Choose a single batch, a 24-hour pass or monthly Pro for larger exports.',
+              'Previews, calculations, samples and templates are always free. Only result downloads count.',
             )}
       </p>
       <section>
@@ -208,22 +213,21 @@ function Pricing() {
       <section className="planDetails" id="one-batch">
         <div>
           <h2>{tr('Free allowance')}</h2>
-          <p>
+          <p id="tools">
             {tr(
-              'Each limit applies to one batch. Larger exports require a purchase. All other tools, including Image Redactor, stay free.',
+              'Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.',
             )}
           </p>
-          <div className="planLimits" id="tools">
-            {Object.values(offers).map(({ slug, unit, limit }) => (
-              <a key={slug} href={route('/' + slug)}>
-                <span>{toolAt('/' + slug)!.name}</span>
-                <span>
-                  <Check size={15} aria-hidden="true" />
-                  {limit} {slug === offers.excel.slug ? tr('groups or row chunks') : tr(unit)}
-                </span>
-              </a>
-            ))}
-          </div>
+          <p>
+            {tr(
+              'One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.',
+            )}
+          </p>
+          <p>
+            {tr(
+              'New input or different processing settings start a new batch. We never charge automatically when your free batches run out.',
+            )}
+          </p>
         </div>
         <div>
           <h2>{tr('Payment and access')}</h2>
@@ -294,6 +298,16 @@ export function SitePage({ path }: { path: keyof typeof sitePages }) {
                 )}
               </p>
               <h2>{tr('Payment and access')}</h2>
+              <p>
+                {tr(
+                  'Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.',
+                )}
+              </p>
+              <p>
+                {tr(
+                  'One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.',
+                )}
+              </p>
               <p>
                 {tr(
                   'Creem handles checkout as the merchant of record and shows the total, including any applicable taxes, before you pay. Access starts after payment confirmation. No physical goods are shipped.',

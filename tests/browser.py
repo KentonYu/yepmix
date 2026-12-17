@@ -28,7 +28,7 @@ def workbook(folder, name, rows):
 
 def download(page):
     with page.expect_download() as pending:
-        page.locator("a[download]").click()
+        page.locator(".export button.btn.primary").click()
     text = pending.value.path().read_bytes().decode("utf-8-sig")
     return list(csv.reader(io.StringIO(text)))
 
@@ -40,6 +40,8 @@ def test_site(page, folder):
         if r.method == "GET":
             return
         if r.url == base + "/api/payments/pro" and r.method == "POST" and r.post_data_json == {"action":"status"}:
+            return
+        if r.url == base + "/api/payments/access" and r.method == "POST" and set(r.post_data_json)=={"batch","plan","tool"}:
             return
         sent.append((r.method,r.url))
     page.on("request", audit)

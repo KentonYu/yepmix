@@ -1,3 +1,4 @@
+import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { requiresPayment } from './offers'
 import { tr, errorText, locale } from './i18n'
@@ -150,7 +151,7 @@ export default function Splitter({
   const [progress, setProgress] = useState(0)
   const [accepted, setAccepted] = useState(false)
   const [paidZip, setPaidZip] = useState<Blob>()
-  const [url, setUrl] = useState('')
+  const [zip, setZip] = useState<Blob>()
   const [downloaded, setDownloaded] = useState(false)
   const [showTable, setShowTable] = useState(true)
   const choose = () => input.current?.click()
@@ -163,8 +164,7 @@ export default function Splitter({
     setProgress(0)
     setError('')
     setBusy('')
-    if (url) URL.revokeObjectURL(url)
-    setUrl('')
+    setZip(undefined)
   }
   function reset() {
     engine.current?.terminate()
@@ -211,13 +211,13 @@ export default function Splitter({
       }
       if (data.summary) {
         setSummary(data.summary)
-        if (requiresPayment('csv', data.summary.groups.length, sample)) {
+        if (checkoutTest && requiresPayment('csv', data.summary.groups.length, sample)) {
           setBusy(tr('Preparing ZIP'))
           worker.postMessage({ run: revision.current, paid: true })
         }
       }
       if (data.paidZip) setPaidZip(new Blob([data.paidZip], { type: 'application/zip' }))
-      if (data.zip) setUrl(URL.createObjectURL(new Blob([data.zip], { type: 'application/zip' })))
+      if (data.zip) setZip(new Blob([data.zip], { type: 'application/zip' }))
     }
     worker.postMessage({ run: revision.current, file: next, sep: delimiter })
   }
@@ -255,7 +255,7 @@ export default function Splitter({
         'Some groups differ only by spaces, capitalization or Unicode spelling. They will remain separate.',
       ),
   ].filter(Boolean)
-  const paid = summary && requiresPayment('csv', summary.groups.length, demo)
+  const paid = checkoutTest && summary && requiresPayment('csv', summary.groups.length, demo)
   const preparing = busy === tr('Preparing ZIP')
   const errorBox = error && (
     <p className="alert" role="alert">
@@ -439,7 +439,7 @@ export default function Splitter({
                     <input
                       type="checkbox"
                       checked={accepted}
-                      disabled={!!url || preparing}
+                      disabled={!!zip || preparing}
                       onChange={(e) => setAccepted(e.target.checked)}
                     />{' '}
                     {tr('I understand. Keep the original values.')}{' '}
@@ -460,7 +460,7 @@ export default function Splitter({
               )}
               {!busy && !paid && (
                 <div className="export">
-                  {url ? (
+                  {zip ? (
                     <>
                       <div>
                         <strong>
@@ -473,20 +473,26 @@ export default function Splitter({
                           {rowsText(sheet.total)}
                         </p>
                       </div>
-                      <a
-                        href={url}
-                        download="yepmix-split.zip"
+                      <button
                         className="btn primary"
-                        onClick={() => setDownloaded(true)}
+                        onClick={() =>
+                          save('yepmix-split.zip', zip, undefined, {
+                            file,
+                            sep,
+                            column,
+                            sample: demo,
+                            onSave: () => setDownloaded(true),
+                          })
+                        }
                       >
                         <Download />
                         {downloaded ? tr('Try download again') : tr('Download ZIP')}
-                      </a>
+                      </button>
                     </>
                   ) : (
                     <>
                       <div>
-                        <strong>{demo ? tr('Free sample') : tr('Free download')}</strong>
+                        <strong>{demo ? tr('Free sample') : tr('Prepare ZIP')}</strong>
                         <p>
                           {' '}
                           {tr('One ZIP with')} {summary.groups.length} CSV{' '}

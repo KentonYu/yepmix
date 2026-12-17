@@ -46,13 +46,7 @@ export function csv({ head, rows }, safe = true, delimiter = ',') {
     )
   )
 }
-export function save(name, data, type = 'application/octet-stream') {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([data], { type }))
-  a.download = name
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-}
+export { save } from './download.ts'
 export function normalize(v, opt) {
   if (opt.trim) v = v.trim()
   if (opt.fold) v = v.toLowerCase()

@@ -1,5 +1,5 @@
 import { restore } from './pro.ts'
-import { isTool, offers } from '../src/offers.ts'
+import { isTool, toolSlugs, isLegacy } from '../src/offers.ts'
 import { deliver, order, dayOrder, monthlyOrder, type Env, type EventBody } from './orders.ts'
 
 const returnCopy = {
@@ -197,9 +197,10 @@ async function route(req: Request, env: Env) {
   if (req.method === 'GET' && test && env.TEST_INVITE && pathname === '/try/' + env.TEST_INVITE)
     return enter(env, owner)
   if (pathname === '/robots.txt' && test) return new Response('User-agent: *\nDisallow: /\n')
-  const returned =
-    /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/(excel|lookup|bars|day|month))?$/.exec(pathname)
+  const returned = /^\/(?:(de|es|fr|ja)\/)?checkout\/return(?:\/([a-z]+))?$/.exec(pathname)
   if (req.method === 'GET' && returned) {
+    if (returned[2] && !isTool(returned[2]) && !['day', 'month'].includes(returned[2]))
+      return fail(404)
     const lang = language(returned[1])
     const tool = isTool(returned[2]) ? returned[2] : 'csv'
     const monthly = returned[2] === 'month'
@@ -223,7 +224,7 @@ async function route(req: Request, env: Env) {
       ? prefix(lang) + '/help#pro'
       : pass
         ? prefix(lang) || '/'
-        : prefix(lang) + '/' + offers[tool].slug
+        : prefix(lang) + '/' + toolSlugs[tool]
     // Never authorize a download based on a redirect. The original tab polls the API.
     return new Response(
       `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -290,7 +291,8 @@ async function route(req: Request, env: Env) {
         response.headers.set('Set-Cookie', await sessionCookie(env, owner))
       return response
     }
-    if (!['/api/payments/start', '/api/payments/status'].includes(pathname)) return fail(404)
+    if (!['/api/payments/start', '/api/payments/status', '/api/payments/access'].includes(pathname))
+      return fail(404)
     const data = await read(req, 128)
     if (!data) return fail(400)
     let body
@@ -304,12 +306,15 @@ async function route(req: Request, env: Env) {
     if (
       (plan !== 'single' && plan !== 'day' && plan !== 'month') ||
       !isTool(tool) ||
+      (test && !isLegacy(tool)) ||
       typeof body?.batch !== 'string' ||
       !uuid.test(body.batch) ||
       Object.keys(body).some((k) => k !== 'batch' && k !== 'tool' && k !== 'plan')
     )
       return fail(400)
     const start = pathname.endsWith('/start')
+    // Looking up pre-existing access for a free export must not establish a checkout session.
+    if (!owner && pathname.endsWith('/access')) return json({ state: 'new', plan })
     if (!owner) return start ? fail(403) : bootstrap(env, plan)
     const result = await order(
       env,

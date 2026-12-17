@@ -1286,14 +1286,36 @@
     "Split CSV files": "Dividir archivos CSV",
     "Split by row count, file size or column. Preview the files before downloading your ZIP.": "Divide por número de filas, tamaño de archivo o columna. Revisa los archivos antes de descargar el ZIP.",
     "Use Advanced to split by rows, size or file count.": "Usa el modo avanzado para dividir por filas, tamaño o número de archivos.",
-    "This download includes every row.": "Esta descarga incluye todas las filas."
+    "This download includes every row.": "Esta descarga incluye todas las filas.",
+    "3 free batches per month": "3 lotes gratis al mes",
+    "Free batches left": "Lotes gratuitos restantes",
+    "Resets": "Se reinicia el",
+    "Download failed. Try again.": "Error de descarga. Vuelve a intentarlo.",
+    "Repeat download · No credit used": "Descarga repetida sin consumir otro lote",
+    "Checking access…": "Comprobando acceso…",
+    "Could not check export access": "No se pudo comprobar el acceso a la exportación",
+    "Free batches used": "Has agotado tus lotes gratuitos",
+    "Check your connection and enable browser storage. Your preview is still here.": "Comprueba tu conexión y habilita el almacenamiento del navegador. Tu vista previa se conserva.",
+    "Keep this preview open to download after payment.": "Mantén abierta la vista previa para descargar después del pago.",
+    "Back to preview": "Volver a la vista previa",
+    "This browser stores your monthly count and repeat downloads. To check access, we send the tool, plan and a random batch ID. We never send file names, contents or fingerprints.": "Este navegador guarda el contador mensual y reconoce descargas repetidas. Para comprobar el acceso, enviamos la herramienta, el plan y un identificador aleatorio de lote. Los nombres, contenidos y huellas de los archivos se quedan en el dispositivo.",
+    "Unlimited batches across all tools in this browser. Starts at payment and ends after 24 hours. No renewal.": "Lotes ilimitados en todas las herramientas de este navegador durante 24 horas desde el pago. Sin renovación.",
+    "Use all tools across browsers. Renews monthly until you cancel in Creem.": "Usa todas las herramientas en varios navegadores. Renovación mensual hasta cancelar en Creem.",
+    "Previews, calculations, samples and templates are always free. Only result downloads count.": "Las vistas previas, los cálculos, los ejemplos y las plantillas siempre son gratis. Solo cuentan las descargas de resultados.",
+    "3 free export batches each month, shared across all tools in this browser. No account required.": "3 lotes de exportación gratis al mes entre todas las herramientas de este navegador. Sin cuenta.",
+    "Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.": "Las herramientas de este navegador comparten 3 lotes gratuitos. El contador se reinicia a medianoche del primer día de cada mes, hora local.",
+    "One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.": "Un ZIP cuenta como un lote. Durante 24 horas puedes descargar los mismos resultados en cualquier formato sin gastar otro lote.",
+    "New input or different processing settings start a new batch. We never charge automatically when your free batches run out.": "Cambiar los datos o los ajustes de procesamiento crea un nuevo lote. No se cobra automáticamente al agotar los lotes gratuitos.",
+    "One payment covers all tools in this browser. The 24 hours start when payment is confirmed. No automatic renewal.": "Un pago cubre todas las herramientas de este navegador durante 24 horas desde la confirmación. Sin renovación automática.",
+    "All tools for 24 hours": "Todas las herramientas durante 24 horas",
+    "Choose a tool to preview your results. Pay only when you download after your free batches run out.": "Elige una herramienta para ver los resultados. Solo pagas al descargar después de agotar tus lotes gratuitos."
   },
   "tools": {
     "split-csv-by-column": {
       "name": "Dividir CSV por columna",
       "short": "Crea un CSV por cada valor distinto y descarga los archivos en un ZIP.",
       "how": "Elige la columna Store para guardar los pedidos de cada tienda en su propio archivo.",
-      "example": "Modo rápido con encabezados, hasta 10 MiB, 100.000 filas y 200 grupos. Para CSV grandes en UTF-8, hasta 16 GiB y 25.000 grupos por columna o 10.000 archivos por líneas, registros, tamaño o cantidad. Tres archivos gratis."
+      "example": "Modo rápido con encabezados, hasta 10 MiB, 100.000 filas y 200 grupos. Para CSV grandes en UTF-8, hasta 16 GiB y 25.000 grupos por columna o 10.000 archivos por líneas, registros, tamaño o cantidad."
     },
     "compare-excel-files": {
       "name": "Comparar archivos Excel",

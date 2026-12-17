@@ -1,4 +1,4 @@
-import { offers, requiresPayment } from '../src/offers.ts'
+import { offers, requiresPayment, toolSlugs } from '../src/offers.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { createHmac } from 'node:crypto'
@@ -31,6 +31,7 @@ async function suite(t, mode = 'test') {
     CREEM_EXCEL_PRODUCT_ID: 'prod_excel',
     CREEM_LOOKUP_PRODUCT_ID: 'prod_lookup',
     CREEM_BARS_PRODUCT_ID: 'prod_bars',
+    CREEM_SINGLE_ALL: 'prod_generic',
     CREEM_SINGLE_CSV: 'prod_v2_csv',
     CREEM_SINGLE_EXCEL: 'prod_v2_excel',
     CREEM_SINGLE_LOOKUP: 'prod_v2_lookup',
@@ -548,6 +549,11 @@ test('production only issues a session for valid same-origin status requests', a
   assert.equal((await post('day', { action: 'start' })).status, 403)
   assert.equal((await post('day', { action: 'status', tool: 'csv' })).status, 400)
   assert.equal((await post('day', { action: 'status' }, 'https://example.com')).status, 403)
+  const access = await post('access', { batch, tool: 'redact', plan: 'single' })
+  assert.deepEqual(await access.json(), { state: 'new', plan: 'single' })
+  assert.equal(access.headers.get('set-cookie'), null)
+  assert.equal((await post('access', { batch, tool: 'not-a-tool' })).status, 400)
+  assert.equal((await post('access', { batch, tool: 'sku', file: 'secret' })).status, 400)
   assert.equal((await post('start', { batch })).status, 403)
   assert.equal((await post('pro', { action: 'start' })).status, 403)
   assert.equal((await post('status', { batch }, 'https://elsewhere.example')).status, 403)
@@ -564,10 +570,10 @@ test('production only issues a session for valid same-origin status requests', a
   assert.equal(calls(), 0)
 })
 
-test('production verifies all four dollar exports and the $2.99 pass independently of test products', async (t) => {
+test('production verifies all 23 dollar exports and the $2.99 pass independently of test products', async (t) => {
   const { request, event, webhook, enter, returnURL } = await suite(t, 'prod')
   for (const [tool, plan] of [
-    ...Object.keys(offers).map((tool) => [tool, 'single']),
+    ...Object.keys(toolSlugs).map((tool) => [tool, 'single']),
     ['csv', 'day'],
   ]) {
     const cookie = await enter()
@@ -576,12 +582,18 @@ test('production verifies all four dollar exports and the $2.99 pass independent
     assert.equal((await check('start')).state, 'pending')
     assert.ok(returnURL().startsWith('https://yepmix.com/checkout/return'))
     const receipt = event(crypto.randomUUID())
+    if (!(tool in offers)) assert.equal(receipt.object.order.product, 'prod_generic')
     assert.equal(receipt.object.order.amount, plan === 'day' ? 299 : 100)
     const wrong = structuredClone(receipt)
     Object.assign(wrong.object.order, { amount: 199, amount_due: 199, amount_paid: 199 })
     assert.equal(await webhook(wrong), 400)
     assert.equal(await webhook(receipt), 200)
     assert.equal((await check('status')).state, 'paid')
+    assert.equal((await check('access')).state, 'paid')
+    assert.equal(
+      (await request('access', cookie, batch, tool === 'sku' ? 'csv' : 'sku', 'single')).state,
+      plan === 'day' ? 'paid' : 'new',
+    )
   }
 })
 test('converted order requires the full converted charge and the original list price', async (t) => {

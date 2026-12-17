@@ -1,7 +1,6 @@
 // Exercise the public production build, including navigation without JavaScript.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import { offers } from '../src/offers.ts'
 
 const base = process.env.YEPMIX_URL || 'http://127.0.0.1:4173'
 const browser = await chromium.launch({
@@ -42,12 +41,9 @@ try {
             .evaluateAll((nodes) => nodes.map((n) => n.firstChild.textContent)),
           ['$0', '$1.00', '$2.99', '$5.99'],
         )
-        for (const { slug, limit } of Object.values(offers)) {
-          const row = page.locator('.planLimits a[href="' + locale + '/' + slug + '"]')
-          assert.ok((await row.innerText()).includes(String(limit)))
-        }
+        assert.match(await main.locator('#tools').innerText(), /3/)
         assert.equal(await main.locator('button,form').count(), 0)
-        if (!locale) assert.match(content, /Start free/)
+        if (!locale) assert.match(content, /3 free batches across all tools/)
         assert.equal(await main.locator('a[href="' + locale + '/help#pro"]').count(), 1)
       }
       assert.doesNotMatch(

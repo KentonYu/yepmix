@@ -19,6 +19,13 @@ try {
     if (m.type() === 'error') errors.push(m.text().slice(0, 180))
   })
   context.on('request', (r) => {
+    if (r.method() === 'POST' && r.url() === base + '/api/payments/access') {
+      const data = r.postDataJSON()
+      assert.deepEqual(Object.keys(data).sort(), ['batch', 'plan', 'tool'])
+      assert.match(data.batch, /^[a-f0-9-]{36}$/)
+      assert.equal(data.tool, 'redact')
+      return
+    }
     if (!r.url().startsWith('blob:')) requests.push([r.method(), r.url()])
   })
   const go = async (path = '') => {

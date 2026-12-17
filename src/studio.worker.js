@@ -21,7 +21,7 @@ import { planUpdate, updatedTable } from './tableUpdate.js'
 import { recordOps, pastePreview, mergeOptions, selectedTable } from './recordOps.js'
 import { columnStats } from './columnStats.js'
 import { exportRows } from './exportRows.js'
-import { contactCards } from './contactCards.js'
+import { contactCards, guessContacts } from './contactCards.js'
 import { rowIds } from './filterRows.js'
 import { editTable } from './bulkEdit.js'
 import { usesPattern, isTableEdit } from './editOptions.js'
@@ -217,6 +217,21 @@ async function run(opts, steps, at, col) {
   cursor = at
   return show({ col })
 }
+// Hash a canonical local row set, independent of the serialization format.
+// Never send the snapshot to the payment API.
+function exportResult(t, bytes, opts = {}) {
+  const contacts =
+    opts.format === 'vcf' && JSON.stringify(opts.contacts) !== JSON.stringify(guessContacts(t.head))
+      ? opts.contacts
+      : undefined
+  return {
+    bytes,
+    identity: {
+      file: new Blob([JSON.stringify([t.head, t.rows, t.types, t.prefix, contacts])]),
+      sep: 'table-v1',
+    },
+  }
+}
 async function handle(d) {
   if (d.type === 'load' || d.type === 'plan') prepared = undefined
   switch (d.type) {
@@ -327,7 +342,7 @@ async function handle(d) {
         delimiter: d.copy ? '\t' : ',',
         header: !d.copy,
       })
-      return d.copy ? new TextDecoder().decode(bytes) : bytes
+      return d.copy ? new TextDecoder().decode(bytes) : exportResult(t, bytes)
     }
     case 'suggestions':
       return suggestions(result)
@@ -368,7 +383,10 @@ async function handle(d) {
       const selected = exportColumns(result, d)
       const out = csvFile(selected.head)
       for (const id of indexes) out.add(selected.rows[id])
-      return out.finish()
+      return exportResult(
+        { ...selected, rows: indexes.map((id) => selected.rows[id]) },
+        out.finish(),
+      )
     }
     case 'show':
       return show(d)
@@ -482,11 +500,18 @@ async function handle(d) {
           d.opts,
           d.ids,
         )
-        return d.opts.format === 'vcf'
-          ? contactCards(table, d.opts.contacts)
-          : encode(table, d.opts)
+        return exportResult(
+          table,
+          d.opts.format === 'vcf'
+            ? contactCards(table, d.opts.contacts)
+            : await encode(table, d.opts),
+          d.opts,
+        )
       }
-      if (!d.split) return encode(exportColumns(result, d.opts), d.opts)
+      if (!d.split) {
+        const table = exportColumns(result, d.opts)
+        return exportResult(table, await encode(table, d.opts))
+      }
       if (!prepared) throw Error('Preview files')
       return prepared
   }
@@ -497,8 +522,12 @@ self.onmessage = async ({ data }) => {
     return
   }
   try {
-    const output = await handle(data)
-    postMessage({ output }, output instanceof Uint8Array ? [output.buffer] : [])
+    const reply = await handle(data)
+    const output = reply?.identity ? reply.bytes : reply
+    postMessage(
+      { output, identity: reply?.identity },
+      output instanceof Uint8Array ? [output.buffer] : [],
+    )
   } catch (e) {
     postMessage({ error: e.message })
   }

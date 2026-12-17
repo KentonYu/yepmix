@@ -55,8 +55,8 @@ try {
     const before = sent.length
     await tiers.nth(1).click()
     await dialog.waitFor()
-    assert.equal(await dialog.locator('.batchChoices a').count(), 4)
-    assert.equal(await dialog.locator('.batchChoices small').count(), 4)
+    assert.equal(await dialog.locator('.batchChoices a').count(), 23)
+    assert.equal(await dialog.locator('.batchChoices small').count(), 0)
     assert.equal(sent.length, before)
     await fit()
     if (!lang) await snap('single')
@@ -65,7 +65,7 @@ try {
     await tiers.nth(2).click()
     await dialog.locator('.btn:enabled').waitFor()
     assert.deepEqual(sent.slice(before), ['status'])
-    assert.equal(await dialog.locator('li').count(), 4)
+    assert.equal(await dialog.locator('li').count(), 0)
     assert.match(await dialog.locator('.btn').innerText(), /\$2\.99/)
     await fit()
     if (!lang || lang === '/de') await snap('day' + lang.slice(1))
@@ -86,7 +86,7 @@ try {
     if (state === 'member' || state === 'paid') {
       await dialog.locator('.passGranted').waitFor()
       assert.equal(await dialog.locator('.btn').count(), 0)
-      assert.equal(await dialog.locator('.batchChoices a').count(), 4)
+      assert.equal(await dialog.locator('.batchChoices a').count(), 23)
     } else if (state === 'pending') await dialog.getByText(/Resume checkout/).waitFor()
     else await dialog.getByText(/New payments are unavailable/).waitFor()
     await page.goto(base + '/pricing')

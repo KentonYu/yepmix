@@ -1,3 +1,4 @@
+import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { tr, errorText, locale } from './i18n'
 import { useEffect, useRef, useState } from 'react'
@@ -26,23 +27,18 @@ export function FileTools({
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [output, setOutput] = useState<Output>()
-  const [url, setUrl] = useState('')
+
   const [ok, setOk] = useState(false)
   const [drag, setDrag] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const worker = useRef<Worker | null>(null)
   const active = !!files.length || demo
   useEffect(() => () => worker.current?.terminate(), [])
-  useEffect(() => {
-    if (!output) return
-    const link = URL.createObjectURL(output.blob)
-    setUrl(link)
-    return () => URL.revokeObjectURL(link)
-  }, [output])
+
   function clearOutput() {
     setError('')
     setOk(false)
-    setUrl('')
+
     setOutput(undefined)
   }
   function start(list: File[], sample = false) {
@@ -314,15 +310,25 @@ export function FileTools({
               )}
               <div className="export">
                 <span>{tr('UTF-8 CSV · One header row')}</span>
-                {url && (!output.formula || ok) ? (
-                  <a
+                {!output.formula || ok ? (
+                  <button
                     className="btn primary"
-                    download={excel ? 'yepmix-differences.csv' : 'yepmix-merged.csv'}
-                    href={url}
+                    onClick={() =>
+                      save(
+                        excel ? 'yepmix-differences.csv' : 'yepmix-merged.csv',
+                        output.blob,
+                        undefined,
+                        {
+                          sample: demo,
+                          file: new Blob(files),
+                          sep: JSON.stringify(['quick', files.map((f) => f.size), key]),
+                        },
+                      )
+                    }
                   >
                     <Download />
                     {excel ? tr('Download report') : tr('Download CSV')}
-                  </a>
+                  </button>
                 ) : (
                   <button disabled className="btn primary">
                     {' '}

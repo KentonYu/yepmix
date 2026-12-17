@@ -2,12 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Clock3, ExternalLink, Files, X } from 'lucide-react'
 import { toolAt } from './catalog'
 import { locale, route, tr } from './i18n'
-import { offers, offerFor } from './offers'
+import { offers, offerFor, toolSlugs } from './offers'
 import { checkoutTest, price } from './mode'
 import { proStatus, type ProResult } from './ProAccount'
 
 type Access = ProResult & { plan: 'day' | 'month' }
 function allowance(slug: string) {
+  if (!checkoutTest) return tr('3 free batches per month')
   const id = offerFor(slug)!
   const { limit, unit } = offers[id]
   return (
@@ -34,15 +35,17 @@ export function BatchHint({ slug }: { slug: string }) {
 function ToolList({ single }: { single: boolean }) {
   return (
     <div className="batchChoices">
-      {Object.values(offers).map(({ slug }) => (
-        <a href={route('/' + slug) + (single ? '?plan=single' : '')} key={slug}>
-          <span>
-            {toolAt('/' + slug)!.name}
-            {single && <small>{allowance(slug)}</small>}
-          </span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </a>
-      ))}
+      {(checkoutTest ? Object.values(offers).map((o) => o.slug) : Object.values(toolSlugs)).map(
+        (slug) => (
+          <a href={route('/' + slug) + (single ? '?plan=single' : '')} key={slug}>
+            <span>
+              {toolAt('/' + slug)!.name}
+              {checkoutTest && single && <small>{allowance(slug)}</small>}
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        ),
+      )}
     </div>
   )
 }
@@ -108,17 +111,19 @@ function DayPass() {
     <>
       <p>
         {tr(
-          'One payment covers all four tools in this browser. The 24 hours start when payment is confirmed. No automatic renewal.',
+          'One payment covers all tools in this browser. The 24 hours start when payment is confirmed. No automatic renewal.',
         )}
       </p>
-      <ul className="includedTools">
-        {Object.values(offers).map(({ slug }) => (
-          <li key={slug}>
-            <Check size={16} aria-hidden="true" />
-            {toolAt('/' + slug)!.name}
-          </li>
-        ))}
-      </ul>
+      {checkoutTest && (
+        <ul className="includedTools">
+          {Object.values(offers).map(({ slug }) => (
+            <li key={slug}>
+              <Check size={16} aria-hidden="true" />
+              {toolAt('/' + slug)!.name}
+            </li>
+          ))}
+        </ul>
+      )}
       {checkoutTest && <p>{tr('Test checkout · No real charges')}</p>}
       <div aria-live="polite">
         {error ? (
@@ -184,7 +189,7 @@ export function PlanPicker({ day, close }: { day: boolean; close: () => void }) 
           </button>
         </header>
         <h2 id="pickerTitle">
-          {day ? tr('All four tools for 24 hours') : tr('What do you want to export?')}
+          {day ? tr('All tools for 24 hours') : tr('What do you want to export?')}
         </h2>
         {day ? (
           <DayPass />
@@ -192,7 +197,7 @@ export function PlanPicker({ day, close }: { day: boolean; close: () => void }) 
           <>
             <p>
               {tr(
-                'Open a tool and preview your file for free. You’ll see the payment option only if your batch exceeds the free allowance.',
+                'Choose a tool to preview your results. Pay only when you download after your free batches run out.',
               )}
             </p>
             <ToolList single />

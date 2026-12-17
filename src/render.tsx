@@ -39,7 +39,7 @@ for (const path of [...pages, '/404']) {
       ? tool.intro +
         (tool.category === 'data'
           ? ' ' + tr('Process files locally.')
-          : ' ' + tr('Free, no sign-up.'))
+          : ' ' + tr('3 free batches per month'))
       : home
         ? tagline +
           ' ' +

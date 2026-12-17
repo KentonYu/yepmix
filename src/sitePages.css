@@ -380,3 +380,54 @@ body:has(.planPicker[open]) {
     flex: 1 1 175px;
   }
 }
+
+.exportMeter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: #59616e;
+  margin: 0 0 20px;
+}
+.exportMeter strong { color: #25374a; font-weight: 600; }
+.exportMeter a { color: #185bcf; }
+.exportToast {
+  position: fixed;
+  z-index: 100;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  padding: 10px 16px;
+  background: #1c2b40;
+  color: white;
+  font-size: 14px;
+  border-radius: 9px;
+  pointer-events: none;
+}
+body:has(.exportPay[open]) { overflow: hidden; }
+.exportPay {
+  margin: auto;
+  padding: clamp(14px, 4vw, 24px);
+  width: min(670px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 16px;
+  color: inherit;
+  box-shadow: 0 18px 80px #17233833;
+  border: 0;
+}
+.exportPay::backdrop { background: #12223b54; }
+.exportPay header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.exportPay header button { display: grid; padding: 7px; border-radius: 7px; }
+.exportPay header button:hover { background: #f4f6fa; }
+.exportPay h2 { margin: 0; font-size: 21px; }
+.exportPay > p { color: #59616e; margin: 8px 0 16px; font-size: 14px; }
+.exportPay > .link, .exportConfirm { margin-top: 16px; }
+.exportPay .checkout .plans { grid-template-columns: 1fr; }
+.exportPay .checkout { padding: 14px; }
+.exportPay .purchase { flex-wrap: wrap; }
+.exportPay .payActions { max-width: 100%; flex-wrap: wrap; }

@@ -14,7 +14,7 @@ npm run preview
 
 `src/catalog.ts` defines the tool names, URLs, categories, page copy and FAQs. Update the catalog, page dispatch and icons together when adding a tool. The build renders the catalog, twenty-three tool pages, help, pricing, policy and support pages plus a 404 page into `dist/`. It generates canonical tags, JSON-LD, Open Graph tags and a sitemap. The client hydrates that HTML. The dev server uses client rendering only. Use the built site to test indexing and server behavior.
 
-Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. Four tools offer paid exports above their free allowance. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
+Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. All tools share three free export batches per browser each calendar month. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
 The browser imports spreadsheet files in a worker. Excel splitting accepts a grouping field or row count and outputs a ZIP or one workbook with multiple tabs. Excel lookup supports different key names and a separate unmatched file. Advanced exports use displayed text without copying formulas, formatting or charts. Save formulas as values first. CSV duplicate removal supports multiple keys and a decision report. CSV formula protection defaults to enabled. The barcode generator accepts Code 128, EAN-13 and UPC-A and exports PDF or SVG. Print a sample and test scanning before a large batch.
 
@@ -120,6 +120,7 @@ node tests/p0-browser.js
 node tests/dropdowns.mjs
 node tests/site-pages.mjs
 node tests/pricing-browser.mjs
+node tests/allowance-browser.mjs
 node tests/studio-browser.mjs
 node tests/edit-browser.mjs
 node tests/update-browser.mjs
@@ -142,13 +143,13 @@ For an authorized release, verify the build and tests, run `wrangler deploy --dr
 
 ## Production billing
 
-The pricing page opens a batch picker for single exports. Opening a 24-hour pass dialog checks /api/payments/day with a status action. Only an explicit checkout requests start. The pass uses the same session, D1 order key and webhook handling as the four tool checkouts. Return URLs convey no entitlement.
+The pricing page opens a batch picker for single exports. Opening a 24-hour pass dialog checks /api/payments/day with a status action. Only an explicit checkout requests start. The pass uses the same session, D1 order key and webhook handling as the tool checkouts. Return URLs convey no entitlement.
 
-The default build uses the live catalog in `src/offers.ts`. CSV and Excel splitting include three groups or chunks, lookup includes 500 primary rows, and barcodes include 20 labels. Larger batches cost $1.00 for a single export job, $2.99 for a 24-hour pass, or $5.99 for monthly Pro. Verify the six live product IDs in `wrangler.jsonc` against the Creem store before changing pricing. Retain verification for previously sold products.
+The default build uses the live catalog in `src/offers.ts`. An IndexedDB transaction counts each new result download once across tabs. Repeat exports with the same processing settings within 24 hours are free, even over the local month boundary. The counter is per browser and can be reset by clearing local data. Paid access is verified by the Worker. Further batches cost $1.00 for a single export job, $2.99 for a 24-hour pass, or $5.99 for monthly Pro. Verify the seven live product IDs (including CREEM_SINGLE_ALL for tools without a dedicated product) in `wrangler.jsonc` against the Creem store before changing pricing. Retain verification for previously sold products.
 
 The production Worker handles /api/* and localized checkout returns. A same-origin status request establishes a signed session before checkout starts. The Worker uses `yepmix-checkout-prod` and the encrypted bindings `CREEM_API_KEY`, `CREEM_WEBHOOK_SECRET` and `SESSION_SECRET`. Apply any new migrations with `wrangler d1 migrations apply yepmix-checkout-prod --remote --config wrangler.jsonc`. Configure the webhook below at https://yepmix.com/api/payments/webhook and verify delivery signatures. Keep the live API key in the Worker, never in Vite. Use `CHECKOUT_ENABLED=false` to pause new orders while maintaining verification and refunds.
 
-Run `npm run build`, `node tests/checkout-browser.mjs --prod` and the validation suite above. The browser checkout suite mocks the provider and does not charge a card. Verify that /help#pro and the four tool pages show production prices and no test instructions. A checkout redirect alone never grants access.
+Run `npm run build`, `node tests/checkout-browser.mjs --prod` and the validation suite above. The browser checkout suite mocks the provider and does not charge a card. Verify that /help#pro and all tool pages show production prices and no test instructions. A checkout redirect alone never grants access.
 
 ## Creem test checkout
 

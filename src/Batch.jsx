@@ -9,7 +9,8 @@ export default function Batch({ id, currency, to, inclusive, shipping }) {
   const names = fields.slice()
   if (inclusive) names[0] = 'Total with tax'
   if (shipping) names.push('Shipping A', 'Shipping B')
-  const download = (name, t) => save('yepmix-' + id + '-' + name + '.csv', csv(t), 'text/csv')
+  const download = (name, t) =>
+    save('yepmix-' + id + '-' + name + '.csv', csv(t), 'text/csv', { sample: name === 'template' })
   async function run(file) {
     if (!file) return
     setError('')

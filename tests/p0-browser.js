@@ -124,6 +124,15 @@ try {
   await page.getByLabel('Cost per item').fill('45')
   assert.match(await page.locator('.results').innerText(), /55.00%/)
   await page.locator('.bulk summary').click()
+  await page.locator('.exportMeter strong').filter({ hasText: '0 / 3' }).waitFor()
+  await download('Download template')
+  await upload(file('costs.csv', 'SKU,Cost per item,Selling price\n001,40,100'))
+  await page.locator('dialog .plans').waitFor()
+  await click('Back to preview')
+  await page.route('**/api/payments/access', (route) => {
+    assert.equal(route.request().postDataJSON().tool, 'margin')
+    return route.fulfill({ json: { state: 'paid', plan: 'day', expires: Date.now() + 86400000 } })
+  })
   const [batch] = await Promise.all([
     page.waitForEvent('download'),
     upload(file('costs.csv', 'SKU,Cost per item,Selling price\n001,40,100')),

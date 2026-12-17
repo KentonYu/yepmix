@@ -40,8 +40,7 @@ const english = [
       ],
       [
         'What are the file limits?',
-        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. Quick mode accepts 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Large CSV reads UTF-8 in blocks and preserves original records. Split into up to 25,000 groups by column or 10,000 files by records, lines, bytes or file count. The input and output limits are 16 GiB each, including repeated headers. Download up to three groups for free. ' +
-          'Larger batches require a single purchase, a 24-hour pass or Pro.',
+        'Use UTF-8 CSV with unique headers and a comma, semicolon or tab delimiter. Quick mode accepts 10 MiB, 100,000 rows, 100 columns, 2 million cells and 200 groups. Large CSV reads UTF-8 in blocks and preserves original records. Split into up to 25,000 groups by column or 10,000 files by records, lines, bytes or file count. The input and output limits are 16 GiB each, including repeated headers.',
       ],
       [
         'How do I keep leading zeros in Excel?',
@@ -423,7 +422,7 @@ const english = [
     slug: 'image-redactor',
     category: 'images',
     name: 'Image Redactor',
-    title: 'Free Image Redactor – Hide Text in Screenshots and Photos',
+    title: 'Image Redactor – Hide Text in Screenshots and Photos',
     short: 'Hide private details in screenshots and photos with opaque masks.',
     intro:
       'Cover sensitive text with a random mosaic, solid black or stripes. Check the result and save a clean PNG without uploading your image.',

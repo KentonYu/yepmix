@@ -1,4 +1,5 @@
 import { Dropdown } from './Dropdown'
+import { checkoutTest } from './mode'
 import { Checkout, VerifyExport } from './Checkout'
 import { requiresPayment } from './offers'
 import React, { useContext, useRef, useState, useMemo } from 'react'
@@ -510,7 +511,9 @@ function Group({ g, ext }) {
     </details>
   )
 }
+const Identity = React.createContext(null)
 function DownloadButton({ name, build, children }) {
+  const identity = useContext(Identity)
   const verify = useContext(VerifyExport)
   const [busy, wait] = useState(false),
     [error, fail] = useState('')
@@ -524,7 +527,7 @@ function DownloadButton({ name, build, children }) {
           fail('')
           try {
             if (verify && !(await verify())) return
-            save(name, await build())
+            await save(name, await build(), undefined, identity)
           } catch (e) {
             fail(e.message)
           } finally {
@@ -634,7 +637,7 @@ function Workspace({ files, spec, sample }) {
   // Bill the main input, even if the user hides unmatched rows. Count printed
   // copies for barcodes, and actual output groups for both Excel split modes.
   const count = groups?.length ?? bar?.total ?? left.rows.length
-  const gated = !error && requiresPayment(id, count, sample)
+  const gated = checkoutTest && !error && requiresPayment(id, count, sample)
   const settings = JSON.stringify(
     id === 'excel'
       ? opts.method === 'rows'
@@ -642,15 +645,17 @@ function Workspace({ files, spec, sample }) {
         : ['column', opts.a, !!opts.trim, !!opts.fold]
       : id === 'lookup'
         ? [opts.a, opts.b, cols, opts.dupes, !!opts.trim, !!opts.fold, !!opts.inner]
-        : [opts.a, opts.quantity, opts.format],
+        : id === 'bars'
+          ? [opts.a, opts.quantity, opts.format]
+          : [id, opts, cols],
   )
   // This blob is only used for the salted local digest, never sent to the Worker.
   const local = useMemo(
     () =>
-      gated
+      !sample
         ? new Blob([JSON.stringify(files.map(({ sheet, head, rows }) => [sheet, head, rows]))])
         : null,
-    [files, gated],
+    [files, sample],
   )
   const downloads = (content) =>
     gated ? (
@@ -666,7 +671,9 @@ function Workspace({ files, spec, sample }) {
         {content}
       </Checkout>
     ) : (
-      content
+      <Identity.Provider value={{ file: local, sep: settings, sample }}>
+        {content}
+      </Identity.Provider>
     )
   const download = groups && (
     <div className="export">

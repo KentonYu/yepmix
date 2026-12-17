@@ -1,3 +1,4 @@
+import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import {
@@ -40,7 +41,7 @@ import {
 import { scanImages } from './imageScan'
 import './redactor.css'
 
-type Item = { source: Source; name: string; masks: Mask[]; redo: Mask[]; hits?: Box[] }
+type Item = { file?: File; source: Source; name: string; masks: Mask[]; redo: Mask[]; hits?: Box[] }
 type Drawing = { start: Point; id: number; mark: Mask }
 const languages = { en: 'eng', de: 'deu', es: 'spa', fr: 'fra', ja: 'jpn' }
 const styles: Style[] = ['Mosaic', 'Black', 'Stripes']
@@ -334,7 +335,7 @@ export function ImageRedactor() {
           for (const file of files) {
             const image = await decode(file, available)
             available -= image.width * image.height
-            next.push(blank(image, file.name))
+            next.push({ ...blank(image, file.name), file })
           }
         } catch (e) {
           next.forEach((x) => release(x.source))
@@ -448,11 +449,16 @@ export function ImageRedactor() {
             type: 'application/zip',
           })
         }
-        const a = document.createElement('a')
-        a.download = multi ? 'yepmix-redacted.zip' : 'yepmix-redacted.png'
-        a.href = URL.createObjectURL(blob)
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+        await save(multi ? 'yepmix-redacted.zip' : 'yepmix-redacted.png', blob, undefined, {
+          sample: items.every((it) => !it.file),
+          file: new Blob(items.map((it) => it.file ?? '')),
+          sep: JSON.stringify(
+            items.map((it) => [
+              it.file?.size,
+              it.masks.map(({ style, boxes, stroke }) => [style, boxes, stroke]),
+            ]),
+          ),
+        })
       },
       'Could not export. Try a smaller image.',
     )

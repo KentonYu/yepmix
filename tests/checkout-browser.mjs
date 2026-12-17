@@ -102,6 +102,34 @@ try {
     bars: ['Download PDF', 'SVG ZIP'],
     csv: ['Download ZIP'],
   }
+  const take = async (label) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), button(label).click()])
+    assert.equal(await download.failure(), null)
+  }
+  if (live) {
+    await page.goto('http://127.0.0.1:4192/sku-generator')
+    orders.set('day', 'paid')
+    await page.locator('.sku input').first().fill('PAID')
+    await take('Download CSV')
+    orders.delete('day')
+    await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
+    await upload(inputs.excel(5))
+    await page.route('**/api/payments/access', (r) => r.fulfill({ status: 503 }), { times: 1 })
+    await button('Download ZIP').click()
+    await page.getByText('Could not check export access').waitFor()
+    await page.locator('.exportMeter strong').filter({ hasText: '3 / 3' }).waitFor()
+    await take('Check again')
+    const afterZip = requests
+    await take('One workbook')
+    assert.equal(requests, afterZip)
+    await page.locator('.exportMeter strong').filter({ hasText: '2 / 3' }).waitFor()
+    await page.goto('http://127.0.0.1:4192/sku-generator')
+    for (const code of ['TRIAL2', 'TRIAL3']) {
+      await page.locator('.sku input').first().fill(code)
+      await take('Download CSV')
+    }
+    await page.locator('.exportMeter strong').filter({ hasText: '0 / 3' }).waitFor()
+  }
   for (const [tool, spec] of Object.entries(offers)) {
     async function open(n) {
       await page.goto('http://127.0.0.1:4192/' + spec.slug)
@@ -116,11 +144,15 @@ try {
     else await button(output[tool][0]).waitFor()
     assert.equal(requests, before)
     await open(spec.limit + 1)
+    if (live) {
+      if (tool === 'csv') await button('Prepare ZIP').click()
+      await button(output[tool][0]).click()
+    }
     const pay = button(single)
     await pay.waitFor()
     assert.equal(last.tool, tool)
     const original = last.batch
-    for (const label of output[tool]) assert.equal(await button(label).count(), 0)
+    if (!live) for (const label of output[tool]) assert.equal(await button(label).count(), 0)
     assert.ok(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       tool + ' mobile overflow',
@@ -130,17 +162,22 @@ try {
     const key = tool + original
     orders.set(key, 'paid')
     await button('Check again').click()
+    if (live) await take('Download')
     for (const label of output[tool]) {
-      const [download] = await Promise.all([page.waitForEvent('download'), button(label).click()])
-      assert.equal(await download.failure(), null)
+      await take(live && tool === 'csv' ? 'Try download again' : label)
     }
     await open(spec.limit + 1)
-    await button(output[tool][0]).waitFor()
+    if (live) {
+      if (tool === 'csv') await button('Prepare ZIP').click()
+      await take(output[tool][0])
+    } else await button(output[tool][0]).waitFor()
     assert.equal(last.batch, original)
     if (tool === 'excel') {
       await choose('Split by', 'Group')
+      if (live) await button('Download ZIP').click()
       await pay.waitFor()
       assert.notEqual(last.batch, original)
+      if (live) await button('Back to preview').click()
       await choose('Split by', 'ID')
       await button('Download ZIP').waitFor()
     }
@@ -149,13 +186,14 @@ try {
       await button('Download PDF').waitFor()
     }
     orders.set(key, 'revoked')
-    await button(output[tool][0]).click()
+    await button(live && tool === 'csv' ? 'Try download again' : output[tool][0]).click()
     await page.getByText('Download access withdrawn', { exact: true }).waitFor()
-    assert.equal(await button(output[tool][0]).count(), 0)
+    if (!live) assert.equal(await button(output[tool][0]).count(), 0)
     console.log('PASS', tool, 'free limit, paywall, all formats, restore, revocation')
   }
   await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
   await upload(inputs.excel(8))
+  if (live) await button('Download ZIP').click()
   await button(single).waitFor()
   const choosePass = page.getByRole('radio', { name: /24-hour pass/ })
   await choosePass.check()
@@ -167,13 +205,16 @@ try {
   await page.getByText(/All tools unlocked in this browser until/).waitFor()
   await page.goto('http://127.0.0.1:4192/' + offers.bars.slug)
   await upload(inputs.bars(33))
-  await button('Download PDF').waitFor()
-  await page.getByText(/All tools unlocked in this browser until/).waitFor()
+  if (live) await take('Download PDF')
+  else {
+    await button('Download PDF').waitFor()
+    await page.getByText(/All tools unlocked in this browser until/).waitFor()
+  }
   assert.equal(await page.locator('.plans').count(), 0)
   orders.set('day', 'revoked')
   await button('Download PDF').click()
   await button(single).waitFor()
-  assert.equal(await button('Download PDF').count(), 0)
+  if (!live) assert.equal(await button('Download PDF').count(), 0)
   console.log('PASS day pass, cross-tool restore, expiration or refund blocks download')
   await page.getByRole('radio', { name: /Pro/ }).check()
   await page.getByText(/Renews monthly until canceled/).waitFor()
@@ -183,7 +224,7 @@ try {
   orders.set('month', 'paid')
   await button('Check again').click()
   await page.getByText(/Pro · Paid through/).waitFor()
-  await button('Download PDF').waitFor()
+  await button(live ? 'Download' : 'Download PDF').waitFor()
   await button('Sign out on this device').click()
   await button(month).waitFor()
   await page.goto('http://127.0.0.1:4192/help#pro')
@@ -199,7 +240,8 @@ try {
   )
   await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
   await upload(inputs.excel(11))
-  await button('Download ZIP').waitFor()
+  if (live) await take('Download ZIP')
+  else await button('Download ZIP').waitFor()
   for (const lang of ['', 'ja/', 'de/', 'es/', 'fr/']) {
     await page.goto('http://127.0.0.1:4192/' + lang + 'help#pro')
     await page.locator('#pro .proLinks button.link').waitFor()

@@ -11,10 +11,14 @@ page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text().slice(0, 240))
 })
 const requests = []
+let entitled = false
 await page.route('**/api/payments/*', (route) => {
   const req = route.request()
   const data = req.postDataJSON()
+  assert.ok(!req.url().endsWith('/start'))
   requests.push(data)
+  if (entitled && data.tool === 'editor')
+    return route.fulfill({ json: { state: 'paid', plan: 'month', expires: Date.now() + 86400000 } })
   return route.fulfill({ json: { state: 'new', plan: data.plan } })
 })
 const button = (name) => page.getByRole('button', { name, exact: true })
@@ -101,7 +105,9 @@ try {
     .setInputFiles({ name: 'split.json', mimeType: 'application/json', buffer: recipe })
   await ready()
   assert.deepEqual(await download(), extracted)
-  assert.equal(requests.length, 0)
+  assert.equal(requests.length, 3)
+  assert.ok(requests.every((r) => r.tool === 'editor'))
+  requests.length = 0
   console.log('PASS multi-delimiter preview, keep selected parts, MID, export and recipe replay')
   await visit('csv-diff')
   await click('Compare')
@@ -113,12 +119,16 @@ try {
   await choose('Format', 'Parquet')
   const parquet = await download()
   assert.equal(parquet.subarray(0, 4).toString(), 'PAR1')
+  assert.equal(requests.length, 0)
+  entitled = true
   await visit('csv-editor', false)
   await page
     .locator('.studio input[type=file]')
     .setInputFiles({ name: 'data.parquet', mimeType: 'application/octet-stream', buffer: parquet })
   await ready()
   assert.match((await download()).toString(), /001,Mina,London/)
+  assert.equal(requests.pop().tool, 'editor')
+  entitled = false
   await visit('company-name-cleaner')
   await ready()
   await click('Apply')
@@ -158,13 +168,18 @@ try {
   await ready()
   await page.getByLabel('Rows per file', { exact: true }).fill('1')
   await click('Preview files')
+  await click('Download ZIP')
   await button('Pay $1.00').waitFor()
-  assert.equal(await button('Download ZIP').count(), 0)
+  await click('Back to preview')
   assert.ok(!JSON.stringify(requests).includes('private'))
   assert.equal(requests.at(-1).tool, 'csv')
   await page.getByLabel('Rows per file', { exact: true }).fill('2')
   await click('Preview files')
-  await download('Download ZIP')
+  const previous = requests.at(-1).batch
+  await click('Download ZIP')
+  await button('Pay $1.00').waitFor()
+  assert.notEqual(requests.at(-1).batch, previous)
+  await click('Back to preview')
   await page.setViewportSize({ width: 320, height: 700 })
   for (const lang of ['en', 'de', 'es', 'fr', 'ja']) {
     const labels =

@@ -27,6 +27,7 @@
   "vars": {
     "CREEM_MODE": "prod",
     "CHECKOUT_ENABLED": "true",
+    "CREEM_SINGLE_ALL": "prod_1r3XxaUcWboe2fvUrBv3Ag",
     "CREEM_SINGLE_CSV": "prod_HWrhehYBRbv5tI28jOxbL",
     "CREEM_SINGLE_EXCEL": "prod_498QpHC5AsNdHqyQ6p09GU",
     "CREEM_SINGLE_LOOKUP": "prod_u6FOYz6scysBbSfNJMZnI",

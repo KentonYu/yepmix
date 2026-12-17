@@ -1,0 +1,53 @@
+// All result downloads pass through this single application boundary.
+// Configuration files and templates opt out explicitly at their call sites.
+export type Identity = {
+  file?: Blob
+  sep?: string
+  column?: number
+  sample?: boolean
+  onSave?: () => void
+}
+export type Delivery = Identity & { name: string; blob: Blob }
+let deliver: ((job: Delivery) => Promise<void>) | undefined
+export function registerDownloads(handler: (job: Delivery) => Promise<void>) {
+  deliver = handler
+  return () => {
+    if (deliver === handler) deliver = undefined
+  }
+}
+
+export function dispatchFile({ name, blob, onSave }: Delivery) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  try {
+    a.click()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+  }
+  onSave?.()
+}
+const identities = new WeakMap<object, Identity>()
+export function labelResult(output: unknown, identity: Identity) {
+  if (output instanceof Blob || ArrayBuffer.isView(output)) identities.set(output, identity)
+}
+export function save(
+  name: string,
+  data: BlobPart,
+  type = 'application/octet-stream',
+  identity: Identity | null = {},
+) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type })
+  const job = {
+    name,
+    blob,
+    ...(typeof data === 'object' ? identities.get(data) : undefined),
+    ...identity,
+  }
+  if (job.sample) {
+    dispatchFile(job)
+    return
+  }
+  if (!deliver) throw Error('Export unavailable')
+  return deliver(job)
+}

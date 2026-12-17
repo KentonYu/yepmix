@@ -28,6 +28,13 @@ async function journey(width, height) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url() === base + '/api/payments/access') {
+      const body = r.postDataJSON()
+      assert.deepEqual(Object.keys(body).sort(), ['batch', 'plan', 'tool'])
+      assert.match(body.batch, /^[a-f0-9-]{36}$/)
+      assert.equal(body.plan, 'single')
+      return
+    }
     if (r.method() !== 'GET' || new URL(r.url()).origin !== base)
       errors.push(r.method() + ' ' + new URL(r.url()).origin)
   })
@@ -108,7 +115,7 @@ async function journey(width, height) {
     await page.getByText('001-West.csv', { exact: true }).click()
     await shot('groups')
     await button('Prepare ZIP').click()
-    const zip = unzipSync(await download(role('link', 'Download ZIP')))
+    const zip = unzipSync(await download(button('Download ZIP')))
     assert.deepEqual(Object.keys(zip).sort(), ['001-West.csv', '002-East.csv'])
     for (const [key, bytes] of Object.entries(zip)) {
       const rows = parse(strFromU8(bytes))
@@ -117,7 +124,7 @@ async function journey(width, height) {
         expected.filter((r) => key.includes(r.Store)),
       )
     }
-    await role('link', 'Try download again').waitFor()
+    await button('Try download again').waitFor()
     await shot('result')
     const priceLink = page.locator('.rate a')
     const popup = (await priceLink.getAttribute('target')) === '_blank'
@@ -132,12 +139,12 @@ async function journey(width, height) {
     for (const price of ['$1.00', '$2.99', '$5.99']) assert(pricing.includes(price))
     if (popup) {
       await pricePage.close()
-      assert.deepEqual(unzipSync(await download(role('link', 'Try download again'))), zip)
+      assert.deepEqual(unzipSync(await download(button('Try download again'))), zip)
     } else await page.goBack({ waitUntil: 'networkidle' })
     console.log(
       label,
       'ZIP matches all fields, retry after pricing',
-      await role('link', 'Try download again').isVisible(),
+      await button('Try download again').isVisible(),
     )
     await shot('back')
     await home()

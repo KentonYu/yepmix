@@ -1,6 +1,6 @@
 import { ProLinks, ProTerms, proStatus, type ProResult } from './ProAccount'
 import { checkoutTest as isTest, price } from './mode'
-import { offers, type Plan, type ToolId } from './offers'
+import { offers, isLegacy, type Plan, type ToolId } from './offers'
 import { locale, tr } from './i18n'
 import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Download, ExternalLink, LockKeyhole, RefreshCw } from 'lucide-react'
@@ -16,6 +16,7 @@ type Result = ProResult & {
 type Batch = Awaited<ReturnType<typeof localBatch>>
 export const VerifyExport = createContext<null | (() => Promise<boolean | undefined>)>(null)
 type Props = {
+  resolved?: Batch
   file: Blob
   tool?: ToolId
   children?: ReactNode
@@ -28,8 +29,8 @@ type Props = {
   onDownload?: () => void
 }
 
-async function request(
-  action: 'start' | 'status',
+export async function request(
+  action: 'start' | 'status' | 'access',
   batch: string,
   tool: ToolId,
   plan: Plan,
@@ -47,6 +48,7 @@ async function request(
 }
 
 export function Checkout({
+  resolved,
   file,
   column,
   sep,
@@ -106,7 +108,7 @@ export function Checkout({
       }
       if (popup && !popup.closed && next.url) popup.location.replace(next.url)
       else popup?.close()
-      return next.state === 'paid' && !!next.expires
+      return next.state === 'paid' && !!next.expires && next.expires > Date.now()
     } catch {
       popup?.close()
       if (alive.current)
@@ -123,7 +125,10 @@ export function Checkout({
     alive.current = true
     let ignore = false
     setMessage('')
-    localBatch(file, sep, column, tool === 'csv' ? undefined : tool + '-v1')
+    ;(resolved
+      ? Promise.resolve(resolved)
+      : localBatch(file, sep, column, tool === 'csv' ? undefined : tool + '-v1')
+    )
       .then((current) => {
         if (ignore) return
         setBatch(current)
@@ -137,7 +142,7 @@ export function Checkout({
       ignore = true
       alive.current = false
     }
-  }, [file, sep, column, tool, retry])
+  }, [file, sep, column, tool, retry, resolved])
 
   useEffect(() => {
     if (state !== 'pending' || !batch || !started) return
@@ -223,13 +228,15 @@ export function Checkout({
                       ? tr('Checkout is paused')
                       : plan === 'day'
                         ? tr('24-hour pass') + ' · ' + price('day')
-                        : tr('Unlock') +
-                          ' ' +
-                          count +
-                          ' ' +
-                          tr(offers[tool].unit) +
-                          ' · ' +
-                          price(plan)}
+                        : !isTest || !isLegacy(tool)
+                          ? tr(plan === 'month' ? 'YepMix Pro' : 'One batch') + ' · ' + price(plan)
+                          : tr('Unlock') +
+                            ' ' +
+                            count +
+                            ' ' +
+                            tr(offers[tool].unit) +
+                            ' · ' +
+                            price(plan)}
             </strong>
             <p>
               {result?.plan === 'month' && result.renewal

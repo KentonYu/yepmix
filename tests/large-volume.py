@@ -40,14 +40,14 @@ def verify(source, archive):
 def run(page, source):
     errors, sent = [], []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('request', lambda r: sent.append(r.url) if r.method != 'GET' else None)
+    page.on('request', lambda r: sent.append(r.url) if r.method != 'GET' and r.url != BASE + '/api/payments/access' else None)
     page.set_default_timeout(300_000)
     page.goto(BASE + '/split-csv-by-column')
     page.locator('input[type=file]').set_input_files(source)
     page.get_by_label('Rows per file', exact=True).fill(str(FIRST))
     page.get_by_role('button', name='Prepare ZIP', exact=True).click()
     start = time.monotonic()
-    ready = page.locator('.largeCSV a[download]')
+    ready = page.get_by_role('button', name='Download ZIP', exact=True)
     while not ready.is_visible():
         if errors or page.locator('.stError').count() or time.monotonic() - start > 300:
             raise AssertionError((errors, page.locator('.largeCSV').inner_text()[:500]))

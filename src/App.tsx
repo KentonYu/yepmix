@@ -1,3 +1,4 @@
+import ExportAccess from './ExportAccess'
 import { BatchHint } from './PlanPicker'
 import Studio from './Studio.jsx'
 import { sitePages, SitePage, SupportLinks, SupportEmail, PaymentPrivacy } from './SitePages'
@@ -691,6 +692,7 @@ function Product({
             )
           : tool.intro}
       </p>
+      <ExportAccess slug={tool.slug} />
       {pricing && !active && <BatchHint slug={tool.slug} />}
       {hasModes && !active && (
         <div className="fileModes">
@@ -881,13 +883,24 @@ function Info({ path }: { path: string }) {
             {tr('Keep cookies enabled. Clearing them removes access to your pass.')}
           </p>
           <ProAccount />
-          {tools
-            .filter((t) => batchPricing(t.slug))
-            .map((t) => (
-              <p key={t.slug}>
-                <a href={route('/' + t.slug)}>{t.name}</a> · {batchPricing(t.slug)}
+          {!checkoutTest ? (
+            <>
+              <p>{batchPricing('')}</p>
+              <p>
+                {tr(
+                  'One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.',
+                )}
               </p>
-            ))}
+            </>
+          ) : (
+            tools
+              .filter((t) => batchPricing(t.slug))
+              .map((t) => (
+                <p key={t.slug}>
+                  <a href={route('/' + t.slug)}>{t.name}</a> · {batchPricing(t.slug)}
+                </p>
+              ))
+          )}
           <p>
             {tr(
               'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',

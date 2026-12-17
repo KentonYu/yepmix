@@ -1,3 +1,5 @@
+import { checkoutTest } from './mode'
+import { labelResult } from './download'
 import ScriptAction from './ScriptAction.jsx'
 import Transfer from './Transfer.jsx'
 import Collections from './Collections.jsx'
@@ -676,11 +678,24 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selecte
     slice.error ||
     (editor && !rowCount && 'No rows in this range. Choose another set of rows.') ||
     (vcf && mappingError(head, opts.contacts))
+  const settings = JSON.stringify([
+    'studio-v1',
+    opts.method,
+    opts.amount,
+    opts.col,
+    opts.method === 'File size' ? [opts.delimiter, opts.header, opts.quotes] : null,
+  ])
   const download = () => {
     report('')
     call(
       { type: 'export', opts, split, ids: opts.range === 'selected' ? selected : undefined },
-      (bytes) => save(file, bytes, vcf ? 'text/vcard;charset=utf-8' : undefined),
+      (bytes) =>
+        save(
+          file,
+          bytes,
+          vcf ? 'text/vcard;charset=utf-8' : undefined,
+          split ? { file: plan.snapshot, sep: settings, sample } : { sample },
+        ),
       editor ? report : undefined,
     )
   }
@@ -854,18 +869,12 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selecte
       {plan && (
         <>
           <PartList groups={plan.groups} />
-          {requiresPayment(tool, count, sample) ? (
+          {checkoutTest && requiresPayment(tool, count, sample) ? (
             <Checkout
               key={JSON.stringify(opts)}
               count={count}
               file={plan.snapshot}
-              sep={JSON.stringify([
-                'studio-v1',
-                opts.method,
-                opts.amount,
-                opts.col,
-                opts.method === 'File size' ? [opts.delimiter, opts.header, opts.quotes] : null,
-              ])}
+              sep={settings}
               tool={tool}
               column={0}
               accepted
@@ -1421,6 +1430,13 @@ export default function Studio({ slug, onActive }) {
     if (!next.properties?.some((p) => p?.hidden)) restrict(false)
     if (request.type !== 'show' || request.refresh || data?.query !== next.query) selectRows([])
     if (['step', 'go', 'restore', 'reverse'].includes(request.type)) modified(true)
+    if (
+      request.type === 'restore' ||
+      ['Paste rows', 'Paste cells', 'New record', 'Add row', 'Edit cell', 'Edit record'].includes(
+        request.step?.op,
+      )
+    )
+      mark(false)
     display(next)
     const fallback = actionFor(slug, next.head)
     if (!action || !next.head.includes(action.col) || request.type === 'start') set(fallback)
@@ -1440,7 +1456,9 @@ export default function Studio({ slug, onActive }) {
     const w = worker.current
     wait(request.type === 'script' ? 'script' : true)
     fail('')
-    w.onmessage = ({ data: { output, error } }) => {
+    w.onmessage = ({ data: { output, error, identity } }) => {
+      if (identity || sample) labelResult(output, { ...identity, sample })
+      if (sample && output?.report) labelResult(output.report, { sample: true })
       wait(false)
       if (error) onError(errorText(error))
       else done(output, request)
@@ -1756,7 +1774,7 @@ export default function Studio({ slug, onActive }) {
                     disabled={!reusable || !data.cursor}
                     onClick={() =>
                       call({ type: 'save' }, (o) =>
-                        save('yepmix-steps.json', o, 'application/json'),
+                        save('yepmix-steps.json', o, 'application/json', { sample: true }),
                       )
                     }
                   >

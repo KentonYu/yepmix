@@ -1,5 +1,5 @@
 import { linkSubscription, membership, monthKey, onSubscription } from './pro.ts'
-import { cents, type Plan, isTool, type ToolId } from '../src/offers.ts'
+import { cents, type Plan, isTool, isLegacy, type ToolId } from '../src/offers.ts'
 import type { D1Database } from '@cloudflare/workers-types'
 
 export type Env = {
@@ -11,6 +11,7 @@ export type Env = {
   CREEM_EXCEL_PRODUCT_ID?: string
   CREEM_LOOKUP_PRODUCT_ID?: string
   CREEM_BARS_PRODUCT_ID?: string
+  CREEM_SINGLE_ALL?: string
   CREEM_SINGLE_CSV?: string
   CREEM_SINGLE_EXCEL?: string
   CREEM_SINGLE_LOOKUP?: string
@@ -81,6 +82,7 @@ function product(env: Env, { batch }: Pick<Row, 'batch'>) {
   const [first, second] = batch.split(':')
   if (first === 'v2') {
     if (!isTool(second)) throw Error('product')
+    if (!isLegacy(second)) return { key: second, id: env.CREEM_SINGLE_ALL, cents: rates.single }
     const id = {
       csv: env.CREEM_SINGLE_CSV,
       excel: env.CREEM_SINGLE_EXCEL,
@@ -90,7 +92,7 @@ function product(env: Env, { batch }: Pick<Row, 'batch'>) {
     return { key: second, id, cents: rates.single }
   }
   const key = second ? first : 'csv'
-  if (!isTool(key)) throw Error('product')
+  if (!isLegacy(key)) throw Error('product')
   const id = {
     csv: env.CREEM_PRODUCT_ID,
     excel: env.CREEM_EXCEL_PRODUCT_ID,
@@ -322,7 +324,7 @@ async function scopedOrder(
 }
 
 // The pricing page has no file or tool. Use the same session-wide entitlement
-// and order key as checkouts inside the four tools.
+// and order key as checkouts inside the tools.
 export async function dayOrder(env: Env, owner: string, create: boolean, siteBase: string) {
   if (env.CREEM_MONTH_PRODUCT_ID) {
     const monthly = await monthlyOrder(env, owner, false, siteBase)

@@ -1,6 +1,6 @@
-# Proposed shared free allowance
+# Shared free allowance
 
-Decision for evaluation only. Production at f7b95b5 still meters the four tools in src/offers.ts by batch size. No change to current orders, prices or Creem products is implied by this document.
+Production policy. The sandbox retains the original four thresholds and test prices.
 
 ## Offer
 
@@ -25,4 +25,4 @@ Three is a hypothesis for YepMix. It allows a split, cleanup and merge in one vi
 
 ## Release checks
 
-Verify all 23 tool routes, including quick and advanced modes, image export, batch calculators and alternative downloads. Update pricing, privacy, FAQ, policy and checkout text in every locale before launch. Image Redactor is currently advertised as free. Confirm the expanded scope is reflected in the checkout product descriptions and old receipts still restore access. Test retries, concurrent tabs, month change, active access, expired access, refund and payment recovery without a real purchase. A pricing experiment should compare revenue per exporting browser, repeat use and checkout completion with the previous policy using only permitted aggregate data.
+Verify all 23 tool routes, including quick and advanced modes, image export, batch calculators and alternative downloads. Update pricing, privacy, FAQ, policy and checkout text in every locale before launch. Confirm the expanded scope is reflected in the checkout product descriptions and old receipts still restore access. Test retries, concurrent tabs, month change, active access, expired access, refund and payment recovery without a real purchase. A pricing experiment should compare revenue per exporting browser, repeat use and checkout completion with the previous policy using only permitted aggregate data.

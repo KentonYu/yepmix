@@ -44,14 +44,25 @@ export async function localBatch(file: Blob, sep: string, column: number, kind =
     })
     const salt = await update<string>(db, 'salt', (old) => old || crypto.randomUUID())
     const header = JSON.stringify([salt, kind, sep, column])
-    const bytes = await new Blob([header, file]).arrayBuffer()
+    // Legacy file keys are unchanged. Bound peak memory for image archives.
+    const blocks: BlobPart[] = [header]
+    if (file.size > 128 * 1024 ** 2) {
+      for (let offset = 0; offset < file.size; offset += 4 * 1024 ** 2) {
+        blocks.push(
+          await crypto.subtle.digest(
+            'SHA-256',
+            await file.slice(offset, offset + 4 * 1024 ** 2).arrayBuffer(),
+          ),
+        )
+      }
+    } else blocks.push(file)
+    const bytes = await new Blob(blocks).arrayBuffer()
     const hash = await crypto.subtle.digest('SHA-256', bytes)
     const key = Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('')
-    const batch = await update<Batch>(
-      db,
-      key,
-      (old) => old || { id: crypto.randomUUID(), until: now + 7 * 86400000 },
-    )
+    const batch = await update<Batch>(db, key, (old) => ({
+      id: old?.id ?? crypto.randomUUID(),
+      until: Math.max(old?.until ?? 0, now + 7 * 86400000),
+    }))
     return {
       id: batch.id,
       async remember(until: number) {
@@ -65,6 +76,46 @@ export async function localBatch(file: Blob, sep: string, column: number, kind =
         }
       },
     }
+  } finally {
+    db.close()
+  }
+}
+
+import { currentUsage, decision, spend, type Usage } from './allowance'
+const usageKey = 'shared-exports-v1'
+
+// Hold the IndexedDB write lock only for the synchronous browser hand-off.
+// Other tabs cannot observe the same last free slot. No writes on cancel/error.
+export async function allowance(id?: string, deliver?: () => void) {
+  const db = await open()
+  try {
+    return await new Promise<{ state: Usage; action: ReturnType<typeof decision> }>(
+      (resolve, reject) => {
+        const tx = db.transaction('batches', deliver ? 'readwrite' : 'readonly')
+        const store = tx.objectStore('batches')
+        const read = store.get(usageKey)
+        let state: Usage, action: ReturnType<typeof decision>
+        read.onsuccess = () => {
+          try {
+            const now = Date.now()
+            state = currentUsage(read.result, now)
+            action = decision(state, id ?? '')
+            if (id && deliver && action !== 'checkout') {
+              if (action === 'free') {
+                state = spend(state, id, now)
+                store.put(state, usageKey)
+              }
+              deliver()
+            }
+          } catch (error) {
+            tx.abort()
+            reject(error)
+          }
+        }
+        tx.onabort = () => reject(tx.error ?? Error('Download failed'))
+        tx.oncomplete = () => resolve({ state, action })
+      },
+    )
   } finally {
     db.close()
   }

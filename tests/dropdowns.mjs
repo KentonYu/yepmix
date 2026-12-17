@@ -127,7 +127,7 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       const download = page.waitForEvent('download')
       await page.getByRole('button', { name: 'Prepare ZIP' }).click()
-      await page.locator('a[download]').click()
+      await page.getByRole('button', { name: 'Download ZIP' }).click()
       assert.equal(await (await download).failure(), null)
     }
     await page.close()

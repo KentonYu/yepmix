@@ -113,7 +113,7 @@
     "Group values appear in file names. Expand a group to check its first three rows.": "グループ値はファイル名に含まれます。各グループを開くと先頭3行を確認できます。",
     "I understand. Keep the original values.": "確認しました。元の値を保持します。",
     "Unlock": "ロック解除 ·",
-    "Download started": "ダウンロード開始",
+    "Download started": "ダウンロードを開始しました",
     "Your ZIP is ready": "ZIPの準備完了",
     "Try download again": "再ダウンロード",
     "Download ZIP": "ZIPをダウンロード",
@@ -1286,14 +1286,36 @@
     "Split CSV files": "CSV ファイルを分割",
     "Split by row count, file size or column. Preview the files before downloading your ZIP.": "行数、ファイルサイズ、列の値で分割できます。ZIP のダウンロード前にファイルを確認できます。",
     "Use Advanced to split by rows, size or file count.": "行数、サイズ、ファイル数で分割するには詳細モードを選択してください。",
-    "This download includes every row.": "すべての行がダウンロードされます。"
+    "This download includes every row.": "すべての行がダウンロードされます。",
+    "3 free batches per month": "毎月 3 バッチまで無料",
+    "Free batches left": "残りの無料バッチ数",
+    "Resets": "リセット日",
+    "Download failed. Try again.": "ダウンロードできませんでした。もう一度お試しください。",
+    "Repeat download · No credit used": "再ダウンロードのため残り回数は変わりません",
+    "Checking access…": "利用状況を確認中…",
+    "Could not check export access": "エクスポートの利用状況を確認できません",
+    "Free batches used": "今月の無料分を使い切りました",
+    "Check your connection and enable browser storage. Your preview is still here.": "接続を確認してブラウザのストレージを有効にしてください。プレビューは保持されています。",
+    "Keep this preview open to download after payment.": "お支払い後にダウンロードできるよう、このプレビューを開いたままにしてください。",
+    "Back to preview": "プレビューに戻る",
+    "This browser stores your monthly count and repeat downloads. To check access, we send the tool, plan and a random batch ID. We never send file names, contents or fingerprints.": "ブラウザに月ごとの利用回数と再ダウンロードの記録を保存します。利用状況の確認にはツール名、プラン、ランダムなバッチ ID を送信します。ファイル名、内容、フィンガープリントは送信しません。",
+    "Unlimited batches across all tools in this browser. Starts at payment and ends after 24 hours. No renewal.": "お支払いから 24 時間、このブラウザですべてのツールを回数制限なく利用できます。自動更新はありません。",
+    "Use all tools across browsers. Renews monthly until you cancel in Creem.": "複数のブラウザですべてのツールを利用できます。Creem で解約するまで毎月更新されます。",
+    "Previews, calculations, samples and templates are always free. Only result downloads count.": "プレビュー、計算、サンプル、テンプレートはいつでも無料です。結果のダウンロードのみカウントします。",
+    "3 free export batches each month, shared across all tools in this browser. No account required.": "このブラウザの全ツール共通で毎月 3 バッチまで無料でエクスポートできます。アカウントは不要です。",
+    "Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.": "このブラウザでは全ツール共通で 3 バッチまで無料です。毎月 1 日の午前 0 時（現地時間）にリセットされます。",
+    "One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.": "ZIP 1 件は 1 バッチです。同じ結果は 24 時間以内なら形式を変えて再ダウンロードしても回数を消費しません。",
+    "New input or different processing settings start a new batch. We never charge automatically when your free batches run out.": "入力や処理設定を変更すると新しいバッチになります。無料分を使い切っても自動で課金されません。",
+    "One payment covers all tools in this browser. The 24 hours start when payment is confirmed. No automatic renewal.": "1 回のお支払いで、このブラウザの全ツールを決済確認から 24 時間利用できます。自動更新はありません。",
+    "All tools for 24 hours": "全ツールを 24 時間利用",
+    "Choose a tool to preview your results. Pay only when you download after your free batches run out.": "ツールを選んで結果をプレビューできます。お支払いは無料分を使い切った後のダウンロード時のみです。"
   },
   "tools": {
     "split-csv-by-column": {
       "name": "CSVを列ごとに分割",
       "short": "指定列の値ごとにCSVを作り、ZIPにまとめます。",
       "how": "Store列を選ぶと店舗ごとに注文をまとめたCSVができます。",
-      "example": "クイックモードはヘッダー付きで 10 MiB、10 万行、200 グループまで。大容量 CSV は UTF-8 で最大 16 GiB。列の値ごとに最大 25,000 グループ、行数、レコード数、サイズ、ファイル数の指定では最大 10,000 ファイルに分割できます。3 ファイルまで無料です。"
+      "example": "クイックモードはヘッダー付きで 10 MiB、10 万行、200 グループまで。大容量 CSV は UTF-8 で最大 16 GiB。列の値ごとに最大 25,000 グループ、行数、レコード数、サイズ、ファイル数の指定では最大 10,000 ファイルに分割できます。"
     },
     "compare-excel-files": {
       "name": "Excelファイルを比較",
