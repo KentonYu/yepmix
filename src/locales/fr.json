@@ -2026,7 +2026,11 @@
     "Subsidy": "Reste à charge",
     "Recovery %": "Couverture %",
     "Per order": "Par commande",
-    "Bin": "Emplacement"
+    "Bin": "Emplacement",
+    "Bundle": "Lot",
+    "Bundles": "Lots",
+    "Component": "Composant",
+    "Per bundle": "Par lot"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2376,6 +2380,11 @@
     "warehouse-pick-list": {
       "name": "Liste de prélèvement",
       "short": "Regroupez par emplacement et SKU, triez par emplacement et conservez le détail des commandes.",
+      "batch": true
+    },
+    "bundle-component-demand": {
+      "name": "Besoins en composants",
+      "short": "Répétez la quantité de lots par composant, multipliez par les unités par lot et regroupez les pièces.",
       "batch": true
     }
   }

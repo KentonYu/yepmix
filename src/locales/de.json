@@ -2026,7 +2026,11 @@
     "Subsidy": "Zuschuss",
     "Recovery %": "Deckung %",
     "Per order": "Je Bestellung",
-    "Bin": "Lagerfach"
+    "Bin": "Lagerfach",
+    "Bundle": "Set",
+    "Bundles": "Sets",
+    "Component": "Bauteil",
+    "Per bundle": "Pro Set"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2376,6 +2380,11 @@
     "warehouse-pick-list": {
       "name": "Sammelpickliste",
       "short": "Positionen je Fach und SKU bündeln und nach Fach sortieren. Auftragsdetails bleiben erhalten.",
+      "batch": true
+    },
+    "bundle-component-demand": {
+      "name": "Stücklistenbedarf",
+      "short": "Setbestellungen je Bauteil wiederholen, mit Stückbedarf multiplizieren und gleiche Teile bündeln.",
       "batch": true
     }
   }

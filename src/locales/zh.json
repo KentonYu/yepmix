@@ -2030,7 +2030,11 @@
     "Subsidy": "运费补贴",
     "Recovery %": "回收率 %",
     "Per order": "每单补贴",
-    "Bin": "库位"
+    "Bin": "库位",
+    "Bundle": "套装",
+    "Bundles": "套装种类",
+    "Component": "组件",
+    "Per bundle": "单套用量"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2380,6 +2384,11 @@
     "warehouse-pick-list": {
       "name": "仓库合并拣货单",
       "short": "按库位和 SKU 合并订单行，按库位编号排序，并保留订单明细。",
+      "batch": true
+    },
+    "bundle-component-demand": {
+      "name": "套装物料需求",
+      "short": "每个套装的各组件行填相同的订购套数，乘以单套用量后合并共用物料。",
       "batch": true
     }
   }

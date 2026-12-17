@@ -2026,7 +2026,11 @@
     "Subsidy": "送料負担",
     "Recovery %": "回収率 %",
     "Per order": "注文別負担",
-    "Bin": "棚番"
+    "Bin": "棚番",
+    "Bundle": "セット",
+    "Bundles": "セット数",
+    "Component": "部品",
+    "Per bundle": "セット当たり"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2376,6 +2380,11 @@
     "warehouse-pick-list": {
       "name": "一括ピッキングリスト",
       "short": "棚番と SKU ごとに注文をまとめ、棚番順の一覧と注文明細を作成。",
+      "batch": true
+    },
+    "bundle-component-demand": {
+      "name": "セット品の所要量",
+      "short": "セットの注文数を各部品行に記入し、必要数を掛けて共通部品を集計。",
       "batch": true
     }
   }

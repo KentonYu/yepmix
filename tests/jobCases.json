@@ -120,5 +120,13 @@
       8,
       2
     ]
+  },
+  "bundle-component-demand": {
+    "category": "commerce",
+    "expected": [
+      "Cup",
+      11,
+      2
+    ]
   }
 }

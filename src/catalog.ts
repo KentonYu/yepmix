@@ -1050,6 +1050,7 @@ const english = [
   batchTool("marketplace-payout-audit", "finance", "Marketplace Payout Audit", "Repeat the payout total on each settlement line. Compare it once with sales less refunds and fees.", "Settlement|Order|Sales|Refunds|Fees|Payout"),
   batchTool("shipping-cost-recovery", "commerce", "Shipping Cost Recovery", "Compare shipping paid by buyers with carrier costs by zone and measure the subsidy per order.", "Order|Zone|Shipping paid|Shipping cost"),
   batchTool("warehouse-pick-list", "commerce", "Warehouse Pick List", "Combine order lines by bin and SKU, then sort the picking route by bin code. Keep order references.", "Order|Bin|SKU|Quantity"),
+  batchTool("bundle-component-demand", "commerce", "Bundle Component Demand", "Repeat the bundle order count per component. Multiply by units per kit and consolidate shared parts.", "Bundle|Component|Orders|Per bundle"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

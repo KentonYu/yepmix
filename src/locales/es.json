@@ -2026,7 +2026,11 @@
     "Subsidy": "Subsidio",
     "Recovery %": "Cobertura %",
     "Per order": "Por pedido",
-    "Bin": "Ubicación"
+    "Bin": "Ubicación",
+    "Bundle": "Kit",
+    "Bundles": "Kits",
+    "Component": "Componente",
+    "Per bundle": "Por kit"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2376,6 +2380,11 @@
     "warehouse-pick-list": {
       "name": "Lista de picking",
       "short": "Agrupa por ubicación y SKU, ordena por ubicación y conserva el detalle por pedido.",
+      "batch": true
+    },
+    "bundle-component-demand": {
+      "name": "Demanda de componentes",
+      "short": "Repite los pedidos por componente, multiplica por unidades por kit y suma piezas comunes.",
       "batch": true
     }
   }
