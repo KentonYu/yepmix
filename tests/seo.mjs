@@ -19,6 +19,7 @@ assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'))
 assert.match(read('404.html'), /name="robots" content="noindex"/)
 for (const slug of catalog) assert.ok(directory.includes('](' + origin + '/' + slug + ')'), slug)
 for (const [, url] of directory.matchAll(/\]\((.*?)\)/g)) assert.ok(urls.includes(url), url)
+const homeScripts = new Map()
 for (const lang of languages)
   for (const path of [
     '/',
@@ -74,19 +75,24 @@ for (const lang of languages)
     assert.equal(assets.length, new Set(assets).size, url)
     for (const file of assets) assert.ok(statSync('dist' + file).size > 0, file)
     assert.ok(!assets.some((f) => f.includes('.worker-')), url)
+    const scripts = assets.filter((f) => f.endsWith('.js'))
     if (path === '/') {
+      homeScripts.set(lang, new Set(scripts))
       const list = entity('ItemList')
       assert.equal(list.numberOfItems, catalog.length)
       assert.deepEqual(
         new Set(list.itemListElement.map((i) => i.url)),
         new Set(catalog.map((s) => address(lang, '/' + s))),
       )
-      const js = assets
-        .filter((f) => f.endsWith('.js'))
-        .reduce((n, f) => n + statSync('dist' + f).size, 0)
+      const js = scripts.reduce((n, f) => n + statSync('dist' + f).size, 0)
       assert.ok(js < (lang === 'en' ? 420000 : 600000), url + ' initial JS ' + js)
       assert.ok(Buffer.byteLength(html) < 70000, url)
     } else if (catalog.includes(path.slice(1))) {
+      const extra = scripts
+        .filter((f) => !homeScripts.get(lang).has(f))
+        .reduce((n, f) => n + statSync('dist' + f).size, 0)
+      const budget = path === '/invoice-reconciliation' ? 25000 : 250000
+      assert.ok(extra > 0 && extra <= budget, url + ' additional initial JS ' + extra)
       const app = entity('WebApplication')
       assert.equal(app.url, url)
       assert.equal(entity('WebPage').mainEntity['@id'], app['@id'])
@@ -100,7 +106,9 @@ for (const lang of languages)
         assert.equal(o.url, address(lang, '/pricing'))
         if (o.price) assert.ok(body.includes('$' + o.price), url)
       }
-      for (const q of entity('FAQPage').mainEntity) {
+      const questions = entity('FAQPage').mainEntity
+      assert.ok(questions.length >= 3, url)
+      for (const q of questions) {
         assert.ok(body.includes(q.name) && body.includes(q.acceptedAnswer.text), url + ' ' + q.name)
       }
     }
@@ -111,5 +119,5 @@ assert.ok(statSync('dist/site-card.png').size > 0)
 console.log(
   'PASS',
   urls.length,
-  'unique indexable pages, localized links, tool offers, FAQs, directory and home page budgets',
+  'unique indexable pages, localized links, tool offers, FAQs, directory and per-route budgets',
 )

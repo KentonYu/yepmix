@@ -9,6 +9,11 @@ export type Workspace = ComponentType<Props>
 export function workspace(tool: Tool): { entry: string; load: () => Promise<Workspace> } {
   const { slug } = tool
   switch (slug) {
+    case 'invoice-reconciliation':
+      return {
+        entry: 'src/Reconcile.tsx',
+        load: async () => (await import('./Reconcile')).Reconcile,
+      }
     case 'csv-editor':
     case 'csv-diff':
     case 'json-to-csv':

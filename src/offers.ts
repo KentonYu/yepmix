@@ -35,6 +35,7 @@ export const toolSlugs = {
   pdfform: 'bulk-fill-pdf-forms',
   pdfbill: 'invoice-quote-generator',
   invoices: 'invoice-to-excel',
+  reconcile: 'invoice-reconciliation',
   bankpdf: 'bank-statement-to-excel',
   pdftables: 'pdf-to-excel',
   pdfsplit: 'split-rename-pdf',

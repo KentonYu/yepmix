@@ -1796,7 +1796,44 @@
     "Confirmed": "Confirmado",
     "PDF, Excel, CSV & Seller Tools": "Herramientas PDF, Excel, CSV y de ventas",
     "Work with PDF, Excel and CSV files, edit images and calculate selling costs in your browser.": "Procesa PDF, Excel y CSV, edita imágenes y calcula los costes de venta en tu navegador.",
-    "Loading…": "Cargando…"
+    "Loading…": "Cargando…",
+    "Payments": "Pagos",
+    "Payment amount": "Importe del pago",
+    "Payment ID": "ID de pago",
+    "Invoice amount": "Importe facturado",
+    "Net received": "Neto recibido",
+    "Balance due": "Saldo pendiente",
+    "Paid in full": "Pagada",
+    "Partially paid": "Pago parcial",
+    "Unpaid": "Sin pagar",
+    "Overpaid": "Pago en exceso",
+    "Unmatched payment": "Pago sin factura",
+    "All": "Todos",
+    "Reconciliation": "Conciliación",
+    "Exceptions": "Diferencias",
+    "Choose column": "Elegir columna",
+    "Single currency": "Una sola moneda",
+    "Skip ID check": "Omitir verificación de ID",
+    "One row per payment or refund": "Una fila por pago o reembolso",
+    "Choose payments": "Elegir pagos",
+    "Choose invoices": "Elegir facturas",
+    "Download full report": "Descargar informe completo",
+    "Find invoice number": "Buscar número de factura",
+    "Match payments": "Conciliar pagos",
+    "Preparing…": "Preparando…",
+    "Starting with PDFs?": "¿Tienes archivos PDF?",
+    "How to match payments to invoices": "Cómo conciliar pagos y facturas",
+    "Choose two spreadsheets and select the invoice number and amount columns. Review the balances before exporting to Excel.": "Elige dos hojas y selecciona las columnas del número de factura y del importe. Revisa los saldos antes de exportar a Excel.",
+    "Use plain amounts without thousands separators. Enter refunds as negative payments. Map currency on both sides for mixed currencies.": "Usa importes sin separador de miles y reembolsos negativos. Si hay varias monedas, indica la columna de moneda en ambas hojas.",
+    "A negative balance means overpayment. The workbook includes all results, exceptions and payment details.": "Un saldo negativo indica un pago en exceso. El libro incluye todos los resultados, diferencias y detalles de pagos.",
+    "Use 1 to 10,000 rows per sheet.": "Usa de 1 a 10.000 filas por hoja.",
+    "Use a three-letter currency code.": "Usa un código de moneda de tres letras.",
+    "Use an invoice number of 1–128 characters.": "Usa un número de factura de 1 a 128 caracteres.",
+    "Use unique payment IDs of 1–128 characters.": "Usa ID de pago únicos de 1 a 128 caracteres.",
+    "Duplicate invoice number.": "Número de factura duplicado.",
+    "Map currency on both sides or use a single currency.": "Indica la moneda en ambas hojas o usa una sola moneda.",
+    "Check the amount and decimal separator.": "Revisa el importe y el separador decimal.",
+    "Choose different columns for each field.": "Elige una columna distinta para cada campo."
   },
   "tools": {
     "split-csv-by-column": {
@@ -2020,6 +2057,12 @@
       "short": "Agrupa conceptos por número y genera documentos PDF.",
       "how": "Indica el vendedor y la moneda, y comprueba los impuestos y totales.",
       "example": "Hasta 5.000 filas y 500 documentos. El impuesto se redondea por línea. Verifica los requisitos fiscales antes de enviar."
+    },
+    "invoice-reconciliation": {
+      "name": "Conciliar facturas y pagos",
+      "short": "Cruza facturas y pagos de Excel o CSV y detecta diferencias.",
+      "how": "Revisa pagos parciales, reembolsos y saldos por número de factura.",
+      "example": "10 MB por archivo y 10.000 filas por hoja. Número de factura único por moneda. Se distinguen mayúsculas y ceros iniciales. Sin conversión de moneda."
     }
   }
 }

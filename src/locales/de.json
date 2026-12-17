@@ -1796,7 +1796,44 @@
     "Confirmed": "Bestätigt",
     "PDF, Excel, CSV & Seller Tools": "PDF-, Excel- und CSV-Tools für Händler",
     "Work with PDF, Excel and CSV files, edit images and calculate selling costs in your browser.": "PDFs, Excel, CSV und Bilder bearbeiten und Verkaufskosten direkt im Browser berechnen.",
-    "Loading…": "Wird geladen…"
+    "Loading…": "Wird geladen…",
+    "Payments": "Zahlungen",
+    "Payment amount": "Zahlungsbetrag",
+    "Payment ID": "Zahlungs-ID",
+    "Invoice amount": "Rechnungsbetrag",
+    "Net received": "Netto erhalten",
+    "Balance due": "Restbetrag",
+    "Paid in full": "Bezahlt",
+    "Partially paid": "Teilweise bezahlt",
+    "Unpaid": "Unbezahlt",
+    "Overpaid": "Überzahlt",
+    "Unmatched payment": "Ohne Rechnung",
+    "All": "Alle",
+    "Reconciliation": "Abgleich",
+    "Exceptions": "Abweichungen",
+    "Choose column": "Spalte wählen",
+    "Single currency": "Eine Währung",
+    "Skip ID check": "ID nicht prüfen",
+    "One row per payment or refund": "Eine Zeile je Zahlung oder Erstattung",
+    "Choose payments": "Zahlungen auswählen",
+    "Choose invoices": "Rechnungen auswählen",
+    "Download full report": "Gesamtbericht herunterladen",
+    "Find invoice number": "Rechnungsnummer suchen",
+    "Match payments": "Zahlungen abgleichen",
+    "Preparing…": "Wird vorbereitet…",
+    "Starting with PDFs?": "PDF-Dateien als Ausgangspunkt?",
+    "How to match payments to invoices": "So ordnen Sie Zahlungen den Rechnungen zu",
+    "Choose two spreadsheets and select the invoice number and amount columns. Review the balances before exporting to Excel.": "Zwei Tabellen öffnen und die Spalten für Rechnungsnummer und Betrag auswählen. Vor dem Excel-Export die Salden prüfen.",
+    "Use plain amounts without thousands separators. Enter refunds as negative payments. Map currency on both sides for mixed currencies.": "Beträge ohne Tausendertrennzeichen eingeben, Erstattungen als negative Zahlungen. Bei mehreren Währungen auf beiden Seiten die Währungsspalte wählen.",
+    "A negative balance means overpayment. The workbook includes all results, exceptions and payment details.": "Ein negativer Saldo bedeutet Überzahlung. Die Excel-Datei enthält alle Ergebnisse, Abweichungen und Zahlungen.",
+    "Use 1 to 10,000 rows per sheet.": "Pro Blatt 1 bis 10.000 Zeilen verwenden.",
+    "Use a three-letter currency code.": "Dreistelligen Währungscode verwenden.",
+    "Use an invoice number of 1–128 characters.": "Rechnungsnummer mit 1–128 Zeichen eingeben.",
+    "Use unique payment IDs of 1–128 characters.": "Eindeutige Zahlungs-IDs mit 1–128 Zeichen verwenden.",
+    "Duplicate invoice number.": "Doppelte Rechnungsnummer.",
+    "Map currency on both sides or use a single currency.": "Währung auf beiden Seiten zuordnen oder nur eine Währung verwenden.",
+    "Check the amount and decimal separator.": "Betrag und Dezimaltrennzeichen prüfen.",
+    "Choose different columns for each field.": "Für jedes Feld eine andere Spalte wählen."
   },
   "tools": {
     "split-csv-by-column": {
@@ -2020,6 +2057,12 @@
       "short": "Positionen nach Nummer gruppieren und PDF-Belege erstellen.",
       "how": "Verkäufer und Währung angeben. Steuer und Summen prüfen.",
       "example": "Bis zu 5.000 Zeilen und 500 Belege. Steuer pro Position gerundet. Pflichtangaben vor dem Versand prüfen."
+    },
+    "invoice-reconciliation": {
+      "name": "Rechnungen und Zahlungen abgleichen",
+      "short": "Rechnungen und Zahlungen aus Excel oder CSV abgleichen und offene Beträge finden.",
+      "how": "Nach Rechnungsnummer zuordnen und Teilzahlungen, Erstattungen und Differenzen prüfen.",
+      "example": "Je Datei bis 10 MB und 10.000 Datenzeilen je Blatt. Die Rechnungsnummer muss je Währung eindeutig sein. Großschreibung und führende Nullen zählen. Keine Währungsumrechnung."
     }
   }
 }

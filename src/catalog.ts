@@ -569,6 +569,22 @@ const english = [
     ],
   },
   {
+    slug: 'invoice-reconciliation',
+    category: 'finance',
+    name: 'Invoice & Payment Reconciliation',
+    title: 'Match Payments to Invoices in Excel or CSV',
+    short: 'Match payments to invoices and find missing, partial or excess payments.',
+    intro: 'Match invoices and payments by invoice number in two Excel or CSV files. Review unpaid balances, refunds and unmatched payments in your browser.',
+    keywords: 'accounts receivable reconciliation cash application remittance reconcile bank statement payments invoice matching outstanding balances settlement bookkeeping partial refunds',
+    questions: [
+      ['How do I reconcile invoices with payments in Excel?', 'Use one row per invoice in the first sheet and one row per payment or refund in the second. Select the invoice number and amount columns on both sides. Match payments and download the Excel report with all balances, exceptions and payment details.'],
+      ['How are partial payments and refunds calculated?', 'The balance is the invoice total minus net payments. For a 300.00 invoice, a 250.00 payment and a −10.00 refund leave 60.00 due. A negative balance means an overpayment.'],
+      ['What happens to duplicate or missing references?', 'Invoice numbers match exactly after trimming outer spaces. Case and leading zeros matter. Duplicate invoice numbers within one currency stop the comparison. Assign a payment ID column to check for duplicate transactions. Payments without a matching invoice appear separately. Split a single transfer covering multiple invoices into separate allocations first.'],
+      ['Can I reconcile different currencies?', 'Map a three-letter currency code in both files to keep currencies separate. Otherwise use one currency for the whole batch. YepMix does not convert currencies or infer matches from amounts or descriptions.'],
+      ['What are the file limits?', 'Choose two UTF-8 CSV or XLSX files up to 10 MB each and 10,000 data rows per selected sheet. Use positive invoice totals and nonzero signed payments with up to eight integer digits and two decimal places. Remove currency symbols and thousands separators. Excel uses displayed values. Files stay in this browser.'],
+    ],
+  },
+  {
     slug: 'currency-converter',
     category: 'finance',
     name: 'Currency Converter',
@@ -842,7 +858,7 @@ export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
   const limited =
-    item.category === 'pdf' || item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
+    item.slug === 'invoice-reconciliation' || item.category === 'pdf' || item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker' || item.slug === 'packing-slip-generator'
   return {
     ...item,
     name: local.name,

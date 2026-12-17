@@ -1796,7 +1796,44 @@
     "Confirmed": "Confirmé",
     "PDF, Excel, CSV & Seller Tools": "Outils PDF, Excel, CSV et e-commerce",
     "Work with PDF, Excel and CSV files, edit images and calculate selling costs in your browser.": "Traitez vos PDF, fichiers Excel, CSV et images, et calculez vos frais de vente dans le navigateur.",
-    "Loading…": "Chargement…"
+    "Loading…": "Chargement…",
+    "Payments": "Paiements",
+    "Payment amount": "Montant payé",
+    "Payment ID": "ID de paiement",
+    "Invoice amount": "Montant facturé",
+    "Net received": "Net encaissé",
+    "Balance due": "Solde dû",
+    "Paid in full": "Réglée",
+    "Partially paid": "Paiement partiel",
+    "Unpaid": "Impayée",
+    "Overpaid": "Trop-perçu",
+    "Unmatched payment": "Paiement non associé",
+    "All": "Tous",
+    "Reconciliation": "Rapprochement",
+    "Exceptions": "Écarts",
+    "Choose column": "Choisir une colonne",
+    "Single currency": "Devise unique",
+    "Skip ID check": "Ne pas vérifier les ID",
+    "One row per payment or refund": "Une ligne par paiement ou remboursement",
+    "Choose payments": "Choisir les paiements",
+    "Choose invoices": "Choisir les factures",
+    "Download full report": "Télécharger le rapport complet",
+    "Find invoice number": "Chercher un numéro de facture",
+    "Match payments": "Rapprocher les paiements",
+    "Preparing…": "Préparation…",
+    "Starting with PDFs?": "Vos données sont en PDF ?",
+    "How to match payments to invoices": "Comment rapprocher les paiements des factures",
+    "Choose two spreadsheets and select the invoice number and amount columns. Review the balances before exporting to Excel.": "Choisissez deux tableaux et indiquez les colonnes du numéro de facture et du montant. Vérifiez les soldes avant l’export Excel.",
+    "Use plain amounts without thousands separators. Enter refunds as negative payments. Map currency on both sides for mixed currencies.": "Saisissez les montants sans séparateur de milliers et les remboursements en négatif. Pour plusieurs devises, indiquez la colonne de devise des deux côtés.",
+    "A negative balance means overpayment. The workbook includes all results, exceptions and payment details.": "Un solde négatif indique un trop-perçu. Le classeur contient tous les résultats, les écarts et le détail des paiements.",
+    "Use 1 to 10,000 rows per sheet.": "Utilisez 1 à 10 000 lignes par feuille.",
+    "Use a three-letter currency code.": "Utilisez un code de devise à trois lettres.",
+    "Use an invoice number of 1–128 characters.": "Utilisez un numéro de facture de 1 à 128 caractères.",
+    "Use unique payment IDs of 1–128 characters.": "Utilisez des ID de paiement uniques de 1 à 128 caractères.",
+    "Duplicate invoice number.": "Numéro de facture en double.",
+    "Map currency on both sides or use a single currency.": "Indiquez la devise des deux côtés ou utilisez une seule devise.",
+    "Check the amount and decimal separator.": "Vérifiez le montant et le séparateur décimal.",
+    "Choose different columns for each field.": "Choisissez une colonne différente pour chaque champ."
   },
   "tools": {
     "split-csv-by-column": {
@@ -2020,6 +2057,12 @@
       "short": "Regroupez les lignes par numéro pour créer des documents PDF.",
       "how": "Indiquez le vendeur et la devise, puis vérifiez les taxes et les totaux.",
       "example": "5 000 lignes et 500 documents maximum. Taxe arrondie par ligne. Vérifiez les mentions obligatoires avant l’envoi."
+    },
+    "invoice-reconciliation": {
+      "name": "Rapprochement des factures et paiements",
+      "short": "Comparez factures et paiements dans Excel ou CSV et repérez les écarts.",
+      "how": "Rapprochez les numéros de facture et vérifiez les paiements partiels et remboursements.",
+      "example": "10 Mo par fichier et 10 000 lignes par feuille. Un numéro unique par facture et par devise. Respectez la casse et les zéros initiaux. Aucune conversion de devise."
     }
   }
 }

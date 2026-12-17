@@ -1796,7 +1796,44 @@
     "Confirmed": "確認済み",
     "PDF, Excel, CSV & Seller Tools": "PDF・Excel・CSV変換と販売計算ツール",
     "Work with PDF, Excel and CSV files, edit images and calculate selling costs in your browser.": "ブラウザーでPDF・Excel・CSVや画像を編集し、販売手数料を計算できます。",
-    "Loading…": "読み込み中…"
+    "Loading…": "読み込み中…",
+    "Payments": "入金",
+    "Payment amount": "入金額",
+    "Payment ID": "取引ID",
+    "Invoice amount": "請求額",
+    "Net received": "純入金額",
+    "Balance due": "未収残高",
+    "Paid in full": "入金済み",
+    "Partially paid": "一部入金",
+    "Unpaid": "未入金",
+    "Overpaid": "過払い",
+    "Unmatched payment": "未照合の入金",
+    "All": "すべて",
+    "Reconciliation": "照合結果",
+    "Exceptions": "要確認",
+    "Choose column": "列を選択",
+    "Single currency": "単一通貨",
+    "Skip ID check": "ID を検証しない",
+    "One row per payment or refund": "入金または返金ごとに 1 行",
+    "Choose payments": "入金ファイルを選択",
+    "Choose invoices": "請求書ファイルを選択",
+    "Download full report": "全件レポートをダウンロード",
+    "Find invoice number": "請求書番号を検索",
+    "Match payments": "入金を照合",
+    "Preparing…": "準備中…",
+    "Starting with PDFs?": "PDF から始める場合",
+    "How to match payments to invoices": "請求書と入金を照合する方法",
+    "Choose two spreadsheets and select the invoice number and amount columns. Review the balances before exporting to Excel.": "2 つの表を選び、それぞれの請求書番号と金額の列を指定します。残高を確認して Excel に出力します。",
+    "Use plain amounts without thousands separators. Enter refunds as negative payments. Map currency on both sides for mixed currencies.": "金額は桁区切りなし、返金はマイナスで入力してください。複数の通貨がある場合は両方の通貨列を指定します。",
+    "A negative balance means overpayment. The workbook includes all results, exceptions and payment details.": "残高がマイナスの場合は過払いです。Excel には全照合結果、要確認項目、入金明細が含まれます。",
+    "Use 1 to 10,000 rows per sheet.": "各シートは 1〜10,000 行にしてください。",
+    "Use a three-letter currency code.": "通貨コードは英字 3 文字で入力してください。",
+    "Use an invoice number of 1–128 characters.": "請求書番号は 1〜128 文字で入力してください。",
+    "Use unique payment IDs of 1–128 characters.": "取引ID は 1〜128 文字で重複しないようにしてください。",
+    "Duplicate invoice number.": "請求書番号が重複しています。",
+    "Map currency on both sides or use a single currency.": "両方の表で通貨を指定するか、単一通貨を選択してください。",
+    "Check the amount and decimal separator.": "金額と小数点の設定を確認してください。",
+    "Choose different columns for each field.": "各項目に異なる列を指定してください。"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2020,6 +2057,12 @@
       "short": "書類番号ごとに明細をまとめてPDFを作成します。",
       "how": "発行者と通貨を入力し、税額と合計を確認します。",
       "example": "最大5,000行、500件。税額は明細ごとに四捨五入します。送付前に必要な記載事項を確認してください。"
+    },
+    "invoice-reconciliation": {
+      "name": "請求書と入金の照合",
+      "short": "Excel・CSV の請求書と入金を照合し、未入金や過払いを確認します。",
+      "how": "請求書番号ごとに分割入金と返金を集計し、差額を確認します。",
+      "example": "各ファイルは 10 MB、各シートは 10,000 行まで。同一通貨での請求書番号の重複は不可。大文字と小文字、先頭のゼロを区別します。通貨換算は行いません。"
     }
   }
 }

@@ -17,6 +17,19 @@ npm run preview
 
 Run `node tests/seo.mjs` after building to check static metadata, language links, pricing, FAQ content and the initial JavaScript budget. Use `BUILD_DIR=dist node tests/site-speed.mjs` to measure cold loads in Chromium with a mobile viewport, 4× CPU slowdown, 80 ms latency and 4 Mbps downloads. To check a deployed site instead, set `YEPMIX_URL=https://yepmix.com` and omit `BUILD_DIR`. The script prints three samples and their median per route. Set `CHROME` to your Chromium path if needed. These lab measurements do not represent real-user Web Vitals.
 
+### New tool release checklist
+
+- Register the slug in the catalog, workspace, icons and billing map. Use the shared download handler. Check a sample, a real export, a repeat and the exhausted allowance with simulated payment responses.
+- For SEO and generative search (GEO), provide a distinct title, a self-contained summary, instructions, limitations and visible FAQs in each supported language. Link related tools. Verify that the static HTML, JSON-LD, sitemap and `llms.txt` agree with the product and pricing.
+- Load only the current workspace. Keep parsers and export libraries off the initial load. Run `npm run build && node tests/seo.mjs` to check the directory and per-route size budgets, then compare cold loads for both the home page and the new tool with `BUILD_DIR=dist ROUTES='/ /invoice-reconciliation' node tests/site-speed.mjs`, substituting the new route.
+- Test a narrow screen, keyboard input, error handling, actual downloaded contents and request privacy. Run `npm test`, `python3 tests/browser.py`, `python3 tests/locales.py` and the relevant browser suites before deployment.
+
+### Invoice and payment reconciliation
+
+Open `/invoice-reconciliation` with two CSV or XLSX files. Use a unique invoice number per currency, a positive invoice total and one signed value per payment. Add invoice references to bank exports before importing them. Allocate a transfer covering several invoices into separate rows with distinct allocation IDs. Use the optional payment ID mapping to reject duplicate records. Excel uses displayed values. Enter plain amounts up to 99,999,999.99 in magnitude without currency symbols or grouping separators. The report includes balances, exceptions and individual payments. Filtering changes only the preview. Run `node tests/reconcile-browser.mjs` against the local production build to verify this workflow.
+
+### Processing and downloads
+
 Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. All tools share three free export batches per browser each calendar month. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
 The browser imports spreadsheet files in a worker. Excel splitting accepts a grouping field or row count and outputs a ZIP or one workbook with multiple tabs. Excel lookup supports different key names and a separate unmatched file. Advanced exports use displayed text without copying formulas, formatting or charts. Save formulas as values first. CSV duplicate removal supports multiple keys and a decision report. CSV formula protection defaults to enabled. The barcode generator accepts Code 128, EAN-13 and UPC-A and exports PDF or SVG. Print a sample and test scanning before a large batch.
@@ -111,7 +124,7 @@ The optional face scan in `/face-redactor` loads a local WebAssembly worker and 
 
 English keeps its original URLs. German, French, Spanish and Japanese use /de, /fr, /es and /ja with the same tool slugs. A language switch opens a new page, which clears any unsaved inputs. The browser loads the dictionary for the selected locale only. Keep file contents, output headers, sample column names and IDs stable across languages.
 
-The build renders each language from the same HTML template. It generates 220 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 225 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 See [splitting and renaming PDFs](docs/pdf-split.md) for document boundaries, text matching and archive output. The [PDF stamping guide](docs/pdf-stamps.md) covers local rendering, numbering and export limits. See [PDF tables to Excel](docs/pdf-tables.md) for column spacing, optional local OCR and workbook settings. See [batch documents](docs/batch-documents.md) for redaction, form filling, invoices and quotes. Install Poppler's `pdftotext` and `pdftoppm` to run the PDF regression tests.
 

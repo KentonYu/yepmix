@@ -1,0 +1,259 @@
+.recon {
+  margin: 32px 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.reconPair,
+.ledgerFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.recon h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.reconBar,
+.ledgerTitle,
+.ledgerTitle h2,
+.ledgerFile,
+.reconPages,
+.reconBar label,
+.reconFilters,
+.recon .link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ledgerTitle,
+.reconBar,
+.ledgerFile,
+.reconFilters {
+  flex-wrap: wrap;
+}
+.reconBar,
+.ledgerTitle {
+  justify-content: space-between;
+  margin: 18px 0;
+}
+.ledgerTitle h2 svg {
+  color: var(--blue);
+}
+.recon .link,
+.recon a {
+  color: var(--blue);
+  font-weight: 520;
+  font-size: 14px;
+}
+.recon .link:hover,
+.recon a:hover {
+  text-decoration: underline;
+}
+.recon .drop {
+  min-height: 240px;
+}
+.recon .drop p {
+  font-weight: 550;
+  color: inherit;
+  margin: 16px 0;
+}
+.recon p,
+.ledgerFile,
+.ledgerFields span {
+  line-height: 1.55;
+  color: var(--muted);
+}
+.recon .redError {
+  color: #ae3828;
+}
+.recon p {
+  margin: 14px 0;
+}
+.recon .limits {
+  margin-top: 14px;
+}
+.ledgerFile {
+  background: #f5f7fa;
+  padding: 12px;
+  border-radius: 8px;
+  gap: 6px;
+}
+.ledgerFile strong {
+  color: #263248;
+}
+.ledgerFile button {
+  margin-left: auto;
+}
+.ledgerFields {
+  gap: 12px;
+  margin-top: 16px;
+}
+.ledgerFields .dropdown {
+  width: 100%;
+  margin-top: 4px;
+}
+.ledgerFields .dropdownText {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: inherit;
+}
+.reconAnchor {
+  scroll-margin-top: 82px;
+}
+.reconGuide,
+.reconResults {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 30px;
+}
+.reconGuide {
+  padding-top: 24px;
+}
+.reconFilters {
+  gap: 6px;
+}
+.reconFilters button,
+.reconPages button,
+.reconBar label {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: #465468;
+  font-size: 14px;
+}
+.reconFilters button[aria-pressed='true'] {
+  border-color: #a6c4ff;
+  color: #1355be;
+  background: #eff5ff;
+}
+.reconFilters b {
+  margin-left: 5px;
+}
+.reconBar label {
+  max-width: 100%;
+}
+.reconBar input {
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.reconScroll {
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.reconScroll table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.reconScroll :is(th, td) {
+  text-align: right;
+  padding: 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.reconScroll th {
+  background: #f6f8fa;
+  color: #43516a;
+  position: static;
+}
+.reconScroll tr > :is(:first-child, :last-child) {
+  text-align: left;
+}
+.reconScroll td span {
+  color: #965010;
+  background: #fff4de;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.reconScroll td .settled {
+  color: #196245;
+  background: #e9f7ef;
+}
+@media (max-width: 760px) {
+  .reconPair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .recon .drop {
+    min-height: 180px;
+  }
+  .recon {
+    margin-top: 15px;
+  }
+  .ledgerTitle {
+    margin: 12px 0;
+  }
+}
+@media (max-width: 450px) {
+  .ledgerFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recon .btn {
+    white-space: normal;
+    max-width: 100%;
+    padding: 10px 14px;
+  }
+  .reconBar label {
+    width: 100%;
+  }
+}
+
+.reconBar > .link {
+  margin: 0;
+}
+.reconBar > .link:only-child {
+  margin-inline: auto;
+}
+@media (max-width: 760px) {
+  .reconScroll table,
+  .reconScroll tbody {
+    display: block;
+    width: 100%;
+  }
+  .reconScroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .reconScroll tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 10px;
+    gap: 4px;
+  }
+  .reconScroll tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .reconScroll tr td {
+    display: flex;
+    justify-content: space-between;
+    grid-column: 1/-1;
+    white-space: normal;
+    padding: 4px 2px;
+    border: 0;
+    gap: 8px;
+  }
+  .reconScroll tr td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    text-align: left;
+  }
+  .reconScroll tr td:first-child {
+    grid-area: 1/1;
+    font-weight: 650;
+  }
+  .reconScroll tr td:last-child {
+    grid-area: 1/2;
+    max-width: 145px;
+  }
+  .reconScroll tr td:nth-child(5) {
+    font-weight: 650;
+  }
+}

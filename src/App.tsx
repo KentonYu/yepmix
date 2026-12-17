@@ -71,6 +71,7 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 const icons: Record<Slug, LucideIcon> = {
+  'invoice-reconciliation': Scale,
   'csv-editor': TableProperties,
   'csv-diff': FileDiff,
   'json-to-csv': Braces,
@@ -816,7 +817,11 @@ function Product({
         <h2 className="categoryName">{tr('Related tools')}</h2>
         <div className="related">
           {tools
-            .filter((t) => t.category === tool.category && t.slug !== tool.slug)
+            .filter((t) =>
+              (t.category === tool.category && t.slug !== tool.slug) ||
+              (t.slug === 'invoice-reconciliation' &&
+                (tool.slug === 'invoice-to-excel' || tool.slug === 'bank-statement-to-excel')),
+            )
             .map((t) => (
               <a key={t.slug} href={route('/' + t.slug)}>
                 {t.name}

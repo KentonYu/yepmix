@@ -47,7 +47,7 @@ def test_site(page, folder):
     page.on("request", audit)
     page.set_default_timeout(8000)
     page.goto(base + "/")
-    expect(page.locator(".card")).to_have_count(37)
+    expect(page.locator(".card")).to_have_count(38)
     page.get_by_label("Search tools").fill("merge csv files")
     expect(page.locator(".card")).to_have_count(1)
     page.locator(".star").click()
@@ -108,7 +108,7 @@ def test_site(page, folder):
     expect(page.get_by_label("Open tools menu")).to_be_focused()
     for category in ["finance", "commerce", "pricing", "data", "images", "pdf"]:
         page.locator(f'.quickNav a[href="#{category}"]').click()
-        count={"data":12,"pdf":8,"commerce":9,"images":2}.get(category,3)
+        count={"finance":4,"data":12,"pdf":8,"commerce":9,"images":2}.get(category,3)
         expect(page.locator(".card")).to_have_count(count)
         expect(page.locator(".card."+category)).to_have_count(count)
     page.goto(base + "/compare-excel-files")
@@ -166,7 +166,7 @@ def test_site(page, folder):
     paths = info + [ "/split-csv-by-column", "/compare-excel-files",
              "/merge-csv-files", "/split-excel-by-column", "/remove-duplicates-csv", "/excel-lookup-merge", "/bulk-barcode-generator", "/margin-calculator", "/unit-price-calculator", "/discount-calculator",
              "/sku-generator", "/marketplace-fee-calculator", "/roas-calculator",
-             "/currency-converter", "/sales-tax-calculator", "/break-even-calculator","/image-redactor", "/csv-editor", "/csv-diff", "/json-to-csv", "/csv-to-sqlite", "/company-name-cleaner", "/phone-number-extractor", "/face-redactor", "/etsy-fee-calculator", "/ebay-fee-calculator", "/bulk-product-photo-editor", "/address-label-maker", "/packing-slip-generator", "/batch-pdf-watermark", "/split-rename-pdf", "/pdf-to-excel","/invoice-to-excel","/bank-statement-to-excel","/batch-pdf-redactor","/bulk-fill-pdf-forms","/invoice-quote-generator"]
+             "/invoice-reconciliation", "/currency-converter", "/sales-tax-calculator", "/break-even-calculator","/image-redactor", "/csv-editor", "/csv-diff", "/json-to-csv", "/csv-to-sqlite", "/company-name-cleaner", "/phone-number-extractor", "/face-redactor", "/etsy-fee-calculator", "/ebay-fee-calculator", "/bulk-product-photo-editor", "/address-label-maker", "/packing-slip-generator", "/batch-pdf-watermark", "/split-rename-pdf", "/pdf-to-excel","/invoice-to-excel","/bank-statement-to-excel","/batch-pdf-redactor","/bulk-fill-pdf-forms","/invoice-quote-generator"]
     with page.context.browser.new_context(java_script_enabled=False) as ctx:
         raw = ctx.new_page()
         for path in paths:
@@ -188,7 +188,7 @@ def test_site(page, folder):
             page.set_viewport_size({"width":width, "height":870})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(path,width)
     assert not errors and not sent, (errors,sent)
-    print("PASS 44 pages at 5 widths, no browser exceptions or unexpected requests")
+    print("PASS 45 pages at 5 widths, no browser exceptions or unexpected requests")
 
 
 if __name__=="__main__":
