@@ -2140,7 +2140,9 @@
     "Sequence": "Número",
     "First missing": "Primer ausente",
     "Last missing": "Último ausente",
-    "First record": "Primer registro"
+    "First record": "Primer registro",
+    "Check digit": "Dígito de control",
+    "Candidate": "Candidato"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2670,6 +2672,11 @@
     "email-list-audit": {
       "name": "Auditoría de correos",
       "short": "Revisa formatos ASCII comunes y separa duplicados sin distinguir mayúsculas. Sin comprobar entrega.",
+      "batch": true
+    },
+    "gtin-check-digit-audit": {
+      "name": "Control de GTIN",
+      "short": "Revisa GTIN de 8, 12, 13 y 14 dígitos sin verificar registro. Conserva ceros iniciales.",
       "batch": true
     }
   }

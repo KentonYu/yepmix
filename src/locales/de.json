@@ -2140,7 +2140,9 @@
     "Sequence": "Laufnummer",
     "First missing": "Erste Lücke",
     "Last missing": "Letzte Lücke",
-    "First record": "Erste Zeile"
+    "First record": "Erste Zeile",
+    "Check digit": "Prüfziffer",
+    "Candidate": "Vorschlag"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2670,6 +2672,11 @@
     "email-list-audit": {
       "name": "E-Mail-Liste prüfen",
       "short": "Übliche ASCII-Adressen prüfen und Duplikate ohne Großschreibung trennen. Keine Zustellprüfung.",
+      "batch": true
+    },
+    "gtin-check-digit-audit": {
+      "name": "GTIN-Prüfziffern",
+      "short": "GTIN mit 8, 12, 13 oder 14 Stellen prüfen. Führende Nullen beibehalten. Keine Registerabfrage.",
       "batch": true
     }
   }

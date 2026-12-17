@@ -2144,7 +2144,9 @@
     "Sequence": "数字序号",
     "First missing": "缺号起点",
     "Last missing": "缺号终点",
-    "First record": "首次记录号"
+    "First record": "首次记录号",
+    "Check digit": "校验位",
+    "Candidate": "候选条码"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2674,6 +2676,11 @@
     "email-list-audit": {
       "name": "邮箱名单清洗",
       "short": "检查常见 ASCII 邮箱格式，忽略大小写分离重复项。不联网验证邮箱是否存在。",
+      "batch": true
+    },
+    "gtin-check-digit-audit": {
+      "name": "商品条码校验",
+      "short": "检查 8、12、13、14 位商品码并试算末位，不验证注册信息。请保留前导零。",
       "batch": true
     }
   }

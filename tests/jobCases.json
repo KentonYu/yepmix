@@ -485,5 +485,14 @@
       "shop.com",
       1
     ]
+  },
+  "gtin-check-digit-audit": {
+    "category": "data",
+    "expected": [
+      "Item1",
+      "4006381333931",
+      "1",
+      "4006381333931"
+    ]
   }
 }

@@ -109,6 +109,7 @@ export const toolSlugs = {
   sequences: 'missing-invoice-numbers',
   conflicts: 'conflicting-records',
   mailcheck: 'email-list-audit',
+  gtin: 'gtin-check-digit-audit',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

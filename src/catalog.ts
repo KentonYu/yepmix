@@ -1086,6 +1086,7 @@ const english = [
   batchTool("missing-invoice-numbers", "data", "Missing Invoice Numbers", "Find internal gaps and duplicate numbers per series. Enter numeric suffixes separately from prefixes.", "Series|Sequence"),
   batchTool("conflicting-records", "data", "Conflicting Records Finder", "Find conflicting values per ID and field with counts and first record numbers. Separate clean entries.", "ID|Field|Value"),
   batchTool("email-list-audit", "data", "Email List Audit", "Check common ASCII addresses and separate case-insensitive duplicates. No mailbox or delivery check.", "Email"),
+  batchTool("gtin-check-digit-audit", "data", "GTIN Check Digit Audit", "Check 8, 12, 13 and 14 digit GTINs. Show candidate check digits without verifying registration. Keep leading zeros.", "SKU|GTIN"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

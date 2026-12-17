@@ -2140,7 +2140,9 @@
     "Sequence": "連番",
     "First missing": "欠番開始",
     "Last missing": "欠番終了",
-    "First record": "初出行"
+    "First record": "初出行",
+    "Check digit": "検査数字",
+    "Candidate": "候補コード"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2670,6 +2672,11 @@
     "email-list-audit": {
       "name": "メールリスト点検",
       "short": "一般的な ASCII メールの書式と大文字小文字を無視した重複を検査。受信可否は確認しません。",
+      "batch": true
+    },
+    "gtin-check-digit-audit": {
+      "name": "GTIN チェックデジット検査",
+      "short": "8・12・13・14桁の検査数字を計算。登録確認なし。先頭ゼロは保持してください。",
       "batch": true
     }
   }

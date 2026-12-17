@@ -2140,7 +2140,9 @@
     "Sequence": "Numéro",
     "First missing": "Premier manquant",
     "Last missing": "Dernier manquant",
-    "First record": "Première ligne"
+    "First record": "Première ligne",
+    "Check digit": "Clé",
+    "Candidate": "Proposition"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2670,6 +2672,11 @@
     "email-list-audit": {
       "name": "Contrôle des adresses e-mail",
       "short": "Vérifiez les formats ASCII courants et séparez les doublons sans tenir compte de la casse. Sans test de livraison.",
+      "batch": true
+    },
+    "gtin-check-digit-audit": {
+      "name": "Contrôle des GTIN",
+      "short": "Vérifiez les GTIN de 8, 12, 13 ou 14 chiffres sans consulter le registre. Conservez les zéros initiaux.",
       "batch": true
     }
   }
