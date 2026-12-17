@@ -2097,7 +2097,10 @@
     "Remaining budget": "Presupuesto restante",
     "Usage %": "Uso %",
     "Expenses": "Gastos operativos",
-    "Operating profit": "Resultado operativo"
+    "Operating profit": "Resultado operativo",
+    "Opening balance": "Saldo inicial",
+    "Inflow": "Entrada",
+    "Outflow": "Salida"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2552,6 +2555,11 @@
     "monthly-profit-loss": {
       "name": "Resultados mensuales",
       "short": "Agrupa ventas netas, costes y gastos operativos por mes. Usa costes positivos.",
+      "batch": true
+    },
+    "cash-flow-forecast": {
+      "name": "Previsión de caja",
+      "short": "Repite el saldo inicial, ordena flujos previstos por fecha y señala cierres negativos.",
       "batch": true
     }
   }

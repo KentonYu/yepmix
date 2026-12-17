@@ -2097,7 +2097,10 @@
     "Remaining budget": "Budget restant",
     "Usage %": "Utilisation %",
     "Expenses": "Charges",
-    "Operating profit": "Résultat d’exploitation"
+    "Operating profit": "Résultat d’exploitation",
+    "Opening balance": "Solde initial",
+    "Inflow": "Encaissements",
+    "Outflow": "Décaissements"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2552,6 +2555,11 @@
     "monthly-profit-loss": {
       "name": "Résultat mensuel",
       "short": "Regroupez ventes nettes, coûts et charges par mois. Saisissez les coûts en positif.",
+      "batch": true
+    },
+    "cash-flow-forecast": {
+      "name": "Prévision de trésorerie",
+      "short": "Répétez le solde initial, triez les flux prévus et repérez les soldes négatifs en fin de journée.",
       "batch": true
     }
   }

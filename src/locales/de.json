@@ -2097,7 +2097,10 @@
     "Remaining budget": "Restbudget",
     "Usage %": "Auslastung %",
     "Expenses": "Betriebskosten",
-    "Operating profit": "Betriebsergebnis"
+    "Operating profit": "Betriebsergebnis",
+    "Opening balance": "Anfangssaldo",
+    "Inflow": "Zufluss",
+    "Outflow": "Abfluss"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2552,6 +2555,11 @@
     "monthly-profit-loss": {
       "name": "Monatliche Gewinnrechnung",
       "short": "Nettoumsatz, Wareneinsatz und Betriebskosten monatlich auswerten. Kosten positiv angeben.",
+      "batch": true
+    },
+    "cash-flow-forecast": {
+      "name": "Liquiditätsvorschau",
+      "short": "Denselben Anfangssaldo wiederholen, geplante Zahlungen sortieren und negative Tagessalden finden.",
       "batch": true
     }
   }

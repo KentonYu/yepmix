@@ -2101,7 +2101,10 @@
     "Remaining budget": "剩余预算",
     "Usage %": "使用率 %",
     "Expenses": "经营费用",
-    "Operating profit": "营业利润"
+    "Operating profit": "营业利润",
+    "Opening balance": "期初余额",
+    "Inflow": "流入金额",
+    "Outflow": "流出金额"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2556,6 +2559,11 @@
     "monthly-profit-loss": {
       "name": "月度损益表",
       "short": "按月归集销售净额、商品成本和经营费用，计算毛利与营业利润。成本费用填正数。",
+      "batch": true
+    },
+    "cash-flow-forecast": {
+      "name": "现金流缺口预测",
+      "short": "各行填同一初始余额，按日期滚动计算预计收支，列出日末资金缺口。",
       "batch": true
     }
   }

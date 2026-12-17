@@ -94,6 +94,7 @@ export const toolSlugs = {
   marketindex: 'price-benchmark',
   budgets: 'budget-vs-actual',
   pl: 'monthly-profit-loss',
+  cash: 'cash-flow-forecast',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

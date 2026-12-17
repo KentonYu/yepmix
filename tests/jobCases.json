@@ -341,5 +341,16 @@
       130,
       43.33
     ]
+  },
+  "cash-flow-forecast": {
+    "category": "finance",
+    "expected": [
+      "2026-01-01",
+      100,
+      500,
+      200,
+      400,
+      0
+    ]
   }
 }

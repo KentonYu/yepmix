@@ -1071,6 +1071,7 @@ const english = [
   batchTool("price-benchmark", "pricing", "Competitor Price Index", "Import one offer per seller and SKU. Compare your price with the median offer indexed to 100.", "SKU|Price|Seller|Offer price"),
   batchTool("budget-vs-actual", "finance", "Budget vs Actual", "Use one row per department and category. Check utilization and list overruns first.", "Department|Category|Budget|Spent"),
   batchTool("monthly-profit-loss", "finance", "Monthly Profit and Loss", "Group dated net sales, cost of goods and operating expenses by month. Enter costs as positive amounts.", "Date|Net sales|Product cost|Expenses"),
+  batchTool("cash-flow-forecast", "finance", "Cash Flow Forecast", "Repeat one starting balance throughout. Sort planned cash flows by date and flag negative closing balances.", "Date|Inflow|Outflow|Opening balance"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

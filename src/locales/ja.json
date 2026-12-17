@@ -2097,7 +2097,10 @@
     "Remaining budget": "予算残",
     "Usage %": "消化率 %",
     "Expenses": "経費",
-    "Operating profit": "営業利益"
+    "Operating profit": "営業利益",
+    "Opening balance": "開始残高",
+    "Inflow": "入金",
+    "Outflow": "出金"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2552,6 +2555,11 @@
     "monthly-profit-loss": {
       "name": "月次損益計算",
       "short": "純売上、原価、経費を月別に集計し営業利益を計算。費用は正の数で入力。",
+      "batch": true
+    },
+    "cash-flow-forecast": {
+      "name": "資金繰り予測",
+      "short": "各行に同じ初期残高を入れ、予定入出金を日付順に累計し不足日を抽出。",
       "batch": true
     }
   }
