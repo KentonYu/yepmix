@@ -2008,7 +2008,9 @@
     "Cohort": "Cohorte",
     "Customers": "Clients",
     "Active": "Actifs",
-    "Retention %": "Rétention %"
+    "Retention %": "Rétention %",
+    "Coupon": "Coupon",
+    "Average order": "Panier moyen"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2328,6 +2330,11 @@
     "rfm-customer-segmentation": {
       "name": "Segments clients RFM",
       "short": "Une ligne par commande. Notez récence, fréquence et montant de 1 à 5 par rang.",
+      "batch": true
+    },
+    "coupon-performance": {
+      "name": "Performance des coupons",
+      "short": "Une ligne par commande avant remise. Comparez panier moyen et bénéfice par code.",
       "batch": true
     }
   }

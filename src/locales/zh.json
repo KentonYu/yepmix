@@ -2012,7 +2012,9 @@
     "Cohort": "首购月",
     "Customers": "客户数",
     "Active": "活跃客户",
-    "Retention %": "留存率 %"
+    "Retention %": "留存率 %",
+    "Coupon": "优惠码",
+    "Average order": "客单价"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2332,6 +2334,11 @@
     "rfm-customer-segmentation": {
       "name": "客户 RFM 分层",
       "short": "每单一行，按末次购物时间、订单数和消费额的去重排名分别打 1–5 分。",
+      "batch": true
+    },
+    "coupon-performance": {
+      "name": "优惠券效果分析",
+      "short": "每单一行，使用折前销售额，按优惠码对比折后客单价和利润。",
       "batch": true
     }
   }

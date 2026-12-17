@@ -2008,7 +2008,9 @@
     "Cohort": "Cohorte",
     "Customers": "Clientes",
     "Active": "Activos",
-    "Retention %": "Retención %"
+    "Retention %": "Retención %",
+    "Coupon": "Cupón",
+    "Average order": "Pedido medio"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2328,6 +2330,11 @@
     "rfm-customer-segmentation": {
       "name": "Segmentación RFM",
       "short": "Una fila por pedido. Puntúa fecha, frecuencia y gasto por rango de 1 a 5.",
+      "batch": true
+    },
+    "coupon-performance": {
+      "name": "Rendimiento de cupones",
+      "short": "Una fila por pedido con ventas antes del descuento. Compara importe medio y beneficio por código.",
       "batch": true
     }
   }

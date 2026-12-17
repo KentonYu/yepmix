@@ -2008,7 +2008,9 @@
     "Cohort": "初回購入月",
     "Customers": "顧客数",
     "Active": "購入者",
-    "Retention %": "継続率 %"
+    "Retention %": "継続率 %",
+    "Coupon": "クーポン",
+    "Average order": "平均注文額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2328,6 +2330,11 @@
     "rfm-customer-segmentation": {
       "name": "RFM 顧客分析",
       "short": "注文ごとに1行。直近購入日、回数、金額を同順位ごとに1〜5点で評価。",
+      "batch": true
+    },
+    "coupon-performance": {
+      "name": "クーポン実績",
+      "short": "注文ごとの割引前売上からコード別の平均注文額と利益を算出。",
       "batch": true
     }
   }

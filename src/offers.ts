@@ -67,6 +67,7 @@ export const toolSlugs = {
   basket: 'market-basket-analysis',
   cohorts: 'customer-retention-cohorts',
   rfm: 'rfm-customer-segmentation',
+  coupon: 'coupon-performance',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

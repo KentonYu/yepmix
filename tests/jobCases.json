@@ -52,5 +52,17 @@
       130,
       "555"
     ]
+  },
+  "coupon-performance": {
+    "category": "commerce",
+    "expected": [
+      "NEW",
+      2,
+      160,
+      20,
+      140,
+      30,
+      70
+    ]
   }
 }

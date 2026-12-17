@@ -2008,7 +2008,9 @@
     "Cohort": "Kohorte",
     "Customers": "Kunden",
     "Active": "Aktiv",
-    "Retention %": "Bindung %"
+    "Retention %": "Bindung %",
+    "Coupon": "Gutschein",
+    "Average order": "Ø Bestellwert"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2328,6 +2330,11 @@
     "rfm-customer-segmentation": {
       "name": "RFM-Kundensegmente",
       "short": "Letzten Kauf, Anzahl und Wert nach Rang von 1 bis 5 bewerten. Eine Zeile je Auftrag.",
+      "batch": true
+    },
+    "coupon-performance": {
+      "name": "Gutscheinauswertung",
+      "short": "Pro Auftrag eine Zeile mit Umsatz vor Rabatt. Bestellwert und Gewinn je Code vergleichen.",
       "batch": true
     }
   }
