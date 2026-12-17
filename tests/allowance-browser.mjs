@@ -44,7 +44,7 @@ const download = async (tab, btn = button(tab)) => {
 }
 try {
   for (const lang of ['', '/ja', '/fr', '/de', '/es']) {
-    await p.goto(base + (lang || '/'))
+    await p.goto(base + (lang || '/'), { waitUntil: 'networkidle' })
     const modes = p.locator('.mode button')
     for (const index of [1, 0]) {
       await modes.nth(index).click()
