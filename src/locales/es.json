@@ -1646,7 +1646,32 @@
     "Use an unsigned PDF without form fields.": "Elige un PDF sin firma ni campos de formulario.",
     "Use my PDFs": "Usar mis PDF",
     "Use up to 1,000 pages in total.": "Máximo 1000 páginas en total.",
-    "Use up to 24 English letters, numbers or keyboard symbols.": "Usa hasta 24 letras sin acentos, números o símbolos ASCII."
+    "Use up to 24 English letters, numbers or keyboard symbols.": "Usa hasta 24 letras sin acentos, números o símbolos ASCII.",
+    "By reference": "Por referencia",
+    "Enter a label to look for.": "Indica la etiqueta que quieres buscar.",
+    "Every N pages": "Cada n páginas",
+    "First line": "Primera línea",
+    "Invoice number": "Número de factura",
+    "Label in PDF": "Etiqueta en el PDF",
+    "Name files by": "Nombrar según",
+    "Names to review": "Nombres por revisar",
+    "No match. The original name is used unless you edit it.": "Sin coincidencias. Si no lo editas, se usará el nombre original.",
+    "One PDF, three invoices": "Un PDF, tres facturas",
+    "Only adjacent pages with the same reference stay together. Unmatched pages start separate files.": "Solo se agrupan páginas consecutivas con la misma referencia. Las páginas sin coincidencia inician otro archivo.",
+    "Original name": "Nombre original",
+    "Output files": "Archivos de salida",
+    "Output name": "Nombre de salida",
+    "Pages per file": "Páginas por archivo",
+    "Reading pages…": "Leyendo páginas…",
+    "Remove page annotations before splitting or choose Rename only.": "Elimina las anotaciones antes de dividir o elige «Solo renombrar».",
+    "Rename only": "Solo renombrar",
+    "Review": "Revisar",
+    "Review page breaks and file names before downloading the ZIP.": "Revisa las divisiones y los nombres antes de descargar el ZIP.",
+    "Scans need manual names. Check each file before sharing. Split copies omit links and bookmarks.": "Nombra los escaneos manualmente. Revisa cada archivo antes de compartirlo. La división omite enlaces y marcadores.",
+    "Show all": "Mostrar todo",
+    "Start a file on this page": "Empezar un archivo en esta página",
+    "Text after label": "Texto tras etiqueta",
+    "Use 1 to 1,000 pages per file.": "Usa entre 1 y 1000 páginas por archivo."
   },
   "tools": {
     "split-csv-by-column": {
@@ -1828,6 +1853,12 @@
       "short": "Añade marcas de agua, números de página o numeración continua a varios PDF.",
       "how": "Ordena los archivos y revisa cada página antes de descargar.",
       "example": "Hasta 50 PDF, 100 MB y 1000 páginas en total. Sin contraseña, firma ni formularios."
+    },
+    "split-rename-pdf": {
+      "name": "Dividir y renombrar PDF",
+      "short": "Divide PDF y nómbralos por número de factura, pedido o texto.",
+      "how": "Separa por referencia o cantidad de páginas, o cambia solo los nombres.",
+      "example": "Hasta 50 PDF, 100 MB y 1000 páginas. Sin contraseña, firma ni formularios. Los nombres automáticos requieren texto seleccionable."
     }
   }
 }

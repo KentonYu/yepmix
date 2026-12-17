@@ -74,6 +74,8 @@ export function plan(entries: Entry[], opts: Settings) {
 }
 export type Job = ReturnType<typeof plan>[number]
 export type JobMessage =
+  | import('./splitExport.ts').SplitJob
+  | { action: 'split-sample' }
   | { action: 'inspect'; files: File[] }
   | { action: 'sample' }
   | { action: 'stamp'; jobs: Job[]; opts: Settings; image?: Uint8Array; page?: number }

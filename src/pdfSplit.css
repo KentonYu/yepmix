@@ -1,0 +1,116 @@
+.cutDemo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.5fr);
+  gap: 9px;
+  align-items: center;
+  margin: 18px 0;
+  padding: 16px;
+  background: #f3f6f9;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #24334b;
+}
+.cutDemo > div,
+.cutDemo section div {
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dce3eb;
+  box-shadow: 0 1px 3px #202a380a;
+}
+.cutDemo > div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 4px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.cutDemo section {
+  display: grid;
+  gap: 7px;
+}
+.cutDemo section div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 9px;
+}
+.cutDemo small,
+.cutList small {
+  font-size: 12px;
+  color: #5f6a7b;
+}
+.cutDemo section small {
+  margin-left: auto;
+}
+.cutDemo svg,
+.cutList svg {
+  color: #b2423d;
+  flex-shrink: 0;
+}
+.cut .cutList {
+  position: relative;
+  max-height: 265px;
+}
+.cutList button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.cutList button:last-child {
+  border: 0;
+}
+.cutList button:hover {
+  background: #f5f7fa;
+}
+.cutList button[aria-pressed='true'] {
+  background: #edf4ff;
+  color: #164b93;
+}
+.cutList b,
+.cutList small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.cutList b {
+  font-weight: 550;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.cut .mailWarning .mailRow {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.cut .stampPaper {
+  height: clamp(260px, 40vh, 410px);
+}
+.cut .stampPaper:not(.stampZoom) img {
+  max-height: calc(clamp(260px, 40vh, 410px) - 32px);
+}
+.cut .mailOutput {
+  gap: 11px;
+}
+.cut .mailOutput .mailSettings {
+  gap: 9px;
+}
+@media (max-width: 500px) {
+  .cutDemo {
+    padding: 10px 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .cutDemo section div {
+    padding: 10px 6px;
+    gap: 3px;
+  }
+  .cutDemo section svg {
+    display: none;
+  }
+  .cutDemo span {
+    overflow-wrap: anywhere;
+  }
+}

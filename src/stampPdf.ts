@@ -11,6 +11,7 @@ import {
   concatTransformationMatrix,
   type PDFPage,
 } from 'pdf-lib'
+import { archive, splitSample } from './splitExport.ts'
 import { zipSync } from 'fflate'
 import { csv } from './data.js'
 import { numberAt, limits, type Job, type JobMessage, type Result, type Settings } from './stamp.ts'
@@ -169,8 +170,14 @@ export async function processJob(
   m: JobMessage,
   progress: (index: number) => void,
 ): Promise<Result> {
+  if (m.action === 'partition') return archive(m, progress, open)
   if (m.action !== 'stamp') {
-    const files = m.action === 'sample' ? await samples() : m.files
+    const files =
+      m.action === 'sample'
+        ? await samples()
+        : m.action === 'split-sample'
+          ? await splitSample()
+          : m.files
     limits(files)
     const entries = []
     let total = 0

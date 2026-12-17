@@ -299,6 +299,22 @@ const english = [
     keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
   },
   {
+    slug: 'split-rename-pdf',
+    name: 'Split & Rename PDFs',
+    title: 'Batch Split PDF by Text or Page Count and Rename Invoices',
+    category: 'pdf',
+    short: 'Split documents and name each PDF by invoice number, order number or text.',
+    intro: 'Organize invoices and statements. Split by reference or page count, or keep each PDF intact and rename it from its contents.',
+    keywords: 'batch split pdf by text invoice file names rename extract pages document separator bank statements purchase order number reference',
+    questions: [
+      ['How does splitting by reference work?', 'Consecutive pages with the same recognized value stay together within each PDF. A missing or conflicting value starts a new file. Review the page list and use Start a file on this page to split or join pages manually. Every source page is included once.'],
+      ['How are names chosen?', 'Select an invoice or order number, the first line or the text after a label like Account ID. Check suggestions against the page preview. Unmatched names fall back to the source file. Repeated names receive a numeric suffix.'],
+      ['Can I process scans?', 'Text matching requires selectable text. Split image-only scans by page count and type names manually. No OCR runs.'],
+      ['What are the limits?', 'Use up to 50 unsigned, unencrypted PDFs without form fields, 100 MB and 1,000 pages in total. Split copies omit links and bookmarks. Remove other page annotations before splitting. Rename only keeps all original file bytes. Check each PDF before sharing.'],
+      ['Where is my data processed?', 'Files and text stay in this browser. The ZIP includes a CSV index of original names, page ranges and output names. The entire archive counts as one export batch.'],
+    ],
+  },
+  {
     slug: 'batch-pdf-watermark',
     name: 'PDF Watermark & Bates Numbering',
     title: 'Batch Watermark PDFs, Add Page Numbers & Bates Stamps',

@@ -1646,7 +1646,32 @@
     "Use an unsigned PDF without form fields.": "署名やフォーム欄のないPDFを選択してください。",
     "Use my PDFs": "自分のPDFを使う",
     "Use up to 1,000 pages in total.": "合計1,000ページまでです。",
-    "Use up to 24 English letters, numbers or keyboard symbols.": "半角英数字と記号を24文字以内で入力してください。"
+    "Use up to 24 English letters, numbers or keyboard symbols.": "半角英数字と記号を24文字以内で入力してください。",
+    "By reference": "番号ごと",
+    "Enter a label to look for.": "検索する項目名を入力してください。",
+    "Every N pages": "指定ページ数ごと",
+    "First line": "先頭行",
+    "Invoice number": "請求書番号",
+    "Label in PDF": "PDF内の項目名",
+    "Name files by": "命名方法",
+    "Names to review": "確認が必要な名前",
+    "No match. The original name is used unless you edit it.": "一致しない場合、編集しなければ元の名前を使用します。",
+    "One PDF, three invoices": "1つのPDFから3件の請求書",
+    "Only adjacent pages with the same reference stay together. Unmatched pages start separate files.": "同じ番号が続くページのみまとめます。一致しないページは別ファイルの先頭になります。",
+    "Original name": "元の名前",
+    "Output files": "出力ファイル",
+    "Output name": "出力ファイル名",
+    "Pages per file": "ファイルごとのページ数",
+    "Reading pages…": "ページを読み込んでいます…",
+    "Remove page annotations before splitting or choose Rename only.": "注釈を削除してから分割するか、「名前の変更のみ」を選んでください。",
+    "Rename only": "名前の変更のみ",
+    "Review": "確認する",
+    "Review page breaks and file names before downloading the ZIP.": "ZIPをダウンロードする前に区切りとファイル名を確認してください。",
+    "Scans need manual names. Check each file before sharing. Split copies omit links and bookmarks.": "スキャン画像には手動で名前を付けてください。分割後はリンクとしおりが削除されます。共有前に各ファイルを確認してください。",
+    "Show all": "すべて表示",
+    "Start a file on this page": "このページから新しいファイルにする",
+    "Text after label": "項目名の後の文字",
+    "Use 1 to 1,000 pages per file.": "1ファイルあたり1から1,000ページまで指定できます。"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1828,6 +1853,12 @@
       "short": "複数のPDFに透かし、ページ番号、ファイルをまたぐ連番を追加。",
       "how": "ファイルの順番を調整し、各ページの仕上がりを確認できます。",
       "example": "最大50ファイル、合計100 MB、1,000ページ。パスワード、署名、フォーム付きは対象外です。"
+    },
+    "split-rename-pdf": {
+      "name": "PDFの分割と一括リネーム",
+      "short": "請求書番号、注文番号、テキストを使ってPDFを分割し、名前を付けます。",
+      "how": "番号やページ数で区切るほか、ファイル名だけ変更できます。",
+      "example": "最大50ファイル、100 MB、1,000ページ。暗号化・署名・フォーム付きは対象外です。自動命名には選択可能なテキストが必要です。"
     }
   }
 }

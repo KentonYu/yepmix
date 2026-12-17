@@ -1646,7 +1646,32 @@
     "Use an unsigned PDF without form fields.": "Eine unsignierte PDF ohne Formularfelder auswählen.",
     "Use my PDFs": "Eigene PDFs verwenden",
     "Use up to 1,000 pages in total.": "Maximal 1.000 Seiten insgesamt.",
-    "Use up to 24 English letters, numbers or keyboard symbols.": "Bis zu 24 englische Buchstaben, Zahlen oder ASCII-Zeichen eingeben."
+    "Use up to 24 English letters, numbers or keyboard symbols.": "Bis zu 24 englische Buchstaben, Zahlen oder ASCII-Zeichen eingeben.",
+    "By reference": "Nach Kennung",
+    "Enter a label to look for.": "Suchbegriff eingeben.",
+    "Every N pages": "Alle n Seiten",
+    "First line": "Erste Zeile",
+    "Invoice number": "Rechnungsnummer",
+    "Label in PDF": "Feldname im PDF",
+    "Name files by": "Dateiname aus",
+    "Names to review": "Namen prüfen",
+    "No match. The original name is used unless you edit it.": "Kein Treffer. Ohne Änderung bleibt der ursprüngliche Name als Grundlage.",
+    "One PDF, three invoices": "Eine PDF, drei Rechnungen",
+    "Only adjacent pages with the same reference stay together. Unmatched pages start separate files.": "Nur aufeinanderfolgende Seiten mit derselben Kennung bleiben zusammen. Seiten ohne Treffer beginnen eine neue Datei.",
+    "Original name": "Originalname",
+    "Output files": "Ausgabedateien",
+    "Output name": "Ausgabename",
+    "Pages per file": "Seiten pro Datei",
+    "Reading pages…": "Seiten werden gelesen…",
+    "Remove page annotations before splitting or choose Rename only.": "Anmerkungen vor dem Teilen entfernen oder „Nur umbenennen“ wählen.",
+    "Rename only": "Nur umbenennen",
+    "Review": "Prüfen",
+    "Review page breaks and file names before downloading the ZIP.": "Vor dem ZIP-Download Seitenaufteilung und Dateinamen prüfen.",
+    "Scans need manual names. Check each file before sharing. Split copies omit links and bookmarks.": "Scans manuell benennen. Jede Datei vor dem Teilen prüfen. Links und Lesezeichen entfallen beim Aufteilen.",
+    "Show all": "Alle anzeigen",
+    "Start a file on this page": "Neue Datei ab dieser Seite",
+    "Text after label": "Text nach Feldname",
+    "Use 1 to 1,000 pages per file.": "1 bis 1.000 Seiten pro Datei wählen."
   },
   "tools": {
     "split-csv-by-column": {
@@ -1828,6 +1853,12 @@
       "short": "Mehrere PDFs mit Wasserzeichen, Seitenzahlen oder fortlaufenden Nummern versehen.",
       "how": "Dateien sortieren und jede Seite vor dem Speichern prüfen.",
       "example": "Bis 50 PDFs, insgesamt 100 MB und 1.000 Seiten. Ohne Passwortschutz, Signatur oder Formularfelder."
+    },
+    "split-rename-pdf": {
+      "name": "PDFs teilen und umbenennen",
+      "short": "PDFs teilen und nach Rechnungsnummer, Bestellnummer oder Text benennen.",
+      "how": "Nach Kennung oder Seitenzahl trennen oder nur die Dateinamen ändern.",
+      "example": "Bis 50 PDFs, 100 MB und 1.000 Seiten. Keine verschlüsselten oder signierten PDFs und keine Formularfelder. Automatische Namen erfordern auswählbaren Text."
     }
   }
 }
