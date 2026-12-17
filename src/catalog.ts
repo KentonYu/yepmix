@@ -1047,6 +1047,7 @@ const english = [
   batchTool("coupon-performance", "commerce", "Coupon Performance", "Compare net order value and profit by code using sales before discounts, one row per order.", "Coupon|Order|Sales|Discount|Cost"),
   batchTool("shipping-delay-report", "commerce", "Carrier Delivery Audit", "Compare promised and actual dates, list late orders and rank on-time rates by carrier.", "Order|Carrier|Promised|Delivered"),
   batchTool("campaign-contribution", "commerce", "Campaign Contribution Report", "Group rows by campaign. Compare profit after ad spend, CPA, ROAS and break-even ROAS. Costs exclude ads.", "Campaign|Sales|Cost|Ad spend|Orders"),
+  batchTool("marketplace-payout-audit", "finance", "Marketplace Payout Audit", "Repeat the payout total on each settlement line. Compare it once with sales less refunds and fees.", "Settlement|Order|Sales|Refunds|Fees|Payout"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

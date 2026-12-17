@@ -70,6 +70,7 @@ export const toolSlugs = {
   coupon: 'coupon-performance',
   fulfil: 'shipping-delay-report',
   adprofit: 'campaign-contribution',
+  payout: 'marketplace-payout-audit',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

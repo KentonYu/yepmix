@@ -2017,7 +2017,10 @@
     "Late": "Verspätet",
     "On time %": "Pünktlich %",
     "Campaign": "Kampagne",
-    "Target ROAS": "Break-even-ROAS"
+    "Target ROAS": "Break-even-ROAS",
+    "Settlement": "Abrechnung",
+    "Payout": "Auszahlung",
+    "Expected": "Erwartet"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2352,6 +2355,11 @@
     "campaign-contribution": {
       "name": "Kampagnenbeitrag",
       "short": "Gewinn nach Werbung, CPA, ROAS und Gewinnschwelle je Kampagne. Kosten ohne Werbung.",
+      "batch": true
+    },
+    "marketplace-payout-audit": {
+      "name": "Marktplatzabrechnung",
+      "short": "Auszahlungsbetrag je Zeile wiederholen. Einmal pro Abrechnung mit dem Nettoerlös abgleichen.",
       "batch": true
     }
   }

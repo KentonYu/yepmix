@@ -86,5 +86,18 @@
       5,
       2
     ]
+  },
+  "marketplace-payout-audit": {
+    "category": "finance",
+    "expected": [
+      "P1",
+      2,
+      230,
+      20,
+      9,
+      201,
+      200,
+      -1
+    ]
   }
 }
