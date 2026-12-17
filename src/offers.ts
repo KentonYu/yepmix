@@ -111,6 +111,7 @@ export const toolSlugs = {
   mailcheck: 'email-list-audit',
   gtin: 'gtin-check-digit-audit',
   trees: 'flatten-category-hierarchy',
+  quality: 'spreadsheet-completeness',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

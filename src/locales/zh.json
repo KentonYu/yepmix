@@ -2149,7 +2149,10 @@
     "Candidate": "候选条码",
     "Parent": "父编号",
     "Depth": "层级深度",
-    "Path": "完整路径"
+    "Path": "完整路径",
+    "Missing": "空值",
+    "Unique": "不同值数量",
+    "Completeness %": "完整度 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2689,6 +2692,11 @@
     "flatten-category-hierarchy": {
       "name": "分类层级路径展开",
       "short": "根节点父编号留空。按父子编号生成分类路径，标记循环、父项缺失和超过 100 层的记录。",
+      "batch": true
+    },
+    "spreadsheet-completeness": {
+      "name": "表格完整度检查",
+      "short": "选择标识列，统计其余各列的完整率、空值数与不同值数量，定位最多 5 万个空值。",
       "batch": true
     }
   }

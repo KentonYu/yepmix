@@ -2145,7 +2145,10 @@
     "Candidate": "Candidato",
     "Parent": "ID padre",
     "Depth": "Profundidad",
-    "Path": "Ruta"
+    "Path": "Ruta",
+    "Missing": "Ausentes",
+    "Unique": "Valores distintos",
+    "Completeness %": "Integridad %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2685,6 +2688,11 @@
     "flatten-category-hierarchy": {
       "name": "Rutas de categorías",
       "short": "Deja la raíz sin padre. Detecta ciclos, padres ausentes y rutas de más de 100 niveles.",
+      "batch": true
+    },
+    "spreadsheet-completeness": {
+      "name": "Integridad de tablas",
+      "short": "Elige un ID y cuenta vacíos y valores distintos en las demás columnas. Hasta 50 000 huecos.",
       "batch": true
     }
   }

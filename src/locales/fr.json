@@ -2145,7 +2145,10 @@
     "Candidate": "Proposition",
     "Parent": "ID parent",
     "Depth": "Profondeur",
-    "Path": "Chemin"
+    "Path": "Chemin",
+    "Missing": "Manquants",
+    "Unique": "Valeurs distinctes",
+    "Completeness %": "Complétude %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2685,6 +2688,11 @@
     "flatten-category-hierarchy": {
       "name": "Chemins de catégories",
       "short": "Parent vide à la racine. Créez les chemins et repérez cycles, parents manquants et plus de 100 niveaux.",
+      "batch": true
+    },
+    "spreadsheet-completeness": {
+      "name": "Contrôle de complétude",
+      "short": "Choisissez un ID et comptez vides et valeurs distinctes des autres colonnes. Jusqu’à 50 000 lacunes.",
       "batch": true
     }
   }

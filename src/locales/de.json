@@ -2145,7 +2145,10 @@
     "Candidate": "Vorschlag",
     "Parent": "Eltern-ID",
     "Depth": "Tiefe",
-    "Path": "Pfad"
+    "Path": "Pfad",
+    "Missing": "Fehlend",
+    "Unique": "Verschiedene Werte",
+    "Completeness %": "Vollständigkeit %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2685,6 +2688,11 @@
     "flatten-category-hierarchy": {
       "name": "Kategoriepfade erstellen",
       "short": "Oberste Elternfelder leer lassen. Pfade bilden und Zyklen, fehlende Eltern und mehr als 100 Ebenen melden.",
+      "batch": true
+    },
+    "spreadsheet-completeness": {
+      "name": "Vollständigkeit prüfen",
+      "short": "ID wählen, Leerstellen und unterschiedliche Werte aller anderen Spalten zählen. Bis zu 50.000 Lücken.",
       "batch": true
     }
   }

@@ -2145,7 +2145,10 @@
     "Candidate": "候補コード",
     "Parent": "親 ID",
     "Depth": "深さ",
-    "Path": "パス"
+    "Path": "パス",
+    "Missing": "欠損",
+    "Unique": "異なる値",
+    "Completeness %": "充足率 %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2685,6 +2688,11 @@
     "flatten-category-hierarchy": {
       "name": "カテゴリ階層の展開",
       "short": "最上位の親は空欄。ID からパスを作り、循環、親の欠落、100階層超を抽出。",
+      "batch": true
+    },
+    "spreadsheet-completeness": {
+      "name": "表の欠損チェック",
+      "short": "ID 以外の列の空欄と異なる値を集計し、最大5万件の空欄を特定。",
       "batch": true
     }
   }

@@ -502,5 +502,15 @@
       0,
       "Home"
     ]
+  },
+  "spreadsheet-completeness": {
+    "category": "data",
+    "expected": [
+      "Q1",
+      3,
+      1,
+      2,
+      66.67
+    ]
   }
 }
