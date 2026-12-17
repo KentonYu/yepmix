@@ -86,6 +86,7 @@ export const toolSlugs = {
   bids: 'supplier-quote-comparison',
   landed: 'landed-cost-allocation',
   ppv: 'purchase-price-variance',
+  tiers: 'volume-price-breaks',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

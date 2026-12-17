@@ -2067,7 +2067,9 @@
     "Actual": "実際価格",
     "Change %": "変化率 %",
     "Standard total": "標準総額",
-    "Actual total": "実績総額"
+    "Actual total": "実績総額",
+    "Threshold": "下限数量",
+    "Savings": "節約額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2482,6 +2484,11 @@
     "purchase-price-variance": {
       "name": "購買価格差異",
       "short": "実際単価と標準単価の差に数量を掛け、仕入先別に金額差を集計。",
+      "batch": true
+    },
+    "volume-price-breaks": {
+      "name": "数量割引の比較",
+      "short": "全数に適用される段階単価を1行ずつ入力し、追加購入で総額が下がるか確認。",
       "batch": true
     }
   }

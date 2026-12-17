@@ -2067,7 +2067,9 @@
     "Actual": "Istpreis",
     "Change %": "Änderung %",
     "Standard total": "Sollwert",
-    "Actual total": "Istwert"
+    "Actual total": "Istwert",
+    "Threshold": "Ab Menge",
+    "Savings": "Ersparnis"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2482,6 +2484,11 @@
     "purchase-price-variance": {
       "name": "Einkaufspreisabweichung",
       "short": "Istpreis minus Standardpreis mit der Menge multiplizieren und je Lieferant summieren.",
+      "batch": true
+    },
+    "volume-price-breaks": {
+      "name": "Mengenstaffelvergleich",
+      "short": "Je Staffel einen Preis für alle Einheiten eingeben und die günstigste Bestellmenge finden.",
       "batch": true
     }
   }

@@ -2067,7 +2067,9 @@
     "Actual": "Precio real",
     "Change %": "Variación %",
     "Standard total": "Total estándar",
-    "Actual total": "Total real"
+    "Actual total": "Total real",
+    "Threshold": "Umbral",
+    "Savings": "Ahorro"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2482,6 +2484,11 @@
     "purchase-price-variance": {
       "name": "Variación del precio de compra",
       "short": "Multiplica la diferencia de precio unitario por unidades y suma por proveedor.",
+      "batch": true
+    },
+    "volume-price-breaks": {
+      "name": "Precios por volumen",
+      "short": "Una fila por tramo de precio para todas las unidades. Comprueba si pedir más reduce el total.",
       "batch": true
     }
   }

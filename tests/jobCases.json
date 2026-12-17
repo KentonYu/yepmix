@@ -253,5 +253,16 @@
       4,
       5
     ]
+  },
+  "volume-price-breaks": {
+    "category": "pricing",
+    "expected": [
+      "A",
+      90,
+      100,
+      8,
+      800,
+      100
+    ]
   }
 }

@@ -2067,7 +2067,9 @@
     "Actual": "Prix réel",
     "Change %": "Évolution %",
     "Standard total": "Total standard",
-    "Actual total": "Total réel"
+    "Actual total": "Total réel",
+    "Threshold": "Seuil",
+    "Savings": "Économie"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2482,6 +2484,11 @@
     "purchase-price-variance": {
       "name": "Écart sur prix d’achat",
       "short": "Multipliez l’écart de prix unitaire par la quantité et totalisez par fournisseur.",
+      "batch": true
+    },
+    "volume-price-breaks": {
+      "name": "Tarifs dégressifs",
+      "short": "Un prix par palier pour toutes les unités. Vérifiez si acheter plus réduit le coût total.",
       "batch": true
     }
   }
