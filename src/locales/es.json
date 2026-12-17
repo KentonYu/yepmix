@@ -2036,7 +2036,9 @@
     "Counted": "Recuento",
     "Shortage": "Faltante",
     "Surplus": "Excedente",
-    "Average cost": "Coste medio"
+    "Average cost": "Coste medio",
+    "Last sale": "Última venta",
+    "At risk": "Inmovilizado"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2406,6 +2408,11 @@
     "weighted-stock-valuation": {
       "name": "Valoración media ponderada",
       "short": "Incluye el saldo inicial como entrada. Repite el stock final por SKU y pondera por unidades.",
+      "batch": true
+    },
+    "slow-moving-stock": {
+      "name": "Inventario sin movimiento",
+      "short": "Detecta SKU sin ventas durante el plazo indicado y suma el capital inmovilizado.",
       "batch": true
     }
   }

@@ -2036,7 +2036,9 @@
     "Counted": "Stock compté",
     "Shortage": "Manquant",
     "Surplus": "Excédent",
-    "Average cost": "Coût moyen"
+    "Average cost": "Coût moyen",
+    "Last sale": "Dernière vente",
+    "At risk": "Immobilisé"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2406,6 +2408,11 @@
     "weighted-stock-valuation": {
       "name": "Stock au coût moyen pondéré",
       "short": "Incluez le stock initial dans les entrées. Répétez le stock final par SKU et pondérez les coûts par quantité.",
+      "batch": true
+    },
+    "slow-moving-stock": {
+      "name": "Stocks dormants",
+      "short": "Identifiez les SKU sans vente depuis le délai indiqué et totalisez le coût immobilisé.",
       "batch": true
     }
   }

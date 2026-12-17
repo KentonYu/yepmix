@@ -2036,7 +2036,9 @@
     "Counted": "実棚数",
     "Shortage": "不足",
     "Surplus": "余剰",
-    "Average cost": "平均原価"
+    "Average cost": "平均原価",
+    "Last sale": "最終販売日",
+    "At risk": "滞留原価"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2406,6 +2408,11 @@
     "weighted-stock-valuation": {
       "name": "総平均法の在庫評価",
       "short": "期首分も入荷に含め、同一 SKU の各行に期末数量を入力し加重平均で評価。",
+      "batch": true
+    },
+    "slow-moving-stock": {
+      "name": "滞留在庫チェック",
+      "short": "SKU ごとの未販売日数の基準を超えた在庫と拘束額を集計。",
       "batch": true
     }
   }

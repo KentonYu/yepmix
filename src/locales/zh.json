@@ -2040,7 +2040,9 @@
     "Counted": "实盘数量",
     "Shortage": "盘亏",
     "Surplus": "盘盈",
-    "Average cost": "加权均价"
+    "Average cost": "加权均价",
+    "Last sale": "末次销售日",
+    "At risk": "占用成本"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2410,6 +2412,11 @@
     "weighted-stock-valuation": {
       "name": "加权平均库存估值",
       "short": "期初库存也作为一笔入库，各行重复填写该 SKU 期末库存，按入库数量加权估值。",
+      "batch": true
+    },
+    "slow-moving-stock": {
+      "name": "滞销库存筛查",
+      "short": "按每个 SKU 的未售天数阈值筛选滞销库存，汇总占用成本。",
       "batch": true
     }
   }

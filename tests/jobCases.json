@@ -159,5 +159,15 @@
       12,
       72
     ]
+  },
+  "slow-moving-stock": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      90,
+      15,
+      90,
+      30
+    ]
   }
 }

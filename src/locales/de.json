@@ -2036,7 +2036,9 @@
     "Counted": "Istbestand",
     "Shortage": "Fehlbestand",
     "Surplus": "Überschuss",
-    "Average cost": "Ø Kosten"
+    "Average cost": "Ø Kosten",
+    "Last sale": "Letzter Verkauf",
+    "At risk": "Gebunden"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2406,6 +2408,11 @@
     "weighted-stock-valuation": {
       "name": "Gewichteter Lagerwert",
       "short": "Anfangsbestand als Zugang erfassen. Endbestand je SKU wiederholen, Kosten nach Menge gewichten.",
+      "batch": true
+    },
+    "slow-moving-stock": {
+      "name": "Ladenhüteranalyse",
+      "short": "Bestand ab der je SKU festgelegten Anzahl verkaufsfreier Tage bewerten.",
       "batch": true
     }
   }

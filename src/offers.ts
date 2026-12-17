@@ -77,6 +77,7 @@ export const toolSlugs = {
   variance: 'stock-count-variance',
   transfer: 'stock-transfer-planner',
   valuation: 'weighted-stock-valuation',
+  dormant: 'slow-moving-stock',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers
