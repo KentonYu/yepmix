@@ -95,6 +95,7 @@ export const toolSlugs = {
   budgets: 'budget-vs-actual',
   pl: 'monthly-profit-loss',
   cash: 'cash-flow-forecast',
+  payables: 'vendor-payment-calendar',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

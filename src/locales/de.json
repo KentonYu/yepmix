@@ -2100,7 +2100,11 @@
     "Operating profit": "Betriebsergebnis",
     "Opening balance": "Anfangssaldo",
     "Inflow": "Zufluss",
-    "Outflow": "Abfluss"
+    "Outflow": "Abfluss",
+    "Past due": "Überfällig",
+    "0–7": "0–7 Tage",
+    "8–30": "8–30 Tage",
+    "31+": "Ab 31 Tagen"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2560,6 +2564,11 @@
     "cash-flow-forecast": {
       "name": "Liquiditätsvorschau",
       "short": "Denselben Anfangssaldo wiederholen, geplante Zahlungen sortieren und negative Tagessalden finden.",
+      "batch": true
+    },
+    "vendor-payment-calendar": {
+      "name": "Zahlungskalender",
+      "short": "Je Lieferant fällige Rechnungen am Stichtag nach überfällig, 0–7, 8–30 Tagen und später gruppieren.",
       "batch": true
     }
   }

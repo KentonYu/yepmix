@@ -352,5 +352,16 @@
       400,
       0
     ]
+  },
+  "vendor-payment-calendar": {
+    "category": "finance",
+    "expected": [
+      "Elm",
+      50,
+      90,
+      0,
+      40,
+      180
+    ]
   }
 }

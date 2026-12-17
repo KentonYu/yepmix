@@ -2104,7 +2104,11 @@
     "Operating profit": "营业利润",
     "Opening balance": "期初余额",
     "Inflow": "流入金额",
-    "Outflow": "流出金额"
+    "Outflow": "流出金额",
+    "Past due": "已逾期",
+    "0–7": "0–7 天",
+    "8–30": "8–30 天",
+    "31+": "31 天及以后"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2564,6 +2568,11 @@
     "cash-flow-forecast": {
       "name": "现金流缺口预测",
       "short": "各行填同一初始余额，按日期滚动计算预计收支，列出日末资金缺口。",
+      "batch": true
+    },
+    "vendor-payment-calendar": {
+      "name": "供应商付款排期",
+      "short": "以统一截止日分供应商汇总逾期、0–7 天、8–30 天和更晚到期的应付账款。",
       "batch": true
     }
   }

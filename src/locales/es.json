@@ -2100,7 +2100,11 @@
     "Operating profit": "Resultado operativo",
     "Opening balance": "Saldo inicial",
     "Inflow": "Entrada",
-    "Outflow": "Salida"
+    "Outflow": "Salida",
+    "Past due": "Vencido",
+    "0–7": "0–7 días",
+    "8–30": "8–30 días",
+    "31+": "31 días o más"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2560,6 +2564,11 @@
     "cash-flow-forecast": {
       "name": "Previsión de caja",
       "short": "Repite el saldo inicial, ordena flujos previstos por fecha y señala cierres negativos.",
+      "batch": true
+    },
+    "vendor-payment-calendar": {
+      "name": "Calendario de pagos",
+      "short": "Usa una fecha común. Agrupa por proveedor facturas vencidas, a 0–7 días, 8–30 días y posteriores.",
       "batch": true
     }
   }

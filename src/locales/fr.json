@@ -2100,7 +2100,11 @@
     "Operating profit": "Résultat d’exploitation",
     "Opening balance": "Solde initial",
     "Inflow": "Encaissements",
-    "Outflow": "Décaissements"
+    "Outflow": "Décaissements",
+    "Past due": "Échu",
+    "0–7": "0–7 jours",
+    "8–30": "8–30 jours",
+    "31+": "31 jours et plus"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2560,6 +2564,11 @@
     "cash-flow-forecast": {
       "name": "Prévision de trésorerie",
       "short": "Répétez le solde initial, triez les flux prévus et repérez les soldes négatifs en fin de journée.",
+      "batch": true
+    },
+    "vendor-payment-calendar": {
+      "name": "Échéancier fournisseurs",
+      "short": "Utilisez une date commune. Regroupez les factures par fournisseur et délai de paiement.",
       "batch": true
     }
   }
