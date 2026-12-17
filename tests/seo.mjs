@@ -7,6 +7,12 @@ import { cents, toolSlugs } from '../src/offers.ts'
 const read = (file) => readFileSync('dist/' + file, 'utf8')
 const origin = 'https://yepmix.com'
 const languages = ['en', 'de', 'fr', 'es', 'ja', 'zh']
+// Payment return routes must run the Worker before static asset handling.
+const routes = JSON.parse(readFileSync('wrangler.jsonc', 'utf8')).assets.run_worker_first
+for (const lang of languages) {
+  const pattern = (lang === 'en' ? '' : '/' + lang) + '/checkout/*'
+  assert.ok(routes.includes(pattern), 'Missing production route ' + pattern)
+}
 const catalog = Object.values(toolSlugs)
 const urls = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
 const directory = read('llms.txt')

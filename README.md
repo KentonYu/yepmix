@@ -128,7 +128,7 @@ English keeps its original URLs. German, French, Spanish, Japanese and Simplifie
 
 The Simplified Chinese pages use the same USD plans and allowance as the other languages. The PDF text extractor tries Chinese OCR at 144 DPI first, then retries low-confidence pages at 200 DPI. Text, numbers and reading order still need review. Run `node tests/chinese-browser.mjs` with Chromium and a Simplified Chinese font (such as Noto Sans CJK SC) for the synthetic scan test. No real payment is made.
 
-The build renders each language from the same HTML template. It generates 324 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts and tests/locales.py when adding a language. Review translations in context on a narrow screen.
+The build renders each language from the same HTML template. It generates 324 canonical pages with reciprocal hreflang links, structured data and a shared sitemap. Update src/locales, src/i18n.ts, scripts/render.mjs, public/_headers, payments/worker.ts, wrangler.jsonc and tests/locales.py when adding a language. Review translations in context on a narrow screen.
 
 See [splitting and renaming PDFs](docs/pdf-split.md) for document boundaries, text matching and archive output. The [PDF stamping guide](docs/pdf-stamps.md) covers local rendering, numbering and export limits. See [PDF tables to Excel](docs/pdf-tables.md) for column spacing, optional local OCR and workbook settings. See [batch documents](docs/batch-documents.md) for redaction, form filling, invoices and quotes. Install Poppler's `pdftotext` and `pdftoppm` to run the PDF regression tests.
 

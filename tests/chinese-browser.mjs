@@ -54,6 +54,18 @@ const upload = (name, mimeType, buffer) =>
   p.locator('input[type=file]').first().setInputFiles({ name, mimeType, buffer })
 const csv = (text) => upload('客户明细.csv', 'text/csv', Buffer.from('\uFEFF' + text))
 try {
+  for (const [kind, target] of [
+    ['', '/zh/split-csv-by-column'],
+    ['/pdftext', '/zh/pdf-to-text-ocr'],
+    ['/day', '/zh'],
+    ['/month', '/zh/help#pro'],
+  ]) {
+    const response = await p.goto(base + '/zh/checkout/return' + kind)
+    assert.equal(response.status(), 200)
+    assert.equal(await p.locator('html').getAttribute('lang'), 'zh')
+    await p.locator('a[href="' + target + '"]').waitFor()
+  }
+  console.log('PASS production-style Chinese payment return routes')
   await go('/pdf-to-text-ocr#example')
   await p.locator('.dropdown.language').click()
   await p.getByRole('option', { name: '简体中文' }).click()
