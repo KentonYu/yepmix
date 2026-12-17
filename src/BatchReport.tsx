@@ -27,7 +27,7 @@ function setup(job: Job, slug: string): Setup<Options> {
     controls(o, update, sheet, choice) {
       return (
         <>
-          {names.map((n, i) =>
+          {(job.wholeSheet?names.slice(0,1):names).map((n, i) =>
             choice(
               n,
               sheet.head,

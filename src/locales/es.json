@@ -2132,7 +2132,10 @@
     "Project": "Proyecto",
     "Minutes": "Minutos",
     "Break minutes": "Minutos de pausa",
-    "Hourly rate": "Tarifa por hora"
+    "Hourly rate": "Tarifa por hora",
+    "Field": "Campo",
+    "Q1": "Q1",
+    "Q2": "Q2"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2642,6 +2645,11 @@
     "pivot-table-builder": {
       "name": "Tabla dinámica",
       "short": "Suma importes por grupo y convierte hasta 98 categorías en columnas con totales.",
+      "batch": true
+    },
+    "unpivot-spreadsheet": {
+      "name": "Anular dinamización",
+      "short": "Elige un ID y convierte las otras columnas en filas de campo y valor con vacíos. Hasta 50 000 filas.",
       "batch": true
     }
   }

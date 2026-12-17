@@ -13,6 +13,7 @@ type Cell = string | number
 export type Job = {
   fields: string[]
   sample: string[][]
+  wholeSheet?: (head:string[], rows:string[][])=>Table[]
   run: (rows: string[][], comma: boolean) => Table[]
 }
 export type Options = { map: number[]; comma: boolean }
@@ -140,7 +141,7 @@ export function mapping(job: Job, head: string[], tr: (s: string) => string): Op
       .replace(/[\s_.()%-]/g, '')
   return {
     comma: false,
-    map: job.fields.map((f) => {
+    map: (job.wholeSheet?job.fields.slice(0,1):job.fields).map((f) => {
       const k = label(f)
       const names = [norm(k), norm(tr(k))]
       const hits = head.flatMap((h, i) => (names.includes(norm(h)) ? [i] : []))
@@ -152,11 +153,24 @@ export function run(job: Job, sheet: Pick<Sheet, 'head' | 'rows'>, o: Options): 
   const { map, comma } = o
   check(sheet.rows.length && sheet.rows.length <= 10000, 'Use 1 to 10,000 rows per sheet.')
   check(
-    map.length === job.fields.length &&
+    map.length === (job.wholeSheet?1:job.fields.length) &&
       map.every((i) => Number.isInteger(i) && i >= 0 && i < sheet.head.length),
     'Select a column for each required field.',
   )
   check(new Set(map).size === map.length, 'Choose different columns for each field.')
+  if(job.wholeSheet){
+    const key=map[0]
+    const cols=[key,...sheet.head.map((_,i)=>i).filter(i=>i!==key).sort((a,b)=>sheet.head[a].localeCompare(sheet.head[b]))]
+    check(cols.length>1)
+    const ordered=sheet.rows.map((r,i)=>{
+      check(r[key]?.trim(),'Record '+(i+1)+'. Check for missing or long values.')
+      check(cols.every(j=>(r[j]??'').length<=32000),'Check for missing or long values.')
+      return cols.map(j=>r[j]??'')
+    })
+    const headers=cols.map(i=>sheet.head[i])
+    check(headers.every(h=>h.length<=256))
+    return {tables:job.wholeSheet(headers,ordered),count:ordered.length}
+  }
   const tables = job.run(
     sheet.rows.map((r) => map.map((i) => r[i] ?? '')),
     comma,

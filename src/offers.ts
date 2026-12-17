@@ -105,6 +105,7 @@ export const toolSlugs = {
   allocate: 'shared-expense-allocation',
   timesheets: 'timesheet-cost-report',
   crosstab: 'pivot-table-builder',
+  unpivot: 'unpivot-spreadsheet',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

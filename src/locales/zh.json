@@ -2136,7 +2136,10 @@
     "Project": "项目",
     "Minutes": "分钟数",
     "Break minutes": "休息分钟",
-    "Hourly rate": "时薪"
+    "Hourly rate": "时薪",
+    "Field": "字段",
+    "Q1": "Q1",
+    "Q2": "Q2"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2646,6 +2649,11 @@
     "pivot-table-builder": {
       "name": "数据透视汇总",
       "short": "按分组、类别汇总金额，每个类别转为一列并计算合计，最多 98 类。",
+      "batch": true
+    },
+    "unpivot-spreadsheet": {
+      "name": "宽表转长表",
+      "short": "选择标识列，将其余所有列展开为字段名与值，保留空值，最多输出 5 万行。",
       "batch": true
     }
   }

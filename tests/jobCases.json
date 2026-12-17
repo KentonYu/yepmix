@@ -450,5 +450,13 @@
       200,
       310
     ]
+  },
+  "unpivot-spreadsheet": {
+    "category": "data",
+    "expected": [
+      "A",
+      "Q1",
+      "11"
+    ]
   }
 }

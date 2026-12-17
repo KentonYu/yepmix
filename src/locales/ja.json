@@ -2132,7 +2132,10 @@
     "Project": "案件",
     "Minutes": "分数",
     "Break minutes": "休憩分",
-    "Hourly rate": "時給"
+    "Hourly rate": "時給",
+    "Field": "項目",
+    "Q1": "Q1",
+    "Q2": "Q2"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2642,6 +2645,11 @@
     "pivot-table-builder": {
       "name": "ピボット集計",
       "short": "グループと分類で金額を集計し、最大98分類を列に変換。",
+      "batch": true
+    },
+    "unpivot-spreadsheet": {
+      "name": "ピボット解除",
+      "short": "ID 列を選び、残りの列を空欄も含め項目と値の行に展開。最大5万行。",
       "batch": true
     }
   }

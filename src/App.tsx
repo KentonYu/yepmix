@@ -84,6 +84,7 @@ const Files = lazy(() => import('./Files.jsx'))
 const LargeCsv = lazy(() => import('./LargeCsv'))
 
 export const icons: Record<Slug, LucideIcon> = {
+  'unpivot-spreadsheet': Columns2,
   'pivot-table-builder': Table2,
   'timesheet-cost-report': Clock3,
   'shared-expense-allocation': Combine,
