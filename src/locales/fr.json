@@ -2053,7 +2053,12 @@
     "Received": "Quantité reçue",
     "OTIF %": "OTIF %",
     "Fill %": "Taux de service %",
-    "Committed": "Engagé"
+    "Committed": "Engagé",
+    "Billed": "Quantité facturée",
+    "Billed price": "Prix facturé",
+    "Received gap": "Écart reçu",
+    "Billed gap": "Écart facturé",
+    "Price gap": "Écart de prix"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2448,6 +2453,11 @@
     "open-purchase-orders": {
       "name": "Commandes fournisseurs ouvertes",
       "short": "Déduisez les réceptions cumulées et totalisez quantités et montants en attente par fournisseur.",
+      "batch": true
+    },
+    "three-way-invoice-match": {
+      "name": "Rapprochement à trois voies",
+      "short": "Par commande et SKU, comparez la facture au minimum commandé ou reçu au prix prévu.",
       "batch": true
     }
   }

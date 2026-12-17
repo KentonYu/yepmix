@@ -210,5 +210,16 @@
       5,
       20
     ]
+  },
+  "three-way-invoice-match": {
+    "category": "finance",
+    "expected": [
+      "101",
+      "B",
+      -2,
+      2,
+      1,
+      20
+    ]
   }
 }

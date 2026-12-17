@@ -2057,7 +2057,12 @@
     "Received": "实收数量",
     "OTIF %": "准时足量率 %",
     "Fill %": "满足率 %",
-    "Committed": "待交金额"
+    "Committed": "待交金额",
+    "Billed": "开票数量",
+    "Billed price": "开票单价",
+    "Received gap": "实收减订购",
+    "Billed gap": "开票减实收",
+    "Price gap": "单价差"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2452,6 +2457,11 @@
     "open-purchase-orders": {
       "name": "未完成采购订单",
       "short": "按采购明细扣除累计到货量，按供应商统计未交数量和待交货值。",
+      "batch": true
+    },
+    "three-way-invoice-match": {
+      "name": "采购收货发票三单核对",
+      "short": "每个采购单与 SKU 一行。对比开票金额与订购、实收数量中较小值乘以采购单价的金额。",
       "batch": true
     }
   }

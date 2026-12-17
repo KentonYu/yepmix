@@ -2053,7 +2053,12 @@
     "Received": "Erhalten",
     "OTIF %": "OTIF %",
     "Fill %": "Lieferquote %",
-    "Committed": "Offener Wert"
+    "Committed": "Offener Wert",
+    "Billed": "Berechnet",
+    "Billed price": "Rechnungspreis",
+    "Received gap": "Eingangsdifferenz",
+    "Billed gap": "Rechnungsdifferenz",
+    "Price gap": "Preisdifferenz"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2448,6 +2453,11 @@
     "open-purchase-orders": {
       "name": "Offene Bestellungen",
       "short": "Kumulierte Zugänge je Position abziehen und offene Mengen und Werte je Lieferant summieren.",
+      "batch": true
+    },
+    "three-way-invoice-match": {
+      "name": "Drei-Wege-Abgleich",
+      "short": "Rechnung mit kleinerer Bestell- oder Eingangsmenge zum Bestellpreis je Auftrag und SKU abgleichen.",
       "batch": true
     }
   }

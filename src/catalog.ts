@@ -1059,6 +1059,7 @@ const english = [
   batchTool("inventory-roi-report", "finance", "Inventory ROI & Turnover", "Divide gross profit and cost of goods sold by mean opening and closing inventory at cost, per category.", "Category|Sales|Cost|Opening stock|Closing stock"),
   batchTool("supplier-otif-report", "pricing", "Supplier OTIF Scorecard", "One row per delivered order. Count complete orders received by the promised date and cap excess units.", "Supplier|Order|Ordered|Received|Promised|Delivered"),
   batchTool("open-purchase-orders", "pricing", "Open Purchase Orders", "Deduct cumulative receipts on each PO line. Total outstanding units and committed spend by supplier.", "Order|Supplier|SKU|Ordered|Received|Unit cost"),
+  batchTool("three-way-invoice-match", "finance", "Three-Way Invoice Match", "One PO and SKU per row. Compare billed cost with the smaller of ordered and received units at PO price.", "Order|SKU|Ordered|Received|Billed|Unit price|Billed price"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

@@ -82,6 +82,7 @@ export const toolSlugs = {
   gmroi: 'inventory-roi-report',
   otif: 'supplier-otif-report',
   openpo: 'open-purchase-orders',
+  threeway: 'three-way-invoice-match',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

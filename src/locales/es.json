@@ -2053,7 +2053,12 @@
     "Received": "Recibido",
     "OTIF %": "OTIF %",
     "Fill %": "Cobertura %",
-    "Committed": "Importe pendiente"
+    "Committed": "Importe pendiente",
+    "Billed": "Facturado",
+    "Billed price": "Precio facturado",
+    "Received gap": "Diferencia recibida",
+    "Billed gap": "Diferencia facturada",
+    "Price gap": "Diferencia de precio"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2448,6 +2453,11 @@
     "open-purchase-orders": {
       "name": "Pedidos de compra pendientes",
       "short": "Resta recepciones acumuladas por línea y suma unidades e importes pendientes por proveedor.",
+      "batch": true
+    },
+    "three-way-invoice-match": {
+      "name": "Cotejo de tres documentos",
+      "short": "Por pedido y SKU, compara la factura con el menor entre pedido y recibido al precio pactado.",
       "batch": true
     }
   }

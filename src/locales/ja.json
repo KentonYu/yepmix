@@ -2053,7 +2053,12 @@
     "Received": "入荷数",
     "OTIF %": "OTIF %",
     "Fill %": "充足率 %",
-    "Committed": "発注残額"
+    "Committed": "発注残額",
+    "Billed": "請求数",
+    "Billed price": "請求単価",
+    "Received gap": "入荷差",
+    "Billed gap": "請求差",
+    "Price gap": "単価差"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2448,6 +2453,11 @@
     "open-purchase-orders": {
       "name": "発注残一覧",
       "short": "発注明細から累計入荷を引き、仕入先別の発注残数と金額を集計。",
+      "batch": true
+    },
+    "three-way-invoice-match": {
+      "name": "発注・入荷・請求の三点照合",
+      "short": "注文と SKU ごとに請求額を発注数と入荷数の小さい方に発注単価を掛けた額と照合。",
       "batch": true
     }
   }
