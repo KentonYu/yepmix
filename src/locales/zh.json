@@ -2130,7 +2130,8 @@
     "Principal": "本金",
     "Interest": "利息",
     "Annual rate": "年利率 %",
-    "Term": "还款月数"
+    "Term": "还款月数",
+    "Weight": "权重"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2625,6 +2626,11 @@
     "loan-amortization-schedule": {
       "name": "批量贷款还款计划",
       "short": "按年利率除以 12 等额本息估算，尾期结清。单笔最多 600 期，总计 5 万期。",
+      "batch": true
+    },
+    "shared-expense-allocation": {
+      "name": "部门费用分摊",
+      "short": "同一费用编号重复填总额，按整数权重分摊。余分优先分给小数余数较大的部门。",
       "batch": true
     }
   }

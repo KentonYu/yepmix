@@ -2126,7 +2126,8 @@
     "Principal": "元金",
     "Interest": "利息",
     "Annual rate": "年率 %",
-    "Term": "返済月数"
+    "Term": "返済月数",
+    "Weight": "配賦比"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2621,6 +2622,11 @@
     "loan-amortization-schedule": {
       "name": "ローン返済予定表",
       "short": "年率を12で割った元利均等返済で最終回を調整。各600回、合計5万回まで。",
+      "batch": true
+    },
+    "shared-expense-allocation": {
+      "name": "共通費の配賦",
+      "short": "費用番号ごとに総額を繰り返し、整数比で配賦。余りの大きい順に端数を配分。",
       "batch": true
     }
   }

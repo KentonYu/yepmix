@@ -2126,7 +2126,8 @@
     "Principal": "Capital",
     "Interest": "Intérêts",
     "Annual rate": "Taux annuel %",
-    "Term": "Durée en mois"
+    "Term": "Durée en mois",
+    "Weight": "Poids"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2621,6 +2622,11 @@
     "loan-amortization-schedule": {
       "name": "Tableaux de remboursement",
       "short": "Mensualités constantes au taux annuel divisé par 12. Dernière échéance ajustée. 600 mois par prêt et 50 000 au total.",
+      "batch": true
+    },
+    "shared-expense-allocation": {
+      "name": "Répartition des charges",
+      "short": "Répétez le total par référence. Ventilez par poids entiers et allouez les centimes aux plus forts restes.",
       "batch": true
     }
   }

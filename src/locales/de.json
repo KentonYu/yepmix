@@ -2126,7 +2126,8 @@
     "Principal": "Kapital",
     "Interest": "Zinsen",
     "Annual rate": "Jahreszins %",
-    "Term": "Laufzeit in Monaten"
+    "Term": "Laufzeit in Monaten",
+    "Weight": "Gewicht"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2621,6 +2622,11 @@
     "loan-amortization-schedule": {
       "name": "Tilgungspläne",
       "short": "Monatsrate mit Jahreszins geteilt durch 12, angepasste Schlussrate. Je 600, insgesamt 50.000 Monate.",
+      "batch": true
+    },
+    "shared-expense-allocation": {
+      "name": "Gemeinkosten aufteilen",
+      "short": "Gesamtbetrag je Beleg wiederholen. Nach ganzen Gewichten teilen, Restcent nach größten Resten verteilen.",
       "batch": true
     }
   }

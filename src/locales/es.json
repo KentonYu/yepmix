@@ -2126,7 +2126,8 @@
     "Principal": "Capital",
     "Interest": "Interés",
     "Annual rate": "Tipo anual %",
-    "Term": "Plazo en meses"
+    "Term": "Plazo en meses",
+    "Weight": "Peso"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2621,6 +2622,11 @@
     "loan-amortization-schedule": {
       "name": "Planes de amortización",
       "short": "Cuotas fijas al tipo anual dividido por 12. Se ajusta la última. Máximo 600 por préstamo y 50 000 en total.",
+      "batch": true
+    },
+    "shared-expense-allocation": {
+      "name": "Reparto de gastos",
+      "short": "Repite el total por referencia. Reparte por pesos enteros y asigna céntimos a los mayores restos.",
       "batch": true
     }
   }

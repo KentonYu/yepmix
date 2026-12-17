@@ -424,5 +424,14 @@
       100,
       1100
     ]
+  },
+  "shared-expense-allocation": {
+    "category": "finance",
+    "expected": [
+      "Rent",
+      "A",
+      1,
+      33.34
+    ]
   }
 }

@@ -1079,6 +1079,7 @@ const english = [
   batchTool("depreciation-schedule", "finance", "Straight-Line Depreciation", "Use useful life and elapsed whole months to calculate carrying value and next month’s expense above residual value.", "Asset|Cost|Residual|Months|Elapsed"),
   batchTool("revenue-recognition-schedule", "finance", "Contract Revenue Schedule", "Spread each contract across months by calendar days including both endpoints. Up to 3,661 days per contract.", "Contract|Start date|End date|Amount"),
   batchTool("loan-amortization-schedule", "finance", "Loan Amortization Schedules", "Fixed monthly payments at annual rate divided by 12. Adjust the last payment. Up to 600 months each and 50,000 total.", "Reference|Principal|Annual rate|Term"),
+  batchTool("shared-expense-allocation", "finance", "Shared Expense Allocation", "Repeat the total per reference. Split costs by whole weights and distribute spare cents to the largest remainders.", "Reference|Department|Amount|Weight"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>
