@@ -192,7 +192,7 @@ function Example({ spec }) {
     </div>
   )
 }
-function readFiles(files) {
+export function readFiles(files) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./import.worker.js', import.meta.url), {
       type: 'module',

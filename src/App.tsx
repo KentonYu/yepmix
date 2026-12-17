@@ -1,3 +1,4 @@
+import { AddressLabels } from './AddressLabels'
 import { ProductPhotos } from './ProductPhotos'
 import { SellerCalculator } from './SellerCalculator'
 import ExportAccess from './ExportAccess'
@@ -16,6 +17,7 @@ import {
   Database,
   Phone,
   ImageOff,
+  Mails,
   Images,
   ScanFace,
   ShoppingBasket,
@@ -71,6 +73,7 @@ const icons: Record<Slug, LucideIcon> = {
   'csv-to-sqlite': Database,
   'company-name-cleaner': Building2,
   'phone-number-extractor': Phone,
+  'address-label-maker': Mails,
   'bulk-product-photo-editor': Images,
   'image-redactor': ImageOff,
   'face-redactor': ScanFace,
@@ -747,6 +750,8 @@ function Product({
         <Studio slug={tool.slug} onActive={setActive} />
       ) : tool.slug === 'etsy-fee-calculator' || tool.slug === 'ebay-fee-calculator' ? (
         <SellerCalculator etsy={tool.slug === 'etsy-fee-calculator'} />
+      ) : tool.slug === 'address-label-maker' ? (
+        <AddressLabels onActive={setActive} />
       ) : tool.slug === 'bulk-product-photo-editor' ? (
         <ProductPhotos onActive={setActive} />
       ) : tool.category === 'images' ? (

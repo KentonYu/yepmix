@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 base=os.getenv('YEPMIX_URL','http://127.0.0.1:4173').rstrip('/')
 def check(page):
     urls=[e.text.removeprefix('https://yepmix.com') for e in ET.parse('dist/sitemap.xml').iterfind('.//{*}loc')]
-    assert len(set(urls))==170
+    assert len(set(urls))==175
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:errors.append(m.text[:120]) if m.type=='error' else None)
@@ -38,6 +38,13 @@ def check(page):
                 if os.getenv('YM_SHOTS'):page.screenshot(path='/tmp/ym-home-'+lang+'.png')
                 page.get_by_label(tr['Search tools'],exact=True).fill(d['tools']['sku-generator']['name'])
                 expect(page.locator('.card')).to_have_count(1)
+            if slug=='address-label-maker':
+                expect(page.locator('.exportMeter strong')).to_contain_text(' / 3')
+                page.set_viewport_size({'width':320,'height':820})
+                page.get_by_role('button',name=tr['Try a sample']).click()
+                expect(page.locator('.mailZoom')).to_contain_text('04101')
+                page.locator('.mailSettings summary').click()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
             if slug=='bulk-product-photo-editor':
                 expect(page.locator('.exportMeter strong')).to_contain_text(' / 3')
                 page.set_viewport_size({'width':320,'height':820})
@@ -91,7 +98,7 @@ def check(page):
     page.get_by_role('option',name='日本語',exact=True).click()
     page.wait_for_url(base+'/ja/merge-csv-files')
     assert not errors, errors[:20]
-    print('PASS 136 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
+    print('PASS 140 localized pages, hreflang, links, layouts, search, CSV, Excel and decimal inputs')
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/chromium"))

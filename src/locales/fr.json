@@ -1522,7 +1522,48 @@
     "Watermark type": "Type de filigrane",
     "White": "Blanc",
     "Width (px)": "Largeur (px)",
-    "Height (px)": "Hauteur (px)"
+    "Height (px)": "Hauteur (px)",
+    "Address order": "Ordre de l’adresse",
+    "City first": "Ville en premier",
+    "Postal code first": "Code postal en premier",
+    "Japan": "Japon",
+    "Check blank street or postal code fields before printing.": "Avant d’imprimer, vérifiez les champs de rue ou de code postal vides.",
+    "Auto-fill": "Remplir automatiquement",
+    "Auto-fit": "Taille réduite",
+    "Blank rows skipped": "Lignes vides ignorées",
+    "Bold first line": "Première ligne en gras",
+    "Center text": "Centrer le texte",
+    "Changing the address order replaces the layout.": "Changer l’ordre de l’adresse remplace la mise en page.",
+    "Check the starting position and copies.": "Vérifiez la position de départ et le nombre de copies.",
+    "Choose a CSV or XLSX file up to 10 MB.": "Choisissez un fichier CSV ou XLSX de 10 Mo maximum.",
+    "Choose one spreadsheet.": "Sélectionnez un seul fichier.",
+    "Choose spreadsheet": "Choisir un fichier",
+    "Opening file…": "Ouverture du fichier…",
+    "Drop your address list here": "Déposez votre liste d’adresses ici",
+    "Duplicates skipped": "Doublons ignorés",
+    "Edit the lines above. Empty fields are skipped. Check the order before printing.": "Modifiez les lignes ci-dessus. Les champs vides sont ignorés. Vérifiez l’ordre avant impression.",
+    "First label": "Première étiquette",
+    "Font size": "Taille du texte",
+    "Free alignment sheet": "Page de calibrage gratuite",
+    "From spreadsheet to labels": "Du tableau aux étiquettes",
+    "Insert at least one column.": "Insérez au moins une colonne.",
+    "Label layout": "Mise en page",
+    "Label stock": "Format d’étiquette",
+    "Labels": "Étiquettes",
+    "No rows contain data for these fields.": "Ces champs sont vides sur toutes les lignes.",
+    "Pages": "Pages",
+    "Print at actual size. Test on plain paper first.": "Imprimez à taille réelle. Faites un essai sur papier ordinaire.",
+    "Print preview": "Aperçu avant impression",
+    "Shorten the label layout.": "Raccourcissez le contenu de l’étiquette.",
+    "Shorten the text or choose a larger label.": "Raccourcissez le texte ou choisissez un format plus grand.",
+    "Skip identical labels": "Ignorer les étiquettes identiques",
+    "Some labels do not fit.": "Le texte dépasse sur certaines étiquettes.",
+    "Text and alignment": "Texte et alignement",
+    "Unknown column. Insert a field from this sheet.": "Colonne inconnue. Insérez un champ de cette feuille.",
+    "Up to 1,000 labels per PDF": "Jusqu’à 1 000 étiquettes par PDF",
+    "Use up to 1,000 labels including copies.": "Limite de 1 000 étiquettes, copies comprises.",
+    "Right": "Vers la droite",
+    "Down": "Vers le bas"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1686,6 +1727,12 @@
       "short": "Redimensionnez, compressez et renommez vos photos pour plusieurs annonces.",
       "how": "Vérifiez le cadrage, ajoutez un filigrane et téléchargez toutes les tailles dans un ZIP.",
       "example": "Jusqu’à 100 fichiers JPG, PNG ou WebP de 12 Mo, 16 Mpx et 8 192 pixels de côté maximum chacun. Limite totale de 240 Mo en entrée et 120 Mo en sortie. Les animations deviennent des images fixes."
+    },
+    "address-label-maker": {
+      "name": "Créateur d’étiquettes d’adresse",
+      "short": "Imprimez vos adresses Excel ou CSV sur planches ou rouleaux à partir d’un PDF.",
+      "how": "Choisissez la première étiquette libre et vérifiez l’aperçu.",
+      "example": "Un fichier de 10 Mo maximum et 1 000 étiquettes, copies comprises. Imprimez la page de calibrage à taille réelle. Affranchissement non inclus."
     }
   }
 }

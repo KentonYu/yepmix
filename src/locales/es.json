@@ -1522,7 +1522,48 @@
     "Watermark type": "Tipo de marca",
     "White": "Blanco",
     "Width (px)": "Ancho (px)",
-    "Height (px)": "Alto (px)"
+    "Height (px)": "Alto (px)",
+    "Address order": "Orden de la dirección",
+    "City first": "Ciudad primero",
+    "Postal code first": "Código postal primero",
+    "Japan": "Japón",
+    "Check blank street or postal code fields before printing.": "Antes de imprimir, revisa los campos de calle o código postal vacíos.",
+    "Auto-fill": "Autocompletar",
+    "Auto-fit": "Tamaño ajustado",
+    "Blank rows skipped": "Filas vacías omitidas",
+    "Bold first line": "Primera línea en negrita",
+    "Center text": "Centrar texto",
+    "Changing the address order replaces the layout.": "Cambiar el orden sustituye el diseño de la etiqueta.",
+    "Check the starting position and copies.": "Comprueba la posición inicial y las copias.",
+    "Choose a CSV or XLSX file up to 10 MB.": "Elige un archivo CSV o XLSX de hasta 10 MB.",
+    "Choose one spreadsheet.": "Elige una sola hoja de cálculo.",
+    "Choose spreadsheet": "Elegir hoja de cálculo",
+    "Opening file…": "Abriendo archivo…",
+    "Drop your address list here": "Arrastra aquí tu lista de direcciones",
+    "Duplicates skipped": "Duplicados omitidos",
+    "Edit the lines above. Empty fields are skipped. Check the order before printing.": "Edita las líneas de arriba. Los campos vacíos se omiten. Revisa el orden antes de imprimir.",
+    "First label": "Primera etiqueta",
+    "Font size": "Tamaño de letra",
+    "Free alignment sheet": "Hoja de prueba gratuita",
+    "From spreadsheet to labels": "De la tabla a las etiquetas",
+    "Insert at least one column.": "Inserta al menos una columna.",
+    "Label layout": "Diseño de etiqueta",
+    "Label stock": "Formato de etiqueta",
+    "Labels": "Etiquetas",
+    "No rows contain data for these fields.": "Estos campos están vacíos en todas las filas.",
+    "Pages": "Páginas",
+    "Print at actual size. Test on plain paper first.": "Imprime a tamaño real. Prueba primero en papel normal.",
+    "Print preview": "Vista previa de impresión",
+    "Shorten the label layout.": "Acorta el contenido de la etiqueta.",
+    "Shorten the text or choose a larger label.": "Acorta el texto o elige una etiqueta más grande.",
+    "Skip identical labels": "Omitir etiquetas idénticas",
+    "Some labels do not fit.": "El texto no cabe en algunas etiquetas.",
+    "Text and alignment": "Texto y alineación",
+    "Unknown column. Insert a field from this sheet.": "Columna desconocida. Inserta un campo de esta hoja.",
+    "Up to 1,000 labels per PDF": "Hasta 1000 etiquetas por PDF",
+    "Use up to 1,000 labels including copies.": "Máximo de 1000 etiquetas incluidas las copias.",
+    "Right": "Derecha",
+    "Down": "Abajo"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1686,6 +1727,12 @@
       "short": "Redimensiona, comprime y renombra fotos para varios anuncios.",
       "how": "Revisa los recortes, añade una marca de agua y descarga todos los tamaños en un ZIP.",
       "example": "Hasta 100 archivos JPG, PNG o WebP de 12 MB, 16 MP y 8192 píxeles por lado cada uno. Entrada total de 240 MB y salida de 120 MB. Las animaciones se exportan como imágenes fijas."
+    },
+    "address-label-maker": {
+      "name": "Etiquetas de dirección",
+      "short": "Convierte direcciones de Excel o CSV en etiquetas PDF para hojas o rollos.",
+      "how": "Elige la primera etiqueta libre y revisa cada página.",
+      "example": "Un archivo de hasta 10 MB y 1000 etiquetas incluidas las copias. Imprime la prueba a tamaño real. No incluye franqueo."
     }
   }
 }

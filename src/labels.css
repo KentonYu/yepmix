@@ -1,0 +1,296 @@
+.mailExample {
+  align-self: center;
+  min-width: 0;
+}
+.mailTable {
+  overflow: auto;
+  margin: 18px 0;
+}
+.mailExample .mailTable table {
+  width: 100%;
+  margin: 0;
+}
+.mailExample .mailTable tr > * {
+  text-align: left;
+  white-space: normal;
+  font-size: 13px;
+  border-inline: 0;
+  padding: 10px 6px;
+  font-weight: 450;
+}
+.mailExample .mailTable tr > th {
+  font-weight: 600;
+}
+.mailSamples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #f3f5f8;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 9px;
+}
+.mailSamples > div {
+  background: white;
+  padding: 15px;
+  border: 1px solid #d8dee6;
+  box-shadow: 0 1px 2px #17223808;
+  border-radius: 6px;
+  color: #1c2634;
+  font:
+    14px/1.35 Arial,
+    sans-serif;
+}
+.mailNote,
+.mailCounts,
+.mailZoom .mailRow {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.mailExample p {
+  margin-top: 12px;
+}
+.mailRow,
+.mailRow strong,
+.mailRow .link,
+.mailInsert,
+.mailEditor button.link,
+.mailNav,
+.mailCounts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mailRow,
+.mailInsert {
+  justify-content: space-between;
+}
+.mailRow {
+  flex-wrap: wrap;
+}
+.mailRow .link,
+.mailEditor .link {
+  font-size: 14px;
+}
+.panel .mailRow {
+  margin-top: 14px;
+}
+.panel .mailRow .trust {
+  margin-top: 0;
+}
+.mailRow strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mailEditor {
+  margin: 34px 0;
+}
+.mailGrid {
+  min-width: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: clamp(20px, 4vw, 60px);
+  align-items: start;
+  padding: 0;
+  margin: 20px 0 0;
+}
+.mailSettings,
+.mailOutput {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+}
+.mailSettings label {
+  display: grid;
+  align-content: space-between;
+  font-size: 14px;
+  gap: 7px;
+  font-weight: 550;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mailPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.mailSettings .dropdown {
+  height: auto;
+  min-height: 43px;
+  margin-top: 0;
+  min-width: 0;
+  font-size: 15px;
+  padding: 9px 12px;
+}
+.mailSettings .dropdownText {
+  text-align: left;
+}
+.mailSettings .mailPair .dropdownText {
+  white-space: normal;
+}
+.mailSettings textarea {
+  resize: vertical;
+  border: 1px solid #cad5e5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: -6px;
+  font:
+    14px/1.55 ui-monospace,
+    monospace;
+  background: #fafbfd;
+  color: #243955;
+  width: 100%;
+  min-height: 125px;
+}
+.mailInsert .link {
+  flex-shrink: 0;
+  max-width: 48%;
+  text-align: left;
+}
+.mailInsert {
+  margin-top: -4px;
+  gap: 14px;
+}
+.mailSettings .mailNote {
+  margin-top: -6px;
+}
+.mailSettings details {
+  border-block: 1px solid var(--line);
+  padding: 0 0 2px;
+}
+.mailSettings details[open] {
+  padding-bottom: 14px;
+}
+.mailSettings summary {
+  font-size: 15px;
+  padding: 13px 0;
+}
+.mailSettings details p {
+  padding: 12px 0;
+  margin: 0;
+}
+.mailSettings .option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 450;
+}
+.mailSettings details .option {
+  margin-bottom: 12px;
+}
+.mailSettings input {
+  accent-color: var(--blue);
+}
+.mailSettings input[type='range'] {
+  width: 100%;
+  min-height: 28px;
+}
+.mailOutput {
+  position: sticky;
+  top: 96px;
+}
+.mailNav {
+  font-size: 13px;
+  gap: 12px;
+}
+.mailNav button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+}
+.mailPreview {
+  background: #f2f5f9;
+  padding: 18px;
+  border-radius: 10px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.mailPreview svg {
+  background: white;
+  width: auto;
+  height: auto;
+  max-height: 340px;
+  box-shadow: 0 2px 7px #23324a1c;
+  max-width: 100%;
+}
+.mailSlot {
+  cursor: pointer;
+}
+.mailSlot:hover rect {
+  stroke: #3771c9;
+  stroke-width: 2px;
+}
+.mailZoom {
+  font:
+    15px/1.35 Arial,
+    sans-serif;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  width: 100%;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mailZoom .mailRow {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+.mailCenter {
+  text-align: center;
+}
+.mailCounts {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.mailCounts b {
+  color: #202a38;
+}
+.mailOutput .link {
+  justify-self: center;
+}
+.mailWarning {
+  font-size: 14px;
+  color: #824500;
+  background: #fff7e6;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 0;
+}
+.mailOutput .redError {
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .mailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mailOutput {
+    position: static;
+  }
+  .mailSamples {
+    padding: 8px;
+    gap: 6px;
+  }
+  .mailSamples > div {
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+  .mailSettings textarea {
+    font-size: 16px;
+  }
+  .mailExample .mailTable tr > * {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    padding: 7px 4px;
+  }
+  .mailPreview {
+    padding: 12px;
+  }
+}

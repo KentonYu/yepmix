@@ -298,6 +298,21 @@ const english = [
     keywords: 'barcode labels print upc ean code 128 code 39 itf postnet codabar png 5160 thermal',
   },
   {
+    slug: 'address-label-maker',
+    name: 'Address Label Maker',
+    title: 'Print Address Labels from Excel or CSV – Mail Merge to PDF',
+    category: 'commerce',
+    short: 'Turn a customer list into printable address labels for sheets or rolls.',
+    intro: 'Merge addresses from Excel or CSV into a print-ready PDF. Choose the first unused label and preview every sheet.',
+    keywords: 'shipping mailing labels mail merge bulk address stickers avery 5160 8160 5163 8163 L7160 L7163 thermal 4x6 OL875 OL125 print excel csv recipients packing',
+    questions: [
+      ['Which labels fit?', 'Choose Letter, A4 or thermal stock by code and dimensions. For a partially used sheet, count from the top left, across each row. Print the free alignment sheet at 100% before using label paper.'],
+      ['Will postal codes keep leading zeros?', 'CSV values and displayed Excel text keep existing zeros. If the spreadsheet already lost them, fix the source column first. Check the suggested fields, especially when a file contains shipping and billing addresses.'],
+      ['What are the limits?', 'Use one CSV or XLSX up to 10 MB and up to 1,000 labels including copies. Empty merged lines are omitted. Check that your device has fonts for the selected language. Labels contain addresses only, without postage or carrier tracking.'],
+      ['Where is my data processed?', 'Address lists stay in this browser. The sample, CSV template and blank alignment sheet are free. A PDF with your addresses counts as one batch.'],
+    ],
+  },
+  {
     slug: 'bulk-product-photo-editor',
     name: 'Bulk Product Photo Editor',
     title: 'Bulk Product Photo Editor – Resize, Compress and Watermark',
@@ -686,7 +701,7 @@ export const tools: Tool[] = english.map((item) => {
   const local = translated(item.slug)
   if (!local) return item
   const limited =
-    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor'
+    item.category === 'images' || item.category === 'data' || item.slug === 'sku-generator' || item.slug === 'bulk-product-photo-editor' || item.slug === 'address-label-maker'
   return {
     ...item,
     name: local.name,

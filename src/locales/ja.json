@@ -1522,7 +1522,48 @@
     "Watermark type": "透かしの種類",
     "White": "白",
     "Width (px)": "幅 (px)",
-    "Height (px)": "高さ (px)"
+    "Height (px)": "高さ (px)",
+    "Address order": "住所の順序",
+    "City first": "市区町村から",
+    "Postal code first": "郵便番号から",
+    "Japan": "日本",
+    "Check blank street or postal code fields before printing.": "印刷前に住所や郵便番号が空欄の行を確認してください。",
+    "Auto-fill": "自動入力",
+    "Auto-fit": "自動縮小",
+    "Blank rows skipped": "空行を除外",
+    "Bold first line": "1行目を太字にする",
+    "Center text": "中央揃え",
+    "Changing the address order replaces the layout.": "順序を変更するとレイアウトが上書きされます。",
+    "Check the starting position and copies.": "開始位置と部数を確認してください。",
+    "Choose a CSV or XLSX file up to 10 MB.": "10 MB 以下の CSV または XLSX を選択してください。",
+    "Choose one spreadsheet.": "ファイルは1つだけ選んでください。",
+    "Choose spreadsheet": "表計算ファイルを選択",
+    "Opening file…": "ファイルを開いています…",
+    "Drop your address list here": "住所録をここにドロップ",
+    "Duplicates skipped": "重複を除外",
+    "Edit the lines above. Empty fields are skipped. Check the order before printing.": "上の行を編集できます。空の項目は省略されます。印刷前に順序をご確認ください。",
+    "First label": "開始位置",
+    "Font size": "文字サイズ",
+    "Free alignment sheet": "位置合わせ用紙（無料）",
+    "From spreadsheet to labels": "表から宛名ラベルへ",
+    "Insert at least one column.": "列を1つ以上挿入してください。",
+    "Label layout": "ラベルの配置",
+    "Label stock": "ラベル用紙",
+    "Labels": "ラベル数",
+    "No rows contain data for these fields.": "選択した項目にデータがありません。",
+    "Pages": "ページ数",
+    "Print at actual size. Test on plain paper first.": "実際のサイズで印刷してください。まず普通紙で試し刷りしてください。",
+    "Print preview": "印刷プレビュー",
+    "Shorten the label layout.": "ラベルの内容を短くしてください。",
+    "Shorten the text or choose a larger label.": "文字数を減らすか大きなラベルを選んでください。",
+    "Skip identical labels": "同じ宛名を除外",
+    "Some labels do not fit.": "一部のラベルに文字が収まりません。",
+    "Text and alignment": "書式と位置調整",
+    "Unknown column. Insert a field from this sheet.": "列が見つかりません。このシートから項目を挿入してください。",
+    "Up to 1,000 labels per PDF": "PDF あたり最大1,000枚",
+    "Use up to 1,000 labels including copies.": "コピーを含め1,000枚以内にしてください。",
+    "Right": "右へ",
+    "Down": "下へ"
   },
   "tools": {
     "split-csv-by-column": {
@@ -1686,6 +1727,12 @@
       "short": "商品写真をまとめてリサイズ、圧縮、連番での名前変更ができます。",
       "how": "切り抜きを確認し、透かしを追加して全サイズを ZIP で保存できます。",
       "example": "JPG、PNG、WebP を最大100枚。1枚12 MB、1,600万画素、各辺8,192ピクセル以内。合計は入力240 MB、出力120 MBまで。アニメーションは静止画になります。"
+    },
+    "address-label-maker": {
+      "name": "宛名ラベル作成",
+      "short": "Excel や CSV の住所録からシート・ロール用の宛名ラベル PDF を作成します。",
+      "how": "開始位置を指定して印刷前に確認できます。",
+      "example": "1ファイル10 MB、コピーを含め最大1,000枚まで。まず普通紙に実際のサイズで試し刷りしてください。郵便料金は含みません。"
     }
   }
 }
