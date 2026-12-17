@@ -1997,7 +1997,14 @@
     "Cost": "Kosten",
     "Returned": "Retouren",
     "Return %": "Retourenquote %",
-    "Per return": "Je Retoure"
+    "Per return": "Je Retoure",
+    "Use at most 60 distinct SKUs per order.": "Maximal 60 SKUs je Bestellung.",
+    "Support %": "Support %",
+    "Lift": "Lift",
+    "SKU A": "SKU A",
+    "SKU B": "SKU B",
+    "A → B %": "A → B %",
+    "B → A %": "B → A %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2302,6 +2309,11 @@
     "product-return-rates": {
       "name": "Retourenquote je SKU",
       "short": "Retouren je verkauftem Stück und mittlere Erstattung je SKU ermitteln.",
+      "batch": true
+    },
+    "market-basket-analysis": {
+      "name": "Warenkorbanalyse",
+      "short": "Gemeinsam gekaufte Artikelpaare je Bestellung einmal zählen und Lift vergleichen.",
       "batch": true
     }
   }

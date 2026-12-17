@@ -2001,7 +2001,14 @@
     "Cost": "成本",
     "Returned": "退货数量",
     "Return %": "退货率 %",
-    "Per return": "平均退款"
+    "Per return": "平均退款",
+    "Use at most 60 distinct SKUs per order.": "每个订单最多支持 60 种 SKU。",
+    "Support %": "共购占比 %",
+    "Lift": "提升度",
+    "SKU A": "SKU A",
+    "SKU B": "SKU B",
+    "A → B %": "A → B %",
+    "B → A %": "B → A %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2306,6 +2313,11 @@
     "product-return-rates": {
       "name": "商品退货率分析",
       "short": "按 SKU 汇总同期销量、退货率和每件退货的平均退款。",
+      "batch": true
+    },
+    "market-basket-analysis": {
+      "name": "商品关联购买分析",
+      "short": "找出常被一起购买的商品组合，按订单去重，计算共购占比和提升度。",
       "batch": true
     }
   }

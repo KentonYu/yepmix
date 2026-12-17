@@ -20,5 +20,17 @@
       75,
       25
     ]
+  },
+  "market-basket-analysis": {
+    "category": "commerce",
+    "expected": [
+      "A",
+      "B",
+      1,
+      33.33,
+      50,
+      100,
+      1.5
+    ]
   }
 }

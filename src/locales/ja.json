@@ -1997,7 +1997,14 @@
     "Cost": "原価",
     "Returned": "返品数",
     "Return %": "返品率 %",
-    "Per return": "平均返金額"
+    "Per return": "平均返金額",
+    "Use at most 60 distinct SKUs per order.": "1 注文につき 60 SKU までです。",
+    "Support %": "支持度 %",
+    "Lift": "リフト",
+    "SKU A": "SKU A",
+    "SKU B": "SKU B",
+    "A → B %": "A → B %",
+    "B → A %": "B → A %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2302,6 +2309,11 @@
     "product-return-rates": {
       "name": "商品別返品率",
       "short": "SKU 別に販売数と返品数を集計し、返品率と平均返金額を算出します。",
+      "batch": true
+    },
+    "market-basket-analysis": {
+      "name": "バスケット分析",
+      "short": "同時購入された SKU の組を注文ごとに一度数え、支持度とリフトを算出。",
       "batch": true
     }
   }

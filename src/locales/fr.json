@@ -1997,7 +1997,14 @@
     "Cost": "Coût",
     "Returned": "Unités retournées",
     "Return %": "Taux de retour %",
-    "Per return": "Par retour"
+    "Per return": "Par retour",
+    "Use at most 60 distinct SKUs per order.": "Maximum 60 SKU par commande.",
+    "Support %": "Support %",
+    "Lift": "Lift",
+    "SKU A": "SKU A",
+    "SKU B": "SKU B",
+    "A → B %": "A → B %",
+    "B → A %": "B → A %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2302,6 +2309,11 @@
     "product-return-rates": {
       "name": "Taux de retour par produit",
       "short": "Classez les SKU par taux de retour et calculez le remboursement moyen.",
+      "batch": true
+    },
+    "market-basket-analysis": {
+      "name": "Analyse des paniers",
+      "short": "Comptez chaque paire de SKU une fois par commande et comparez le lift.",
       "batch": true
     }
   }

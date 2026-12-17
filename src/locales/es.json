@@ -1997,7 +1997,14 @@
     "Cost": "Coste",
     "Returned": "Unidades devueltas",
     "Return %": "Devolución %",
-    "Per return": "Por devolución"
+    "Per return": "Por devolución",
+    "Use at most 60 distinct SKUs per order.": "Máximo 60 SKU por pedido.",
+    "Support %": "Soporte %",
+    "Lift": "Afinidad",
+    "SKU A": "SKU A",
+    "SKU B": "SKU B",
+    "A → B %": "A → B %",
+    "B → A %": "B → A %"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2302,6 +2309,11 @@
     "product-return-rates": {
       "name": "Devoluciones por producto",
       "short": "Ordena los SKU por tasa de devolución y calcula el reembolso medio.",
+      "batch": true
+    },
+    "market-basket-analysis": {
+      "name": "Análisis de cesta",
+      "short": "Cuenta pares de SKU una vez por pedido y compara su afinidad.",
       "batch": true
     }
   }
