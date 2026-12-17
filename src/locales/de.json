@@ -2107,7 +2107,11 @@
     "31+": "Ab 31 Tagen",
     "Discount date": "Skontofrist",
     "Payment": "Zahlung",
-    "APR": "Jahresrate %"
+    "APR": "Jahresrate %",
+    "Taxable": "Steuerbasis",
+    "Tax rate": "Steuersatz %",
+    "Collected": "Erhobene Steuer",
+    "Calculated tax": "Errechnete Steuer"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2577,6 +2581,11 @@
     "early-payment-discounts": {
       "name": "Skontoprüfung",
       "short": "Verfügbares Skonto und einfache Jahresrendite bei Zahlung am Skontotag berechnen (365 Tage).",
+      "batch": true
+    },
+    "sales-tax-audit": {
+      "name": "Steuerabgleich",
+      "short": "Eigene Steuersätze je Nettoposition anwenden, runden und je Zone mit vereinnahmter Steuer vergleichen.",
       "batch": true
     }
   }

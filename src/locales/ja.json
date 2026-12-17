@@ -2107,7 +2107,11 @@
     "31+": "31 日以降",
     "Discount date": "割引期限",
     "Payment": "支払額",
-    "APR": "単利年率 %"
+    "APR": "単利年率 %",
+    "Taxable": "税抜対象額",
+    "Tax rate": "税率 %",
+    "Collected": "徴収税額",
+    "Calculated tax": "計算税額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2577,6 +2581,11 @@
     "early-payment-discounts": {
       "name": "早期支払割引",
       "short": "割引期限で支払う場合の有効な割引額と365日単利年換算率を計算。",
+      "batch": true
+    },
+    "sales-tax-audit": {
+      "name": "売上税額の照合",
+      "short": "入力した税率を税抜額に掛け、行単位で丸めて地域別の徴収税額と照合。",
       "batch": true
     }
   }

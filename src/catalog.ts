@@ -1074,6 +1074,7 @@ const english = [
   batchTool("cash-flow-forecast", "finance", "Cash Flow Forecast", "Repeat one starting balance throughout. Sort planned cash flows by date and flag negative closing balances.", "Date|Inflow|Outflow|Opening balance"),
   batchTool("vendor-payment-calendar", "finance", "Supplier Payment Calendar", "Use one report date. Group unpaid bills by supplier into overdue, due in 0–7 days, 8–30 days and later.", "Supplier|Invoice|Due date|Balance due|As of"),
   batchTool("early-payment-discounts", "finance", "Early Payment Discounts", "Compare available savings and simple annualized returns (365 days) from paying on the discount date.", "Invoice|Amount|Discount rate|Discount date|Due date|As of"),
+  batchTool("sales-tax-audit", "finance", "Sales Tax Audit", "Apply your supplied rate to each tax-exclusive amount, round per line and compare with collected tax by zone.", "Reference|Zone|Taxable|Tax rate|Collected"),
 ] as const satisfies readonly Definition[]
 export type Slug = (typeof english)[number]['slug']
 export type Tool = Definition & PickCategory<(typeof english)[number]>

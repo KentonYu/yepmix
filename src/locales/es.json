@@ -2107,7 +2107,11 @@
     "31+": "31 días o más",
     "Discount date": "Fecha de descuento",
     "Payment": "Pago",
-    "APR": "Tasa anual %"
+    "APR": "Tasa anual %",
+    "Taxable": "Base imponible",
+    "Tax rate": "Tipo %",
+    "Collected": "Impuesto cobrado",
+    "Calculated tax": "Impuesto calculado"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2577,6 +2581,11 @@
     "early-payment-discounts": {
       "name": "Descuentos por pronto pago",
       "short": "Calcula ahorros vigentes y tasa anual simple por pagar al límite del descuento (365 días).",
+      "batch": true
+    },
+    "sales-tax-audit": {
+      "name": "Control de impuestos",
+      "short": "Aplica tu tipo al importe sin impuestos, redondea por línea y compara lo cobrado por zona.",
       "batch": true
     }
   }

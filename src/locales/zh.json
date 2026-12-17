@@ -2111,7 +2111,11 @@
     "31+": "31 天及以后",
     "Discount date": "折扣截止日",
     "Payment": "付款额",
-    "APR": "简单年化 %"
+    "APR": "简单年化 %",
+    "Taxable": "不含税计税额",
+    "Tax rate": "税率 %",
+    "Collected": "实收税额",
+    "Calculated tax": "应计税额"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2581,6 +2585,11 @@
     "early-payment-discounts": {
       "name": "提前付款折扣评估",
       "short": "按折扣截止日付款，核算未失效的节省额和按 365 天折算的简单年化回报率。",
+      "batch": true
+    },
+    "sales-tax-audit": {
+      "name": "销售税差异核查",
+      "short": "按自填税率逐行计算不含税金额的税款，四舍五入到分，再分区对比实收税额。",
       "batch": true
     }
   }

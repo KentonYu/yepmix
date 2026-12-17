@@ -373,5 +373,15 @@
       980,
       37.24
     ]
+  },
+  "sales-tax-audit": {
+    "category": "finance",
+    "expected": [
+      "CA",
+      150,
+      12.75,
+      12.25,
+      -0.5
+    ]
   }
 }
