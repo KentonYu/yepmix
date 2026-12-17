@@ -2063,7 +2063,11 @@
     "Goods": "商品金額",
     "Freight": "総運賃",
     "Duty": "関税合計",
-    "Allocated cost": "配賦費用"
+    "Allocated cost": "配賦費用",
+    "Actual": "実際価格",
+    "Change %": "変化率 %",
+    "Standard total": "標準総額",
+    "Actual total": "実績総額"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2473,6 +2477,11 @@
     "landed-cost-allocation": {
       "name": "輸入諸費用の配賦",
       "short": "各行に便ごとの送料・関税総額を入れ、商品金額に応じて配賦し単価を算出。",
+      "batch": true
+    },
+    "purchase-price-variance": {
+      "name": "購買価格差異",
+      "short": "実際単価と標準単価の差に数量を掛け、仕入先別に金額差を集計。",
       "batch": true
     }
   }

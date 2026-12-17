@@ -242,5 +242,16 @@
       110,
       11
     ]
+  },
+  "purchase-price-variance": {
+    "category": "pricing",
+    "expected": [
+      "A",
+      "P1",
+      80,
+      84,
+      4,
+      5
+    ]
   }
 }

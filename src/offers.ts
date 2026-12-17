@@ -85,6 +85,7 @@ export const toolSlugs = {
   threeway: 'three-way-invoice-match',
   bids: 'supplier-quote-comparison',
   landed: 'landed-cost-allocation',
+  ppv: 'purchase-price-variance',
   phone: 'phone-number-extractor',
 } as const
 export type LegacyTool = keyof typeof offers

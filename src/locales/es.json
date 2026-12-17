@@ -2063,7 +2063,11 @@
     "Goods": "Valor de mercancía",
     "Freight": "Flete",
     "Duty": "Arancel",
-    "Allocated cost": "Coste asignado"
+    "Allocated cost": "Coste asignado",
+    "Actual": "Precio real",
+    "Change %": "Variación %",
+    "Standard total": "Total estándar",
+    "Actual total": "Total real"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2473,6 +2477,11 @@
     "landed-cost-allocation": {
       "name": "Coste de importación",
       "short": "Repite flete y arancel totales de cada envío y reparte según el valor de la mercancía.",
+      "batch": true
+    },
+    "purchase-price-variance": {
+      "name": "Variación del precio de compra",
+      "short": "Multiplica la diferencia de precio unitario por unidades y suma por proveedor.",
       "batch": true
     }
   }

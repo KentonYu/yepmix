@@ -2063,7 +2063,11 @@
     "Goods": "Warenwert",
     "Freight": "Fracht",
     "Duty": "Zoll",
-    "Allocated cost": "Zugewiesene Kosten"
+    "Allocated cost": "Zugewiesene Kosten",
+    "Actual": "Istpreis",
+    "Change %": "Änderung %",
+    "Standard total": "Sollwert",
+    "Actual total": "Istwert"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2473,6 +2477,11 @@
     "landed-cost-allocation": {
       "name": "Einstandskosten verteilen",
       "short": "Fracht und Zoll je Sendung wiederholen und nach Warenwert auf Artikel verteilen.",
+      "batch": true
+    },
+    "purchase-price-variance": {
+      "name": "Einkaufspreisabweichung",
+      "short": "Istpreis minus Standardpreis mit der Menge multiplizieren und je Lieferant summieren.",
       "batch": true
     }
   }

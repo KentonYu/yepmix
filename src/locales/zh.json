@@ -2067,7 +2067,11 @@
     "Goods": "货值",
     "Freight": "整批运费",
     "Duty": "整批关税",
-    "Allocated cost": "分摊费用"
+    "Allocated cost": "分摊费用",
+    "Actual": "实际价",
+    "Change %": "变化率 %",
+    "Standard total": "标准金额",
+    "Actual total": "实际金额"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2477,6 +2481,11 @@
     "landed-cost-allocation": {
       "name": "到岸成本分摊",
       "short": "各行重复填整批运费和关税，按货值分摊到各 SKU 并算出单位到岸成本。",
+      "batch": true
+    },
+    "purchase-price-variance": {
+      "name": "采购价差分析",
+      "short": "实际与标准单价之差乘以采购量，按供应商汇总超支或节省额。",
       "batch": true
     }
   }

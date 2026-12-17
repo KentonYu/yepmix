@@ -2063,7 +2063,11 @@
     "Goods": "Valeur des biens",
     "Freight": "Fret",
     "Duty": "Droits de douane",
-    "Allocated cost": "Frais répartis"
+    "Allocated cost": "Frais répartis",
+    "Actual": "Prix réel",
+    "Change %": "Évolution %",
+    "Standard total": "Total standard",
+    "Actual total": "Total réel"
   },
   "tools": {
     "split-csv-by-column": {
@@ -2473,6 +2477,11 @@
     "landed-cost-allocation": {
       "name": "Coût de revient importé",
       "short": "Répétez fret et droits de chaque envoi, répartissez au prorata de la valeur et calculez le coût unitaire.",
+      "batch": true
+    },
+    "purchase-price-variance": {
+      "name": "Écart sur prix d’achat",
+      "short": "Multipliez l’écart de prix unitaire par la quantité et totalisez par fournisseur.",
       "batch": true
     }
   }
