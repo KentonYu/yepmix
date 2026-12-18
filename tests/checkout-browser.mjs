@@ -110,15 +110,16 @@ try {
     await page.goto('http://127.0.0.1:4192/sku-generator')
     orders.set('day', 'paid')
     await page.locator('.sku input').first().fill('PAID')
+    await button('Generate SKUs').click()
     await take('Download CSV')
     orders.delete('day')
     await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
-    await upload(inputs.excel(5))
     await page.route('**/api/payments/access', (r) => r.fulfill({ status: 503 }), { times: 1 })
-    await button('Download ZIP').click()
-    await page.getByText('Could not check export access').waitFor()
+    await upload(inputs.excel(5))
+    await page.getByText('Could not check access').waitFor()
     await page.locator('.exportMeter strong').filter({ hasText: '3 / 3' }).waitFor()
-    await take('Check again')
+    await button('Check again').click()
+    await take('Download ZIP')
     const afterZip = requests
     await take('One workbook')
     assert.equal(requests, afterZip)
@@ -126,6 +127,7 @@ try {
     await page.goto('http://127.0.0.1:4192/sku-generator')
     for (const code of ['TRIAL2', 'TRIAL3']) {
       await page.locator('.sku input').first().fill(code)
+      await button('Generate SKUs').click()
       await take('Download CSV')
     }
     await page.locator('.exportMeter strong').filter({ hasText: '0 / 3' }).waitFor()
@@ -141,12 +143,13 @@ try {
     const before = requests
     await open(spec.limit)
     if (tool === 'csv') await button('Prepare ZIP').waitFor()
+    else if (live) await page.locator('.resultLock .btn').waitFor()
     else await button(output[tool][0]).waitFor()
-    assert.equal(requests, before)
+    assert.equal(requests, before + (live && tool !== 'csv' ? 1 : 0))
     await open(spec.limit + 1)
     if (live) {
       if (tool === 'csv') await button('Prepare ZIP').click()
-      await button(output[tool][0]).click()
+      await page.locator('.resultLock .btn').click()
     }
     const pay = button(single)
     await pay.waitFor()
@@ -162,9 +165,9 @@ try {
     const key = tool + original
     orders.set(key, 'paid')
     await button('Check again').click()
-    if (live) await take('Download')
+    if (live) await page.locator('dialog.exportPay').waitFor({ state: 'hidden' })
     for (const label of output[tool]) {
-      await take(live && tool === 'csv' ? 'Try download again' : label)
+      await take(label)
     }
     await open(spec.limit + 1)
     if (live) {
@@ -174,10 +177,13 @@ try {
     assert.equal(last.batch, original)
     if (tool === 'excel') {
       await choose('Split by', 'Group')
-      if (live) await button('Download ZIP').click()
-      await pay.waitFor()
-      assert.notEqual(last.batch, original)
-      if (live) await button('Back to preview').click()
+      if (live) {
+        await take('Download ZIP')
+        assert.equal(last.batch, original)
+      } else {
+        await pay.waitFor()
+        assert.notEqual(last.batch, original)
+      }
       await choose('Split by', 'ID')
       await button('Download ZIP').waitFor()
     }
@@ -187,13 +193,15 @@ try {
     }
     orders.set(key, 'revoked')
     await button(live && tool === 'csv' ? 'Try download again' : output[tool][0]).click()
-    await page.getByText('Download access withdrawn', { exact: true }).waitFor()
+    await page
+      .getByText('Access withdrawn', { exact: true })
+      .waitFor()
     if (!live) assert.equal(await button(output[tool][0]).count(), 0)
     console.log('PASS', tool, 'free limit, paywall, all formats, restore, revocation')
   }
   await page.goto('http://127.0.0.1:4192/' + offers.excel.slug)
   await upload(inputs.excel(8))
-  if (live) await button('Download ZIP').click()
+  if (live) await page.locator('.resultLock .btn').click()
   await button(single).waitFor()
   const choosePass = page.getByRole('radio', { name: /24-hour pass/ })
   await choosePass.check()
@@ -202,7 +210,8 @@ try {
   assert.equal(last.plan, 'day')
   orders.set('day', 'paid')
   await button('Check again').click()
-  await page.getByText(/All tools unlocked in this browser until/).waitFor()
+  if (live) await button('Download ZIP').waitFor()
+  else await page.getByText(/All tools unlocked in this browser until/).waitFor()
   await page.goto('http://127.0.0.1:4192/' + offers.bars.slug)
   await upload(inputs.bars(33))
   if (live) await take('Download PDF')

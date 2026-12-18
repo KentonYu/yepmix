@@ -48,7 +48,7 @@ export default function ExportAccess({ slug }: { slug: string }) {
   const [failure, fail] = useState<Delivery>()
   const [busy, wait] = useState(false)
   const [pass, setPass] = useState<number>()
-  const mutex = useRef(false)
+  const queue = useRef(Promise.resolve())
   const dialog = useRef<HTMLDialogElement>(null)
   const retry = useRef<(job: Delivery) => Promise<void>>(undefined)
   useEffect(() => {
@@ -62,7 +62,6 @@ export default function ExportAccess({ slug }: { slug: string }) {
           if (alive) {
             show(state)
             setPass((until) => (until && until > Date.now() ? until : undefined))
-            if (state.used < monthlyAllowance) open(undefined)
           }
         })
         .catch(() => {})
@@ -70,9 +69,15 @@ export default function ExportAccess({ slug }: { slug: string }) {
     if (channel) channel.onmessage = refresh
     window.addEventListener('focus', refresh)
     const timer = setInterval(refresh, 60000)
-    const run = async (job: Delivery) => {
-      if (mutex.current) return
-      mutex.current = true
+    const process = async (job: Delivery) => {
+      const result = job.result
+      const valid = () => alive && (!result || result.valid())
+      if (!valid()) return
+      const deliver = () => {
+        // Throw inside the IndexedDB transaction so a stale run cannot spend a use.
+        if (!valid()) throw Error('Cancelled')
+        if (!result) dispatchFile(job)
+      }
       wait(true)
       fail(undefined)
       notice('')
@@ -82,35 +87,55 @@ export default function ExportAccess({ slug }: { slug: string }) {
           job.sep ?? '',
           job.column ?? 0,
           tool === 'csv' ? undefined : tool + '-v1',
+          result?.legacy,
         )
         const prior = await allowance(batch.id)
-        if (!alive) return
+        if (!valid()) return
         if (prior.action !== 'repeat') {
           const status = await request('access', batch.id, tool, 'single')
-          if (!alive) return
+          if (!valid()) return
           if (status.state === 'paid' && status.expires && status.expires > Date.now()) {
             if (status.plan === 'single') void batch.remember(status.expires).catch(() => {})
             else setPass(status.expires)
-            dispatchFile(job)
-            notice(tr('Downloads unlocked'))
+            deliver()
+            result?.update('open')
+            notice(tr('Result unlocked'))
             return
           }
           setPass(undefined)
         }
-        const { state, action } = await allowance(batch.id, () => dispatchFile(job))
+        const { state, action } = await allowance(batch.id, deliver)
         if (!alive) return
         show(state)
-        if (action === 'checkout') open({ job, batch })
-        else {
-          notice(tr(action === 'repeat' ? 'Repeat download · No credit used' : 'Download started'))
+        if (action === 'checkout') {
+          if (result && !result.interactive) result.update('locked')
+          else if (valid()) open({ job, batch })
+        } else {
+          result?.update('open')
+          notice(
+            tr(
+              action === 'repeat'
+                ? 'Same batch · No credit used'
+                : result
+                  ? 'Result unlocked'
+                  : 'Download started',
+            ),
+          )
           channel?.postMessage('refresh')
         }
       } catch {
-        if (alive) fail(job)
+        if (result) result.update('failed')
+        else if (alive) fail(job)
       } finally {
-        mutex.current = false
         if (alive) wait(false)
       }
+    }
+    const run = (job: Delivery) => {
+      queue.current = queue.current.then(
+        () => process(job),
+        () => process(job),
+      )
+      return queue.current
     }
     retry.current = run
     const remove = registerDownloads(run)
@@ -138,15 +163,18 @@ export default function ExportAccess({ slug }: { slug: string }) {
   const state = usage ?? currentUsage(undefined, Date.now())
   const reset = new Date(state.reset).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
   const remaining = monthlyAllowance - state.used
+  const single =
+    (slug.endsWith('-calculator') && slug !== 'inventory-reorder-calculator') ||
+    slug === 'currency-converter'
   return (
     <>
       <div className="exportMeter">
         <strong>
           {pass
-            ? tr('Downloads unlocked')
+            ? tr('All tools unlocked')
             : usage
-              ? tr('Free batches left') + ' · ' + remaining + ' / ' + monthlyAllowance
-              : tr('3 free batches per month')}
+              ? tr('Free results left') + ' · ' + remaining + ' / ' + monthlyAllowance
+              : tr('3 free full results per month')}
         </strong>
         <span>
           {pass
@@ -158,18 +186,27 @@ export default function ExportAccess({ slug }: { slug: string }) {
         <a href={route('/pricing')} target="_blank" rel="noopener">
           {tr('Pricing')} ↗
         </a>
+        {!pass && (
+          <small className="usageNote">
+            {single
+              ? tr('Single calculations are free. Only batch results count.')
+              : remaining
+                ? tr('A new full result uses 1 free credit automatically. Samples are free.')
+                : tr('Preview for free. Unlock a full result only if you need it.')}
+          </small>
+        )}
       </div>
       {(busy || message) && (
         <div className="exportToast" role="status">
           {busy ? tr('Checking access…') : message}
-          {!busy && usage && !pass ? ' · ' + tr('Free batches left') + ' ' + remaining : ''}
+          {!busy && usage && !pass ? ' · ' + tr('Free results left') + ' ' + remaining : ''}
         </div>
       )}
       {(pending || failure) && (
         <dialog className="exportPay" ref={dialog} aria-labelledby="payTitle" onCancel={close}>
           <header>
             <h2 id="payTitle">
-              {tr(failure ? 'Could not check export access' : 'Free batches used')}
+              {tr(failure ? 'Could not check access' : 'No free results left this month')}
             </h2>
             <button aria-label={tr('Close')} onClick={close}>
               <X size={19} />
@@ -190,7 +227,8 @@ export default function ExportAccess({ slug }: { slug: string }) {
             pending && (
               <>
                 <p>
-                  {tr('Resets')} {reset} · {tr('Keep this preview open to download after payment.')}
+                  {tr('Resets')} {reset} ·{' '}
+                  {tr('Keep this preview open. Payment unlocks the full result.')}
                 </p>
                 <Checkout
                   tool={tool}
@@ -199,9 +237,19 @@ export default function ExportAccess({ slug }: { slug: string }) {
                   count={1}
                   sep=""
                   resolved={pending.batch}
+                  onGranted={
+                    pending.job.result
+                      ? (expires, plan) => {
+                          if (plan !== 'single') setPass(expires)
+                          pending.job.result?.update('open')
+                          notice(tr('Result unlocked'))
+                          close()
+                        }
+                      : undefined
+                  }
                   accepted
                 >
-                  <Confirm job={pending.job} close={close} />
+                  {!pending.job.result && <Confirm job={pending.job} close={close} />}
                 </Checkout>
               </>
             )

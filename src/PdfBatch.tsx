@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { useResultAccess, sourceFiles } from './ResultAccess'
 import { useEffect, useState, useRef } from 'react'
 import {
   ArrowDown,
@@ -272,28 +274,29 @@ export function PdfBatch({ mode, onActive }: { mode: Mode; onActive: (a: boolean
       requestAnimationFrame(() => result.current?.scrollIntoView({ block: 'start' }))
     })
   }
+  const source = useMemo(
+    () => (outputs.length && !sample ? sourceFiles(rows.map((r) => r.file)) : undefined),
+    [outputs, rows, sample],
+  )
+  const access = useResultAccess(source, sample, '', 0, async () => {
+    if (!extract && !compress && mode !== 'pdfimages')
+      return outputs.length === 1 ? { file: outputs[0].blob } : undefined
+    const settings = extract ? [o.ocr, o.language] : [o.dpi, compress ? o.quality : null]
+    return {
+      file: new Blob(rows.map((r) => r.file)),
+      sep: JSON.stringify([settings, rows.map((r) => [r.file.size, selection(r.range, r.pages)])]),
+    }
+  })
   async function download() {
     await run(async (signal) => {
       const { bundle } = await import('./pdfBatchEngine')
       const file = await bundle(outputs)
       signal.throwIfAborted()
-      // The batch is shared across TXT/Markdown and JPG/PNG, independent of ZIP timestamps.
-      const settings = extract ? [o.ocr, o.language] : [o.dpi, compress ? o.quality : null]
-      const batch =
-        extract || compress || mode === 'pdfimages'
-          ? {
-              file: new Blob(rows.map((r) => r.file)),
-              sep: JSON.stringify([
-                settings,
-                rows.map((r) => [r.file.size, selection(r.range, r.pages)]),
-              ]),
-            }
-          : {}
       await save(
         file.name,
         extract ? new Blob([text], { type: 'text/plain;charset=utf-8' }) : file.blob,
         file.blob.type,
-        { sample, ...batch },
+        access.identity,
       )
     })
   }
@@ -547,44 +550,49 @@ export function PdfBatch({ mode, onActive }: { mode: Mode; onActive: (a: boolean
         </p>
       )}
       <div className="reportAnchor" ref={result}>
-        {!!outputs.length && (
-          <>
-            <div className="reportBar">
-              <strong>
-                {extract
-                  ? tr('Pages') + ' · ' + outputs[0].pages
-                  : bytes(total) + ' → ' + bytes(size)}
-                {compress && ' (' + Math.round((size / total - 1) * 100) + '%)'}
-              </strong>
-              <button
-                className="btn batchDownload"
-                disabled={busy || (extract && (!text.trim() || text.length > 2000000))}
-                onClick={download}
-              >
-                <Download />
-                {tr('Download')} ·{' '}
-                {outputs.length > 1 ? 'ZIP' : outputs[0].name.split('.').pop()?.toUpperCase()}
-              </button>
-            </div>
-            {compress && size >= total && (
-              <p role="status">
-                {tr('The result is not smaller. Try a lower resolution or keep your originals.')}
-              </p>
-            )}
-            {extract ? (
-              <textarea
-                aria-label={tr('Extracted text')}
-                rows={18}
-                value={text}
-                maxLength={2000000}
-                disabled={busy}
-                onChange={(e) => edit(e.target.value)}
-              />
-            ) : (
-              <Preview outputs={outputs} />
-            )}
-          </>
-        )}
+        {!!outputs.length &&
+          (access.gate(
+            <p>
+              {tr('Limited preview')} · {outputs.length} {tr('Files')}
+            </p>,
+          ) || (
+            <>
+              <div className="reportBar">
+                <strong>
+                  {extract
+                    ? tr('Pages') + ' · ' + outputs[0].pages
+                    : bytes(total) + ' → ' + bytes(size)}
+                  {compress && ' (' + Math.round((size / total - 1) * 100) + '%)'}
+                </strong>
+                <button
+                  className="btn batchDownload"
+                  disabled={busy || (extract && (!text.trim() || text.length > 2000000))}
+                  onClick={download}
+                >
+                  <Download />
+                  {tr('Download')} ·{' '}
+                  {outputs.length > 1 ? 'ZIP' : outputs[0].name.split('.').pop()?.toUpperCase()}
+                </button>
+              </div>
+              {compress && size >= total && (
+                <p role="status">
+                  {tr('The result is not smaller. Try a lower resolution or keep your originals.')}
+                </p>
+              )}
+              {extract ? (
+                <textarea
+                  aria-label={tr('Extracted text')}
+                  rows={18}
+                  value={text}
+                  maxLength={2000000}
+                  disabled={busy}
+                  onChange={(e) => edit(e.target.value)}
+                />
+              ) : (
+                <Preview outputs={outputs} />
+              )}
+            </>
+          ))}
       </div>
     </section>
   )

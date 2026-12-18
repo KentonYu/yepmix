@@ -110,8 +110,8 @@ try {
     alignment.text.trim().split(/\s+/),
     Array.from({ length: 30 }, (_, i) => String(i + 1)),
   )
-  await left(3)
-  assert.equal(checks.length, 0)
+  await left(2)
+  assert.equal(checks.length, 1)
   const merged = await download()
   assert.deepEqual(merged.pdf.getPage(0).getSize(), { width: 612, height: 792 })
   assert.equal(merged.pdf.getPageCount(), 2)
@@ -144,7 +144,7 @@ try {
   assert.equal(a4.pdf.getPageCount(), 2)
   assert.equal(a4.text.match(/Casey/g).length, 4)
   assert.deepEqual(Object.values(a4.pdf.getPage(0).getSize()).map(Math.round), [595, 842])
-  await left(1)
+  await left(2)
   await p.getByLabel('Label layout').fill('{{Missing}}')
   await p.getByRole('alert').filter({ hasText: 'Unknown column' }).waitFor()
   assert.ok(await role('button', 'Download PDF').isDisabled())
@@ -185,14 +185,24 @@ try {
     roll.pdf.getPage(1).node.Resources().lookupMaybe(PDFName.of('XObject'), PDFDict)?.keys()
       .length > 0,
   )
-  await left(0)
+  await left(1)
   await choose('Copies per row', '2')
   await ready()
-  await click('Download PDF')
+  await download()
+  await left(1)
+  assert.match(await p.locator('.mailZoom').innerText(), /Élodie/)
+  for (const name of ['Third', 'Fourth']) {
+    await click('Start over')
+    await upload('input.csv', Buffer.from(template.replace('Casey', name)))
+    if (name === 'Third') await ready()
+  }
+  await left(0)
+  await p.locator('.resultLock .btn').click()
   await role('button', 'Pay $1.00').waitFor()
   await click('Back to preview')
-  assert.match(await p.locator('.mailZoom').innerText(), /Élodie/)
-  assert.equal(checks.length, 4)
+  await p.locator('.resultLock .btn').waitFor()
+  assert.equal(checks.length, 5)
+  assert.equal(checks[3], checks[4])
   assert.deepEqual(errors, [])
   console.log(
     'PASS A4 and 4x6 PDF, XLSX sheet selection, CJK rendering, fit errors, mobile, paywall and request privacy',

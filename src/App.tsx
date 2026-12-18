@@ -625,7 +625,7 @@ function Directory() {
             <section className="directoryNotes">
               <h2 className="categoryName">{tr('Using YepMix')}</h2>
               <p>{tr('Files and values are processed in this browser. You do not need an account.')} <a href={route('/privacy')}>{tr('Privacy')}</a></p>
-              <p>{tr('Previews, calculations, samples and templates are always free. Only result downloads count.')} {tr('Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.')} <a href={route('/pricing')}>{tr('Pricing')}</a></p>
+              <p>{tr('Successful batches unlock automatically while you have free credits. After that, preview for free and choose whether to unlock. Single calculations, samples and templates are always free.')} {tr('This browser shares 3 free batches across all tools. Credits reset at local midnight on the first of each month.')} <a href={route('/pricing')}>{tr('Pricing')}</a></p>
             </section>
           )}
           {tab === 'recent' && recent.length > 0 && !search && (
@@ -1022,7 +1022,7 @@ function Info({ path }: { path: string }) {
               <p>{batchPricing('')}</p>
               <p>
                 {tr(
-                  'One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.',
+                  'One successful batch uses one credit. View, copy or download the result and repeat the same batch within 24 hours at no extra cost.',
                 )}
               </p>
             </>
@@ -1037,7 +1037,7 @@ function Info({ path }: { path: string }) {
           )}
           <p>
             {tr(
-              'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',
+              'Keep this tab open. Use the same files and settings in this browser to reopen the result for 24 hours.',
             )}
           </p>
           <h2>{tr('Using spreadsheet tools')}</h2>

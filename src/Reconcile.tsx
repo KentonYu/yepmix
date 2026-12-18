@@ -1,3 +1,5 @@
+import { useResultAccess, sourceFiles } from './ResultAccess'
+import { useMemo as useSource } from 'react'
 import { useRef, useState } from 'react'
 import {
   FileSpreadsheet,
@@ -368,6 +370,16 @@ export function Reconcile({ onActive }: { onActive: (v: boolean) => void }) {
     }
   }
   const [a, b] = pair
+  const inputs = useSource(
+    () =>
+      report && a && b && (a.file || b.file)
+        ? sourceFiles([a.file, b.file].filter((x): x is File => !!x))
+        : undefined,
+    [report, a, b],
+  )
+  const access = useResultAccess(inputs, !a?.file && !b?.file, '', 0, async () =>
+    report ? { file: new Blob([await workbook(report)]) } : undefined,
+  )
   function run() {
     if (!a || !b) return
     try {
@@ -394,7 +406,7 @@ export function Reconcile({ onActive }: { onActive: (v: boolean) => void }) {
         'reconciliation.xlsx',
         bytes,
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        { sample: !a.file && !b.file },
+        access.identity,
       )
     } catch {
       fail(tr('Download failed. Try again.'))
@@ -456,7 +468,12 @@ export function Reconcile({ onActive }: { onActive: (v: boolean) => void }) {
         </p>
       )}
       <div ref={out} className="reconAnchor">
-        {report && <Results report={report} download={download} busy={busy} />}
+        {report &&
+          (access.gate(
+            <p>
+              {report.entries.length} {tr('Rows')} · {tr('Limited preview')}
+            </p>,
+          ) || <Results report={report} download={download} busy={busy} />)}
       </div>
       {!active && (
         <div className="reconGuide">

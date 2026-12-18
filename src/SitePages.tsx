@@ -10,13 +10,13 @@ export const sitePages = {
   '/pricing': {
     title: tr('Pricing'),
     description: tr(
-      'Compare free downloads, one-time purchases and monthly access to YepMix batch tools.',
+      'Compare free results, one-time purchases and monthly access to YepMix tools.',
     ),
   },
   '/terms': {
     title: tr('Terms of Service'),
     description: tr(
-      'These terms cover the use of YepMix browser tools and the purchase of digital exports and subscriptions.',
+      'These terms cover the use of YepMix browser tools, full results and subscriptions.',
     ),
   },
   '/refunds': {
@@ -73,7 +73,7 @@ export function PaymentPrivacy() {
       <h2>{tr('Payment and access')}</h2>
       <p>
         {tr(
-          'This browser stores your monthly count and repeat downloads. To check access, we send the tool, plan and a random batch ID. We never send file names, contents or fingerprints.',
+          'This browser stores your usage and repeat access. To check access, we send the tool, plan and a random batch ID. File names, contents and fingerprints stay local.',
         )}
       </p>
       <p>
@@ -104,7 +104,7 @@ const tiers = [
     name: tr('Free'),
     amount: '$0',
     text: tr(
-      '3 free export batches each month, shared across all tools in this browser. No account required.',
+      'Get 3 full results each month across all tools in this browser. No account required.',
     ),
   },
   {
@@ -113,7 +113,7 @@ const tiers = [
     name: tr('One batch'),
     amount: price(),
     text: tr(
-      'Preview for free. Pay at export for one batch above the free limit. Download it again for 24 hours with the same files and settings.',
+      'Unlock one full result for 24 hours, including repeat downloads. No subscription.',
     ),
   },
   {
@@ -158,7 +158,7 @@ function Pricing() {
         {checkoutTest
           ? tr('Test checkout · No real charges')
           : tr(
-              'Previews, calculations, samples and templates are always free. Only result downloads count.',
+              'Successful batches unlock automatically while you have free credits. After that, preview for free and choose whether to unlock. Single calculations, samples and templates are always free.',
             )}
       </p>
       <section>
@@ -215,17 +215,17 @@ function Pricing() {
           <h2>{tr('Free allowance')}</h2>
           <p id="tools">
             {tr(
-              'Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.',
+              'This browser shares 3 free batches across all tools. Credits reset at local midnight on the first of each month.',
             )}
           </p>
           <p>
             {tr(
-              'One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.',
+              'One successful batch uses one credit. View, copy or download the result and repeat the same batch within 24 hours at no extra cost.',
             )}
           </p>
           <p>
             {tr(
-              'New input or different processing settings start a new batch. We never charge automatically when your free batches run out.',
+              'New data or a different tool starts a new batch. Failed processing uses no credit. Running out never triggers a payment.',
             )}
           </p>
         </div>
@@ -300,12 +300,12 @@ export function SitePage({ path }: { path: keyof typeof sitePages }) {
               <h2>{tr('Payment and access')}</h2>
               <p>
                 {tr(
-                  'Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.',
+                  'This browser shares 3 free batches across all tools. Credits reset at local midnight on the first of each month.',
                 )}
               </p>
               <p>
                 {tr(
-                  'One ZIP counts as one batch. Download the same results in any format within 24 hours without using another batch.',
+                  'One successful batch uses one credit. View, copy or download the result and repeat the same batch within 24 hours at no extra cost.',
                 )}
               </p>
               <p>

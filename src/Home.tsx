@@ -58,7 +58,7 @@ export function Home() {
           </li>
           <li>
             <CircleCheck />
-            {tr('{n} free exports per month').replace('{n}', String(monthlyAllowance))}
+            {tr('{n} free full results per month').replace('{n}', String(monthlyAllowance))}
           </li>
         </ul>
         <div className="homeActions">

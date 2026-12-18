@@ -1,4 +1,5 @@
 import './studio.css'
+import { useResultAccess, sourceFiles } from './ResultAccess'
 import { checkoutTest } from './mode'
 import { labelResult } from './download'
 import ScriptAction from './ScriptAction.jsx'
@@ -690,13 +691,7 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selecte
     report('')
     call(
       { type: 'export', opts, split, ids: opts.range === 'selected' ? selected : undefined },
-      (bytes) =>
-        save(
-          file,
-          bytes,
-          vcf ? 'text/vcard;charset=utf-8' : undefined,
-          split ? { file: plan.snapshot, sep: settings, sample } : { sample },
-        ),
+      (bytes) => save(file, bytes, vcf ? 'text/vcard;charset=utf-8' : undefined, { sample }),
       editor ? report : undefined,
     )
   }
@@ -1388,6 +1383,8 @@ export default function Studio({ slug, onActive }) {
     [action, set] = useState(),
     [error, fail] = useState(''),
     [busy, wait] = useState(false)
+  const [input, setInput] = useState()
+  const access = useResultAccess(data?.count ? input : undefined, sample, 'studio-source')
   const [revision, bump] = useState(0)
   const [importMode, setImportMode] = useState('Stack rows')
   const [selected, selectRows] = useState([])
@@ -1402,7 +1399,8 @@ export default function Studio({ slug, onActive }) {
     activate(entry)
     modified(changed)
   }
-  function opened({ entry, data, saved }) {
+  function opened({ entry, data, saved, snapshot }) {
+    setInput(snapshot)
     list([[{ name: entry.name }]])
     configure({ sheets: [0] })
     saveFilters(saved)
@@ -1419,6 +1417,7 @@ export default function Studio({ slug, onActive }) {
   function reset() {
     worker.current?.terminate()
     worker.current = null
+    setInput(undefined)
     list(null)
     saveFilters([])
     connected(null)
@@ -1458,8 +1457,9 @@ export default function Studio({ slug, onActive }) {
     wait(request.type === 'script' ? 'script' : true)
     fail('')
     w.onmessage = ({ data: { output, error, identity } }) => {
-      if (identity || sample) labelResult(output, { ...identity, sample })
-      if (sample && output?.report) labelResult(output.report, { sample: true })
+      const grant = data?.count && input ? access.identity : { ...identity, sample }
+      labelResult(output, grant)
+      if (output?.report) labelResult(output.report, grant)
       wait(false)
       if (error) onError(errorText(error))
       else done(output, request)
@@ -1476,6 +1476,7 @@ export default function Studio({ slug, onActive }) {
       return
     }
     restrict(false)
+    setInput(sourceFiles(files))
     setImportMode(opts.reviewColumns ? 'Map columns' : 'Stack rows')
     mark(sample)
     call({ type: 'load', files, opts, editor: slug === 'csv-editor' }, (info) => {
@@ -1519,6 +1520,19 @@ export default function Studio({ slug, onActive }) {
     display(null)
     fail('')
   }
+  if (!access.full)
+    return (
+      <div className="studio">
+        <button className="link" onClick={reset}>
+          {tr('Start over')}
+        </button>
+        {access.gate(
+          <p>
+            {data.count} {tr('Rows')} · {tr('Limited preview')}
+          </p>,
+        )}
+      </div>
+    )
   const reusable =
     data &&
     !data.manual &&

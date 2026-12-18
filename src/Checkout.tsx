@@ -26,6 +26,7 @@ type Props = {
   zip?: Blob
   large?: boolean
   accepted: boolean
+  onGranted?: (expires:number,plan:Plan)=>void
   onDownload?: () => void
 }
 
@@ -57,6 +58,7 @@ export function Checkout({
   large,
   accepted,
   onDownload,
+  onGranted,
   tool = 'csv',
   children,
 }: Props) {
@@ -93,7 +95,8 @@ export function Checkout({
       }
       setResult(next)
       setMessage('')
-      if (next.state === 'paid' && next.expires) {
+      if (next.state === 'paid' && next.expires && next.expires > Date.now()) {
+        onGranted?.(next.expires,next.plan)
         if (next.plan === 'single') void current.remember(next.expires).catch(() => {})
         if (download && zip) {
           const a = document.createElement('a')
@@ -223,7 +226,7 @@ export function Checkout({
                     ? tr('Waiting for payment')
                     : tr('Still confirming payment')
                   : state === 'revoked'
-                    ? tr('Download access withdrawn')
+                    ? tr('Access withdrawn')
                     : state === 'paused'
                       ? tr('Checkout is paused')
                       : plan === 'day'
@@ -247,7 +250,7 @@ export function Checkout({
                     new Date(result.expires).toLocaleString(locale)
                   : paid
                     ? tr(
-                        'Payment confirmed. Download this batch again in this browser for 24 hours after payment.',
+                        'Payment confirmed. Reopen this result in this browser for 24 hours.',
                       )
                     : waiting
                       ? tr('Finish checkout in the Creem tab. If it closed, resume the same order.')
@@ -342,7 +345,7 @@ export function Checkout({
             {tr(
               zip && !large
                 ? 'Keep this tab open. To restore a purchase, reselect the same file, delimiter and column here. Changing any of them starts a different batch.'
-                : 'Keep this tab open. Use the same files and settings in this browser to restore downloads for 24 hours.',
+                : 'Keep this tab open. Use the same files and settings in this browser to reopen the result for 24 hours.',
             )}
           </p>
         )}

@@ -163,20 +163,22 @@ try {
     await p.locator('.ledgerFile').first().waitFor()
     for (const paid of [38, 41, 42]) {
       await put('Invoice,Amount\nINV-007,' + paid)
-      await rows.first().waitFor()
       if (paid !== 42) {
+        await rows.first().waitFor()
         await download()
         await meter(paid === 38 ? 1 : 0)
       }
     }
-    await p.locator('.reconResults .btn').click()
+    await p.locator('.resultLock .btn').click()
     const pay = p.locator('dialog.exportPay')
     await pay.getByText('Pay $1.00', { exact: true }).waitFor()
     for (const price of ['$2.99', '$5.99']) assert.ok((await pay.innerText()).includes(price))
     await click('Back to preview')
-    assert.match(await rows.innerText(), /Paid in full/)
-    assert.deepEqual(actions, ['access', 'access', 'access', 'access', 'status'])
+    assert.equal(await rows.count(), 0)
+    await p.locator('.resultLock .btn').waitFor()
+    assert.deepEqual(actions, ['access', 'access', 'access', 'access', 'access', 'status'])
     assert.equal(JSON.parse(requests[3]).batch, JSON.parse(requests[4]).batch)
+    assert.equal(JSON.parse(requests[3]).batch, JSON.parse(requests[5]).batch)
     console.log('PASS fourth batch shows current prices and preserves results without checkout')
   }
   assert.deepEqual(errors, [])

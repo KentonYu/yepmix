@@ -43,37 +43,37 @@ const returnCopy = {
 const genericReturn = {
   zh: [
     '返回工具',
-    'YepMix 与 Creem 核实付款后即可下载。',
+    'YepMix 与 Creem 核实付款后，完整结果会自动解锁。',
     '在此浏览器使用相同文件和设置即可恢复购买。',
     '重新打开工具',
   ],
   en: [
     'Return to your tool',
-    'YepMix verifies payment with Creem before enabling downloads.',
+    'Your full result unlocks once YepMix verifies your payment with Creem.',
     'To recover a purchase, reopen the same files with the same settings in this browser.',
     'Reopen tool',
   ],
   de: [
     'Zurück zum Tool',
-    'YepMix prüft die Zahlung bei Creem.',
+    'Nach der Zahlungsbestätigung durch Creem schaltet YepMix das vollständige Ergebnis frei.',
     'Öffnen Sie dieselben Dateien mit denselben Einstellungen in diesem Browser.',
     'Tool öffnen',
   ],
   fr: [
     'Revenez à votre outil',
-    'YepMix vérifie le paiement auprès de Creem.',
+    'YepMix débloque le résultat complet dès que Creem confirme le paiement.',
     'Rouvrez les mêmes fichiers avec les mêmes réglages dans ce navigateur.',
     'Rouvrir l’outil',
   ],
   es: [
     'Vuelve a la herramienta',
-    'YepMix verifica el pago con Creem.',
+    'YepMix desbloquea el resultado completo cuando Creem confirma el pago.',
     'Abre los mismos archivos con los mismos ajustes en este navegador.',
     'Abrir herramienta',
   ],
   ja: [
     'ツールに戻る',
-    'Creem で支払いを確認してからダウンロードを有効にします。',
+    'Creem で支払いを確認すると全結果が自動的に利用可能になります。',
     'このブラウザで同じファイルと設定を選択すると購入を復元できます。',
     'ツールを開く',
   ],

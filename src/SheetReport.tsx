@@ -1,3 +1,4 @@
+import { useResultAccess } from './ResultAccess'
 import { useRef, useState, useMemo, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Download, ArrowRight } from 'lucide-react'
 import type { Table, Report } from './financeReports'
@@ -24,7 +25,9 @@ function workbook(tables: Table[]) {
     const timer = setTimeout(() => finish(), 60000)
     worker.onerror = () => finish()
     worker.onmessage = (e) => finish(e.data)
-    worker.postMessage(tables.map((t) => ({ ...t, name: tr(t.name), head: t.head.map((_, i) => header(t, i)) })))
+    worker.postMessage(
+      tables.map((t) => ({ ...t, name: tr(t.name), head: t.head.map((_, i) => header(t, i)) })),
+    )
   })
 }
 const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -69,7 +72,7 @@ function Preview({ table }: { table: Table }) {
           <thead>
             <tr>
               {table.head.map((_, i) => (
-                <th key={i}>{header(table,i)}</th>
+                <th key={i}>{header(table, i)}</th>
               ))}
             </tr>
           </thead>
@@ -77,7 +80,7 @@ function Preview({ table }: { table: Table }) {
             {rows.slice(page * 25, page * 25 + 25).map((row, i) => (
               <tr key={i}>
                 {row.map((v, j) => (
-                  <td key={j} data-label={header(table,j)}>
+                  <td key={j} data-label={header(table, j)}>
                     {v === '' ? '—' : table.money.includes(j) ? format.format(Number(v)) : v}
                   </td>
                 ))}
@@ -116,6 +119,10 @@ function Editor<T extends object>({ source, close, config }: EditorProps & { con
   const sheet = source.sheets[sheetNo]
   const [o, set] = useState(() => defaults(sheet.head, !source.file))
   const [report, show] = useState<Report>()
+  const access = useResultAccess(report ? source.file : undefined, !source.file, '', 0, async () =>
+    report ? { file: new Blob([await workbook(report.tables)]) } : undefined,
+  )
+  const detail = report?.tables.find((t) => t.name === 'Details' && t.rows.length > 1)
   const [tab, select] = useState(0)
   const [busy, wait] = useState(false)
   const [error, fail] = useState('')
@@ -144,7 +151,7 @@ function Editor<T extends object>({ source, close, config }: EditorProps & { con
         mode + '.xlsx',
         await workbook(report.tables),
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        { sample: !source.file },
+        access.identity,
       )
     } catch {
       fail(tr('Download failed. Try again.'))
@@ -205,7 +212,7 @@ function Editor<T extends object>({ source, close, config }: EditorProps & { con
         </p>
         {!report && (
           <button className="btn" onClick={run}>
-            {tr('Preview report')}
+            {tr('Process report')}
             <ArrowRight />
           </button>
         )}
@@ -216,25 +223,62 @@ function Editor<T extends object>({ source, close, config }: EditorProps & { con
         </p>
       )}
       <div ref={result} className="reportAnchor">
-        {report && (
-          <>
-            {config.summary?.(report)}
-            <div className="reportBar">
-              <div className="reportTabs">
-                {report.tables.map((t, i) => (
-                  <button key={i} aria-pressed={tab === i} onClick={() => select(i)}>
-                    {tr(t.name)} · {t.rows.length}
-                  </button>
-                ))}
+        {report &&
+          (!access.full ? (
+            access.gate(
+              <div className="partialResult">
+                <p>
+                  {report.count} {tr('Rows')} · {tr('Limited preview')}
+                </p>
+                {detail && (
+                  <div className="reportScroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {detail.head.map((_, i) => (
+                            <th key={i}>{header(detail, i)}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {detail.rows.slice(0, Math.min(3, detail.rows.length - 1)).map((row, i) => (
+                          <tr key={i}>
+                            {row.map((v, j) => (
+                              <td key={j}>
+                                {v === ''
+                                  ? '—'
+                                  : detail.money.includes(j)
+                                    ? format.format(Number(v))
+                                    : v}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>,
+            )
+          ) : (
+            <>
+              {config.summary?.(report)}
+              <div className="reportBar">
+                <div className="reportTabs">
+                  {report.tables.map((t, i) => (
+                    <button key={i} aria-pressed={tab === i} onClick={() => select(i)}>
+                      {tr(t.name)} · {t.rows.length}
+                    </button>
+                  ))}
+                </div>
+                <button className="btn" disabled={busy} onClick={download}>
+                  <Download />
+                  {tr(busy ? 'Preparing…' : 'Download full report')} · XLSX
+                </button>
               </div>
-              <button className="btn" disabled={busy} onClick={download}>
-                <Download />
-                {tr(busy ? 'Preparing…' : 'Download full report')} · XLSX
-              </button>
-            </div>
-            <Preview key={tab} table={report.tables[tab]} />
-          </>
-        )}
+              <Preview key={tab} table={report.tables[tab]} />
+            </>
+          ))}
       </div>
     </section>
   )

@@ -1,3 +1,5 @@
+import { useResultAccess } from './ResultAccess'
+import { useMemo } from 'react'
 import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
@@ -466,6 +468,28 @@ export function ImageRedactor({ faces = false }: { faces?: boolean }) {
       'Scan stopped. Try again or redact manually.',
     )
   }
+  const original = useMemo(
+    () => (review && complete && !total ? new Blob(items.map((it) => it.file ?? '')) : undefined),
+    [review, complete, total, items],
+  )
+  const access = useResultAccess(
+    original,
+    items.every((it) => !it.file),
+    JSON.stringify(items.map((it) => it.file?.size)),
+    0,
+    async () =>
+      original
+        ? {
+            file: original,
+            sep: JSON.stringify(
+              items.map((it) => [
+                it.file?.size,
+                it.masks.map(({ style, boxes, stroke }) => [style, boxes, stroke]),
+              ]),
+            ),
+          }
+        : undefined,
+  )
   async function download() {
     await run(
       'Preparing download…',
@@ -484,16 +508,12 @@ export function ImageRedactor({ faces = false }: { faces?: boolean }) {
             type: 'application/zip',
           })
         }
-        await save(multi ? 'yepmix-redacted.zip' : 'yepmix-redacted.png', blob, undefined, {
-          sample: items.every((it) => !it.file),
-          file: new Blob(items.map((it) => it.file ?? '')),
-          sep: JSON.stringify(
-            items.map((it) => [
-              it.file?.size,
-              it.masks.map(({ style, boxes, stroke }) => [style, boxes, stroke]),
-            ]),
-          ),
-        })
+        await save(
+          multi ? 'yepmix-redacted.zip' : 'yepmix-redacted.png',
+          blob,
+          undefined,
+          access.identity,
+        )
       },
       'Could not export. Try a smaller image.',
     )
@@ -722,13 +742,19 @@ export function ImageRedactor({ faces = false }: { faces?: boolean }) {
             {tr('Blur can leave people recognizable. Use an opaque mask for private details.')}
           </p>
         )}
-        <Editor
-          key={index}
-          {...{ item, zoom, brush, style, width, pan }}
-          review={review || !!busy}
-          commit={(m) => update(add(item, m, item.hits?.length ? item.hits : undefined))}
-          cover={cover}
-        />
+        {access.gate(
+          <p>
+            {items.length} {tr('Files')} · {tr('Limited preview')}
+          </p>,
+        ) || (
+          <Editor
+            key={index}
+            {...{ item, zoom, brush, style, width, pan }}
+            review={review || !!busy}
+            commit={(m) => update(add(item, m, item.hits?.length ? item.hits : undefined))}
+            cover={cover}
+          />
+        )}
         <div className="redScan">
           <div className="redRow">
             {faceMode ? (
@@ -812,10 +838,12 @@ export function ImageRedactor({ faces = false }: { faces?: boolean }) {
           {review ? (
             <>
               <button onClick={() => setReview(false)}>{tr('Edit')}</button>
-              <button className="btn" onClick={download}>
-                <Download />
-                {tr(multi ? 'Download ZIP' : 'Download PNG')}
-              </button>
+              {access.full && (
+                <button className="btn" onClick={download}>
+                  <Download />
+                  {tr(multi ? 'Download ZIP' : 'Download PNG')}
+                </button>
+              )}
             </>
           ) : (
             <>

@@ -155,7 +155,7 @@ try {
   assert.equal(separate.maps[0].length, 3)
   assert.equal(separate.maps[1].length, 4)
   assert.deepEqual(separate.maps[0][1], ['00999', '', 6, -16.2])
-  await left(1)
+  await left(2)
   await click('Start over')
   const png = await p.evaluate(() => {
     const c = document.createElement('canvas')
@@ -195,13 +195,23 @@ try {
     scanned.maps[0].some((row) => row.includes('Coffee') && row.includes('120')),
     JSON.stringify(scanned.maps),
   )
-  await left(0)
+  await left(1)
   await cell(2, 1).fill('New value')
-  await click('Download Excel')
+  await download()
+  await left(1)
+  assert.equal(await cell(2, 1).inputValue(), 'New value')
+  for (const n of [1, 2]) {
+    await click('Start over')
+    await upload([await fixture('extra.pdf', n)])
+    if (n === 1) await ready()
+  }
+  await left(0)
+  await p.locator('.resultLock .btn').click()
   await role('button', 'Pay $1.00').waitFor()
   await click('Back to preview')
-  assert.equal(await cell(2, 1).inputValue(), 'New value')
-  assert.equal(checks.length, 4)
+  await p.locator('.resultLock .btn').waitFor()
+  assert.equal(checks.length, 5)
+  assert.equal(checks[3], checks[4])
   assert.deepEqual(errors, [])
   console.log(
     'PASS sheet selection, row exclusions, local OCR, paywall retention and request privacy',

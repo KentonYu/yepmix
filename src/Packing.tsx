@@ -1,3 +1,4 @@
+import { useResultAccess } from './ResultAccess'
 import { useState, useLayoutEffect, useMemo } from 'react'
 import {
   ChevronLeft,
@@ -117,6 +118,11 @@ function Editor({ source, close }: EditorProps) {
       clearTimeout(timer)
     }
   }, [batch, opts])
+  const access = useResultAccess(plan ? source.file : undefined, !source.file, '', 0, async () =>
+    source.file
+      ? { file: source.file, sep: JSON.stringify([index, mapping, filter, opts]) }
+      : undefined,
+  )
   const p = plan?.pages[page]
   function dropdown(label: string, options: string[], value: number, change: (i: number) => void) {
     return (
@@ -146,11 +152,7 @@ function Editor({ source, close }: EditorProps) {
     wait(true)
     fail('')
     try {
-      const identity = {
-        sample: !source.file,
-        file: source.file,
-        sep: JSON.stringify([index, mapping, filter, opts]),
-      }
+      const identity = access.identity
       if (list) await save('pick-list.csv', csv(pickTable(batch)), 'text/csv', identity)
       else {
         const { packingPDF } = await import('./packingPdf')
@@ -250,133 +252,143 @@ function Editor({ source, close }: EditorProps) {
           )}
         </div>
         <section className="mailOutput">
-          {batch && (
-            <div className="mailCounts">
-              <b>
-                {tr('Orders')} · {batch.orders.length}
-              </b>
-              <span>
-                {tr('Units')} · {batch.units}
-              </span>
-              <span>
-                {tr('Pages')} · {plan?.pages.length ?? '…'}
-              </span>
-            </div>
-          )}
-          {batch && !!(batch.skipped.length || batch.skippedLines) && (
-            <div className="mailWarning">
-              {batch.skipped.length > 0 && (
-                <details open={batch.skipped.length <= 5}>
-                  <summary>
-                    {tr('Orders skipped')} · {batch.skipped.length}
-                  </summary>
-                  {batch.skipped.join(', ')}
-                </details>
-              )}
-              {batch.skippedLines > 0 && (
-                <div>
-                  {tr('Other lines skipped')} · {batch.skippedLines}
-                </div>
-              )}
-            </div>
-          )}
-          {!filter && (
-            <div className="mailWarning">
-              {tr('All rows included. Check quantities before shipping.')}
-            </div>
-          )}
-          {(error || result.error) && (
-            <div role="alert" className="redError">
-              {error || result.error}
-            </div>
-          )}
-          {!error && batch && !plan && <p role="status">{tr('Preparing preview…')}</p>}
-          {plan && p && (
+          {access.gate(
+            <p>
+              {tr('Limited preview')} · {sheet.rows.length} {tr('Rows')}
+            </p>,
+          ) || (
             <>
-              <div className="mailRow">
-                <strong>{p.order ? tr('Packing slip') + ' · ' + p.order : tr('Pick list')}</strong>
-                <div className="mailNav">
-                  <button
-                    aria-label={tr(zoom ? 'Zoom out' : 'Zoom in')}
-                    onClick={() => enlarge(!zoom)}
-                  >
-                    {zoom ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
-                  </button>
-                  <button
-                    aria-label={tr('Previous page')}
-                    disabled={!page}
-                    onClick={() => go(page - 1)}
-                  >
-                    <ChevronLeft size={17} />
-                  </button>
-                  {page + 1} / {plan.pages.length}
-                  <button
-                    aria-label={tr('Next page')}
-                    disabled={page === plan.pages.length - 1}
-                    onClick={() => go(page + 1)}
-                  >
-                    <ChevronRight size={17} />
-                  </button>
+              {batch && (
+                <div className="mailCounts">
+                  <b>
+                    {tr('Orders')} · {batch.orders.length}
+                  </b>
+                  <span>
+                    {tr('Units')} · {batch.units}
+                  </span>
+                  <span>
+                    {tr('Pages')} · {plan?.pages.length ?? '…'}
+                  </span>
                 </div>
-              </div>
-              <div key={page} className={zoom ? 'mailPreview packLarge' : 'mailPreview'}>
-                <svg
-                  viewBox={'0 0 ' + p.w + ' ' + p.h}
-                  width={p.w}
-                  height={p.h}
-                  role="img"
-                  aria-label={tr('Print preview')}
-                >
-                  {p.rules.map((y, i) => (
-                    <line
-                      key={i}
-                      x1={plan.pad}
-                      x2={p.w - plan.pad}
-                      y1={y}
-                      y2={y}
-                      stroke="#b2bbc4"
-                    />
-                  ))}
-                  {p.boxes.map((y, i) => (
-                    <rect
-                      key={i}
-                      x={plan.pad}
-                      y={y}
-                      width={10}
-                      height={10}
-                      fill="none"
-                      stroke="#566575"
-                    />
-                  ))}
-                  {p.lines.map((l, i) => (
-                    <text
-                      key={i}
-                      x={l.x}
-                      y={l.y}
-                      textLength={l.width}
-                      lengthAdjust="spacingAndGlyphs"
-                      fontFamily="Arial,sans-serif"
-                      fontSize={l.size}
-                      fontWeight={l.bold ? 700 : 400}
+              )}
+              {batch && !!(batch.skipped.length || batch.skippedLines) && (
+                <div className="mailWarning">
+                  {batch.skipped.length > 0 && (
+                    <details open={batch.skipped.length <= 5}>
+                      <summary>
+                        {tr('Orders skipped')} · {batch.skipped.length}
+                      </summary>
+                      {batch.skipped.join(', ')}
+                    </details>
+                  )}
+                  {batch.skippedLines > 0 && (
+                    <div>
+                      {tr('Other lines skipped')} · {batch.skippedLines}
+                    </div>
+                  )}
+                </div>
+              )}
+              {!filter && (
+                <div className="mailWarning">
+                  {tr('All rows included. Check quantities before shipping.')}
+                </div>
+              )}
+              {(error || result.error) && (
+                <div role="alert" className="redError">
+                  {error || result.error}
+                </div>
+              )}
+              {!error && batch && !plan && <p role="status">{tr('Preparing preview…')}</p>}
+              {plan && p && (
+                <>
+                  <div className="mailRow">
+                    <strong>
+                      {p.order ? tr('Packing slip') + ' · ' + p.order : tr('Pick list')}
+                    </strong>
+                    <div className="mailNav">
+                      <button
+                        aria-label={tr(zoom ? 'Zoom out' : 'Zoom in')}
+                        onClick={() => enlarge(!zoom)}
+                      >
+                        {zoom ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
+                      </button>
+                      <button
+                        aria-label={tr('Previous page')}
+                        disabled={!page}
+                        onClick={() => go(page - 1)}
+                      >
+                        <ChevronLeft size={17} />
+                      </button>
+                      {page + 1} / {plan.pages.length}
+                      <button
+                        aria-label={tr('Next page')}
+                        disabled={page === plan.pages.length - 1}
+                        onClick={() => go(page + 1)}
+                      >
+                        <ChevronRight size={17} />
+                      </button>
+                    </div>
+                  </div>
+                  <div key={page} className={zoom ? 'mailPreview packLarge' : 'mailPreview'}>
+                    <svg
+                      viewBox={'0 0 ' + p.w + ' ' + p.h}
+                      width={p.w}
+                      height={p.h}
+                      role="img"
+                      aria-label={tr('Print preview')}
                     >
-                      {l.text}
-                    </text>
-                  ))}
-                </svg>
-              </div>
+                      {p.rules.map((y, i) => (
+                        <line
+                          key={i}
+                          x1={plan.pad}
+                          x2={p.w - plan.pad}
+                          y1={y}
+                          y2={y}
+                          stroke="#b2bbc4"
+                        />
+                      ))}
+                      {p.boxes.map((y, i) => (
+                        <rect
+                          key={i}
+                          x={plan.pad}
+                          y={y}
+                          width={10}
+                          height={10}
+                          fill="none"
+                          stroke="#566575"
+                        />
+                      ))}
+                      {p.lines.map((l, i) => (
+                        <text
+                          key={i}
+                          x={l.x}
+                          y={l.y}
+                          textLength={l.width}
+                          lengthAdjust="spacingAndGlyphs"
+                          fontFamily="Arial,sans-serif"
+                          fontSize={l.size}
+                          fontWeight={l.bold ? 700 : 400}
+                        >
+                          {l.text}
+                        </text>
+                      ))}
+                    </svg>
+                  </div>
+                </>
+              )}
+              <button className="btn" disabled={!plan || busy} onClick={() => download()}>
+                <Download />
+                {tr(busy ? 'Preparing download…' : 'Download PDF')}
+              </button>
+              <button className="link" disabled={!plan || busy} onClick={() => download(true)}>
+                <Download size={16} />
+                {tr('Download pick list CSV')}
+              </button>
+              <span className="mailNote">
+                {tr('PDF and CSV count as one batch with the same settings.')}
+              </span>
             </>
           )}
-          <button className="btn" disabled={!plan || busy} onClick={() => download()}>
-            <Download />
-            {tr(busy ? 'Preparing download…' : 'Download PDF')}
-          </button>
-          <button className="link" disabled={!plan || busy} onClick={() => download(true)}>
-            <Download size={16} />
-            {tr('Download pick list CSV')}
-          </button>
-          <span className="mailNote">
-            {tr('PDF and CSV count as one batch with the same settings.')}
-          </span>
         </section>
       </fieldset>
     </div>

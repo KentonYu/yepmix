@@ -1,3 +1,5 @@
+import { useResultAccess } from './ResultAccess'
+import { useMemo as useSource } from 'react'
 import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { tr, errorText, locale } from './i18n'
@@ -35,6 +37,15 @@ export function FileTools({
   const active = !!files.length || demo
   useEffect(() => () => worker.current?.terminate(), [])
 
+  const source = useSource(
+    () => (output && !demo ? new Blob(files) : undefined),
+    [files, output, demo],
+  )
+  const access = useResultAccess(
+    source,
+    demo,
+    JSON.stringify(['quick', files.map((f) => f.size), key]),
+  )
   function clearOutput() {
     setError('')
     setOk(false)
@@ -239,105 +250,114 @@ export function FileTools({
               {errorText(error)}
             </p>
           )}
-          {output && (
-            <>
-              {output.counts && (
-                <div className="counts">
-                  {Object.entries(output.counts).map(([k, v]) => (
-                    <span key={k}>
-                      <b>{v}</b> {tr(k[0].toUpperCase() + k.slice(1))}
-                    </span>
-                  ))}
-                </div>
-              )}
+          {output &&
+            (access.gate(
               <p>
-                {output.total === 0
-                  ? tr('No differences found.')
-                  : output.total.toLocaleString(locale) +
-                    ' ' +
-                    (excel
-                      ? output.total === 1
-                        ? tr('report row')
-                        : tr('report rows')
-                      : tr('merged rows')) +
-                    (output.total > 10 ? ' ' + tr('· First 10 shown') : '')}
-              </p>
-              {excel && output.total > 0 && (
-                <p className="diffHint">
-                  {' '}
-                  {tr('Matched by')} {key}.{' '}
-                  {tr('The report shows one row per changed cell, added ID or removed ID.')}
+                {tr('Limited preview')} · {files.length} {tr('Files')}
+              </p>,
+            ) || (
+              <>
+                {output.counts && (
+                  <div className="counts">
+                    {Object.entries(output.counts).map(([k, v]) => (
+                      <span key={k}>
+                        <b>{v}</b> {tr(k[0].toUpperCase() + k.slice(1))}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <p>
+                  {output.total === 0
+                    ? tr('No differences found.')
+                    : output.total.toLocaleString(locale) +
+                      ' ' +
+                      (excel
+                        ? output.total === 1
+                          ? tr('report row')
+                          : tr('report rows')
+                        : tr('merged rows')) +
+                      (output.total > 10 ? ' ' + tr('· First 10 shown') : '')}
                 </p>
-              )}
-              {!!output.total && (
-                <div className={excel ? 'tableWrap diffTable' : 'tableWrap'} tabIndex={0}>
-                  <table>
-                    <thead>
-                      <tr>
-                        {output.header.map((h) => (
-                          <th key={h}>{excel ? tr(h) : h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {output.rows.map((r, i) => (
-                        <tr key={i}>
-                          {r.map((value, j) => (
-                            <td
-                              key={j}
-                              data-label={excel ? tr(output.header[j]) : output.header[j]}
-                              className={excel && j === 0 ? r[0].toLowerCase() : undefined}
-                            >
-                              {excel && j === 0 ? tr(value) : value.slice(0, 180)}
-                              {value.length > 180 ? '…' : ''}
-                            </td>
+                {excel && output.total > 0 && (
+                  <p className="diffHint">
+                    {' '}
+                    {tr('Matched by')} {key}.{' '}
+                    {tr('The report shows one row per changed cell, added ID or removed ID.')}
+                  </p>
+                )}
+                {!!output.total && (
+                  <div className={excel ? 'tableWrap diffTable' : 'tableWrap'} tabIndex={0}>
+                    <table>
+                      <thead>
+                        <tr>
+                          {output.header.map((h) => (
+                            <th key={h}>{excel ? tr(h) : h}</th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {output.formula && (
-                <div className="warning">
-                  {' '}
-                  {tr('Some values may be formulas. Only open trusted files in Excel.')}{' '}
-                  <label>
-                    <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />{' '}
-                    {tr('I understand. Keep original values.')}{' '}
-                  </label>
-                </div>
-              )}
-              <div className="export">
-                <span>{tr('UTF-8 CSV · One header row')}</span>
-                {!output.formula || ok ? (
-                  <button
-                    className="btn primary"
-                    onClick={() =>
-                      save(
-                        excel ? 'yepmix-differences.csv' : 'yepmix-merged.csv',
-                        output.blob,
-                        undefined,
-                        {
-                          sample: demo,
-                          file: new Blob(files),
-                          sep: JSON.stringify(['quick', files.map((f) => f.size), key]),
-                        },
-                      )
-                    }
-                  >
-                    <Download />
-                    {excel ? tr('Download report') : tr('Download CSV')}
-                  </button>
-                ) : (
-                  <button disabled className="btn primary">
-                    {' '}
-                    {tr('Download CSV')}{' '}
-                  </button>
+                      </thead>
+                      <tbody>
+                        {output.rows.map((r, i) => (
+                          <tr key={i}>
+                            {r.map((value, j) => (
+                              <td
+                                key={j}
+                                data-label={excel ? tr(output.header[j]) : output.header[j]}
+                                className={excel && j === 0 ? r[0].toLowerCase() : undefined}
+                              >
+                                {excel && j === 0 ? tr(value) : value.slice(0, 180)}
+                                {value.length > 180 ? '…' : ''}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
-              </div>
-            </>
-          )}
+                {output.formula && (
+                  <div className="warning">
+                    {' '}
+                    {tr('Some values may be formulas. Only open trusted files in Excel.')}{' '}
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={ok}
+                        onChange={(e) => setOk(e.target.checked)}
+                      />{' '}
+                      {tr('I understand. Keep original values.')}{' '}
+                    </label>
+                  </div>
+                )}
+                <div className="export">
+                  <span>{tr('UTF-8 CSV · One header row')}</span>
+                  {!output.formula || ok ? (
+                    <button
+                      className="btn primary"
+                      onClick={() =>
+                        save(
+                          excel ? 'yepmix-differences.csv' : 'yepmix-merged.csv',
+                          output.blob,
+                          undefined,
+                          {
+                            sample: demo,
+                            file: new Blob(files),
+                            sep: JSON.stringify(['quick', files.map((f) => f.size), key]),
+                          },
+                        )
+                      }
+                    >
+                      <Download />
+                      {excel ? tr('Download report') : tr('Download CSV')}
+                    </button>
+                  ) : (
+                    <button disabled className="btn primary">
+                      {' '}
+                      {tr('Download CSV')}{' '}
+                    </button>
+                  )}
+                </div>
+              </>
+            ))}
         </div>
       )}
     </>

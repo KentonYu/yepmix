@@ -1,3 +1,4 @@
+import { useResultAccess } from './ResultAccess'
 import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { requiresPayment } from './offers'
@@ -255,6 +256,7 @@ export default function Splitter({
         'Some groups differ only by spaces, capitalization or Unicode spelling. They will remain separate.',
       ),
   ].filter(Boolean)
+  const access = useResultAccess(zip && file ? file : undefined, demo, sep, column)
   const paid = checkoutTest && summary && requiresPayment('csv', summary.groups.length, demo)
   const preparing = busy === tr('Preparing ZIP')
   const errorBox = error && (
@@ -461,34 +463,36 @@ export default function Splitter({
               {!busy && !paid && (
                 <div className="export">
                   {zip ? (
-                    <>
-                      <div>
-                        <strong>
-                          <CheckCircle2 size={18} />{' '}
-                          {downloaded ? tr('Download started') : tr('Your ZIP is ready')}
-                        </strong>
-                        <p>
-                          {summary.groups.length} CSV{' '}
-                          {summary.groups.length === 1 ? tr('file') : tr('files')} ·{' '}
-                          {rowsText(sheet.total)}
-                        </p>
-                      </div>
-                      <button
-                        className="btn primary"
-                        onClick={() =>
-                          save('yepmix-split.zip', zip, undefined, {
-                            file,
-                            sep,
-                            column,
-                            sample: demo,
-                            onSave: () => setDownloaded(true),
-                          })
-                        }
-                      >
-                        <Download />
-                        {downloaded ? tr('Try download again') : tr('Download ZIP')}
-                      </button>
-                    </>
+                    access.gate() || (
+                      <>
+                        <div>
+                          <strong>
+                            <CheckCircle2 size={18} />{' '}
+                            {downloaded ? tr('Download started') : tr('Your ZIP is ready')}
+                          </strong>
+                          <p>
+                            {summary.groups.length} CSV{' '}
+                            {summary.groups.length === 1 ? tr('file') : tr('files')} ·{' '}
+                            {rowsText(sheet.total)}
+                          </p>
+                        </div>
+                        <button
+                          className="btn primary"
+                          onClick={() =>
+                            save('yepmix-split.zip', zip, undefined, {
+                              file,
+                              sep,
+                              column,
+                              sample: demo,
+                              onSave: () => setDownloaded(true),
+                            })
+                          }
+                        >
+                          <Download />
+                          {downloaded ? tr('Try download again') : tr('Download ZIP')}
+                        </button>
+                      </>
+                    )
                   ) : (
                     <>
                       <div>

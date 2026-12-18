@@ -1,3 +1,4 @@
+import { useResultAccess, sourceFiles } from './ResultAccess'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Download, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, X, FileText } from 'lucide-react'
 import { SheetStart, type EditorProps } from './SheetStart'
@@ -224,6 +225,15 @@ function Editor({ source, forms, close }: EditorProps & { forms: boolean }) {
       c.abort()
     }
   }, [result, current, page])
+  const origin = useMemo(
+    () =>
+      source.file
+        ? sourceFiles(template ? [source.file, new Blob([template.data.slice()])] : [source.file])
+        : undefined,
+    [source.file, template],
+  )
+  const ready = !!src && !!result.make && (forms || !!opts.seller.trim())
+  const access = useResultAccess(ready ? origin : undefined, !source.file)
   async function download() {
     if (!result.make || busy || !src) return
     const c = (task.current = new AbortController())
@@ -242,6 +252,7 @@ function Editor({ source, forms, close }: EditorProps & { forms: boolean }) {
           wait(tr('Preparing download…') + ' ' + i + ' / ' + count)
         },
         c.signal,
+        access.identity,
       )
     } catch (e) {
       if (!c.signal.aborted) fail((n ? result.labels![n - 1] + ' · ' : '') + message(e))
@@ -387,8 +398,15 @@ function Editor({ source, forms, close }: EditorProps & { forms: boolean }) {
           )}
         </div>
         <section className="mailOutput mailSettings">
-          {count > 0 && selectBox(tr(forms ? 'Row' : 'Documents'), result.labels!, current, select)}
-          {result.make && (
+          {access.gate(
+            <p>
+              {tr('Limited preview')} · {count} {tr('Documents')}
+            </p>,
+          )}
+          {access.full &&
+            count > 0 &&
+            selectBox(tr(forms ? 'Row' : 'Documents'), result.labels!, current, select)}
+          {result.make && access.full && (forms || !!opts.seller.trim()) && (
             <>
               <div className="mailRow">
                 <strong>{tr('Pages')}</strong>
@@ -424,7 +442,7 @@ function Editor({ source, forms, close }: EditorProps & { forms: boolean }) {
           {!forms && !opts.seller.trim() && (
             <div className="mailWarning">{tr('Enter seller details before downloading.')}</div>
           )}
-          {count > 0 && (
+          {access.full && count > 0 && (
             <button
               className="btn"
               disabled={!src || !!busy || (!forms && !opts.seller.trim())}

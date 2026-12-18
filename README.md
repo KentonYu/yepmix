@@ -46,7 +46,7 @@ Open `/invoice-reconciliation` with two CSV or XLSX files. Use a unique invoice 
 
 ### Processing and downloads
 
-Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. All tools share three free export batches per browser each calendar month. Built-in samples are free. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
+Spreadsheet input and downloads stay in the browser. The directory saves the preferred view and lists of favorite and recent tool IDs in local storage. All tools share three free full results per browser each calendar month. Successful processing unlocks the result automatically. Repeats within 24 hours, including downloads in other formats, are included. Samples, templates and single calculations stay free. After the allowance is exhausted the user can choose to unlock the result. Run `node tests/result-access-browser.mjs` against a local production build to verify gating and migration. Only order and entitlement data goes to the payment service. There is no analytics service. Quick Excel comparison reads the first worksheet and matches unique IDs. Quick CSV merge requires matching headers. Advanced mode supports sheet selection and highlighted difference reports for Excel, or a union of headers and optional deduplication for CSV.
 
 The browser imports spreadsheet files in a worker. Excel splitting accepts a grouping field or row count and outputs a ZIP or one workbook with multiple tabs. Excel lookup supports different key names and a separate unmatched file. Advanced exports use displayed text without copying formulas, formatting or charts. Save formulas as values first. CSV duplicate removal supports multiple keys and a decision report. CSV formula protection defaults to enabled. The barcode generator accepts Code 128, EAN-13 and UPC-A and exports PDF or SVG. Print a sample and test scanning before a large batch.
 
@@ -128,7 +128,7 @@ The [product photo editor](docs/product-photos.md) combines resizing, conversion
 
 See [inventory reports](docs/inventory.md) for SKU replenishment, supplier budgets and ABC classification.
 
-See [marketplace estimates](docs/seller-pricing.md) for Etsy and US eBay fee assumptions. SKU lists, barcodes, order worksheets and privacy tools use the shared [export allowance](docs/pricing-proposal.md).
+See [marketplace estimates](docs/seller-pricing.md) for Etsy and US eBay fee assumptions. SKU lists, barcodes, order worksheets and privacy tools use the shared [full result allowance](docs/pricing-proposal.md).
 
 ## Image Redactor
 

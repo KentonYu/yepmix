@@ -1,3 +1,4 @@
+import { useResultAccess } from './ResultAccess'
 import { readFiles } from './readFiles.js'
 import { Dropdown } from './Dropdown'
 import { checkoutTest } from './mode'
@@ -640,6 +641,15 @@ function Workspace({ files, spec, sample }) {
         : null,
     [files, sample],
   )
+  // The source sheets define the batch. Changing format or refining a mapping
+  // in this workspace must not consume another free use.
+  const access = useResultAccess(
+    !error && (groups || result || bar?.total) ? local : undefined,
+    sample,
+    'sheets',
+    0,
+    async () => ({ file: local, sep: settings }),
+  )
   const downloads = (content) =>
     gated ? (
       <Checkout
@@ -654,9 +664,7 @@ function Workspace({ files, spec, sample }) {
         {content}
       </Checkout>
     ) : (
-      <Identity.Provider value={{ file: local, sep: settings, sample }}>
-        {content}
-      </Identity.Provider>
+      <Identity.Provider value={access.identity}>{content}</Identity.Provider>
     )
   const download = groups && (
     <div className="export">
@@ -848,13 +856,18 @@ function Workspace({ files, spec, sample }) {
           )}
         </p>
       )}
-      {groups && (
+      {access.gate(
+        <p>
+          {tr('Limited preview')} · {left.rows.length} {tr('Rows')}
+        </p>,
+      )}
+      {access.full && groups && (
         <>
           <Groups groups={groups} ext={ext} />
           {downloads(download)}
         </>
       )}
-      {result && (
+      {access.full && result && (
         <>
           <div className="groupHeading">
             <h3 aria-live="polite">
@@ -944,7 +957,7 @@ function Workspace({ files, spec, sample }) {
           )}
         </>
       )}
-      {bar && (
+      {access.full && bar && (
         <>
           <h3>
             {bar.total} {tr(bar.total === 1 ? 'label' : 'labels')} · {bar.bad.length}{' '}

@@ -446,3 +446,30 @@ body:has(.exportPay[open]) { overflow: hidden; }
     align-self: center;
   }
 }
+.usageNote {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.resultLock {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  padding: clamp(14px, 2vw, 24px);
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.resultLock > strong { display: block; font-size: 17px; }
+.resultLock > p, .resultLock > small {
+  display: block;
+  margin: 6px 0 15px;
+  color: var(--muted);
+}
+.resultLock > small { font-size: 13px; margin: 10px 0 0; }
+.resultLock .btn { max-width: 100%; white-space: normal; height: auto; min-height: 44px; }
+.resultLock .partialResult { margin-bottom: 20px; }

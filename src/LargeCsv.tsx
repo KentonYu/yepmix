@@ -1,3 +1,4 @@
+import { useResultAccess } from './ResultAccess'
 import './studio.css'
 import { save } from './download'
 import { checkoutTest } from './mode'
@@ -31,55 +32,66 @@ function Results({ result, options }: { result: LargeResult; options: LargeOptio
     options.skip,
     options.headers,
   ])
+  const access = useResultAccess(result.digest, false, settings)
   return (
-    <section className="stBox">
-      <h2>
-        {tr('Preview files')}
-        <small>
-          {number.format(rows)} {tr(rows === 1 ? 'row' : 'rows')} · {number.format(groups.length)}{' '}
-          {tr(groups.length === 1 ? 'file' : 'files')} · {size(zip.size)}
-        </small>
-      </h2>
-      <p>{tr('Keep the source file unchanged until the download finishes.')}</p>
-      <PartList groups={groups} />
-      {warning && (
-        <div className="warning">
-          <p>
-            {tr(
-              'Some cells could be formulas. Original values will be preserved. Do not open untrusted files in spreadsheet software.',
-            )}
-          </p>
-          <label>
-            <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
-            {tr('I understand. Keep the original values.')}
-          </label>
-        </div>
-      )}
-      {checkoutTest && requiresPayment('csv', groups.length, false) ? (
-        <Checkout
-          file={result.digest}
-          sep={settings}
-          column={0}
-          zip={zip}
-          count={groups.length}
-          accepted={accepted}
-          large
-        />
-      ) : (
-        <div className="stRow">
-          <button
-            className="btn"
-            disabled={!accepted}
-            onClick={() =>
-              save('yepmix-split.zip', zip, undefined, { file: result.digest, sep: settings })
-            }
-          >
-            <Download size={16} />
-            {tr('Download ZIP')}
-          </button>
-        </div>
-      )}
-    </section>
+    access.gate(
+      <p>
+        {tr('Limited preview')} · {rows} {tr('Rows')}
+      </p>,
+    ) || (
+      <section className="stBox">
+        <h2>
+          {tr('Preview files')}
+          <small>
+            {number.format(rows)} {tr(rows === 1 ? 'row' : 'rows')} · {number.format(groups.length)}{' '}
+            {tr(groups.length === 1 ? 'file' : 'files')} · {size(zip.size)}
+          </small>
+        </h2>
+        <p>{tr('Keep the source file unchanged until the download finishes.')}</p>
+        <PartList groups={groups} />
+        {warning && (
+          <div className="warning">
+            <p>
+              {tr(
+                'Some cells could be formulas. Original values will be preserved. Do not open untrusted files in spreadsheet software.',
+              )}
+            </p>
+            <label>
+              <input
+                type="checkbox"
+                checked={accept}
+                onChange={(e) => setAccept(e.target.checked)}
+              />
+              {tr('I understand. Keep the original values.')}
+            </label>
+          </div>
+        )}
+        {checkoutTest && requiresPayment('csv', groups.length, false) ? (
+          <Checkout
+            file={result.digest}
+            sep={settings}
+            column={0}
+            zip={zip}
+            count={groups.length}
+            accepted={accepted}
+            large
+          />
+        ) : (
+          <div className="stRow">
+            <button
+              className="btn"
+              disabled={!accepted}
+              onClick={() =>
+                save('yepmix-split.zip', zip, undefined, { file: result.digest, sep: settings })
+              }
+            >
+              <Download size={16} />
+              {tr('Download ZIP')}
+            </button>
+          </div>
+        )}
+      </section>
+    )
   )
 }
 

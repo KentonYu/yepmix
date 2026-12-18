@@ -1,3 +1,4 @@
+import { useResultAccess } from './ResultAccess'
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
   Download,
@@ -147,6 +148,16 @@ function Editor({ source, close }: EditorProps) {
       input.setSelectionRange(text.length, text.length)
     })
   }
+  const access = useResultAccess(
+    review && !review.overflow.length ? source.file : undefined,
+    !source.file,
+    '',
+    0,
+    async () =>
+      source.file
+        ? { file: source.file, sep: JSON.stringify([sheetIndex, template, opts]) }
+        : undefined,
+  )
   async function download(test = false) {
     if (busy || (!test && (!review || review.overflow.length))) return
     wait(true)
@@ -156,7 +167,7 @@ function Editor({ source, close }: EditorProps) {
       await save(test ? 'alignment.pdf' : 'address-labels.pdf', bytes, 'application/pdf', {
         sample: test || !source.file,
         file: source.file,
-        sep: JSON.stringify([sheetIndex, template, opts]),
+        sep: '',
       })
     } catch (e) {
       fail(errorOf(e))
@@ -335,7 +346,7 @@ function Editor({ source, close }: EditorProps) {
         <section className="mailOutput">
           <div className="mailRow">
             <strong>{tr('Print preview')}</strong>
-            {review && (
+            {review && access.full && (
               <div className="mailNav">
                 <button
                   aria-label={tr('Previous page')}
@@ -355,7 +366,12 @@ function Editor({ source, close }: EditorProps) {
               </div>
             )}
           </div>
-          {review && (
+          {access.gate(
+            <p>
+              {tr('Limited preview')} · {sheet.rows.length} {tr('Rows')}
+            </p>,
+          )}
+          {access.full && review && (
             <>
               <div className="mailPreview">
                 <svg
@@ -477,7 +493,7 @@ function Editor({ source, close }: EditorProps) {
           <p className="mailNote">{tr('Print at actual size. Test on plain paper first.')}</p>
           <button
             className="btn"
-            disabled={busy || !review || !!review.overflow.length}
+            disabled={!access.full || busy || !review || !!review.overflow.length}
             onClick={() => download()}
           >
             <Download />

@@ -158,7 +158,7 @@ try {
   assert.equal(thermal.pdf.getPageCount(), 2)
   assert.deepEqual(thermal.pdf.getPage(0).getSize(), { width: 288, height: 432 })
   assert.doesNotMatch(thermal.text, /Maple|Casey|Blake|Pick list/)
-  await left(1)
+  await left(2)
   await click('Start over')
   const book = utils.book_new()
   utils.book_append_sheet(
@@ -195,14 +195,23 @@ try {
   assert.ok(multi.pdf.getPageCount() >= 4)
   assert.equal(multi.text.match(/Product \d+/g).length, 90)
   assert.match(multi.text, /0020/)
-  await left(0)
+  await left(1)
   await choose('Documents', 'Pick list')
   await ready()
-  await click('Download PDF')
+  await download()
+  await left(1)
+  for (const name of ['Third', 'Fourth']) {
+    await click('Start over')
+    await upload('orders.csv', Buffer.from(input.toString().replace('Casey', name)))
+    if (name === 'Third') await ready()
+  }
+  await left(0)
+  await p.locator('.resultLock .btn').click()
   await role('button', 'Pay $1.00').waitFor()
   await click('Back to preview')
-  await ready()
-  assert.equal(checks.length, 4)
+  await p.locator('.resultLock .btn').waitFor()
+  assert.equal(checks.length, 5)
+  assert.equal(checks[3], checks[4])
   assert.deepEqual(errors, [])
   console.log(
     'PASS XLSX sheet, validation, manual columns, 4x6 slips, A4 pagination, mobile and paywall',

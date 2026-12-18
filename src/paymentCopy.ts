@@ -5,7 +5,7 @@ import { offers, offerFor } from './offers'
 export function batchPricing(slug: string) {
   if (!checkoutTest)
     return [
-      tr('3 free batches per month'),
+      tr('3 free full results per month'),
       tr('One batch') + ' ' + price(),
       tr('24-hour pass') + ' ' + price('day'),
       'Pro ' + price('month') + tr('/month'),

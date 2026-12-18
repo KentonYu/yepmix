@@ -81,6 +81,7 @@ async function check(slug) {
       .locator('input[type=file]')
       .setInputFiles({ name: 'orders.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
     await preview()
+    await meter(2)
     await verify()
     await meter(2)
     await verify()

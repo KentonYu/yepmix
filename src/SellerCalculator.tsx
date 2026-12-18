@@ -284,12 +284,12 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
     save(platform + '-template.csv', csv({ head: columns, rows: [example] }), 'text/csv', {
       sample: true,
     })
-  function downloadReport(report: string[][], demo = false) {
+  function downloadReport(report: string[][], demo = false, single=false) {
     return save(
       platform + '-profit.csv',
       csv({ head: [...columns, 'Currency', ...outputs], rows: report }),
       'text/csv',
-      { sample: demo },
+      { sample: demo, included:single },
     )
   }
   function exportRows(rows: string[][]) {
@@ -671,7 +671,7 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
                 {tr('Add to worksheet')}
               </button>
             </div>
-            <button className="btn primary" onClick={() => downloadReport([current], demo)}>
+            <button className="btn primary" onClick={() => downloadReport([current],demo,true)}>
               <Download size={16} />
               {tr('Download CSV')}
             </button>

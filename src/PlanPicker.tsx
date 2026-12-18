@@ -8,7 +8,7 @@ import { proStatus, type ProResult } from './ProAccount'
 
 type Access = ProResult & { plan: 'day' | 'month' }
 function allowance(slug: string) {
-  if (!checkoutTest) return tr('3 free batches per month')
+  if (!checkoutTest) return tr('3 free full results per month')
   const id = offerFor(slug)!
   const { limit, unit } = offers[id]
   return (
@@ -25,7 +25,7 @@ export function BatchHint({ slug }: { slug: string }) {
       <div>
         <strong>{allowance(slug)}</strong>
         <p>
-          {tr('Preview for free. Only pay if you export more.')} {tr('One batch')} · {price()}
+          {tr('Preview for free. Unlock a full result only if you need it.')} {tr('One batch')} · {price()}
         </p>
       </div>
       <a href={route('/pricing')}>{tr('Pricing')} →</a>
@@ -189,7 +189,7 @@ export function PlanPicker({ day, close }: { day: boolean; close: () => void }) 
           </button>
         </header>
         <h2 id="pickerTitle">
-          {day ? tr('All tools for 24 hours') : tr('What do you want to export?')}
+          {day ? tr('All tools for 24 hours') : tr('Which tool do you need?')}
         </h2>
         {day ? (
           <DayPass />
@@ -197,7 +197,7 @@ export function PlanPicker({ day, close }: { day: boolean; close: () => void }) 
           <>
             <p>
               {tr(
-                'Choose a tool to preview your results. Pay only when you download after your free batches run out.',
+                'Choose a tool. After your free credits run out, you can preview the result before paying.',
               )}
             </p>
             <ToolList single />

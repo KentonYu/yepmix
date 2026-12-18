@@ -209,16 +209,37 @@ try {
       buffer: write(book, { type: 'buffer', bookType: 'xlsx' }),
     })
   await p.locator('.reports input[type=date]').fill('2024-03-31')
-  await preview(false)
-  await p.locator('.reportTabs button').last().click()
-  const cells = await p.locator('.reportScroll tbody tr').first().locator('td').allTextContents()
+  await p.locator('.reports fieldset .btn').click()
+  await p.locator('.resultLock .btn').waitFor()
+  assert.equal(await p.locator('.reportTabs button').count(), 0)
+  await p.locator('.resultLock .btn').click()
+  await p.locator('dialog[open]').waitFor()
+  await p.getByRole('button', { name: 'Back to preview' }).click()
+  await p.locator('.resultLock .btn').waitFor()
+  // Check the date conversion separately with a fresh visitor.
+  const fresh = await browser.newPage()
+  await fresh.goto(base + '/' + finance[0])
+  await fresh
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({
+      name: 'dates.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: write(book, { type: 'buffer', bookType: 'xlsx' }),
+    })
+  await fresh.locator('.reports input[type=date]').fill('2024-03-31')
+  await fresh.locator('.reports fieldset .btn').click()
+  await fresh.locator('.reportTabs button').last().click()
+  const cells = await fresh
+    .locator('.reportScroll tbody tr')
+    .first()
+    .locator('td')
+    .allTextContents()
   assert.ok(
     cells.includes('2024-02-29') && cells.includes('31') && cells.includes('31–60'),
     JSON.stringify(cells),
   )
-  await p.locator(exportBtn).click()
-  await p.locator('dialog[open]').waitFor()
-  await p.getByRole('button', { name: 'Back to preview' }).click()
+  await fresh.close()
   console.log('PASS Excel leap day and paywall, no checkout')
   await p.setViewportSize({ width: 320, height: 740 })
   for (const [i, lang] of ['', 'de/', 'fr/', 'ja/', 'es/'].entries()) {

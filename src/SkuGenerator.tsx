@@ -1,7 +1,8 @@
 import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { route, tr, errorText, locale } from './i18n'
-import { useState } from 'react'
+import { useResultAccess } from './ResultAccess'
+import { useState, useMemo } from 'react'
 import { Download, RotateCcw } from 'lucide-react'
 import { asCsv, type DataTable } from './tables'
 import { skus, catalogRows, type Rules } from './sku'
@@ -40,6 +41,14 @@ export function SkuGenerator() {
   } catch (e) {
     error = (e as Error).message
   }
+  // Keystrokes are draft edits. Only an explicit, valid generation is a run.
+  const draft = table ? JSON.stringify(table) : ''
+  const [generated, generate] = useState('')
+  const input = useMemo(
+    () => (generated && generated === draft && !demo ? asCsv(JSON.parse(draft)) : undefined),
+    [generated, draft, demo],
+  )
+  const access = useResultAccess(input, demo)
   const output = table
   return (
     <div className="calc sku">
@@ -158,55 +167,70 @@ export function SkuGenerator() {
         </button>
       </div>
       <div className="skuList" aria-live="polite">
-        {output ? (
-          <>
-            <div className="rowTop">
-              <h2>
-                {output.rows.length} {output.rows.length === 1 ? 'SKU' : tr('SKUs')}
-              </h2>
-              <button
-                className="btn"
-                onClick={() => save('yepmix-skus.csv', asCsv(output), undefined, { sample: demo })}
-              >
-                <Download /> {tr('Download CSV')}{' '}
-              </button>
-            </div>
-            <div className="tableWrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>SKU</th>
-                    <th>{tr('Color')}</th>
-                    <th>{tr('Size')}</th>
-                    {output.header.slice(4).map((h) => (
-                      <th key={h}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {output.rows.map(([sku, , ...values]) => (
-                    <tr key={sku}>
-                      <td>{sku}</td>
-                      {values.map((v, i) => (
-                        <td key={i}>{v}</td>
+        {output && !demo && !input ? (
+          <div className="rowTop">
+            <h2>
+              {output.rows.length} {tr('SKUs')}
+            </h2>
+            <button className="btn" onClick={() => generate(draft)}>
+              {tr('Generate SKUs')}
+            </button>
+          </div>
+        ) : output ? (
+          access.gate(
+            <p>
+              {output.rows.length} {tr('SKUs')} · {tr('Limited preview')}
+            </p>,
+          ) || (
+            <>
+              <div className="rowTop">
+                <h2>
+                  {output.rows.length} {output.rows.length === 1 ? 'SKU' : tr('SKUs')}
+                </h2>
+                <button
+                  className="btn"
+                  onClick={() => save('yepmix-skus.csv', asCsv(output), undefined, access.identity)}
+                >
+                  <Download /> {tr('Download CSV')}{' '}
+                </button>
+              </div>
+              <div className="tableWrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>{tr('Color')}</th>
+                      <th>{tr('Size')}</th>
+                      {output.header.slice(4).map((h) => (
+                        <th key={h}>{h}</th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="skuActions">
-              <button className="link" onClick={() => append(false)}>
-                {tr('Add and clear')}
-              </button>
-              <button className="link" onClick={() => append(true)}>
-                {tr('Add and retain')}
-              </button>
-            </div>
-            <a className="link add" href={route('/bulk-barcode-generator')}>
-              {tr('Print labels from your CSV')} →
-            </a>
-          </>
+                  </thead>
+                  <tbody>
+                    {output.rows.map(([sku, , ...values]) => (
+                      <tr key={sku}>
+                        <td>{sku}</td>
+                        {values.map((v, i) => (
+                          <td key={i}>{v}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="skuActions">
+                <button className="link" onClick={() => append(false)}>
+                  {tr('Add and clear')}
+                </button>
+                <button className="link" onClick={() => append(true)}>
+                  {tr('Add and retain')}
+                </button>
+              </div>
+              <a className="link add" href={route('/bulk-barcode-generator')}>
+                {tr('Print labels from your CSV')} →
+              </a>
+            </>
+          )
         ) : error ? (
           <p className="alert" role="alert">
             {errorText(error)}
@@ -242,7 +266,7 @@ export function SkuGenerator() {
               className="btn"
               onClick={() =>
                 save('yepmix-catalog.csv', asCsv(list), undefined, {
-                  sample: kept.every((k) => k.demo),
+                  included: true, // Only fully unlocked rows can be appended.
                 })
               }
             >

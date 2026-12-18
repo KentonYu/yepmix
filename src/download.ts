@@ -5,9 +5,30 @@ export type Identity = {
   sep?: string
   column?: number
   sample?: boolean
+  included?: boolean
   onSave?: () => void
 }
-export type Delivery = Identity & { name: string; blob: Blob }
+type ResultRequest = {
+  legacy?: import('./batches').LegacyInput
+  file: Blob
+  sep: string
+  column: number
+  interactive: boolean
+  valid: () => boolean
+  update: (state: 'open' | 'locked' | 'failed') => void
+}
+export type Delivery = Identity & { name: string; blob: Blob; result?: ResultRequest }
+export async function checkResult(result: ResultRequest) {
+  if (!deliver) throw Error('Access unavailable')
+  return deliver({
+    name: '',
+    blob: result.file,
+    file: result.file,
+    sep: result.sep,
+    column: result.column,
+    result,
+  })
+}
 let deliver: ((job: Delivery) => Promise<void>) | undefined
 export function registerDownloads(handler: (job: Delivery) => Promise<void>) {
   deliver = handler
@@ -44,7 +65,7 @@ export function save(
     ...(typeof data === 'object' ? identities.get(data) : undefined),
     ...identity,
   }
-  if (job.sample) {
+  if (job.sample || job.included) {
     dispatchFile(job)
     return
   }

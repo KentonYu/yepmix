@@ -1,3 +1,4 @@
+import { useResultAccess, sourceFiles } from './ResultAccess'
 import { useEffect, useState, useRef, useMemo } from 'react'
 import {
   CloudUpload,
@@ -482,6 +483,8 @@ function Review({ batch, close, mode }: { batch: Batch; mode: Mode; close: () =>
   const flagged = issues.filter(Boolean).length
   const groups = result.groups
   const downloads = groups?.reduce((n, g) => n + g.rows.length, 0) ?? 0
+  const source = useMemo(() => (batch.sample ? undefined : sourceFiles(batch.files)), [batch])
+  const access = useResultAccess(downloads ? source : undefined, batch.sample)
   async function download(csv = false) {
     if (!groups || busy) return
     wait(true)
@@ -490,9 +493,7 @@ function Review({ batch, close, mode }: { batch: Batch; mode: Mode; close: () =>
       const filename = inv ? 'invoices' : finance ? 'transactions' : 'pdf-tables'
       if (csv) {
         const { financeCsv } = await import('./pdfFinanceCsv')
-        await save(filename + '.csv', financeCsv(groups), 'text/csv;charset=utf-8', {
-          sample: batch.sample,
-        })
+        await save(filename + '.csv', financeCsv(groups), 'text/csv;charset=utf-8', access.identity)
         return
       }
       const w = (writer.current = new Worker(new URL('./pdfTableBook.worker.ts', import.meta.url), {
@@ -507,7 +508,7 @@ function Review({ batch, close, mode }: { batch: Batch; mode: Mode; close: () =>
         filename + '.xlsx',
         bytes,
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        { sample: batch.sample },
+        access.identity,
       )
     } catch {
       fail(tr('Download failed. Try again.'))
@@ -517,6 +518,19 @@ function Review({ batch, close, mode }: { batch: Batch; mode: Mode; close: () =>
       wait(false)
     }
   }
+  if (!access.full)
+    return (
+      <section className="mailEditor excelPdf">
+        <button className="link" onClick={close}>
+          {tr('Start over')}
+        </button>
+        {access.gate(
+          <p>
+            {batch.files.length} {tr('Files')} · {downloads} {tr('Rows')} · {tr('Limited preview')}
+          </p>,
+        )}
+      </section>
+    )
   const first = table.rows.findIndex((_, i) => !table.skip.includes(i))
   return (
     <div className="mailEditor excelPdf">

@@ -86,7 +86,7 @@ for (const path of [...pages, '/404']) {
   const detail =
     tool && ['data', 'images', 'pdf'].includes(tool.category)
       ? tr('Process files locally.')
-      : tr('3 free batches per month')
+      : tr('3 free full results per month')
   const description =
     page?.description ??
     (tool || home
@@ -151,12 +151,12 @@ for (const path of [...pages, '/404']) {
         offers: [
           {
             '@type': 'Offer',
-            name: tr('3 free batches per month'),
+            name: tr('3 free full results per month'),
             price: 0,
             priceCurrency: 'USD',
             url: domain + route('/pricing'),
             description: tr(
-              'Your browser shares 3 free batches across all tools. The allowance resets at midnight on the first day of each month, local time.',
+              'This browser shares 3 free batches across all tools. Credits reset at local midnight on the first of each month.',
             ),
           },
           ...(['single', 'day', 'month'] as const).map((plan) => ({
@@ -276,10 +276,10 @@ if (locale === 'en' && !checkoutTest) {
       '',
       '> ' + tagline,
       '',
-      'Files are processed locally. No account is required. Previews and calculations are free.',
+      'Files are processed locally. No account is required. Samples, templates and individual calculations are free.',
       'Each browser gets ' +
         monthlyAllowance +
-        ' free export batches per month across all tools. Additional access costs ' +
+        ' free full results per month across all tools. Successful batches unlock automatically while credits remain. Repeat the same batch within 24 hours at no extra cost. Additional access costs ' +
         price() +
         ' per batch, ' +
         price('day') +

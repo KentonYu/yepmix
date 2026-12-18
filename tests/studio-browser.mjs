@@ -64,6 +64,9 @@ try {
   await page.getByLabel('Edit cell', { exact: true }).fill('Edited')
   await page.locator('.stCell .btn').click()
   assert.match((await download()).toString(), /001,Edited,/)
+  assert.equal(requests.length, 1, 'replacing sample data with a manual edit begins a batch')
+  assert.equal(requests[0].tool, 'editor')
+  requests.length = 0
   console.log('PASS editor, filter, undo, recipe, edit and download')
   await visit('csv-editor', false)
   await page.locator('.studio input[type=file]').setInputFiles({
@@ -105,7 +108,7 @@ try {
     .setInputFiles({ name: 'split.json', mimeType: 'application/json', buffer: recipe })
   await ready()
   assert.deepEqual(await download(), extracted)
-  assert.equal(requests.length, 3)
+  assert.equal(requests.length, 1, 'edits and recipe replay reuse the unlocked input')
   assert.ok(requests.every((r) => r.tool === 'editor'))
   requests.length = 0
   console.log('PASS multi-delimiter preview, keep selected parts, MID, export and recipe replay')
@@ -127,7 +130,10 @@ try {
     .setInputFiles({ name: 'data.parquet', mimeType: 'application/octet-stream', buffer: parquet })
   await ready()
   assert.match((await download()).toString(), /001,Mina,London/)
-  assert.equal(requests.pop().tool, 'editor')
+  assert.equal(requests.length, 2, 'pass is verified on open and again on download')
+  assert.equal(requests[0].batch, requests[1].batch)
+  assert.ok(requests.every((r) => r.tool === 'editor'))
+  requests.length = 0
   entitled = false
   await visit('company-name-cleaner')
   await ready()
@@ -168,20 +174,32 @@ try {
   await ready()
   await page.getByLabel('Rows per file', { exact: true }).fill('1')
   await click('Preview files')
-  await click('Download ZIP')
-  await button('Pay $1.00').waitFor()
-  await click('Back to preview')
+  assert.equal(Object.keys(unzipSync(await download('Download ZIP'))).length, 4)
   assert.ok(!JSON.stringify(requests).includes('private'))
   assert.equal(requests.at(-1).tool, 'csv')
   await page.getByLabel('Rows per file', { exact: true }).fill('2')
   await click('Preview files')
   const previous = requests.at(-1).batch
-  await click('Download ZIP')
-  await button('Pay $1.00').waitFor()
+  assert.equal(Object.keys(unzipSync(await download('Download ZIP'))).length, 2)
+  assert.equal(requests.length, 1)
+  await visit('split-csv-by-column', false)
+  await page.locator('.studio input[type=file]').setInputFiles({
+    name: 'private.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('id,company\n1,private-4'),
+  })
+  await page.locator('.resultLock button').waitFor()
+  assert.equal(await page.locator('.stGridView').count(), 0)
+  assert.ok(!(await page.locator('.studio').innerText()).includes('private-4'))
   assert.notEqual(requests.at(-1).batch, previous)
+  const locked = requests.at(-1).batch
+  await page.locator('.resultLock button').click()
+  await button('Pay $1.00').waitFor()
+  assert.equal(requests.at(-1).batch, locked)
+  assert.ok(!JSON.stringify(requests).includes('private'))
   await click('Back to preview')
   await page.setViewportSize({ width: 320, height: 700 })
-  for (const lang of ['en', 'de', 'es', 'fr', 'ja']) {
+  for (const lang of ['en', 'de', 'es', 'fr', 'ja', 'zh']) {
     const labels =
       lang === 'en'
         ? {}
@@ -209,7 +227,7 @@ try {
     await ready()
     assert.match((await download(label('Download'))).toString(), /Acme,Inc[.],Acm/)
   }
-  console.log('PASS split and extract across five locales at 320px')
+  console.log('PASS split and extract across six locales at 320px')
   assert.deepEqual(errors, [])
   console.log('PASS split ZIP, Excel, allowances and local-only checkout payload')
 } catch (e) {

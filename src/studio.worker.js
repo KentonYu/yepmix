@@ -254,7 +254,7 @@ async function handle(d) {
       if (!original) return { target, ready, blocked }
       files = [[{ ...original, name: entry.name }]]
       const data = await run({ sheets: [0] }, [], 0, original.head[0])
-      return { entry, target, ready, blocked, data, saved: d.saved }
+      return { entry, target, ready, blocked, data, saved: d.saved, snapshot: new Blob([JSON.stringify([original.head,original.rows])]) }
     }
     case 'openCollection': {
       const entry = d.entry || locationOf(d.draft)
@@ -266,7 +266,7 @@ async function handle(d) {
       files = [[{ ...table, name: entry.name }]]
       cross = comparison = undefined
       const data = await run({ sheets: [0] }, [], 0, table.head[0])
-      return { data, saved, entry }
+      return { data, saved, entry, snapshot: new Blob([JSON.stringify([table.head,table.rows])]) }
     }
     case 'load': {
       editor = !!d.editor
