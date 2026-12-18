@@ -2,7 +2,7 @@
 
 ## 查看报表
 
-在项目根目录运行以下命令。需要 Node.js 24、Cloudflare 账号 ID 和有该账号 Account Analytics Read 权限的令牌。使用环境变量 `CLOUDFLARE_ACCOUNT_ID` 和 `YEPMIX_ANALYTICS_TOKEN`，后者未设置时沿用 `CLOUDFLARE_API_TOKEN`。单独查询建议用[只读令牌](https://dash.cloudflare.com/profile/api-tokens)。不要把令牌写入前端、代码或报表。
+在项目根目录运行以下命令。需要 Node.js 24.5 或更高版本、Cloudflare 账号 ID 和有该账号 Account Analytics Read 权限的令牌。使用环境变量 `CLOUDFLARE_ACCOUNT_ID` 和 `YEPMIX_ANALYTICS_TOKEN`，后者未设置时沿用 `CLOUDFLARE_API_TOKEN`。单独查询建议用[只读令牌](https://dash.cloudflare.com/profile/api-tokens)。不要把令牌写入前端、代码或报表。
 
 ```sh
 npm run analytics

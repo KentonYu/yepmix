@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "analytics": "node scripts/analytics.mjs",
+    "analytics": "node --use-env-proxy --use-system-ca scripts/analytics.mjs",
     "dev": "node scripts/ocr.mjs && vite",
     "build": "node scripts/ocr.mjs && tsc --noEmit && vite build && vite build --ssr src/render.tsx --outDir .render && node scripts/render.mjs",
     "preview": "vite preview",
