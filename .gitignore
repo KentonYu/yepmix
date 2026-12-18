@@ -162,5 +162,6 @@ vite.config.ts.timestamp-*
 dist-test/
 .dev.vars*
 
+/reports/
 /public/ocr/
 /src/media/ort.wasm.gz

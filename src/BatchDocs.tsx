@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess, sourceFiles } from './ResultAccess'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Download, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, X, FileText } from 'lucide-react'
@@ -430,7 +431,7 @@ function Editor({ source, forms, close }: EditorProps & { forms: boolean }) {
             </>
           )}
           {(error || result.error) && (
-            <div className="redError" role="alert">
+            <div className="redError" ref={toolAlert} role="alert">
               {error || result.error}
             </div>
           )}

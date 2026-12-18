@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useState } from 'react'
 import { ChevronDown, Copy } from 'lucide-react'
 import { tr, locale } from './i18n'
@@ -155,7 +156,7 @@ export default function ColumnStats({ data, selected, call, col }) {
           <small>
             {tr(scope)} · {n.toLocaleString(locale)}
           </small>
-          {error && <small role="alert">{error}</small>}
+          {error && <small ref={toolAlert} role="alert">{error}</small>}
           {current && (
             <>
               <div className="stRow stStats" aria-live="polite">

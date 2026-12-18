@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useEffect, useState, useRef, type PointerEvent } from 'react'
 import { tr } from './i18n'
 import { Dropdown } from './Dropdown'
@@ -127,7 +128,7 @@ export function PdfAreas({
             </div>
           </div>
           {src === 'failed' ? (
-            <p role="alert">{tr('Preview unavailable. Try a different PDF.')}</p>
+            <p ref={toolAlert} role="alert">{tr('Preview unavailable. Try a different PDF.')}</p>
           ) : !src ? (
             <p role="status">{tr('Preparing preview…')}</p>
           ) : (
@@ -210,7 +211,7 @@ export function PdfAreas({
                   : 'Save template',
             )}
           </button>
-          {error && <div role="alert">{error}</div>}
+          {error && <div ref={toolAlert} role="alert">{error}</div>}
           <button
             className="btn"
             disabled={!active || !src || src === 'failed'}

@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess, sourceFiles } from './ResultAccess'
 import { useEffect, useState, useRef, useMemo } from 'react'
 import {
@@ -250,7 +251,7 @@ export function PdfTables({
     return (
       <>
         {error && (
-          <div role="alert" className="redError">
+          <div ref={toolAlert} role="alert" className="redError">
             {error}
           </div>
         )}
@@ -403,7 +404,7 @@ export function PdfTables({
           </>
         )}
         {error && (
-          <div role="alert" className="redError">
+          <div ref={toolAlert} role="alert" className="redError">
             {error}
           </div>
         )}
@@ -764,7 +765,7 @@ function Review({ batch, close, mode }: { batch: Batch; mode: Mode; close: () =>
             )}
           </div>
           {error || result.error ? (
-            <div role="alert" className="redError">
+            <div ref={toolAlert} role="alert" className="redError">
               {error || result.error}
             </div>
           ) : null}

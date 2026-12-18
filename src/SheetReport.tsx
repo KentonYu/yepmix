@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import { useRef, useState, useMemo, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Download, ArrowRight } from 'lucide-react'
@@ -218,7 +219,7 @@ function Editor<T extends object>({ source, close, config }: EditorProps & { con
         )}
       </fieldset>
       {error && (
-        <p role="alert" className="redError">
+        <p ref={toolAlert} role="alert" className="redError">
           {error}
         </p>
       )}

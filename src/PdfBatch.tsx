@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useMemo } from 'react'
 import { useResultAccess, sourceFiles } from './ResultAccess'
 import { useEffect, useState, useRef } from 'react'
@@ -138,7 +139,7 @@ function Preview({ outputs }: { outputs: Output[] }) {
       {current.caption && <p role="status">{tr(current.caption[page])}</p>}
       <div className="batchPaper">
         {error ? (
-          <p role="alert">{tr('Could not process the PDF.')}</p>
+          <p ref={toolAlert} role="alert">{tr('Could not process the PDF.')}</p>
         ) : src ? (
           <img src={src} alt={tr('Preview')} />
         ) : (
@@ -545,7 +546,7 @@ export function PdfBatch({ mode, onActive }: { mode: Mode; onActive: (a: boolean
         </div>
       )}
       {error && (
-        <p role="alert" className="redError">
+        <p ref={toolAlert} role="alert" className="redError">
           {error}
         </p>
       )}

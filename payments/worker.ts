@@ -1,4 +1,5 @@
 import { restore } from './pro.ts'
+import { collect } from './usage.ts'
 import { isTool, toolSlugs, isLegacy } from '../src/offers.ts'
 import { deliver, order, dayOrder, monthlyOrder, type Env, type EventBody } from './orders.ts'
 
@@ -190,6 +191,7 @@ async function read(req: Request, limit: number) {
 async function route(req: Request, env: Env) {
   const { pathname, origin } = new URL(req.url)
   const test = env.CREEM_MODE === 'test'
+  if (pathname === '/api/usage') return collect(req, env)
   if (
     !env.SESSION_SECRET ||
     !env.CREEM_WEBHOOK_SECRET ||

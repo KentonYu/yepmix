@@ -1,3 +1,4 @@
+import { allowed, privateSignal, setUsage, track } from './usage'
 import { Home, featured } from './Home'
 import ExportAccess from './ExportAccess'
 import { BatchHint } from './PlanPicker'
@@ -509,6 +510,7 @@ function Directory() {
               placeholder={tr('Search tools, e.g. PDF to Excel')}
               value={search}
               onChange={(e) => {
+                track('search')
                 setSearch(e.target.value)
                 window.scrollTo(0, 0)
               }}
@@ -781,6 +783,34 @@ function Example({ id }: { id: Slug }) {
     </div>
   )
 }
+function UsagePreference() {
+  const [value, set] = useState<boolean>()
+  const [locked, lock] = useState(false)
+  useEffect(() => {
+    function sync() {
+      set(allowed())
+      lock(privateSignal())
+    }
+    sync()
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+  return (
+    <label className="usagePreference">
+      <input
+        type="checkbox"
+        checked={!!value}
+        disabled={value === undefined || locked}
+        onChange={e => {
+          setUsage(e.target.checked)
+          set(allowed())
+        }}
+      />
+      {tr('Allow anonymous usage statistics in this browser')}
+    </label>
+  )
+}
+
 function Product({
   View,
   tool,
@@ -800,6 +830,7 @@ function Product({
     setMode('large')
     setActive(!!file)
   }
+  const edited = useRef<EventTarget | null>(null)
   const splitMode = tool.slug === 'split-csv-by-column' || tool.slug === 'split-excel-by-column'
   const hasModes =
     splitMode || tool.slug === 'compare-excel-files' || tool.slug === 'merge-csv-files'
@@ -810,7 +841,21 @@ function Product({
   const split = tool.slug === 'split-csv-by-column'
   const pricing = batchPricing(tool.slug)
   return (
-    <main className="product">
+    <main
+      className="product"
+      onDropCapture={() => track('tool_start')}
+      onChangeCapture={(e) => {
+        if (!(e.target instanceof Element) || e.target.closest('dialog')) return
+        track('tool_start')
+        if (e.target instanceof HTMLInputElement && e.target.closest('.calc .inputs'))
+          edited.current = e.target
+      }}
+      onBlurCapture={(e) => {
+        if (edited.current !== e.target) return
+        edited.current = null
+        if (!e.currentTarget.querySelector('.calc [role="alert"]')) track('calculation')
+      }}
+    >
       <div className="crumb">
         <a href={route('/')}>{tr('All tools')}</a>
         <span>/</span>
@@ -988,11 +1033,20 @@ function Info({ path }: { path: string }) {
               </p>
             </>
           )}
+          {!checkoutTest && (
+            <>
+              <h2 id="usage">{tr('Anonymous usage statistics')}</h2>
+              <p>{tr('To improve tools and checkout, we count page views, searches, tool use, errors, results, unlocks, downloads and checkout steps. We send only the page or tool, event type, interface language, screen size group and plan to Cloudflare Workers Analytics Engine. Records are kept for three months.')}</p>
+              <p>{tr('Usage reports exclude file names, contents, input values, search terms, full URLs, IP addresses and payment identifiers. We use no analytics cookies, visitor IDs or session recordings.')}</p>
+              <UsagePreference />
+              <p>{tr('Turn this off to stop future browser reports on this device. The preference stays in this browser. We honor Do Not Track and Global Privacy Control. Verified purchases still count toward sales totals without customer or order IDs.')}</p>
+            </>
+          )}
           <h2>{tr('Hosting')}</h2>
           <p>
             {' '}
             {tr(
-              'Cloudflare serves these pages and may process technical information such as your IP address, requested URL and browser information to deliver and protect the site. YepMix has no analytics scripts or user accounts.',
+              'Cloudflare serves these pages and may process technical information such as your IP address, requested URL and browser information to deliver and protect the site. YepMix has no user accounts.',
             )}{' '}
           </p>
           <h2>{tr('Contact support')}</h2>

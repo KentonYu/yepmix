@@ -1,3 +1,4 @@
+import { track } from './usage'
 import { useEffect, useState, useRef } from 'react'
 import { locale, tr } from './i18n'
 import { checkoutTest, price } from './mode'
@@ -111,6 +112,7 @@ export function ProAccount() {
   const [busy, setBusy] = useState(false)
   const seq = useRef(0)
   async function check(start = false) {
+    if (start) track('checkout', 'month')
     const request = ++seq.current
     if (start) setBusy(true)
     try {
@@ -120,6 +122,7 @@ export function ProAccount() {
       setError(false)
       if (start && next.state === 'pending' && next.url) window.location.assign(next.url)
     } catch {
+      if (start) track('checkout_error', 'month')
       if (request === seq.current) setError(true)
     } finally {
       if (start) setBusy(false)

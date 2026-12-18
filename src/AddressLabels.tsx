@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import { useLayoutEffect, useRef, useState } from 'react'
 import {
@@ -475,7 +476,7 @@ function Editor({ source, close }: EditorProps) {
                 </p>
               )}
               {!!review.overflow.length && (
-                <p role="alert" className="redError">
+                <p ref={toolAlert} role="alert" className="redError">
                   {tr('Some labels do not fit.')} {tr('Rows')}{' '}
                   {review.overflow.slice(0, 12).join(', ')}
                   {review.overflow.length > 12 ? '…' : ''}.{' '}
@@ -486,7 +487,7 @@ function Editor({ source, close }: EditorProps) {
           )}
           {!review && !failure && <p role="status">{tr('Preparing preview…')}</p>}
           {failure && (
-            <p role="alert" className="redError">
+            <p ref={toolAlert} role="alert" className="redError">
               {failure}
             </p>
           )}

@@ -1,3 +1,4 @@
+import { purchase } from './usage.ts'
 import { cents } from '../src/offers.ts'
 import type { Checkout, Env } from './orders.ts'
 
@@ -131,7 +132,7 @@ export async function linkSubscription(env: Env, c: Checkout) {
   const recovery = await digest(email, license.key)
   // Move the completed checkout out of the pending namespace. Replayed events
   // must never link a browser again after sign-out or overwrite a renewal.
-  await db.batch([
+  const changes = await db.batch([
     db
       .prepare(
         `INSERT OR IGNORE INTO pro_subscriptions(id,order_id,customer,recovery,status,paid_until,payment,receipt,checked)
@@ -162,6 +163,7 @@ export async function linkSubscription(env: Env, c: Checkout) {
       )
       .bind(c.id, c.order!.id, s.until, c.request_id, subscription),
   ])
+  if (changes[2]?.meta?.changes === 1 && s.until > Date.now()) purchase(env, 'month')
   return !!(await db
     .prepare('SELECT id FROM pro_subscriptions WHERE id=? AND order_id=?')
     .bind(subscription, c.request_id)

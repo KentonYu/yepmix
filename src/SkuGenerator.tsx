@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { save } from './download'
 import { Dropdown } from './Dropdown'
 import { route, tr, errorText, locale } from './i18n'
@@ -232,12 +233,12 @@ export function SkuGenerator() {
             </>
           )
         ) : error ? (
-          <p className="alert" role="alert">
+          <p className="alert" ref={toolAlert} role="alert">
             {errorText(error)}
           </p>
         ) : null}
         {problem && (
-          <p className="alert" role="alert">
+          <p className="alert" ref={toolAlert} role="alert">
             {problem}
           </p>
         )}

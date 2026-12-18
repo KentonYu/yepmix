@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useRef, useState } from 'react'
 import { tr } from './i18n'
 import { Field } from './StudioFields'
@@ -139,7 +140,7 @@ export default function ScriptAction({ data, selected, call, revision, update })
         </button>
       </div>
       {error && (
-        <div className="stError" role="alert">
+        <div className="stError" ref={toolAlert} role="alert">
           {error}
         </div>
       )}

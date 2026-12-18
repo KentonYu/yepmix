@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useEffect, useRef, useState } from 'react'
 import {
   ImagePlus,
@@ -249,7 +250,7 @@ export function ProductPhotos({ onActive }: { onActive: (active: boolean) => voi
     },
   }
   const notice = error && (
-    <p className="redError" role="alert">
+    <p className="redError" ref={toolAlert} role="alert">
       {error}
     </p>
   )
@@ -412,7 +413,7 @@ export function ProductPhotos({ onActive }: { onActive: (active: boolean) => voi
             {preview?.src ? (
               <img src={preview.src} alt={tr('Preview')} />
             ) : preview?.error ? (
-              <p role="alert">{preview.error}</p>
+              <p ref={toolAlert} role="alert">{preview.error}</p>
             ) : (
               <span role="status">{tr('Preparing preview…')}</span>
             )}

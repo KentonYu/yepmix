@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
 import {
   ChevronLeft,
@@ -267,7 +268,7 @@ export function PdfSplit({ onActive }: { onActive: (v: boolean) => void }) {
         </div>
       )}
       {error && (
-        <p className="redError" role="alert">
+        <p className="redError" ref={toolAlert} role="alert">
           {error}
         </p>
       )}
@@ -396,7 +397,7 @@ export function PdfSplit({ onActive }: { onActive: (v: boolean) => void }) {
             />
           </label>
           {result.error && (
-            <div role="alert" className="redError">
+            <div ref={toolAlert} role="alert" className="redError">
               {result.error}
             </div>
           )}

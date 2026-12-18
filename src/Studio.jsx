@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import './studio.css'
 import { useResultAccess, sourceFiles } from './ResultAccess'
 import { checkoutTest } from './mode'
@@ -848,7 +849,7 @@ function Output({ data, call, slug, sample, tool, visibleOnly, restrict, selecte
           {issue ? (
             <small>{tr(issue)}</small>
           ) : problem ? (
-            <small role="alert">{problem}</small>
+            <small ref={toolAlert} role="alert">{problem}</small>
           ) : null}
           <div className="stRow">
             {button}
@@ -1555,7 +1556,7 @@ export default function Studio({ slug, onActive }) {
         </div>
       )}
       {error && (
-        <div className="stError" role="alert">
+        <div className="stError" ref={toolAlert} role="alert">
           {error}
         </div>
       )}

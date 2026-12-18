@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import './studio.css'
 import { save } from './download'
@@ -350,7 +351,7 @@ export default function LargeCsv({ file, choose }: { file?: File; choose: (f?: F
         </div>
       )}
       {error && (
-        <div role="alert" className="stError">
+        <div ref={toolAlert} role="alert" className="stError">
           {error}
         </div>
       )}

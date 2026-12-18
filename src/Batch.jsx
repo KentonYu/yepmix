@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { calculate, calculators } from './calculations'
@@ -72,7 +73,7 @@ export default function Batch({ id, currency, to, inclusive, shipping }) {
         </label>
       </div>
       {error && (
-        <p role="alert" className="alert">
+        <p ref={toolAlert} role="alert" className="alert">
           {error}
         </p>
       )}

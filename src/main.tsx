@@ -1,3 +1,6 @@
+import { pages } from './usageEvents'
+import { startUsage } from './usage'
+import { checkoutTest } from './mode'
 import { pagePath, locale } from './i18n'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { toolAt } from './catalog'
@@ -43,3 +46,8 @@ const app = <App path={pagePath(path)} View={View} />
 if (node.hasChildNodes()) hydrateRoot(node, app)
 else createRoot(node).render(app)
 node.dataset.ready = 'true'
+if (!checkoutTest) {
+  const page = pagePath(path)
+  const name = tool?.slug ?? (page === '/' ? 'home' : pages.find((id) => page === '/' + id))
+  if (name) startUsage(name, locale)
+}

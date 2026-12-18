@@ -1,8 +1,11 @@
 import { linkSubscription, membership, monthKey, onSubscription } from './pro.ts'
 import { cents, type Plan, isTool, isLegacy, type ToolId } from '../src/offers.ts'
-import type { D1Database } from '@cloudflare/workers-types'
+import { purchase } from './usage.ts'
+import type { AnalyticsEngineDataset, RateLimit, D1Database } from '@cloudflare/workers-types'
 
 export type Env = {
+  USAGE?: AnalyticsEngineDataset
+  USAGE_LIMIT?: RateLimit
   DB: D1Database
   ASSETS: { fetch(request: Request): Promise<Response> }
   CREEM_API_KEY: string
@@ -119,7 +122,7 @@ async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
   const o = c.order
   // Creem keeps the order total in USD, but may charge in the buyer's currency.
   // Compare the paid and due amounts to the signed converted total in that case.
-  const { id, cents } = product(env, row)
+  const { id, cents, key } = product(env, row)
   const total = o?.fx_currency && o.fx_currency !== 'USD' ? o.fx_amount : cents
   if (
     !matches(env, row, c) ||
@@ -149,10 +152,13 @@ async function accept(env: Env, row: Row, c: Checkout, eventId?: string) {
     state=CASE WHEN EXISTS(SELECT 1 FROM events WHERE receipt=? AND kind IN ('refund.created','dispute.created'))
       THEN 'revoked' ELSE 'paid' END,
     checkout=?, receipt=?, expires=?, url=NULL
-    WHERE id=? AND state IN ('pending','creating') AND (checkout IS NULL OR checkout=?)`,
+    WHERE id=? AND state IN ('pending','creating') AND (checkout IS NULL OR checkout=?) RETURNING state`,
     )
     .bind(o.id, c.id, o.id, now + day, row.id, c.id)
-  await db.batch(eventId ? [record(db, eventId, 'checkout.completed', o.id), update] : [update])
+  const writes = await db.batch<{ state: string }>(
+    eventId ? [record(db, eventId, 'checkout.completed', o.id), update] : [update],
+  )
+  if (writes.at(-1)?.results?.[0]?.state === 'paid') purchase(env, key)
   return true
 }
 

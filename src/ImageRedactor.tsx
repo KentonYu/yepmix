@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import { useMemo } from 'react'
 import { save } from './download'
@@ -532,7 +533,7 @@ export function ImageRedactor({ faces = false }: { faces?: boolean }) {
     />
   )
   const notice = error && (
-    <p className="redError" role="alert">
+    <p className="redError" ref={toolAlert} role="alert">
       {error}
     </p>
   )

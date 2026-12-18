@@ -1,3 +1,4 @@
+import { track } from './usage'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Clock3, ExternalLink, Files, X } from 'lucide-react'
 import { toolAt } from './catalog'
@@ -56,6 +57,7 @@ function DayPass() {
   const request = useRef(0)
   const [opening, launch] = useState(false)
   async function check(start = false) {
+    if (start) track('checkout', 'day')
     const id = ++request.current
     wait(true)
     fail(false)
@@ -75,6 +77,7 @@ function DayPass() {
       set(data)
       if (start && data.state === 'pending' && data.url) window.location.assign(data.url)
     } catch {
+      if (start) track('checkout_error', 'day')
       if (request.current === id) fail(true)
     } finally {
       if (request.current === id) wait(false)

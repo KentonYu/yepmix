@@ -17,7 +17,12 @@ async function suite(t, mode = 'test') {
       const stmt = sql.prepare(s)
       return {
         bind(...args) {
-          return { first: () => stmt.get(...args), run: async () => ({ meta: stmt.run(...args) }) }
+          return {
+            first: () => stmt.get(...args),
+            run: async () => stmt.columns().length
+              ? { results: stmt.all(...args) }
+              : { meta: stmt.run(...args) },
+          }
         },
       }
     },
@@ -587,7 +592,9 @@ test('production only issues a session for valid same-origin status requests', a
 })
 
 test('production verifies all one-dollar exports and the $2.99 pass independently of test products', async (t) => {
-  const { request, event, webhook, enter, returnURL } = await suite(t, 'prod')
+  const { request, event, webhook, enter, returnURL, env } = await suite(t, 'prod')
+  const points = []
+  env.USAGE = { writeDataPoint: (p) => points.push(p) }
   for (const [tool, plan] of [
     ...Object.keys(toolSlugs).map((tool) => [tool, 'single']),
     ['csv', 'day'],
@@ -603,7 +610,13 @@ test('production verifies all one-dollar exports and the $2.99 pass independentl
     const wrong = structuredClone(receipt)
     Object.assign(wrong.object.order, { amount: 199, amount_due: 199, amount_paid: 199 })
     assert.equal(await webhook(wrong), 400)
+    assert.equal(points.length, 0)
     assert.equal(await webhook(receipt), 200)
+    assert.equal(await webhook(receipt), 200)
+    const page = plan === 'day' ? 'all' : toolSlugs[tool]
+    assert.deepEqual(points.splice(0), [
+      { indexes: [page], blobs: ['purchase', page, '', '', plan] },
+    ])
     assert.equal((await check('status')).state, 'paid')
     assert.equal((await check('access')).state, 'paid')
     assert.equal(
@@ -627,8 +640,12 @@ test('converted order requires the full converted charge and the original list p
   assert.equal(await webhook(paid), 200)
 })
 test('production Pro requires a paid $5.99 invoice and rechecks refunds', async (t) => {
-  const { paid, sub, webhook, account, notify } = await proFixture(t, 'prod')
+  const { paid, sub, webhook, account, notify, env } = await proFixture(t, 'prod')
+  const points = []
+  env.USAGE = { writeDataPoint: (p) => points.push(p) }
   assert.equal(await webhook(paid), 200)
+  assert.equal(await webhook(paid), 200)
+  assert.deepEqual(points, [{ indexes: ['all'], blobs: ['purchase', 'all', '', '', 'month'] }])
   assert.equal((await account('status')).state, 'paid')
   sub.last_transaction.refunded_amount = 599
   assert.equal(await notify('update'), 200)

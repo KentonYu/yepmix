@@ -1,3 +1,4 @@
+import { track } from './usage'
 import { ProLinks, ProTerms, proStatus, type ProResult } from './ProAccount'
 import { checkoutTest as isTest, price } from './mode'
 import { offers, isLegacy, type Plan, type ToolId } from './offers'
@@ -85,6 +86,7 @@ export function Checkout({
   ) {
     if (lock.current) return
     lock.current = true
+    if (action === 'start') track('checkout', selected)
     const manual = action === 'start' || download
     if (manual) setWorking(true)
     try {
@@ -113,6 +115,7 @@ export function Checkout({
       else popup?.close()
       return next.state === 'paid' && !!next.expires && next.expires > Date.now()
     } catch {
+      if (action === 'start') track('checkout_error', selected)
       popup?.close()
       if (alive.current)
         setMessage(

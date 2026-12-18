@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import { save } from './download'
 import { Dropdown } from './Dropdown'
@@ -260,7 +261,7 @@ export default function Splitter({
   const paid = checkoutTest && summary && requiresPayment('csv', summary.groups.length, demo)
   const preparing = busy === tr('Preparing ZIP')
   const errorBox = error && (
-    <p className="alert" role="alert">
+    <p className="alert" ref={toolAlert} role="alert">
       <AlertTriangle size={18} />
       {errorText(error)}
     </p>

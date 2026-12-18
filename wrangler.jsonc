@@ -36,6 +36,12 @@
     "CREEM_DAY_PRODUCT_ID": "prod_35wL47n7zPD8yQOOz51BMw",
     "CREEM_MONTH_PRODUCT_ID": "prod_1ZnAvHgqGwtQecusptDJf3"
   },
+  "analytics_engine_datasets": [
+    { "binding": "USAGE", "dataset": "yepmix_usage" }
+  ],
+  "ratelimits": [
+    { "name": "USAGE_LIMIT", "namespace_id": "7103", "simple": { "limit": 60, "period": 60 } }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

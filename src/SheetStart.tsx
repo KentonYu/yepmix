@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useRef, useState } from 'react'
 import { CloudUpload, Download, FileSpreadsheet, ShieldCheck } from 'lucide-react'
 import { readFiles } from './readFiles.js'
@@ -130,7 +131,7 @@ export function SheetStart({
           </button>
         </div>
         {error && (
-          <p role="alert" className="redError">
+          <p ref={toolAlert} role="alert" className="redError">
             {error}
           </p>
         )}

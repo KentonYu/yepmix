@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import { useMemo as useSource } from 'react'
 import { save } from './download'
@@ -148,7 +149,7 @@ export function FileTools({
               {tr('· 10 MiB total')}{' '}
             </p>
             {error && (
-              <p role="alert" className="alert">
+              <p ref={toolAlert} role="alert" className="alert">
                 {errorText(error)}
               </p>
             )}
@@ -246,7 +247,7 @@ export function FileTools({
             </div>
           )}
           {error && (
-            <p role="alert" className="alert">
+            <p ref={toolAlert} role="alert" className="alert">
               {errorText(error)}
             </p>
           )}

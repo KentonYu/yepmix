@@ -1,3 +1,4 @@
+import { track } from './usage'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { checkResult, type Identity } from './download'
@@ -73,7 +74,10 @@ export function useResultAccess(
               : 'Unlock to view, copy and download the full result.',
           )}
         </p>
-        <button className="btn primary" type="button" onClick={() => status?.retry()}>
+        <button className="btn primary" type="button" onClick={() => {
+          if (state === 'locked') track('unlock_click')
+          status?.retry()
+        }}>
           <LockKeyhole size={16} />
           {state === 'failed' ? tr('Check again') : tr('Unlock full result') + ' · ' + price()}
         </button>

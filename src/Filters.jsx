@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useState } from 'react'
 import { Download, Plus, X } from 'lucide-react'
 import { tr } from './i18n'
@@ -294,7 +295,7 @@ export default function Filters({ data, action, call, apply, saved, store }) {
             'Named filters stay in this tab. Download a filter to reuse it later. Search terms are excluded.',
           )}
         </small>
-        {error && <p role="alert">{tr(error)}</p>}
+        {error && <p ref={toolAlert} role="alert">{tr(error)}</p>}
       </details>
     </>
   )

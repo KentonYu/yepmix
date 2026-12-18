@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import { useState, useLayoutEffect, useMemo } from 'react'
 import {
@@ -294,7 +295,7 @@ function Editor({ source, close }: EditorProps) {
                 </div>
               )}
               {(error || result.error) && (
-                <div role="alert" className="redError">
+                <div ref={toolAlert} role="alert" className="redError">
                   {error || result.error}
                 </div>
               )}

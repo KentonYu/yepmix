@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useRef, useState, useLayoutEffect, useMemo, useEffect } from 'react'
 import {
   ArrowDown,
@@ -196,7 +197,7 @@ export function PdfStamp({ onActive }: { onActive: (value: boolean) => void }) {
         </div>
       )}
       {error && (
-        <p className="redError" role="alert">
+        <p className="redError" ref={toolAlert} role="alert">
           {error}
         </p>
       )}
@@ -462,7 +463,7 @@ export function PdfStamp({ onActive }: { onActive: (value: boolean) => void }) {
           </div>
           <div className={'stampPaper' + (zoom ? ' stampZoom' : '')} key={current + '-' + page}>
             {result.error || problem ? (
-              <div role="alert" className="redError">
+              <div ref={toolAlert} role="alert" className="redError">
                 {result.error || problem}
               </div>
             ) : src ? (

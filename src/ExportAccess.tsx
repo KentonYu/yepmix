@@ -1,3 +1,4 @@
+import { track } from './usage'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { Download, X } from 'lucide-react'
 import { allowance, localBatch } from './batches'
@@ -73,6 +74,8 @@ export default function ExportAccess({ slug }: { slug: string }) {
       const result = job.result
       const valid = () => alive && (!result || result.valid())
       if (!valid()) return
+      track('tool_start')
+      track('result_ready')
       const deliver = () => {
         // Throw inside the IndexedDB transaction so a stale run cannot spend a use.
         if (!valid()) throw Error('Cancelled')
@@ -97,6 +100,7 @@ export default function ExportAccess({ slug }: { slug: string }) {
           if (status.state === 'paid' && status.expires && status.expires > Date.now()) {
             if (status.plan === 'single') void batch.remember(status.expires).catch(() => {})
             else setPass(status.expires)
+            track('paid_access', status.plan)
             deliver()
             result?.update('open')
             notice(tr('Result unlocked'))
@@ -108,9 +112,12 @@ export default function ExportAccess({ slug }: { slug: string }) {
         if (!alive) return
         show(state)
         if (action === 'checkout') {
+          track('paywall')
           if (result && !result.interactive) result.update('locked')
           else if (valid()) open({ job, batch })
         } else {
+          if (action === 'free') track('free_unlock')
+          else if (result) track('repeat')
           result?.update('open')
           notice(
             tr(
@@ -124,6 +131,7 @@ export default function ExportAccess({ slug }: { slug: string }) {
           channel?.postMessage('refresh')
         }
       } catch {
+        if (valid()) track('access_error')
         if (result) result.update('failed')
         else if (alive) fail(job)
       } finally {

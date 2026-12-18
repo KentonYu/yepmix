@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useState } from 'react'
 import { Download, RotateCcw, ArrowUpRight } from 'lucide-react'
 import { Dropdown } from './Dropdown'
@@ -677,7 +678,7 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
             </button>
           </div>
         ) : (
-          <p className="alert" role="alert">
+          <p className="alert" ref={toolAlert} role="alert">
             {issue}
           </p>
         )}
@@ -758,7 +759,7 @@ export function SellerCalculator({ etsy }: { etsy: boolean }) {
             </label>
           </div>
           {batchError && (
-            <p className="alert" role="alert">
+            <p className="alert" ref={toolAlert} role="alert">
               {batchError}
             </p>
           )}

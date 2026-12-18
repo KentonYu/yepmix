@@ -1,3 +1,4 @@
+import { track } from './usage.ts'
 // All result downloads pass through this single application boundary.
 // Configuration files and templates opt out explicitly at their call sites.
 export type Identity = {
@@ -37,7 +38,7 @@ export function registerDownloads(handler: (job: Delivery) => Promise<void>) {
   }
 }
 
-export function dispatchFile({ name, blob, onSave }: Delivery) {
+export function dispatchFile({ name, blob, onSave, sample, included }: Delivery) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = name
@@ -46,6 +47,7 @@ export function dispatchFile({ name, blob, onSave }: Delivery) {
   } finally {
     setTimeout(() => URL.revokeObjectURL(a.href), 60000)
   }
+  if (!sample && !included) track('download')
   onSave?.()
 }
 const identities = new WeakMap<object, Identity>()

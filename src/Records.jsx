@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useState, useRef, useEffect } from 'react'
 import { X, Copy, Download } from 'lucide-react'
 import { tr, locale } from './i18n'
@@ -51,7 +52,7 @@ export function Sheet({ title, wide = false, dirty, close, error, children }) {
         </div>
       )}
       {error && !discard && (
-        <div role="alert" className="stError">
+        <div ref={toolAlert} role="alert" className="stError">
           {error}
         </div>
       )}

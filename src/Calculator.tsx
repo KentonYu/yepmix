@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { Dropdown } from './Dropdown'
 import { tr, errorText, parseAmount, showAmount } from './i18n'
 import { useState } from 'react'
@@ -169,7 +170,7 @@ export function Calculator({ id }: { id: Calculation }) {
         </div>
         <div className="results" aria-live="polite">
           {error ? (
-            <p role="alert">{errorText(error)}</p>
+            <p ref={toolAlert} role="alert">{errorText(error)}</p>
           ) : (
             results.map(([k, v], i) => (
               <div key={tr(k)}>

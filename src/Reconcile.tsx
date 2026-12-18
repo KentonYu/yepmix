@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess, sourceFiles } from './ResultAccess'
 import { useMemo as useSource } from 'react'
 import { useRef, useState } from 'react'
@@ -463,7 +464,7 @@ export function Reconcile({ onActive }: { onActive: (v: boolean) => void }) {
         )}
       </div>
       {error && (
-        <p role="alert" className="redError">
+        <p ref={toolAlert} role="alert" className="redError">
           {error}
         </p>
       )}

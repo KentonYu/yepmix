@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useState, useEffect, useRef } from 'react'
 import { CloudUpload, Files, ShieldCheck, Download, X } from 'lucide-react'
 import { AreaCanvas } from './PdfAreas'
@@ -129,7 +130,7 @@ export function RedactPdfs({ onActive }: { onActive: (b: boolean) => void }) {
         </div>
       )}
       {error && (
-        <div role="alert" className="redError">
+        <div ref={toolAlert} role="alert" className="redError">
           {error}
         </div>
       )}
@@ -264,7 +265,7 @@ export function RedactPdfs({ onActive }: { onActive: (b: boolean) => void }) {
               }}
             />
           ) : src ? (
-            <p role="alert">{tr('Preview unavailable. Try a different PDF.')}</p>
+            <p ref={toolAlert} role="alert">{tr('Preview unavailable. Try a different PDF.')}</p>
           ) : (
             <span>{tr('Preparing preview…')}</span>
           )}

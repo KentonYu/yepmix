@@ -1,3 +1,4 @@
+import { toolAlert } from './usage'
 import { useResultAccess } from './ResultAccess'
 import { readFiles } from './readFiles.js'
 import { Dropdown } from './Dropdown'
@@ -270,7 +271,7 @@ export default function Files({ slug, onActive }) {
   const files = useMemo(() => books.map((b) => ({ ...b.sheets[b.index], name: b.name })), [books])
   const open = () => input.current.click()
   const alert = error && (
-    <div role="alert" className="alert">
+    <div ref={toolAlert} role="alert" className="alert">
       {tr(error)}
     </div>
   )
@@ -521,7 +522,7 @@ function DownloadButton({ name, build, children }) {
         <Download size={16} />
         {busy ? 'Preparing…' : children}
       </button>
-      {error && <span role="alert">{tr(error)}</span>}
+      {error && <span ref={toolAlert} role="alert">{tr(error)}</span>}
     </>
   )
 }
@@ -839,7 +840,7 @@ function Workspace({ files, spec, sample }) {
         {id === 'clean' && toggle('skipBlank', 'Keep blank keys')}
       </div>
       {error && (
-        <p role="alert" className="alert">
+        <p ref={toolAlert} role="alert" className="alert">
           {tr(error)}
         </p>
       )}
